@@ -396,6 +396,27 @@
       "overall_satisfaction": "Overall satisfaction with care tools"
     }
   },
+  "ops": {
+    "title": "Pilot operator scorecard",
+    "subtitle": "Cross-church aggregate view. Aggregates only: no member names, prayer bodies or free text.",
+    "periodStart": "Period start",
+    "periodEnd": "Period end",
+    "apply": "Apply",
+    "exportCsv": "Export CSV",
+    "tabsLabel": "Pilot churches",
+    "aggregateTitle": "Churches and aggregate",
+    "aggregateRow": "All pilot churches",
+    "colChurch": "Church",
+    "colFlags": "Flags",
+    "colMet": "Met 48h",
+    "colRate": "48h rate",
+    "colOpen": "Open",
+    "colMatched": "Matched pairs",
+    "openFlagsTitle": "Open 48-hour flags across churches",
+    "flagCrisis": "Crisis check-in",
+    "flagSupport": "Support request",
+    "weeklyAggregateTitle": "Weekly trend (all churches)"
+  },
   "care": {
     "unavailableTitle": "Care hub is in demo mode",
     "unavailableBody": "Ongoing care features are available in the offline demo until the next database migration.",

@@ -183,4 +183,5 @@ export interface Repo {
   upsertLeaderSurvey?(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse>;
   listLeaderSurveys?(churchId: string): Promise<LeaderSurveyResponse[]>;
   getPilotScorecard?(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard>;
+  listPilotChurches?(): Promise<{ id: string; name: string; pilotKey: string | null }[]>;
 }
