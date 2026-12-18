@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { Scorecard } from "@/components/pilot/scorecard";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
+import { getRepo } from "@/lib/data";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
+import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
+import { requireRole } from "@/lib/supabase/guards";
+
+export default async function PastorScorecardPage({ searchParams }: { searchParams?: Promise<{ start?: string; end?: string }> }) {
+  const repo = getRepo();
+  const user = await requireRole("pastor", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
+  const t = await getTranslations("scorecard");
+  const locale = await getLocale();
+  const params = await searchParams;
+  const period = periodFromQuery(params?.start, params?.end);
+  const displayEnd = dateInputValue(new Date(Date.parse(period.end) - 1).toISOString());
+  if (!repo.getPilotScorecard) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10" data-testid="pastor-scorecard-page">
+        <p className="text-muted-foreground">{t("unavailable")}</p>
+      </div>
+    );
+  }
+  const scorecard = await repo.getPilotScorecard(user.church_id, period);
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-scorecard-page">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+            ← {t("back")}
+          </Link>
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <Link
+          href={`/api/pastor/scorecard/export?start=${dateInputValue(period.start)}&end=${displayEnd}`}
+          className={buttonVariants({ size: "sm", variant: "outline" })}
+          data-testid="scorecard-export"
+        >
+          {t("exportCsv")}
+        </Link>
+      </div>
+
+      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-sm">
+        <label className="flex flex-col gap-1">
+          <span className="text-muted-foreground">{t("periodStart")}</span>
+          <input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-9 rounded-md border bg-background px-2" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-muted-foreground">{t("periodEnd")}</span>
+          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2" />
+        </label>
+        <SubmitButton size="sm" variant="secondary">
+          {t("apply")}
+        </SubmitButton>
+      </form>
+
+      <Scorecard scorecard={scorecard} locale={locale} />
+    </div>
+  );
+}

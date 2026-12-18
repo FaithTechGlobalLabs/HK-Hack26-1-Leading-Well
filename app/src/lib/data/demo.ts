@@ -14,6 +14,7 @@ import { offlineTags, resourceEmbeddingText } from "../catalog/parse";
 import type { GroupNeedProfile } from "../engine/needs";
 import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
+import { buildPilotScorecard } from "../pilot/scorecard";
 import type { CareRepo } from "../care/repo";
 import type {
   AttendanceEvidence,
@@ -799,5 +800,17 @@ export class DemoRepo implements Repo, CareRepo {
   }
   async listLeaderSurveys(churchId: string) {
     return load().leaderSurveys.filter((s) => s.churchId === churchId);
+  }
+  async getPilotScorecard(churchId: string, period: { start: string; end: string }) {
+    const db = load();
+    return buildPilotScorecard({
+      churchId,
+      periodStart: period.start,
+      periodEnd: period.end,
+      evidence: db.evidence.filter((e) => e.churchId === churchId),
+      leaders: db.users.filter((u) => u.church_id === churchId).map((u) => ({ userId: u.id, role: u.role })),
+      groups: db.groups.filter((g) => g.church_id === churchId).map((g) => ({ id: g.id })),
+      surveys: db.leaderSurveys.filter((s) => s.churchId === churchId),
+    });
   }
 }
