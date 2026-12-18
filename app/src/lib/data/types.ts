@@ -2,6 +2,7 @@ import type { SurveyAnswers } from "../survey/questions";
 import type { GroupNeedProfile } from "../engine/needs";
 import type { CatalogEntry, Resource, ResourceTag, ScoreBreakdown } from "../engine/recommend";
 import type { SessionPlan } from "../ai/mock";
+import type { CareRepo } from "../care/repo";
 
 export type Role = "pastor" | "leader";
 export type Locale = "en" | "zh-Hant";
@@ -117,6 +118,7 @@ export interface NewResource extends Omit<CatalogResource, "id" | "tags" | "embe
  */
 export interface Repo {
   readonly kind: "supabase" | "demo";
+  readonly care?: CareRepo;
 
   getCurrentUser(): Promise<AppUser | null>;
   getChurch(id: string): Promise<Church | null>;

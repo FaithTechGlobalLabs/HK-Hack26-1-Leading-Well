@@ -1,0 +1,882 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { analyseFreeText, polishCareSummary } from "../ai";
+import { parseCsv } from "../csv";
+import { getRepo, type AppUser, type Church, type Group, type Repo, type Season } from "../data";
+import { keywordCrisis, scrubPII } from "../engine/pii";
+import { AccessError } from "../services";
+import type { CareRepo } from "./repo";
+import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
+import { analyzeCare, weeklyPulse } from "./engine";
+import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
+import type {
+  CareAnalysis,
+  CareLink,
+  CheckinEvidence,
+  ConnectorRun,
+  Evidence,
+  FollowUpEvidence,
+  ImportConnectorId,
+  NewEvidence,
+  PrayerEvidence,
+  PulseAnswers,
+  Rating,
+  SupportRequestEvidence,
+} from "./types";
+
+export class CareUnavailableError extends Error {
+  constructor() {
+    super("Care hub is unavailable");
+  }
+}
+
+export function requireCareRepo(repo: Repo = getRepo()): CareRepo {
+  if (!repo.care) throw new CareUnavailableError();
+  return repo.care;
+}
+export const requireCare = requireCareRepo;
+
+export interface SubmitResult {
+  ok: boolean;
+  crisis: boolean;
+  error?: "invalid" | "unavailable";
+}
+
+export interface ImportResult {
+  imported: number;
+  skipped: number;
+  errors: RowError[];
+  error?: "invalid_connector" | "teaching_resources" | "too_large" | "too_many_rows" | "empty";
+}
+
+export interface CareLinkPage {
+  link: CareLink;
+  group: Group;
+  church: Church | null;
+}
+
+export interface MemberCarePage {
+  link: CareLink;
+  group: Group;
+  prayers: ProjectedEvidence[];
+}
+
+export interface LeaderCareData {
+  group: Group;
+  church: Church | null;
+  link: CareLink | null;
+  latestSeason: Season | null;
+  analysis: CareAnalysis;
+  trend: ReturnType<typeof weeklyPulse>;
+  timeline: ProjectedEvidence[];
+  prayerBoard: ProjectedEvidence[];
+  ownCheckins: ProjectedEvidence[];
+  sharedMemberCheckins: ProjectedEvidence[];
+  followUps: ProjectedEvidence[];
+  supportRequests: ProjectedEvidence[];
+  hubRecords: ProjectedEvidence[];
+  leaderName: string | null;
+  resources: { id: string; title: string; title_zh: string | null; url: string; description: string }[];
+}
+
+export interface PastorGroupSummary {
+  group: Group;
+  leaderName: string | null;
+  analysis: CareAnalysis;
+  prayers: ProjectedEvidence[];
+  supportRequests: ProjectedEvidence[];
+  timelineCount: number;
+}
+
+export interface PastorOverview {
+  church: Church | null;
+  groups: PastorGroupSummary[];
+  hub: { linkedRecords: number; connectorRuns: number };
+}
+
+export interface PastorGroupCareData {
+  group: Group;
+  church: Church | null;
+  analysis: CareAnalysis;
+  timeline: ProjectedEvidence[];
+  trend: ReturnType<typeof weeklyPulse>;
+  leaderName: string | null;
+  latestSeason: Season | null;
+  resourceStats: { total: number; allowed: number };
+}
+
+export interface HubPageData {
+  church: Church | null;
+  groups: Group[];
+  timeline: ProjectedEvidence[];
+  connectorRuns: ConnectorRun[];
+  stats: { linkedRecords: number; connectorRuns: number; openFollowUps: number; teachingResources: number };
+}
+
+interface ActiveLink {
+  care: CareRepo;
+  link: CareLink;
+  group: Group;
+}
+
+const nowIso = () => new Date().toISOString();
+
+function displayNameOf(user: AppUser): string {
+  return user.display_name ?? user.email ?? "";
+}
+
+function rawText(input: unknown, key: string): string {
+  if (!input || typeof input !== "object") return "";
+  const v = (input as Record<string, unknown>)[key];
+  return typeof v === "string" ? v : "";
+}
+
+const ratingSchema = z.number().int().min(1).max(5);
+const optionalRatingSchema = z.number().int().min(1).max(5).optional();
+
+const memberCheckinSchema = z.object({
+  walk: ratingSchema,
+  prayer: ratingSchema,
+  fellowship: ratingSchema,
+  peace: ratingSchema,
+  note: z.string().max(1000).optional().default(""),
+  shareWithLeader: z.boolean().optional().default(false),
+  displayName: z.string().trim().max(60).optional().default(""),
+  shareWithPastor: z.boolean().optional().default(false),
+  wantsContact: z.boolean().optional().default(false),
+});
+
+const leaderCheckinSchema = z.object({
+  walk: ratingSchema,
+  prayer: ratingSchema,
+  fellowship: ratingSchema,
+  peace: ratingSchema,
+  capacity: optionalRatingSchema,
+  note: z.string().max(1000).optional().default(""),
+  shareWithPastor: z.boolean().optional().default(true),
+});
+
+const prayerSchema = z.object({
+  text: z.string().trim().min(1).max(1000),
+  visibility: z.enum(["group", "leaders"]).optional().default("group"),
+  shareWithPastor: z.boolean().optional().default(false),
+  anonymous: z.boolean().optional().default(false),
+  displayName: z.string().trim().max(60).optional().default(""),
+});
+
+const careNoteSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  body: z.string().trim().min(1).max(2000),
+  subject: z.string().trim().max(60).optional().default(""),
+  shareWithPastor: z.boolean().optional().default(false),
+});
+
+const followUpSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  subject: z.string().trim().max(60).optional().default(""),
+  dueAt: z.string().trim().min(1),
+  shareWithPastor: z.boolean().optional().default(false),
+});
+
+const manualHubSchema = z.object({
+  groupId: z.string().optional().default(""),
+  kind: z.enum(["care_note", "follow_up", "event"]),
+  title: z.string().trim().min(1).max(120),
+  body: z.string().trim().max(2000).optional().default(""),
+  subject: z.string().trim().max(60).optional().default(""),
+  dueAt: z.string().optional().default(""),
+  shareWithPastor: z.boolean().optional().default(false),
+});
+
+function parseDate(value: string): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00.000Z`) : new Date(v);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+async function activeLink(token: string, repo: Repo): Promise<ActiveLink | null> {
+  const care = requireCareRepo(repo);
+  const link = /^[A-Za-z0-9_-]{1,64}$/.test(token) ? await care.getCareLink(token) : null;
+  if (!link || !link.active) return null;
+  const group = await repo.getGroup(link.groupId);
+  if (!group || group.church_id !== link.churchId) return null;
+  return { care, link, group };
+}
+
+async function ownedGroup(user: AppUser, groupId: string, repo: Repo): Promise<Group> {
+  const group = await repo.getGroup(groupId);
+  if (!group || group.leader_id !== user.id) throw new AccessError("Group not found");
+  return group;
+}
+
+async function accessibleGroup(user: AppUser, groupId: string, repo: Repo): Promise<Group> {
+  const group = await repo.getGroup(groupId);
+  if (!group) throw new AccessError("Group not found");
+  if (user.role === "pastor") {
+    if (group.church_id !== user.church_id) throw new AccessError("Group not found");
+  } else if (group.leader_id !== user.id) {
+    throw new AccessError("Group not found");
+  }
+  return group;
+}
+
+function requirePastor(user: AppUser): void {
+  if (user.role !== "pastor") throw new AccessError("Pastor role required");
+}
+
+function deriveLeaderName(evidence: readonly Evidence[]): string | null {
+  const leaderCheckins = evidence
+    .filter((e): e is CheckinEvidence => e.kind === "checkin" && e.author.role === "leader")
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  if (leaderCheckins.length && leaderCheckins[0].author.role === "leader") return leaderCheckins[0].author.displayName;
+  const support = evidence
+    .filter((e): e is SupportRequestEvidence => e.kind === "support_request")
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
+  if (support.length) return support[0].leaderName;
+  return null;
+}
+
+async function polishAnalysis(analysis: CareAnalysis): Promise<CareAnalysis> {
+  const summary = await polishCareSummary(
+    { severity: analysis.severity, signals: analysis.signals.map((s) => s.code), summary: analysis.summary },
+    analysis.summary,
+  );
+  return { ...analysis, summary };
+}
+
+function answersFrom(input: { walk: number; prayer: number; fellowship: number; peace: number; capacity?: number }): PulseAnswers {
+  return {
+    walk: input.walk as Rating,
+    prayer: input.prayer as Rating,
+    fellowship: input.fellowship as Rating,
+    peace: input.peace as Rating,
+    ...(input.capacity != null ? { capacity: input.capacity as Rating } : {}),
+  };
+}
+
+async function analyseText(text: string): Promise<{ scrubbed: string; themes: Record<string, number>; crisis: boolean }> {
+  const trimmed = text.trim();
+  if (!trimmed) return { scrubbed: "", themes: {}, crisis: false };
+  const scrubbed = scrubPII(trimmed).text;
+  const analysis = await analyseFreeText(scrubbed);
+  const crisis = analysis.crisis || keywordCrisis(trimmed);
+  return { scrubbed, themes: analysis.needs, crisis };
+}
+
+export async function getCareLinkPage(token: string, repo: Repo = getRepo()): Promise<CareLinkPage | null> {
+  const active = await activeLink(token, repo);
+  if (!active) return null;
+  return { link: active.link, group: active.group, church: await repo.getChurch(active.link.churchId) };
+}
+
+export async function submitMemberCheckin(token: string, raw: unknown, repo: Repo = getRepo()): Promise<SubmitResult> {
+  const fallbackCrisis = keywordCrisis(rawText(raw, "note"));
+  let care: CareRepo;
+  try {
+    care = requireCareRepo(repo);
+  } catch {
+    return { ok: false, crisis: fallbackCrisis, error: "unavailable" };
+  }
+  const parsed = memberCheckinSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const input = parsed.data;
+  const active = await activeLink(token, repo).catch(() => null);
+  if (!active) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+
+  const { scrubbed, themes, crisis } = await analyseText(input.note);
+  const share = input.shareWithLeader && !!input.displayName.trim();
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "checkin",
+    dedupeKey: `checkin:${id}`,
+    churchId: active.link.churchId,
+    groupId: active.link.groupId,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "checkin" },
+    author: {
+      role: "member",
+      displayName: share ? input.displayName.trim() : null,
+      shareWithLeader: share,
+      shareWithPastor: input.shareWithPastor,
+    },
+    answers: answersFrom(input),
+    note: scrubbed || null,
+    themes,
+    wantsContact: input.wantsContact,
+    crisis,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true, crisis };
+}
+
+export async function submitLeaderCheckin(user: AppUser, groupId: string, raw: unknown, repo: Repo = getRepo()): Promise<SubmitResult> {
+  const fallbackCrisis = keywordCrisis(rawText(raw, "note"));
+  let care: CareRepo;
+  try {
+    care = requireCareRepo(repo);
+  } catch {
+    return { ok: false, crisis: fallbackCrisis, error: "unavailable" };
+  }
+  const parsed = leaderCheckinSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const group = await ownedGroup(user, groupId, repo).catch(() => null);
+  if (!group) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const input = parsed.data;
+  const { scrubbed, themes, crisis } = await analyseText(input.note);
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "checkin",
+    dedupeKey: `checkin:${id}`,
+    churchId: group.church_id,
+    groupId: group.id,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "checkin" },
+    author: {
+      role: "leader",
+      userId: user.id,
+      displayName: displayNameOf(user),
+      shareWithPastor: input.shareWithPastor,
+    },
+    answers: answersFrom(input),
+    note: scrubbed || null,
+    themes,
+    wantsContact: false,
+    crisis,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true, crisis };
+}
+
+export async function submitMemberPrayer(token: string, raw: unknown, repo: Repo = getRepo()): Promise<SubmitResult> {
+  const fallbackCrisis = keywordCrisis(rawText(raw, "text"));
+  let care: CareRepo;
+  try {
+    care = requireCareRepo(repo);
+  } catch {
+    return { ok: false, crisis: fallbackCrisis, error: "unavailable" };
+  }
+  const parsed = prayerSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const input = parsed.data;
+  const active = await activeLink(token, repo).catch(() => null);
+  if (!active) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const { scrubbed, themes, crisis } = await analyseText(input.text);
+  const id = randomUUID();
+  const authorName = input.anonymous || !input.displayName.trim() ? null : input.displayName.trim();
+  const item: NewEvidence = {
+    kind: "prayer",
+    dedupeKey: `prayer:${id}`,
+    churchId: active.link.churchId,
+    groupId: active.link.groupId,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "prayer" },
+    body: scrubbed,
+    themes,
+    author: { role: "member", displayName: authorName },
+    visibility: input.visibility,
+    shareWithPastor: input.shareWithPastor,
+    status: "open",
+    answeredAt: null,
+    prayedCount: 0,
+    crisis,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true, crisis };
+}
+
+export async function submitLeaderPrayer(groupId: string, user: AppUser, raw: unknown, repo: Repo = getRepo()): Promise<SubmitResult> {
+  const fallbackCrisis = keywordCrisis(rawText(raw, "text"));
+  let care: CareRepo;
+  try {
+    care = requireCareRepo(repo);
+  } catch {
+    return { ok: false, crisis: fallbackCrisis, error: "unavailable" };
+  }
+  const parsed = prayerSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const group = await ownedGroup(user, groupId, repo).catch(() => null);
+  if (!group) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  const input = parsed.data;
+  const { scrubbed, themes, crisis } = await analyseText(input.text);
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "prayer",
+    dedupeKey: `prayer:${id}`,
+    churchId: group.church_id,
+    groupId: group.id,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "prayer" },
+    body: scrubbed,
+    themes,
+    author: { role: "leader", userId: user.id, displayName: displayNameOf(user) },
+    visibility: input.visibility,
+    shareWithPastor: input.shareWithPastor,
+    status: "open",
+    answeredAt: null,
+    prayedCount: 0,
+    crisis,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true, crisis };
+}
+
+export async function createCareNote(
+  groupId: string,
+  user: AppUser,
+  raw: unknown,
+  role: "leader" | "pastor",
+  repo: Repo = getRepo(),
+): Promise<{ ok: boolean; error?: "invalid" }> {
+  const care = requireCareRepo(repo);
+  const parsed = careNoteSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const group = role === "pastor" ? await accessibleGroup(user, groupId, repo) : await ownedGroup(user, groupId, repo);
+  const input = parsed.data;
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "care_note",
+    dedupeKey: `care_note:${id}`,
+    churchId: group.church_id,
+    groupId: group.id,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "care_note" },
+    title: scrubPII(input.title).text,
+    body: scrubPII(input.body).text,
+    subject: input.subject.trim() || null,
+    authorId: user.id,
+    authorName: displayNameOf(user) || null,
+    shareWithPastor: role === "pastor" ? true : input.shareWithPastor,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true };
+}
+
+export async function createFollowUp(
+  groupId: string,
+  user: AppUser,
+  raw: unknown,
+  role: "leader" | "pastor",
+  repo: Repo = getRepo(),
+): Promise<{ ok: boolean; error?: "invalid" }> {
+  const care = requireCareRepo(repo);
+  const parsed = followUpSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const input = parsed.data;
+  const dueAt = parseDate(input.dueAt);
+  if (!dueAt) return { ok: false, error: "invalid" };
+  const group = role === "pastor" ? await accessibleGroup(user, groupId, repo) : await ownedGroup(user, groupId, repo);
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "follow_up",
+    dedupeKey: `follow_up:${id}`,
+    churchId: group.church_id,
+    groupId: group.id,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "follow_up" },
+    title: scrubPII(input.title).text,
+    subject: input.subject.trim() || null,
+    dueAt,
+    status: "open",
+    completedAt: null,
+    shareWithPastor: role === "pastor" ? true : input.shareWithPastor,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true };
+}
+
+export async function setFollowUpStatus(
+  followUpId: string,
+  status: "open" | "done",
+  user: AppUser,
+  repo: Repo = getRepo(),
+): Promise<void> {
+  const care = requireCareRepo(repo);
+  const evidence = await care.listChurchEvidence(user.church_id);
+  const item = evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === followUpId);
+  if (!item) throw new AccessError("Follow-up not found");
+  if (user.role === "pastor") {
+    if (item.churchId !== user.church_id || !item.shareWithPastor) throw new AccessError("Follow-up not found");
+  } else {
+    const group = await repo.getGroup(item.groupId);
+    if (!group || group.leader_id !== user.id) throw new AccessError("Follow-up not found");
+  }
+  await care.updateFollowUp(followUpId, status, status === "done" ? nowIso() : null);
+}
+
+export async function setPrayerStatus(
+  groupId: string,
+  prayerId: string,
+  status: "open" | "answered",
+  user: AppUser,
+  repo: Repo = getRepo(),
+): Promise<void> {
+  const care = requireCareRepo(repo);
+  const group = await ownedGroup(user, groupId, repo);
+  const evidence = await care.listGroupEvidence(group.id);
+  const prayer = evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === prayerId);
+  if (!prayer) throw new AccessError("Prayer not found");
+  await care.updatePrayerStatus(prayerId, status, status === "answered" ? nowIso() : null);
+}
+
+export type PrayerAccess = { kind: "member"; token: string } | { kind: "leader"; user: AppUser; groupId: string };
+
+export async function prayForRequest(prayerId: string, access: PrayerAccess, repo: Repo = getRepo()): Promise<{ ok: boolean }> {
+  const care = requireCareRepo(repo);
+  let groupId: string;
+  if (access.kind === "member") {
+    const active = await activeLink(access.token, repo).catch(() => null);
+    if (!active) return { ok: false };
+    groupId = active.link.groupId;
+  } else {
+    const group = await ownedGroup(access.user, access.groupId, repo);
+    groupId = group.id;
+  }
+  const evidence = await care.listGroupEvidence(groupId);
+  const prayer = evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === prayerId);
+  if (!prayer || prayer.groupId !== groupId || prayer.crisis) return { ok: false };
+  if (access.kind === "member" && prayer.visibility !== "group") return { ok: false };
+  await care.incrementPrayed(prayerId);
+  return { ok: true };
+}
+
+export async function requestSupport(
+  groupId: string,
+  user: AppUser,
+  messageRaw: unknown,
+  repo: Repo = getRepo(),
+): Promise<{ ok: boolean }> {
+  const care = requireCareRepo(repo);
+  const group = await ownedGroup(user, groupId, repo);
+  const rawMessage = String(typeof messageRaw === "string" ? messageRaw : rawText(messageRaw, "message")).trim();
+  const message = scrubPII(rawMessage).text.slice(0, 1000);
+  const id = randomUUID();
+  const item: NewEvidence = {
+    kind: "support_request",
+    dedupeKey: `support_request:${id}`,
+    churchId: group.church_id,
+    groupId: group.id,
+    occurredAt: nowIso(),
+    source: { kind: "native", channel: "support_request" },
+    leaderId: user.id,
+    leaderName: displayNameOf(user),
+    message: message || null,
+    status: "open",
+    resolvedAt: null,
+  };
+  await care.appendEvidence([item]);
+  return { ok: true };
+}
+
+export async function resolveSupportRequest(supportRequestId: string, user: AppUser, repo: Repo = getRepo()): Promise<void> {
+  const care = requireCareRepo(repo);
+  const evidence = await care.listChurchEvidence(user.church_id);
+  const item = evidence.find((e): e is SupportRequestEvidence => e.kind === "support_request" && e.id === supportRequestId);
+  if (!item) throw new AccessError("Support request not found");
+  if (user.role === "pastor") {
+    if (item.churchId !== user.church_id) throw new AccessError("Support request not found");
+  } else {
+    const group = await repo.getGroup(item.groupId);
+    if (!group || group.leader_id !== user.id) throw new AccessError("Support request not found");
+  }
+  await care.resolveSupportRequest(supportRequestId, nowIso());
+}
+
+export async function importConnectorCsv(
+  pastorUser: AppUser,
+  connectorId: ImportConnectorId,
+  csv: string,
+  repo: Repo = getRepo(),
+): Promise<ImportResult> {
+  requirePastor(pastorUser);
+  const care = requireCareRepo(repo);
+  if (connectorId === "teaching_resources") {
+    return { imported: 0, skipped: 0, errors: [], error: "teaching_resources" };
+  }
+  const connector = getImportConnector(connectorId);
+  if (!connector) return { imported: 0, skipped: 0, errors: [], error: "invalid_connector" };
+  if (!csv.trim()) return { imported: 0, skipped: 0, errors: [], error: "empty" };
+  if (Buffer.byteLength(csv, "utf8") > 512 * 1024) return { imported: 0, skipped: 0, errors: [], error: "too_large" };
+  if (parseCsv(csv).length - 1 > 1000) return { imported: 0, skipped: 0, errors: [], error: "too_many_rows" };
+
+  const groups = await repo.listGroups(pastorUser);
+  const runId = randomUUID();
+  const now = nowIso();
+  const parsed = parseConnectorCsv(connectorId, csv, {
+    churchId: pastorUser.church_id,
+    importedBy: pastorUser.id,
+    now,
+    groups: groups.map((g) => ({ id: g.id, name: g.name })),
+    batchId: runId,
+  });
+  if (parsed.errors.length) {
+    await care.recordConnectorRun({
+      id: runId,
+      churchId: pastorUser.church_id,
+      connectorId,
+      importedBy: pastorUser.id,
+      importedAt: now,
+      inserted: 0,
+      skipped: 0,
+      errors: parsed.errors.length,
+    });
+    return { imported: 0, skipped: 0, errors: parsed.errors };
+  }
+  const appended = await care.appendEvidence(parsed.items);
+  await care.recordConnectorRun({
+    id: runId,
+    churchId: pastorUser.church_id,
+    connectorId,
+    importedBy: pastorUser.id,
+    importedAt: now,
+    inserted: appended.inserted,
+    skipped: appended.skipped,
+    errors: 0,
+  });
+  return { imported: appended.inserted, skipped: appended.skipped, errors: [] };
+}
+
+export async function recordTeachingResourcesRun(
+  user: AppUser,
+  inserted: number,
+  errorCount: number,
+  repo: Repo = getRepo(),
+): Promise<void> {
+  if (!repo.care) return;
+  requirePastor(user);
+  await repo.care.recordConnectorRun({
+    id: randomUUID(),
+    churchId: user.church_id,
+    connectorId: "teaching_resources",
+    importedBy: user.id,
+    importedAt: nowIso(),
+    inserted,
+    skipped: 0,
+    errors: errorCount,
+  });
+}
+
+export async function getMemberCarePage(token: string, repo: Repo = getRepo()): Promise<MemberCarePage | null> {
+  const active = await activeLink(token, repo);
+  if (!active) return null;
+  const evidence = await active.care.listGroupEvidence(active.group.id);
+  const viewer: CareViewer = { role: "member", groupId: active.group.id };
+  return { link: active.link, group: active.group, prayers: visiblePrayerBoard(viewer, evidence) };
+}
+
+export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: Repo = getRepo()): Promise<LeaderCareData> {
+  const care = requireCareRepo(repo);
+  const group = await repo.getGroup(groupId);
+  if (!group || group.leader_id !== user.id) throw new AccessError("Group not found");
+  const evidence = await care.listGroupEvidence(group.id);
+  const now = nowIso();
+  const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "leader" }));
+  const viewer: CareViewer = { role: "leader", userId: user.id, groupId: group.id };
+  const timeline = visibleTimeline(viewer, evidence);
+  const prayerBoard = visiblePrayerBoard(viewer, evidence);
+  const checkins = timeline.filter((p) => p.evidence.kind === "checkin");
+  const ownCheckins = checkins.filter(
+    (p) =>
+      p.evidence.kind === "checkin" &&
+      p.evidence.author.role === "leader" &&
+      p.evidence.author.userId === user.id,
+  );
+  const sharedMemberCheckins = checkins.filter(
+    (p) => p.evidence.kind === "checkin" && p.evidence.author.role === "member" && !p.redacted,
+  );
+  const followUps = timeline.filter((p) => p.evidence.kind === "follow_up");
+  const supportRequests = timeline.filter((p) => p.evidence.kind === "support_request");
+  const hubRecords = timeline.filter((p) =>
+    ["care_note", "follow_up", "event", "attendance", "support_request"].includes(p.evidence.kind),
+  );
+  const [link, seasons, resources, catalog, church] = await Promise.all([
+    care.getCareLinkForGroup(group.id),
+    repo.listSeasons(group.id),
+    repo.listResources(group.church_id),
+    repo.listCatalog(group.church_id),
+    repo.getChurch(group.church_id),
+  ]);
+  const allowed = new Set(catalog.filter((c) => c.status === "allowed").map((c) => c.resource_id));
+  const allowedResources = resources
+    .filter((r) => allowed.has(r.id))
+    .slice(0, 3)
+    .map((r) => ({ id: r.id, title: r.title, title_zh: r.title_zh ?? null, url: r.url, description: r.description }));
+  return {
+    group,
+    church,
+    link,
+    latestSeason: seasons[0] ?? null,
+    analysis,
+    trend: weeklyPulse(evidence, { now }),
+    timeline,
+    prayerBoard,
+    ownCheckins,
+    sharedMemberCheckins,
+    followUps,
+    supportRequests,
+    hubRecords,
+    leaderName: deriveLeaderName(evidence) ?? user.display_name ?? null,
+    resources: allowedResources,
+  };
+}
+
+export async function getLeaderGroupSnapshots(
+  user: AppUser,
+  repo: Repo = getRepo(),
+): Promise<{ groupId: string; analysis: CareAnalysis }[]> {
+  if (!repo.care) return [];
+  const care = repo.care;
+  const groups = await repo.listGroups(user);
+  const out: { groupId: string; analysis: CareAnalysis }[] = [];
+  for (const group of groups) {
+    if (group.leader_id !== user.id) continue;
+    const evidence = await care.listGroupEvidence(group.id);
+    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "leader" }));
+    out.push({ groupId: group.id, analysis });
+  }
+  return out;
+}
+
+export async function getPastorCareOverview(user: AppUser, repo: Repo = getRepo()): Promise<PastorOverview> {
+  requirePastor(user);
+  const care = requireCareRepo(repo);
+  const [church, groups, churchEvidence, runs] = await Promise.all([
+    repo.getChurch(user.church_id),
+    repo.listGroups(user),
+    care.listChurchEvidence(user.church_id),
+    care.listConnectorRuns(user.church_id),
+  ]);
+  const rank = { crisis: 3, concern: 2, watch: 1, ok: 0 } as const;
+  const summaries: PastorGroupSummary[] = [];
+  for (const group of groups) {
+    const evidence = await care.listGroupEvidence(group.id);
+    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "pastor" }));
+    const viewer: CareViewer = { role: "pastor", userId: user.id, groupId: group.id };
+    const timeline = visibleTimeline(viewer, evidence);
+    const prayers = timeline.filter((p) => p.evidence.kind === "prayer");
+    const supportRequests = timeline.filter(
+      (p) => p.evidence.kind === "support_request" && p.evidence.status === "open",
+    );
+    summaries.push({
+      group,
+      leaderName: deriveLeaderName(evidence),
+      analysis,
+      prayers,
+      supportRequests,
+      timelineCount: timeline.length,
+    });
+  }
+  summaries.sort((a, b) => rank[b.analysis.severity] - rank[a.analysis.severity] || a.group.name.localeCompare(b.group.name));
+  return {
+    church,
+    groups: summaries,
+    hub: { linkedRecords: churchEvidence.length, connectorRuns: runs.length },
+  };
+}
+
+export async function getPastorGroupCare(user: AppUser, groupId: string, repo: Repo = getRepo()): Promise<PastorGroupCareData> {
+  requirePastor(user);
+  const care = requireCareRepo(repo);
+  const group = await accessibleGroup(user, groupId, repo);
+  const evidence = await care.listGroupEvidence(group.id);
+  const now = nowIso();
+  const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "pastor" }));
+  const viewer: CareViewer = { role: "pastor", userId: user.id, groupId: group.id };
+  const timeline = visibleTimeline(viewer, evidence);
+  const [seasons, resources, catalog, church] = await Promise.all([
+    repo.listSeasons(group.id),
+    repo.listResources(group.church_id),
+    repo.listCatalog(group.church_id),
+    repo.getChurch(group.church_id),
+  ]);
+  const allowed = catalog.filter((c) => c.status === "allowed").length;
+  return {
+    group,
+    church,
+    analysis,
+    timeline,
+    trend: weeklyPulse(evidence, { now }),
+    leaderName: deriveLeaderName(evidence),
+    latestSeason: seasons[0] ?? null,
+    resourceStats: { total: resources.length, allowed },
+  };
+}
+
+export async function getHubPageData(user: AppUser, repo: Repo = getRepo()): Promise<HubPageData> {
+  requirePastor(user);
+  const care = requireCareRepo(repo);
+  const [church, groups, evidence, runs, catalog] = await Promise.all([
+    repo.getChurch(user.church_id),
+    repo.listGroups(user),
+    care.listChurchEvidence(user.church_id),
+    care.listConnectorRuns(user.church_id),
+    repo.listCatalog(user.church_id),
+  ]);
+  const timeline = evidence
+    .map((e) => projectForViewer({ role: "pastor", userId: user.id, groupId: e.groupId ?? "" }, e))
+    .filter((p): p is ProjectedEvidence => p !== null)
+    .sort((a, b) => b.evidence.occurredAt.localeCompare(a.evidence.occurredAt));
+  return {
+    church,
+    groups,
+    timeline,
+    connectorRuns: runs,
+    stats: {
+      linkedRecords: timeline.length,
+      connectorRuns: runs.length,
+      openFollowUps: evidence.filter((e) => e.kind === "follow_up" && e.status === "open").length,
+      teachingResources: catalog.filter((c) => c.status === "allowed").length,
+    },
+  };
+}
+
+export async function createManualHubRecord(
+  user: AppUser,
+  raw: unknown,
+  repo: Repo = getRepo(),
+): Promise<{ ok: boolean; error?: "invalid" | "group_required" | "access" }> {
+  requirePastor(user);
+  const care = requireCareRepo(repo);
+  const parsed = manualHubSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const input = parsed.data;
+  const groupId = input.groupId.trim();
+  if (input.kind === "event") {
+    let gid: string | null = null;
+    let churchId = user.church_id;
+    if (groupId) {
+      const group = await accessibleGroup(user, groupId, repo).catch(() => null);
+      if (!group) return { ok: false, error: "access" };
+      gid = group.id;
+      churchId = group.church_id;
+    }
+    const id = randomUUID();
+    const item: NewEvidence = {
+      kind: "event",
+      dedupeKey: `event:${id}`,
+      churchId,
+      groupId: gid,
+      occurredAt: nowIso(),
+      source: { kind: "native", channel: "event" },
+      title: scrubPII(input.title).text,
+      eventKind: "care_event",
+      location: null,
+    };
+    await care.appendEvidence([item]);
+    return { ok: true };
+  }
+  if (!groupId) return { ok: false, error: "group_required" };
+  if (input.kind === "care_note") {
+    const result = await createCareNote(groupId, user, input, "pastor", repo);
+    return result.ok ? { ok: true } : { ok: false, error: "invalid" };
+  }
+  const result = await createFollowUp(
+    groupId,
+    user,
+    { title: input.title, subject: input.subject, dueAt: input.dueAt, shareWithPastor: input.shareWithPastor },
+    "pastor",
+    repo,
+  );
+  return result.ok ? { ok: true } : { ok: false, error: "invalid" };
+}
