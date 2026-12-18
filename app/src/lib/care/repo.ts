@@ -11,10 +11,10 @@ export interface CareRepo {
   getCareLinkForGroup(groupId: string): Promise<CareLink | null>;
   listGroupEvidence(groupId: string): Promise<Evidence[]>;
   listChurchEvidence(churchId: string): Promise<Evidence[]>;
-  appendEvidence(items: NewEvidence[]): Promise<{ inserted: number; skipped: number }>;
+  appendEvidence(items: NewEvidence[], opts?: { token?: string }): Promise<{ inserted: number; skipped: number }>;
   updateFollowUp(id: string, status: FollowUpStatus, completedAt: string | null): Promise<void>;
   updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void>;
-  incrementPrayed(id: string): Promise<void>;
+  incrementPrayed(id: string, opts?: { token?: string }): Promise<void>;
   resolveSupportRequest(id: string, resolvedAt: string): Promise<void>;
   listConnectorRuns(churchId: string): Promise<ConnectorRun[]>;
   recordConnectorRun(run: ConnectorRun): Promise<void>;
