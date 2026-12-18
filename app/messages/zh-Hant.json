@@ -57,7 +57,10 @@
     "leaderTitle": "我是小組組長",
     "leaderHint": "用邀請碼加入你的教會。",
     "inviteCode": "邀請碼",
-    "joinChurch": "加入教會"
+    "joinChurch": "加入教會",
+    "pilotChurch": "你正在加入試行教會：{name}。",
+    "alreadyInOtherChurch": "此電郵已屬於另一間教會。請聯絡營運者或使用其他電郵。",
+    "alreadyInChurch": "此電郵已完成設定，請登入繼續。"
   },
   "leader": {
     "title": "我的關顧小組",

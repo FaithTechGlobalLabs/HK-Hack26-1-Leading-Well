@@ -17,12 +17,31 @@ function LocaleSelect() {
   );
 }
 
-export function OnboardingForms() {
+export interface PilotChurchOption {
+  name: string;
+  locale: string;
+  invite_code: string;
+}
+
+function errorText(t: ReturnType<typeof useTranslations>, code: string | undefined): string | null {
+  if (!code) return null;
+  if (code === "alreadyInOtherChurch") return t("alreadyInOtherChurch");
+  if (code === "alreadyInChurch") return t("alreadyInChurch");
+  return code;
+}
+
+export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOption | null }) {
   const t = useTranslations("onboarding");
   const [cState, cAction, cPending] = useActionState<FormState, FormData>(createChurch, {});
   const [jState, jAction, jPending] = useActionState<FormState, FormData>(joinChurch, {});
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="flex flex-col gap-4">
+      {pilotChurch && (
+        <p className="rounded-lg border border-primary/40 bg-primary/5 p-3 text-sm" data-testid="pilot-church">
+          {t("pilotChurch", { name: pilotChurch.name })}
+        </p>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>{t("pastorTitle")}</CardTitle>
@@ -36,7 +55,7 @@ export function OnboardingForms() {
             <Button type="submit" disabled={cPending}>
               {t("createChurch")}
             </Button>
-            {cState.error && <p className="text-sm text-destructive">{cState.error}</p>}
+            {cState.error && <p className="text-sm text-destructive">{errorText(t, cState.error)}</p>}
           </form>
         </CardContent>
       </Card>
@@ -48,15 +67,16 @@ export function OnboardingForms() {
         <CardContent>
           <form action={jAction} className="flex flex-col gap-3">
             <Label htmlFor="invite">{t("inviteCode")}</Label>
-            <Input id="invite" name="code" required />
+            <Input id="invite" name="code" defaultValue={pilotChurch?.invite_code ?? ""} required />
             <LocaleSelect />
             <Button type="submit" disabled={jPending}>
               {t("joinChurch")}
             </Button>
-            {jState.error && <p className="text-sm text-destructive">{jState.error}</p>}
+            {jState.error && <p className="text-sm text-destructive">{errorText(t, jState.error)}</p>}
           </form>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
