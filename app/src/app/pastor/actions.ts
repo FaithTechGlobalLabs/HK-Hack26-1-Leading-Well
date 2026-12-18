@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { tagResource } from "@/lib/ai";
 import { parseResourceCsv } from "@/lib/catalog/parse";
+import { recordTeachingResourcesRun } from "@/lib/care/service";
 import { getRepo, type NewResource } from "@/lib/data";
 import { AccessError, requireUser } from "@/lib/services";
 import { NEED_TAGS } from "@/lib/taxonomy";
@@ -40,7 +41,10 @@ export async function importCsvAction(_prev: ImportState, form: FormData): Promi
     resources.push({ ...seed, church_id: user.church_id, tags: await tagResource(seed, hint_tags) });
   }
   const imported = resources.length ? await repo.createResources(user.church_id, resources) : 0;
+  await recordTeachingResourcesRun(user, imported, errors.length, repo);
   revalidatePath("/pastor");
+  revalidatePath("/pastor/hub");
+  revalidatePath("/pastor/care");
   return { imported, errors };
 }
 

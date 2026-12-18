@@ -1,0 +1,143 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { CrisisResources } from "@/components/survey/crisis-resources";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
+
+export interface PrayerInput {
+  text: string;
+  visibility: "group" | "leaders";
+  shareWithPastor: boolean;
+  anonymous?: boolean;
+  displayName?: string;
+}
+
+export interface PrayerResult {
+  ok: boolean;
+  crisis: boolean;
+  error?: string;
+}
+
+export function PrayerForm({
+  mode,
+  submitAction,
+}: {
+  mode: "leader" | "member";
+  submitAction: (input: PrayerInput) => Promise<PrayerResult>;
+}) {
+  const t = useTranslations("care");
+  const locale = useLocale();
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [visibility, setVisibility] = useState<"group" | "leaders">("group");
+  const [sharePastor, setSharePastor] = useState(false);
+  const [anonymous, setAnonymous] = useState(true);
+  const [displayName, setDisplayName] = useState("");
+  const [result, setResult] = useState<PrayerResult | null>(null);
+  const [pending, start] = useTransition();
+
+  function submit() {
+    const input: PrayerInput = {
+      text,
+      visibility,
+      shareWithPastor: sharePastor,
+      ...(mode === "member" ? { anonymous, displayName } : {}),
+    };
+    start(async () => {
+      const res = await submitAction(input);
+      setResult(res);
+      if (res.ok) {
+        setText("");
+        router.refresh();
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="prayer-text">{t("prayer.textLabel")}</Label>
+        <Textarea
+          id="prayer-text"
+          data-testid="prayer-text"
+          value={text}
+          maxLength={1000}
+          placeholder={t("prayer.textPlaceholder")}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="prayer-visibility">{t("prayer.visibilityLabel")}</Label>
+        <Select
+          id="prayer-visibility"
+          data-testid="prayer-visibility"
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value === "leaders" ? "leaders" : "group")}
+          className="w-auto"
+        >
+          <option value="group">{t("prayer.visibility.group")}</option>
+          <option value="leaders">{t("prayer.visibility.leaders")}</option>
+        </Select>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          data-testid="prayer-share-pastor"
+          checked={sharePastor}
+          onChange={(e) => setSharePastor(e.target.checked)}
+        />
+        {t("prayer.sharePastor")}
+      </label>
+
+      {mode === "member" && (
+        <>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              data-testid="prayer-anonymous"
+              checked={anonymous}
+              onChange={(e) => setAnonymous(e.target.checked)}
+            />
+            {t("prayer.anonymous")}
+          </label>
+          {!anonymous && (
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="prayer-name">{t("prayer.nameLabel")}</Label>
+              <Input
+                id="prayer-name"
+                data-testid="prayer-name"
+                value={displayName}
+                maxLength={60}
+                onChange={(e) => setDisplayName(e.target.value)}
+              />
+            </div>
+          )}
+        </>
+      )}
+
+      <div>
+        <Button type="button" onClick={submit} disabled={pending} data-testid="prayer-submit">
+          {pending ? t("prayer.submitting") : t("prayer.submit")}
+        </Button>
+      </div>
+
+      {result && (
+        <div className="flex flex-col gap-3 rounded-lg border p-3" data-testid="prayer-result">
+          {result.crisis && <CrisisResources prominent locale={locale} />}
+          <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
+            {result.error === "unavailable"
+              ? t("prayer.errorUnavailable")
+              : result.error
+                ? t("prayer.errorInvalid")
+                : t("prayer.thanks")}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

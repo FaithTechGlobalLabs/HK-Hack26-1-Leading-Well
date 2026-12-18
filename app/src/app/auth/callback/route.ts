@@ -10,6 +10,6 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.redirect(new URL("/?error=auth", url.origin));
   const { data } = await sb.auth.getUser();
   const { data: profile } = await sb.from("profiles").select("role").eq("user_id", data.user!.id).maybeSingle();
-  const next = !profile ? "/onboarding" : profile.role === "pastor" ? "/pastor" : "/leader";
+  const next = !profile ? "/onboarding" : profile.role === "pastor" ? "/pastor/care" : "/leader";
   return NextResponse.redirect(new URL(next, url.origin));
 }

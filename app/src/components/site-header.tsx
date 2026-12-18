@@ -18,12 +18,21 @@ export async function SiteHeader() {
         </Link>
         {user && (
           <nav className="flex items-center gap-1 text-sm">
-            <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/leader">
-              {t("groups")}
-            </Link>
-            {user.role === "pastor" && (
-              <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/pastor">
-                {t("catalog")}
+            {user.role === "pastor" ? (
+              <>
+                <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/pastor/care">
+                  {t("careOverview")}
+                </Link>
+                <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/pastor/hub">
+                  {t("hub")}
+                </Link>
+                <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/pastor">
+                  {t("catalog")}
+                </Link>
+              </>
+            ) : (
+              <Link className="rounded-md px-3 py-1.5 hover:bg-muted" href="/leader">
+                {t("groups")}
               </Link>
             )}
           </nav>

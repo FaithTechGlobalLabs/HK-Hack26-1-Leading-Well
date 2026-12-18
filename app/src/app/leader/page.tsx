@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { SeverityBadge } from "@/components/care/severity-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
 import { SubmitButton } from "@/components/submit-button";
+import { getLeaderGroupSnapshots } from "@/lib/care/service";
+import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
 import { pageUser } from "@/lib/page-auth";
 import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
@@ -14,7 +17,11 @@ export default async function LeaderPage() {
   const user = await pageUser(repo);
   const t = await getTranslations("leader");
   const tc = await getTranslations("common");
+  const tCare = await getTranslations("care");
+  const locale = await getLocale();
   const groups = await repo.listGroups(user);
+  const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
+  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s.analysis]));
   const data = await Promise.all(
     groups.map(async (g) => {
       const seasons = await repo.listSeasons(g.id);
@@ -31,8 +38,11 @@ export default async function LeaderPage() {
       </div>
 
       {data.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noGroups")}</p>}
+      {!repo.care && <p className="text-sm text-muted-foreground">{tCare("unavailableShort")}</p>}
 
-      {data.map(({ group, seasons }) => (
+      {data.map(({ group, seasons }) => {
+        const snapshot = snapshotByGroup.get(group.id);
+        return (
         <Card key={group.id} data-testid="group-card">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div>
@@ -56,6 +66,28 @@ export default async function LeaderPage() {
             </form>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+            {snapshot && (
+              <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3" data-testid="care-snapshot">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <SeverityBadge severity={snapshot.severity} />
+                  <Link className={buttonVariants({ size: "sm" })} href={`/leader/care/${group.id}`} data-testid="open-care-hub">
+                    {tCare("openCareHub")}
+                  </Link>
+                </div>
+                <p className="text-sm">{localized(snapshot.summary, locale === "en" ? "en" : "zh-Hant")}</p>
+                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                  <span>
+                    {tCare("stats.checkins")}: {snapshot.stats.checkins}
+                  </span>
+                  <span>
+                    {tCare("stats.openFollowUps")}: {snapshot.stats.openFollowUps}
+                  </span>
+                  <span>
+                    {tCare("stats.overdueFollowUps")}: {snapshot.stats.overdueFollowUps}
+                  </span>
+                </div>
+              </div>
+            )}
             {seasons.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noSeasons")}</p>
             ) : (
@@ -89,7 +121,8 @@ export default async function LeaderPage() {
             </form>
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
 
       <Card>
         <CardHeader>

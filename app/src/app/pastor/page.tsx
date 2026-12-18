@@ -57,6 +57,9 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
         <div>
           <h1 className="text-2xl font-bold">{t("title")}</h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
+          <Link className={buttonVariants({ size: "sm", variant: "outline", className: "mt-2" })} href="/pastor/care">
+            {t("careLink")}
+          </Link>
         </div>
         {church && (
           <div className="rounded-lg border bg-card px-4 py-2 text-sm">

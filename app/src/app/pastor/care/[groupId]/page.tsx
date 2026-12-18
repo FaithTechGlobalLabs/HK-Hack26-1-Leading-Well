@@ -1,0 +1,237 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { CareBriefCard } from "@/components/care/care-brief-card";
+import { PulseTrend } from "@/components/care/pulse-trend";
+import { SeverityBadge } from "@/components/care/severity-badge";
+import { CareUnavailable } from "@/components/care/unavailable";
+import { SubmitButton } from "@/components/submit-button";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Label } from "@/components/ui/input";
+import { getPastorGroupCare } from "@/lib/care/service";
+import { getRepo } from "@/lib/data";
+import { pageUser } from "@/lib/page-auth";
+import { AccessError } from "@/lib/services";
+import { tagLabel } from "@/lib/taxonomy";
+import { createHubFollowUpAction, setHubFollowUpStatusFormAction } from "../actions";
+
+export default async function PastorGroupCarePage({ params }: { params: Promise<{ groupId: string }> }) {
+  const { groupId } = await params;
+  const repo = getRepo();
+  const user = await pageUser(repo, "pastor");
+  if (!repo.care) return <CareUnavailable />;
+  const data = await getPastorGroupCare(user, groupId, repo).catch((e) => {
+    if (e instanceof AccessError) notFound();
+    throw e;
+  });
+  const t = await getTranslations("pastorCare");
+  const tc = await getTranslations("care");
+  const followUps = data.timeline.filter((p) => p.evidence.kind === "follow_up" && !p.redacted);
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-group-care">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+            ← {t("back")}
+          </Link>
+          <h1 className="text-2xl font-bold">{data.group.name}</h1>
+          <p className="text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
+        </div>
+        <SeverityBadge severity={data.analysis.severity} />
+      </div>
+
+      <div data-testid="pastor-care-brief">
+        <CareBriefCard analysis={data.analysis} title={t("groupBriefTitle")} />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("trendTitle")}</CardTitle>
+          <CardDescription>{t("trendHint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <PulseTrend weeks={data.trend} />
+          <p className="text-xs text-muted-foreground">{t("aggregateNote")}</p>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card data-testid="pastor-timeline">
+          <CardHeader>
+            <CardTitle>{t("sharedTitle")}</CardTitle>
+            <CardDescription>{t("sharedHint")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {data.timeline.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("timelineEmpty")}</p>
+            ) : (
+              data.timeline.map((p) => {
+                const e = p.evidence;
+                if (p.redacted) {
+                  return (
+                    <div key={e.id} className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm" data-testid="safety-flag">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="destructive">{t("safetyFlag")}</Badge>
+                        <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                      </div>
+                      <p className="mt-1 text-muted-foreground">{t("safetyFlagBody")}</p>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline">{tc(`kinds.${e.kind}`)}</Badge>
+                      <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                      {p.displayName && <span className="font-medium">{p.displayName}</span>}
+                      {e.kind === "follow_up" && (
+                        <Badge variant={e.status === "done" ? "success" : "warning"}>
+                          {e.status === "done" ? t("done") : t("open")}
+                        </Badge>
+                      )}
+                    </div>
+                    {e.kind === "checkin" && p.body && <p>{p.body}</p>}
+                    {e.kind === "prayer" && <p>{p.body}</p>}
+                    {e.kind === "care_note" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <p>{p.body}</p>
+                      </>
+                    )}
+                    {e.kind === "follow_up" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
+                      </>
+                    )}
+                    {e.kind === "event" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <p className="text-muted-foreground">{e.location}</p>
+                      </>
+                    )}
+                    {e.kind === "attendance" && (
+                      <>
+                        <p className="font-medium">{e.eventName}</p>
+                        <p className="text-muted-foreground">
+                          {e.attended}
+                          {e.invited != null ? ` / ${e.invited}` : ""}
+                        </p>
+                      </>
+                    )}
+                    {e.kind === "support_request" && (
+                      <>
+                        <p className="font-medium">{e.leaderName}</p>
+                        {p.body && <p>{p.body}</p>}
+                      </>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("themesTitle")}</CardTitle>
+              <CardDescription>{t("themesHint")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {data.analysis.themes.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("themesEmpty")}</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.analysis.themes.map((theme) => (
+                    <Badge key={theme.tag} variant="secondary">
+                      {tagLabel(theme.tag, data.group.locale)} · {theme.count}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("followUpsTitle")}</CardTitle>
+              <CardDescription>{t("followUpsHint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {followUps.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("followUpsEmpty")}</p>
+              ) : (
+                followUps.map((p) => {
+                  if (p.evidence.kind !== "follow_up") return null;
+                  const e = p.evidence;
+                  return (
+                    <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{e.title}</span>
+                        {e.subject && <span className="text-muted-foreground">{e.subject}</span>}
+                        <Badge variant={e.status === "done" ? "success" : "warning"}>
+                          {e.status === "done" ? t("done") : t("open")}
+                        </Badge>
+                      </div>
+                      <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
+                      <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
+                        <SubmitButton size="sm" variant="outline">
+                          {e.status === "open" ? t("markDone") : t("reopen")}
+                        </SubmitButton>
+                      </form>
+                    </div>
+                  );
+                })
+              )}
+              <form action={createHubFollowUpAction} className="flex flex-col gap-2 rounded-lg border p-3" data-testid="pastor-follow-up-form">
+                <input type="hidden" name="groupId" value={data.group.id} />
+                <p className="font-medium">{t("addFollowUp")}</p>
+                <Label htmlFor="pastor-fu-title">{t("followUpTitle")}</Label>
+                <Input id="pastor-fu-title" name="title" required maxLength={120} />
+                <Label htmlFor="pastor-fu-subject">{t("followUpSubject")}</Label>
+                <Input id="pastor-fu-subject" name="subject" maxLength={60} />
+                <Label htmlFor="pastor-fu-due">{t("followUpDue")}</Label>
+                <Input id="pastor-fu-due" name="due_at" type="date" required />
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="share_with_pastor" defaultChecked />
+                  {t("sharePastor")}
+                </label>
+                <div>
+                  <SubmitButton size="sm">{t("add")}</SubmitButton>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("teachingTitle")}</CardTitle>
+              <CardDescription>{t("teachingHint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              <p>
+                {t("allowedResources", { allowed: data.resourceStats.allowed, total: data.resourceStats.total })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
+                  {t("openCatalog")}
+                </Link>
+                {data.latestSeason && (
+                  <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={`/leader/seasons/${data.latestSeason.id}`}>
+                    {t("openPlanning")}
+                  </Link>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground">{t("privacyNote")}</p>
+    </div>
+  );
+}

@@ -45,12 +45,21 @@ export default async function Home() {
               <CardDescription>{user.email ?? user.display_name}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
-              <Link className={buttonVariants()} href="/leader">
-                {t("goGroups")}
-              </Link>
-              {user.role === "pastor" && (
-                <Link className={buttonVariants({ variant: "outline" })} href="/pastor">
-                  {t("goCatalog")}
+              {user.role === "pastor" ? (
+                <>
+                  <Link className={buttonVariants()} href="/pastor/care">
+                    {t("goCare")}
+                  </Link>
+                  <Link className={buttonVariants({ variant: "secondary" })} href="/pastor/hub">
+                    {t("goHub")}
+                  </Link>
+                  <Link className={buttonVariants({ variant: "outline" })} href="/pastor">
+                    {t("goCatalog")}
+                  </Link>
+                </>
+              ) : (
+                <Link className={buttonVariants()} href="/leader">
+                  {t("goGroups")}
                 </Link>
               )}
             </CardContent>
@@ -78,7 +87,7 @@ export default async function Home() {
                 </Button>
               </form>
               <form action={demoSignIn.bind(null, "pastor")}>
-                <Button className="w-full" variant="outline" type="submit">
+                <Button className="w-full" variant="outline" type="submit" data-testid="demo-pastor">
                   {t("demoPastor")}
                 </Button>
               </form>
@@ -92,6 +101,9 @@ export default async function Home() {
               <CardDescription>{t("demoSurveyHint")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
+              <Link className={buttonVariants({ variant: "secondary" })} href={`/care/demo-care`} data-testid="demo-member-care">
+                {t("demoMemberCare")}
+              </Link>
               <Link className={buttonVariants({ variant: "secondary" })} href={`/s/${DEMO_TOKEN}`}>
                 {t("openSurvey")}
               </Link>
