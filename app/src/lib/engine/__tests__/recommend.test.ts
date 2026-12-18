@@ -4,6 +4,7 @@ import {
   mmrSelect,
   reciprocalRankFusion,
   recommend,
+  recommendOutcome,
   scoreResource,
   SCORE_WEIGHTS,
   type CatalogEntry,
@@ -159,5 +160,27 @@ describe("recommend pipeline", () => {
     expect(ids).toContain("rest");
     expect(recs.map((r) => r.rank)).toEqual([1, 2, 3, 4]);
     expect(recs.every((r) => r.breakdown.rrf > 0)).toBe(true);
+  });
+});
+
+describe("minimum responses", () => {
+  it("returns insufficient_responses when fewer than 3 responses exist", () => {
+    const p = profile([tn("anxiety", 0.8, 0.5, 2)], { n: 2 });
+    const resources = [res("a", [["anxiety", 1]])];
+    expect(recommendOutcome(resources, allow(["a"]), ctx(p))).toEqual({ recommendations: [], code: "insufficient_responses" });
+    expect(recommend(resources, allow(["a"]), ctx(p))).toEqual([]);
+  });
+
+  it("still recommends with 3 complete responses", () => {
+    const resources = [
+      res("anx-1", [["anxiety", 1], ["peace", 0.6]]),
+      res("anx-2", [["anxiety", 0.9], ["peace", 0.7]]),
+      res("rest", [["rest", 1]]),
+      res("prayer", [["prayer", 1]]),
+    ].map((r) => ({ ...r, embedding: mockEmbedding(r.description) }));
+    const p = profile([tn("anxiety", 0.9, 0.5, 3), tn("rest", 0.6, 0.3, 2)], { n: 3 });
+    const out = recommendOutcome(resources, allow(resources.map((r) => r.id)), ctx(p, { queryEmbedding: mockEmbedding(needsSummarySentence(p)), k: 4 }));
+    expect(out.code).toBeUndefined();
+    expect(out.recommendations.length).toBeGreaterThanOrEqual(3);
   });
 });

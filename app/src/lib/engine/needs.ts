@@ -28,9 +28,9 @@ export function shrunkAccuracy(correct: number, answered: number, prior = BETA_P
   return (correct + prior.alpha) / (answered + prior.alpha + prior.beta);
 }
 
-/** Confidence 1..5 -> [0,1]; missing -> 0.5. */
-export function normaliseConfidence(c: number | undefined): number {
-  if (c == null || !Number.isFinite(c)) return 0.5;
+/** Confidence 1..5 -> [0,1]; missing -> undefined. */
+export function normaliseConfidence(c: number | undefined): number | undefined {
+  if (c == null || !Number.isFinite(c)) return undefined;
   return clamp01((c - 1) / 4);
 }
 
@@ -46,8 +46,13 @@ export function computeMastery(answers: SurveyAnswers, quizQuestions: SurveyQues
       answered += 1;
       if (a !== UNSURE && a === q.correct) correct += 1;
     }
+    const confidence = normaliseConfidence(answers.confidence[area]);
+    if (answered === 0 && confidence == null) continue;
     const acc = shrunkAccuracy(correct, answered);
-    mastery[area] = clamp01(QUIZ_WEIGHT * acc + CONFIDENCE_WEIGHT * normaliseConfidence(answers.confidence[area]));
+    mastery[area] =
+      answered > 0 && confidence != null
+        ? clamp01(QUIZ_WEIGHT * acc + CONFIDENCE_WEIGHT * confidence)
+        : clamp01(answered > 0 ? acc : confidence!);
   }
   return mastery;
 }
@@ -66,7 +71,10 @@ export function computeMemberProfile(
   };
 
   const mastery = computeMastery(answers, quizQuestions);
-  for (const area of BIBLE_AREAS) bump(area, 1 - mastery[area]);
+  for (const area of BIBLE_AREAS) {
+    if (!(area in mastery)) continue;
+    bump(area, 1 - mastery[area]);
+  }
 
   for (const p of PRACTICES) {
     const f = answers.practice[p];
@@ -89,11 +97,11 @@ export function computeMemberProfile(
     if (NEED_TAGS.includes(tag)) bump(tag, v);
   }
 
-  const areaValues = BIBLE_AREAS.map((a) => mastery[a]);
+  const areaValues = BIBLE_AREAS.map((a) => mastery[a]).filter((x): x is number => x != null);
   return {
     needs,
     mastery,
-    overallMastery: areaValues.reduce((s, x) => s + x, 0) / areaValues.length,
+    overallMastery: areaValues.length ? areaValues.reduce((s, x) => s + x, 0) / areaValues.length : 0.5,
     interests: (answers.interests ?? []).slice(0, 3),
     format: answers.format,
     depth: answers.depth,
@@ -135,13 +143,14 @@ export interface GroupNeedProfile {
 
 export const GROUP_WEIGHTS = { prevalence: 0.5, mean: 0.3, urgency: 0.2 };
 
-export function groupTagNeed(values: number[]): Pick<TagNeed, "need" | "prevalence" | "mean" | "urgency" | "count"> {
-  const n = values.length;
+export function groupTagNeed(values: (number | undefined)[]): Pick<TagNeed, "need" | "prevalence" | "mean" | "urgency" | "count"> {
+  const answered = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  const n = answered.length;
   if (n === 0) return { need: 0, prevalence: 0, mean: 0, urgency: 0, count: 0 };
-  const count = values.filter((v) => v > NEED_THRESHOLD).length;
+  const count = answered.filter((v) => v > NEED_THRESHOLD).length;
   const prevalence = count / n;
-  const mean = values.reduce((s, v) => s + v, 0) / n;
-  const urgency = Math.max(...values);
+  const mean = answered.reduce((s, v) => s + v, 0) / n;
+  const urgency = Math.max(...answered);
   const need = GROUP_WEIGHTS.prevalence * prevalence + GROUP_WEIGHTS.mean * mean + GROUP_WEIGHTS.urgency * urgency;
   return { need: clamp01(need), prevalence, mean, urgency, count };
 }
@@ -179,16 +188,19 @@ export function computeGroupProfile(
   leaderObservations: Record<string, number> = {},
 ): GroupNeedProfile {
   const n = members.length;
-  const needs: TagNeed[] = NEED_TAGS.map((tag) => {
-    const values = members.map((m) => m.needs[tag] ?? 0);
+  const needs: TagNeed[] = NEED_TAGS.flatMap((tag) => {
+    const values = members.map((m) => (tag in m.needs ? m.needs[tag] : undefined));
+    if (!values.some((v) => typeof v === "number")) return [];
     const interestCount = members.filter((m) => m.interests.includes(tag)).length;
-    return {
-      tag,
-      ...groupTagNeed(values),
-      interestShare: n ? interestCount / n : 0,
-      interestCount,
-      leaderEstimate: leaderObservations[tag],
-    };
+    return [
+      {
+        tag,
+        ...groupTagNeed(values),
+        interestShare: n ? interestCount / n : 0,
+        interestCount,
+        leaderEstimate: leaderObservations[tag],
+      },
+    ];
   }).sort((a, b) => b.need - a.need);
 
   const hiddenNeeds: HiddenNeed[] = [];
