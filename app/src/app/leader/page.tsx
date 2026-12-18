@@ -12,6 +12,7 @@ import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
+import { phaseFor, timingFromChurch } from "@/lib/pilot/survey";
 import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
 
 export default async function LeaderPage() {
@@ -22,7 +23,10 @@ export default async function LeaderPage() {
   const t = await getTranslations("leader");
   const tc = await getTranslations("common");
   const tCare = await getTranslations("care");
+  const tPilot = await getTranslations("pilot");
   const locale = await getLocale();
+  const church = await repo.getChurch(user.church_id);
+  const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
   const groups = await repo.listGroups(user);
   const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
   const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s.analysis]));
@@ -40,6 +44,20 @@ export default async function LeaderPage() {
         <h1 className="text-2xl font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
+
+      {surveyPhase && (
+        <Card data-testid="pilot-survey-card">
+          <CardHeader>
+            <CardTitle>{tPilot("surveyTitle")}</CardTitle>
+            <CardDescription>{tPilot(surveyPhase === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/leader/pilot-survey" className={buttonVariants({ size: "sm" })} data-testid="open-pilot-survey">
+              {tPilot("openSurvey")}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
 
       {data.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noGroups")}</p>}
       {!repo.care && <p className="text-sm text-muted-foreground">{tCare("unavailableShort")}</p>}

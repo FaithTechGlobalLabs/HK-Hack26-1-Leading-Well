@@ -3,6 +3,7 @@ import type { GroupNeedProfile } from "../engine/needs";
 import type { CatalogEntry, Resource, ResourceTag, ScoreBreakdown } from "../engine/recommend";
 import type { SessionPlan } from "../ai/mock";
 import type { CareRepo } from "../care/repo";
+import type { LeaderSurveyDraft, LeaderSurveyResponse, SurveyPhase } from "../pilot/survey";
 
 export type Role = "pastor" | "leader";
 export type Locale = "en" | "zh-Hant";
@@ -21,6 +22,10 @@ export interface Church {
   name: string;
   locale: Locale;
   invite_code: string;
+  pilot_key?: string | null;
+  pilot_started_at?: string | null;
+  after_survey_at?: string | null;
+  pilot_active?: boolean;
 }
 
 export interface Group {
@@ -172,4 +177,8 @@ export interface Repo {
 
   getStaffConsent?(user: AppUser, version: string): Promise<boolean>;
   acceptStaffConsent?(user: AppUser, version: string): Promise<void>;
+
+  getLeaderSurvey?(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null>;
+  upsertLeaderSurvey?(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse>;
+  listLeaderSurveys?(churchId: string): Promise<LeaderSurveyResponse[]>;
 }

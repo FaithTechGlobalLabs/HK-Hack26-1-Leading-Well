@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CareRepo } from "../care/repo";
 import type { CareLink, ConnectorRun, Evidence, FollowUpStatus, NewEvidence } from "../care/types";
+import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import type { CatalogEntry, ResourceTag } from "../engine/recommend";
 import type { GroupNeedProfile } from "../engine/needs";
 import { embed } from "../ai";
@@ -129,6 +130,20 @@ function toConnectorRun(row: any): ConnectorRun {
     inserted: row.inserted,
     skipped: row.skipped,
     errors: row.errors,
+  };
+}
+
+function toLeaderSurvey(row: any): LeaderSurveyResponse {
+  return {
+    id: row.id,
+    churchId: row.church_id,
+    groupId: row.group_id,
+    leaderId: row.leader_id,
+    phase: row.phase,
+    cycleKey: row.cycle_key,
+    answers: row.answers,
+    comment: row.comment ?? null,
+    submittedAt: row.submitted_at,
   };
 }
 
@@ -544,5 +559,51 @@ export class SupabaseRepo implements Repo {
         { onConflict: "user_id,consent_version" },
       ),
     );
+  }
+
+  async getLeaderSurvey(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null> {
+    const sb = await this.db();
+    const row = check(
+      await sb
+        .from("pilot_leader_surveys")
+        .select("*")
+        .eq("leader_id", leaderId)
+        .eq("phase", phase)
+        .eq("cycle_key", cycleKey)
+        .maybeSingle(),
+    );
+    return row ? toLeaderSurvey(row) : null;
+  }
+
+  async upsertLeaderSurvey(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse> {
+    const sb = await this.db();
+    const row = check(
+      await sb
+        .from("pilot_leader_surveys")
+        .upsert(
+          {
+            church_id: draft.churchId,
+            group_id: draft.groupId,
+            leader_id: draft.leaderId,
+            phase: draft.phase,
+            cycle_key: draft.cycleKey,
+            answers: draft.answers,
+            comment: scrubSurveyComment(draft.comment ?? null),
+            submitted_at: draft.submittedAt ?? new Date().toISOString(),
+          },
+          { onConflict: "leader_id,phase,cycle_key" },
+        )
+        .select("*")
+        .single(),
+    );
+    return toLeaderSurvey(row);
+  }
+
+  async listLeaderSurveys(churchId: string): Promise<LeaderSurveyResponse[]> {
+    const sb = await this.db();
+    const rows = check(
+      await sb.from("pilot_leader_surveys").select("*").eq("church_id", churchId).order("submitted_at"),
+    ) as any[];
+    return (rows ?? []).map(toLeaderSurvey);
   }
 }

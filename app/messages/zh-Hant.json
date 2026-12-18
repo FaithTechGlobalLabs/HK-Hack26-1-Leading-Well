@@ -315,7 +315,32 @@
     "crisisBody": "看來你現在可能正經歷很艱難的時候。請聯絡以下 24 小時熱線；如有即時危險，請致電 999。組長已收到匿名通知，知道小組中有人可能需要支援——你的名字不會被分享。"
   },
   "pilot": {
-    "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。"
+    "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。",
+    "surveyTitle": "組長試行問卷",
+    "beforeTitle": "試行前",
+    "afterTitle": "試行後",
+    "scaleHint": "1 = 非常不同意，5 = 非常同意。",
+    "surveyBeforeHint": "試行開始前的簡短檢視。在中期前你都可以更新答案。",
+    "surveyAfterHint": "中期後的簡短檢視。謝謝你幫助我們學習。",
+    "surveyNotActive": "此教會尚未啟用組長試行問卷。",
+    "surveyLocked": "試行後問卷會在中期後開放。",
+    "surveySubmit": "提交問卷",
+    "surveySubmitting": "傳送中……",
+    "surveyThanks": "謝謝你，回應已儲存。",
+    "surveyErrorRequired": "請回答全部六項。",
+    "surveyErrorRange": "每項答案必須介乎 1 至 5。",
+    "surveyErrorLocked": "此問卷階段尚未開放。",
+    "commentLabel": "還有其他嗎？（可選）",
+    "commentPlaceholder": "有甚麼幫助了你，或有甚麼困難？",
+    "openSurvey": "開啟問卷",
+    "items": {
+      "confidence_support": "我有信心關顧正在掙扎的組員。",
+      "awareness_wellbeing": "我了解小組整體的近況。",
+      "crisis_clarity": "出現危機提示後，我知道該怎樣做。",
+      "church_support": "我在這關顧角色中感到教會的支持。",
+      "prep_burden": "預備小組聚會的時間負擔是可接受的。",
+      "overall_satisfaction": "整體而言，我對關顧工具有信心和滿意。"
+    }
   },
   "care": {
     "unavailableTitle": "關顧中心暫為示範模式",

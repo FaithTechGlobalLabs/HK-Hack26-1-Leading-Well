@@ -13,6 +13,7 @@ import { loadCatalogSeeds } from "../catalog/load";
 import { offlineTags, resourceEmbeddingText } from "../catalog/parse";
 import type { GroupNeedProfile } from "../engine/needs";
 import { mergeEvidence } from "../care/ingest";
+import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import type { CareRepo } from "../care/repo";
 import type {
   AttendanceEvidence,
@@ -64,9 +65,10 @@ interface DemoDb {
   connectorRuns: ConnectorRun[];
   careLinks: CareLink[];
   pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
+  leaderSurveys: LeaderSurveyResponse[];
 }
 
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -76,7 +78,20 @@ function dbFile(): string {
 }
 
 export function buildDemoDb(): DemoDb {
-  const church: Church = { id: "church-demo", name: "Grace Community Church (demo)", locale: "en", invite_code: "DEMO-INVITE" };
+  const nowMs = Date.now();
+  const pilotStartedAt = new Date(nowMs - 21 * 86_400_000).toISOString();
+  const afterSurveyAt = new Date(nowMs + 7 * 86_400_000).toISOString();
+  const cycleKey = pilotStartedAt.slice(0, 10);
+  const church: Church = {
+    id: "church-demo",
+    name: "Grace Community Church (demo)",
+    locale: "en",
+    invite_code: "DEMO-INVITE",
+    pilot_key: "demo",
+    pilot_started_at: pilotStartedAt,
+    after_survey_at: afterSurveyAt,
+    pilot_active: true,
+  };
   const users: AppUser[] = [
     { id: "user-pastor", email: "pastor@example.org", role: "pastor", church_id: church.id, display_name: "Pastor Demo", locale: "en" },
     { id: "user-leader", email: "leader@example.org", role: "leader", church_id: church.id, display_name: "Leader Demo", locale: "en" },
@@ -416,6 +431,30 @@ export function buildDemoDb(): DemoDb {
       tag_sources: Object.fromEntries(tags.map((t) => [t.tag, "ai" as const])),
     };
   });
+  const leaderSurveys: LeaderSurveyResponse[] = [
+    {
+      id: "survey-demo-before",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      phase: "before",
+      cycleKey,
+      answers: { confidence_support: 3, awareness_wellbeing: 3, crisis_clarity: 2, church_support: 3, prep_burden: 3, overall_satisfaction: 3 },
+      comment: null,
+      submittedAt: ago(20),
+    },
+    {
+      id: "survey-demo-after",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      phase: "after",
+      cycleKey,
+      answers: { confidence_support: 4, awareness_wellbeing: 4, crisis_clarity: 4, church_support: 4, prep_burden: 4, overall_satisfaction: 4 },
+      comment: null,
+      submittedAt: ago(6),
+    },
+  ];
   return {
     version: DB_VERSION,
     churches: [church],
@@ -433,6 +472,7 @@ export function buildDemoDb(): DemoDb {
     connectorRuns,
     careLinks,
     pilotConsents: [],
+    leaderSurveys,
   };
 }
 
@@ -746,5 +786,18 @@ export class DemoRepo implements Repo, CareRepo {
     if (existing) existing.accepted_at = now();
     else db.pilotConsents.push({ user_id: user.id, church_id: user.church_id, role: user.role, consent_version: version, accepted_at: now() });
     save();
+  }
+  async getLeaderSurvey(leaderId: string, phase: SurveyPhase, cycleKey: string) {
+    return load().leaderSurveys.find((s) => s.leaderId === leaderId && s.phase === phase && s.cycleKey === cycleKey) ?? null;
+  }
+  async upsertLeaderSurvey(draft: LeaderSurveyDraft) {
+    const db = load();
+    const { rows, response } = upsertLeaderSurveyRow(db.leaderSurveys, draft);
+    db.leaderSurveys = rows;
+    save();
+    return response;
+  }
+  async listLeaderSurveys(churchId: string) {
+    return load().leaderSurveys.filter((s) => s.churchId === churchId);
   }
 }
