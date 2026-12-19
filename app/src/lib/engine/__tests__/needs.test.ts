@@ -30,8 +30,17 @@ describe("member needs", () => {
     a.confidence.gospels = 5; // gospels has 2 quiz items -> (2+1)/(2+2)=0.75
     const m = computeMastery(a, QUIZ_QUESTIONS);
     expect(m.gospels).toBeCloseTo(0.7 * 0.75 + 0.3 * 1);
-    // one quiz item, no confidence given -> 0.5
-    expect(m.prophets).toBeCloseTo(0.7 * (2 / 3) + 0.3 * 0.5);
+    // one quiz item, skipped confidence -> quiz accuracy alone
+    expect(m.prophets).toBeCloseTo(2 / 3);
+  });
+
+  it("omits unanswered areas and skipped confidence uses quiz accuracy alone", () => {
+    expect(computeMastery(emptyAnswers(), QUIZ_QUESTIONS)).toEqual({});
+    const a = emptyAnswers();
+    a.quiz.b2_exodus = UNSURE;
+    const m = computeMastery(a, QUIZ_QUESTIONS);
+    expect(m.ot_narrative).toBeCloseTo(1 / 3);
+    expect(m.gospels).toBeUndefined();
   });
 
   it("treats 'I'm not sure' as answered but not correct", () => {
@@ -112,6 +121,16 @@ describe("group needs", () => {
     expect(g.n).toBe(8);
     expect(g.needs.slice(0, 10).map((t) => t.tag)).toContain("anxiety");
     expect(g.needs.every((t) => t.need >= 0 && t.need <= 1)).toBe(true);
+  });
+
+  it("uses only answered members and omits areas with zero responders", () => {
+    const partial = groupTagNeed([1, undefined, 0.4, undefined]);
+    expect(partial).toMatchObject({ count: 1, prevalence: 0.5, mean: 0.7, urgency: 1 });
+    expect(groupTagNeed([undefined, undefined])).toEqual({ need: 0, prevalence: 0, mean: 0, urgency: 0, count: 0 });
+
+    const g = computeGroupProfile([member({ anxiety: 0.8 }), member({ anxiety: 0.6 }), member({ anxiety: 0.4 })]);
+    expect(g.needs.map((t) => t.tag)).toEqual(["anxiety"]);
+    expect(g.needs.find((t) => t.tag === "grief")).toBeUndefined();
   });
 
   it("shows counts instead of percentages below 5 responses", () => {
