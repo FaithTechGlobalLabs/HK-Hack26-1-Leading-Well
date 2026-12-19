@@ -153,3 +153,13 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 - CSV group matching is exact; groups are never auto-created from imports.
 - Pastors can edit tags on global (shared) resources.
 - The demo store on Vercel uses `/tmp`, which is ephemeral per instance.
+
+## 3-church pilot
+
+- `docs/pilot/onboarding.md` is the 3-church onboarding checklist.
+- `docs/pilot/runbook.md` is the 48-hour flag follow-up runbook.
+- `docs/pilot/scorecard.md` defines the scorecard and thresholds.
+- `docs/pilot/care-hub-schema.md` documents the care hub schema and RLS.
+- `npm run pilot:provision -- --config pilot.json --dry-run` previews church provisioning; `npm run pilot:preflight` checks env, migrations, catalog, pilot churches, care links and leader before surveys.
+- `npm run verify:rls` runs the cross-church Isolation assertions against staging.
+- `/pastor/scorecard` and the allowlisted server-only `/ops/pilot` (set `PILOT_OPERATOR_EMAILS`) render the pilot scorecards with CSV export.
