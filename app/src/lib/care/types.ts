@@ -29,6 +29,7 @@ interface EvidenceBase {
   occurredAt: string;
   createdAt: string;
   source: EvidenceSource;
+  consentVersion?: string | null;
 }
 
 interface GroupScoped {

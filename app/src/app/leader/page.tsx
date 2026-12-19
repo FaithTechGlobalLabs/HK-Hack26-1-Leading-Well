@@ -10,11 +10,15 @@ import { getLeaderGroupSnapshots } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
 
 export default async function LeaderPage() {
   const repo = getRepo();
   const user = await requireRole("leader", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   const t = await getTranslations("leader");
   const tc = await getTranslations("common");
   const tCare = await getTranslations("care");

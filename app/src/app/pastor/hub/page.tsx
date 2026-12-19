@@ -11,11 +11,15 @@ import { IMPORT_CONNECTORS, PLANNED_CONNECTORS } from "@/lib/care/connectors";
 import { getHubPageData } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { createHubManualAction, setHubFollowUpStatusFormAction } from "../care/actions";
 
 export default async function HubPage() {
   const repo = getRepo();
   const user = await requireRole("pastor", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   if (!repo.care) return <CareUnavailable />;
   const data = await getHubPageData(user, repo);
   const t = await getTranslations("hub");

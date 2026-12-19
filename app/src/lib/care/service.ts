@@ -144,6 +144,7 @@ const memberCheckinSchema = z.object({
   displayName: z.string().trim().max(60).optional().default(""),
   shareWithPastor: z.boolean().optional().default(false),
   wantsContact: z.boolean().optional().default(false),
+  consentVersion: z.string().trim().min(1).max(64),
 });
 
 const leaderCheckinSchema = z.object({
@@ -162,6 +163,7 @@ const prayerSchema = z.object({
   shareWithPastor: z.boolean().optional().default(false),
   anonymous: z.boolean().optional().default(false),
   displayName: z.string().trim().max(60).optional().default(""),
+  consentVersion: z.string().trim().max(64).optional().default(""),
 });
 
 const careNoteSchema = z.object({
@@ -306,6 +308,7 @@ export async function submitMemberCheckin(token: string, raw: unknown, repo: Rep
     themes,
     wantsContact: input.wantsContact,
     crisis,
+    consentVersion: input.consentVersion,
   };
   await care.appendEvidence([item], { token });
   return { ok: true, crisis };
@@ -360,6 +363,7 @@ export async function submitMemberPrayer(token: string, raw: unknown, repo: Repo
   const parsed = prayerSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const input = parsed.data;
+  if (!input.consentVersion) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const active = await activeLink(token, repo).catch(() => null);
   if (!active) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const { scrubbed, themes, crisis } = await analyseText(input.text);
@@ -381,6 +385,7 @@ export async function submitMemberPrayer(token: string, raw: unknown, repo: Repo
     answeredAt: null,
     prayedCount: 0,
     crisis,
+    consentVersion: input.consentVersion,
   };
   await care.appendEvidence([item], { token });
   return { ok: true, crisis };

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import type { Rating } from "@/lib/care/types";
 import { cn } from "@/lib/utils";
+import { PILOT_CONSENT_VERSION, copyFor } from "@/lib/pilot/consent";
 
 export interface PulseInput {
   walk: Rating;
@@ -20,6 +21,7 @@ export interface PulseInput {
   displayName?: string;
   shareWithPastor?: boolean;
   wantsContact?: boolean;
+  consentVersion?: string;
 }
 
 export interface PulseResult {
@@ -40,6 +42,7 @@ export function PulseForm({
   submitAction: (input: PulseInput) => Promise<PulseResult>;
 }) {
   const t = useTranslations("care");
+  const tPilot = useTranslations("pilot");
   const locale = useLocale();
   const router = useRouter();
   const dimensions = mode === "leader" ? LEADER_DIMENSIONS : BASE_DIMENSIONS;
@@ -55,6 +58,7 @@ export function PulseForm({
   const [displayName, setDisplayName] = useState("");
   const [sharePastor, setSharePastor] = useState(mode === "leader");
   const [wantsContact, setWantsContact] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<PulseResult | null>(null);
   const [pending, start] = useTransition();
 
@@ -67,7 +71,7 @@ export function PulseForm({
       note,
       ...(mode === "leader"
         ? { capacity: answers.capacity, shareWithPastor: sharePastor }
-        : { shareWithLeader: shareName, displayName, shareWithPastor: sharePastor, wantsContact }),
+        : { shareWithLeader: shareName, displayName, shareWithPastor: sharePastor, wantsContact, consentVersion: consent ? PILOT_CONSENT_VERSION : "" }),
     };
     start(async () => {
       const res = await submitAction(input);
@@ -165,8 +169,24 @@ export function PulseForm({
         </label>
       )}
 
+      {mode === "member" && (
+        <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              data-testid="pulse-consent"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>{copyFor(locale).member}</span>
+          </label>
+          <p className="text-xs text-muted-foreground">{tPilot("memberConsentHint")}</p>
+        </div>
+      )}
+
       <div>
-        <Button type="button" onClick={submit} disabled={pending} data-testid="pulse-submit">
+        <Button type="button" onClick={submit} disabled={pending || (mode === "member" && !consent)} data-testid="pulse-submit">
           {pending ? t("pulse.submitting") : t("pulse.submit")}
         </Button>
       </div>

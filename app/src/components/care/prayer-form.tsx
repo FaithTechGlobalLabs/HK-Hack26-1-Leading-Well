@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { PILOT_CONSENT_VERSION, copyFor } from "@/lib/pilot/consent";
 
 export interface PrayerInput {
   text: string;
@@ -13,6 +14,7 @@ export interface PrayerInput {
   shareWithPastor: boolean;
   anonymous?: boolean;
   displayName?: string;
+  consentVersion?: string;
 }
 
 export interface PrayerResult {
@@ -29,6 +31,7 @@ export function PrayerForm({
   submitAction: (input: PrayerInput) => Promise<PrayerResult>;
 }) {
   const t = useTranslations("care");
+  const tPilot = useTranslations("pilot");
   const locale = useLocale();
   const router = useRouter();
   const [text, setText] = useState("");
@@ -36,6 +39,7 @@ export function PrayerForm({
   const [sharePastor, setSharePastor] = useState(false);
   const [anonymous, setAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
+  const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<PrayerResult | null>(null);
   const [pending, start] = useTransition();
 
@@ -44,7 +48,7 @@ export function PrayerForm({
       text,
       visibility,
       shareWithPastor: sharePastor,
-      ...(mode === "member" ? { anonymous, displayName } : {}),
+      ...(mode === "member" ? { anonymous, displayName, consentVersion: consent ? PILOT_CONSENT_VERSION : "" } : {}),
     };
     start(async () => {
       const res = await submitAction(input);
@@ -120,8 +124,24 @@ export function PrayerForm({
         </>
       )}
 
+      {mode === "member" && (
+        <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              data-testid="prayer-consent"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>{copyFor(locale).member}</span>
+          </label>
+          <p className="text-xs text-muted-foreground">{tPilot("memberConsentHint")}</p>
+        </div>
+      )}
+
       <div>
-        <Button type="button" onClick={submit} disabled={pending} data-testid="prayer-submit">
+        <Button type="button" onClick={submit} disabled={pending || (mode === "member" && !consent)} data-testid="prayer-submit">
           {pending ? t("prayer.submitting") : t("prayer.submit")}
         </Button>
       </div>

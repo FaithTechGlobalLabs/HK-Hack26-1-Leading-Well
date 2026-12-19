@@ -10,12 +10,16 @@ import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { tagLabel } from "@/lib/taxonomy";
 import { resolveSupportRequestFormAction } from "./actions";
 
 export default async function PastorCarePage() {
   const repo = getRepo();
   const user = await requireRole("pastor", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   if (!repo.care) return <CareUnavailable />;
   const data = await getPastorCareOverview(user, repo);
   const t = await getTranslations("pastorCare");
