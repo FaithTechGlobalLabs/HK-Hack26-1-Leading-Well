@@ -94,3 +94,25 @@ test("desktop staff nav stays on one line and resource page has one h1", async (
   await expect(h1).toContainText("TaNaK / Old Testament");
   await expect(page.locator("h3")).toHaveCount(0);
 });
+
+test.describe("locale cookies", () => {
+  test.use({ locale: "en-US" });
+  test("uses supported locale cookies and ignores invalid ones", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "zh-Hant", url: "http://localhost" }]);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+
+    await context.addCookies([{ name: "locale", value: "fr", url: "http://localhost" }]);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});
+
+test.describe("Accept-Language fallback", () => {
+  test.use({ locale: "zh-HK" });
+  test("maps an unsupported cookie to a supported browser locale", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "fr", url: "http://localhost" }]);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+  });
+});

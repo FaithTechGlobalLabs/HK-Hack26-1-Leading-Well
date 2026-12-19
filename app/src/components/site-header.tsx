@@ -24,7 +24,7 @@ export async function SiteHeader() {
   return (
     <header className="border-b bg-card/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-1 px-2 py-2 sm:gap-3 sm:px-4 sm:py-3">
-        <Link href="/" className="mr-auto flex shrink-0 items-center gap-1.5 text-compact font-semibold whitespace-nowrap sm:text-body">
+        <Link href="/" className="mr-auto flex shrink-0 items-center gap-1.5 rounded-md text-compact font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-body">
           {t("appName")}
           {repo.kind === "demo" && (
             <span className="rounded bg-warning/30 px-1.5 py-0.5 text-compact leading-none font-medium" data-testid="demo-badge">
