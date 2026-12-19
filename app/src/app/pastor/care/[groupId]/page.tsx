@@ -77,7 +77,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                   const e = p.evidence;
                   if (p.redacted) {
                     return (
-                      <li key={e.id} className="my-2 border-l-4 border-l-destructive bg-destructive/5 p-3" data-testid="safety-flag">
+                      <li key={e.id} className="my-2 rounded-md bg-destructive/5 p-3" data-testid="safety-flag">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="destructive">{t("safetyFlag")}</Badge>
                           <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>

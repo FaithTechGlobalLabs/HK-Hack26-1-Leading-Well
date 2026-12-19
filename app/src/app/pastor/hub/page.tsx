@@ -188,7 +188,7 @@ export default async function HubPage() {
                 const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
                 if (p.redacted) {
                   return (
-                    <li key={e.id} className="my-2 border-l-4 border-l-destructive bg-destructive/5 p-3">
+                    <li key={e.id} className="my-2 rounded-md bg-destructive/5 p-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="destructive">{t("safetyFlag")}</Badge>
                         <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>

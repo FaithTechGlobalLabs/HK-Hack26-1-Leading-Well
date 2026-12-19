@@ -34,5 +34,5 @@
 - `npm test`: 20 files / 124 tests passed.
 - `npm run typecheck`: passed. `npm run lint`: passed. `npm run build`: passed (Playwright webServer).
 - `npm run e2e`: 17 passed, 9 skipped (8 hosted skipped because `STAGING_*` unset; benchmark screenshots skipped by default).
-- `BENCH_SCREENSHOTS=1` re-captured all 7 `docs/pilot/media/after-*.png` at the fix commit; `before-*.png` remain from `main``606ceb5`.
+- `BENCH_SCREENSHOTS=1` re-captured all 7 `docs/pilot/media/after-*.png` at the fix commit; `before-*.png` remain from `main` `606ceb5`.
 - Remaining gaps for round 3: hosted staging unverified (environment), global help/privacy footer absent, staff density (always-open create/add forms) only partly reduced, staff sign-out absent for operators without a profile.

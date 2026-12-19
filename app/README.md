@@ -148,7 +148,7 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 
 ## Known limitations / TODO
 
-- The care hub is demo-mode only. `SupabaseRepo` does not implement `CareRepo`; hosted Supabase mode shows an unavailable notice on care pages until a migration adds tables, RLS and public member-link RPCs. The survey/planning flow still works in Supabase mode.
+- The care hub is implemented in both demo and Supabase modes (`SupabaseRepo` implements `CareRepo`). Hosted e2e, RLS and staging checks require `STAGING_SUPABASE_*` and the 8 hosted Playwright tests skip when it is unset; hosted staging verification remains an operator gate.
 - The care hub AI summary uses the deterministic template in demo mode. The optional OpenAI wording path is wired but not exercised offline.
 - CSV group matching is exact; groups are never auto-created from imports.
 - Pastors can edit tags on global (shared) resources.
@@ -159,7 +159,7 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 - Type scale lives in `src/app/globals.css`: body steps `text-compact` (13px), `text-body` (14px) and `text-prose` (16px); heading steps `text-title` (18px), `text-heading` (24px) and `text-display` (32px). `font-mono` is reserved for genuine code values such as invite codes and CSV examples.
 - `src/components/ui/choice-group.tsx` is the shared native radio/checkbox control for scales, emotions and multi-select choices, with `fieldset`/`legend` grouping, arrow-key/Space keyboard behavior and `data-testid` passthrough on the wrapping label.
 - `prefers-reduced-motion: reduce` disables transitions and animations. The warning meter fill and input placeholder colors meet WCAG contrast (3:1 non-text and 4.5:1 text).
-- `npm run e2e` includes `navigation.spec.ts` and `frontend-quality.spec.ts`; `BENCH_SCREENSHOTS=1` captures the before/after media under `docs/pilot/media/`.
+- `npm run e2e` includes `navigation.spec.ts` and `frontend-quality.spec.ts`; `BENCH_SCREENSHOTS=1 BENCH_SCREENSHOT_PREFIX=after` captures the branch media and `before-*.png` were captured from `main` `606ceb5` with `BENCH_SCREENSHOT_PREFIX=before` into `docs/pilot/media/`.
 - `docs/pilot/quality-benchmark.md` records the Planning Center benchmark rubric, the three loop round records under `docs/pilot/reviews/round-*.md`, scores and screenshots.
 
 ## 3-church pilot
@@ -169,7 +169,7 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 - `docs/pilot/scorecard.md` defines the scorecard and thresholds.
 - `docs/pilot/care-hub-schema.md` documents the care hub schema and RLS.
 - `docs/pilot/staging-verification.md` is the staging verification sequence; `docs/pilot/jira-sync.md` records the Jira status convention.
-- `docs/pilot/quality-benchmark.md` links the four FIX-05 critic reports under `docs/pilot/reviews/`.
+- `docs/pilot/quality-benchmark.md` links the Planning Center rubric, round-1..3 records and before/after screenshots; the earlier FIX-05 critic reports remain under `docs/pilot/reviews/`.
 - `npm run pilot:staging-check` verifies staging-only `STAGING_*` variables before hosted lanes.
 - `npm run pilot:provision -- --config pilot.json --dry-run` previews church provisioning; `npm run pilot:preflight` checks env, migrations, catalog, pilot churches, care links and leader before surveys.
 - `npm run verify:rls` runs the cross-church Isolation assertions against staging.
