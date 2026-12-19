@@ -10,12 +10,12 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { IMPORT_CONNECTORS, PLANNED_CONNECTORS } from "@/lib/care/connectors";
 import { getHubPageData } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
-import { pageUser } from "@/lib/page-auth";
+import { requireRole } from "@/lib/supabase/guards";
 import { createHubManualAction, setHubFollowUpStatusFormAction } from "../care/actions";
 
 export default async function HubPage() {
   const repo = getRepo();
-  const user = await pageUser(repo, "pastor");
+  const user = await requireRole("pastor", repo);
   if (!repo.care) return <CareUnavailable />;
   const data = await getHubPageData(user, repo);
   const t = await getTranslations("hub");

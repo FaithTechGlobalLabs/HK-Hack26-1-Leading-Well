@@ -9,13 +9,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
-import { pageUser } from "@/lib/page-auth";
+import { requireRole } from "@/lib/supabase/guards";
 import { tagLabel } from "@/lib/taxonomy";
 import { resolveSupportRequestFormAction } from "./actions";
 
 export default async function PastorCarePage() {
   const repo = getRepo();
-  const user = await pageUser(repo, "pastor");
+  const user = await requireRole("pastor", repo);
   if (!repo.care) return <CareUnavailable />;
   const data = await getPastorCareOverview(user, repo);
   const t = await getTranslations("pastorCare");

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CareBriefCard } from "@/components/care/care-brief-card";
@@ -15,7 +15,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { getLeaderGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
-import { pageUser, siteOrigin } from "@/lib/page-auth";
+import { siteOrigin } from "@/lib/page-auth";
+import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
 import { AccessError } from "@/lib/services";
 import { isZh } from "@/lib/taxonomy";
 import {
@@ -33,12 +34,9 @@ import {
 export default async function LeaderCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
   const repo = getRepo();
-  const user = await pageUser(repo);
-  if (user.role === "pastor") redirect(`/pastor/care/${groupId}`);
+  const user = await requireRole("leader", repo);
+  await requireGroupAccess(user, groupId, repo, "leader");
   if (!repo.care) return <CareUnavailable />;
-
-  const group = await repo.getGroup(groupId);
-  if (!group || group.leader_id !== user.id) notFound();
   const data = await getLeaderGroupCare(user, groupId, repo).catch((e) => {
     if (e instanceof AccessError) notFound();
     throw e;

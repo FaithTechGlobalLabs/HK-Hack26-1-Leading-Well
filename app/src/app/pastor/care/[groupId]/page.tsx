@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label } from "@/components/ui/input";
 import { getPastorGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
-import { pageUser } from "@/lib/page-auth";
+import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
 import { AccessError } from "@/lib/services";
 import { tagLabel } from "@/lib/taxonomy";
 import { createHubFollowUpAction, setHubFollowUpStatusFormAction } from "../actions";
@@ -20,7 +20,8 @@ import { createHubFollowUpAction, setHubFollowUpStatusFormAction } from "../acti
 export default async function PastorGroupCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
   const repo = getRepo();
-  const user = await pageUser(repo, "pastor");
+  const user = await requireRole("pastor", repo);
+  await requireGroupAccess(user, groupId, repo, "pastor");
   if (!repo.care) return <CareUnavailable />;
   const data = await getPastorGroupCare(user, groupId, repo).catch((e) => {
     if (e instanceof AccessError) notFound();
