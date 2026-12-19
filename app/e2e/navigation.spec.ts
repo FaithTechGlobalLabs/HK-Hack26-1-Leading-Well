@@ -133,5 +133,5 @@ test("auth callback failure returns to the landing alert", async ({ page, contex
   await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
   await page.goto("/auth/callback");
   await page.waitForURL(/\/\?error=auth$/);
-  await expect(page.getByRole("alert")).toContainText("That sign-in link did not work");
+  await expect(page.locator("main [role='alert']")).toContainText("That sign-in link did not work");
 });
