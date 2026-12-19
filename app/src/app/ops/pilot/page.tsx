@@ -8,8 +8,8 @@ import { getRepo } from "@/lib/data";
 import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
 import { loadOperatorData, requireOperator } from "@/lib/pilot/operator";
 
-function pct(v: number | null) {
-  return v == null ? "—" : `${Math.round(v * 100)}%`;
+function pct(v: number | null, empty: string) {
+  return v == null ? empty : `${Math.round(v * 100)}%`;
 }
 
 export default async function OpsPilotPage({ searchParams }: { searchParams?: Promise<{ start?: string; end?: string; church?: string }> }) {
@@ -17,6 +17,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
   await requireOperator(repo);
   const t = await getTranslations("ops");
   const locale = await getLocale();
+  const empty = t("notAvailable");
   const params = await searchParams;
   const period = periodFromQuery(params?.start, params?.end);
   const data = await loadOperatorData(repo, period);
@@ -29,8 +30,8 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="ops-pilot-page">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-heading font-bold">{t("title")}</h1>
+          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Link
           href={`/api/ops/pilot/export?start=${startInput}&end=${displayEnd}`}
@@ -41,14 +42,14 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         </Link>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-sm">
+      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
-          <input type="date" name="start" defaultValue={startInput} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="start" defaultValue={startInput} className="h-9 rounded-md border bg-background px-2 text-body" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodEnd")}</span>
-          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2 text-body" />
         </label>
         <input type="hidden" name="church" value={selected?.churchId ?? ""} />
         <SubmitButton size="sm" variant="secondary">
@@ -72,18 +73,18 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("aggregateTitle")}</CardTitle>
+          <CardTitle>{t("aggregateTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
-          <table className="w-full text-sm" data-testid="ops-aggregate-table">
+          <table className="w-full min-w-[36rem] text-compact" data-testid="ops-aggregate-table">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3">{t("colChurch")}</th>
-                <th className="py-2 pr-3">{t("colFlags")}</th>
-                <th className="py-2 pr-3">{t("colMet")}</th>
-                <th className="py-2 pr-3">{t("colRate")}</th>
-                <th className="py-2 pr-3">{t("colOpen")}</th>
-                <th className="py-2">{t("colMatched")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colChurch")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colFlags")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colMet")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colRate")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colOpen")}</th>
+                <th className="py-2 font-medium">{t("colMatched")}</th>
               </tr>
             </thead>
             <tbody>
@@ -92,7 +93,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
                   <td className="py-2 pr-3">{c.churchName}</td>
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.flags.length}</td>
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.flagsMet48h}</td>
-                  <td className="py-2 pr-3 tabular-nums">{pct(c.scorecard.contactRate48h)}</td>
+                  <td className="py-2 pr-3 tabular-nums">{pct(c.scorecard.contactRate48h, empty)}</td>
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.openFlags.length}</td>
                   <td className="py-2 tabular-nums">{c.scorecard.survey.matchedPairs}</td>
                 </tr>
@@ -101,7 +102,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
                 <td className="py-2 pr-3">{t("aggregateRow")}</td>
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.flags}</td>
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.flagsMet48h}</td>
-                <td className="py-2 pr-3 tabular-nums">{pct(data.aggregate.contactRate48h)}</td>
+                <td className="py-2 pr-3 tabular-nums">{pct(data.aggregate.contactRate48h, empty)}</td>
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.openFlags}</td>
                 <td className="py-2 tabular-nums">{data.aggregate.survey.matchedPairs}</td>
               </tr>
@@ -113,10 +114,10 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
       {allOpen.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("openFlagsTitle")}</CardTitle>
+            <CardTitle>{t("openFlagsTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc space-y-1 pl-5 text-sm" data-testid="ops-open-flags">
+            <ul className="list-disc space-y-1 pl-5 text-body" data-testid="ops-open-flags">
               {allOpen.map((f) => (
                 <li key={`${f.churchId}-${f.flagId}`}>
                   {f.churchName} · {f.kind === "crisis_checkin" ? t("flagCrisis") : t("flagSupport")} · {f.groupId} · {f.createdAt.slice(0, 10)}
@@ -129,24 +130,24 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
 
       {selected && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{selected.churchName}</h2>
+          <h2 className="text-title font-semibold">{selected.churchName}</h2>
           <Scorecard scorecard={selected.scorecard} locale={locale} />
         </section>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("weeklyAggregateTitle")}</CardTitle>
+          <CardTitle>{t("weeklyAggregateTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
-          <table className="w-full text-sm" data-testid="ops-weekly">
+          <table className="w-full min-w-[36rem] text-compact" data-testid="ops-weekly">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3">{t("colWeek")}</th>
-                <th className="py-2 pr-3">{t("colLeaders")}</th>
-                <th className="py-2 pr-3">{t("colCheckinRate")}</th>
-                <th className="py-2 pr-3">{t("colMemberPrayers")}</th>
-                <th className="py-2">{t("colPrayed")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colWeek")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colLeaders")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colCheckinRate")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colMemberPrayers")}</th>
+                <th className="py-2 font-medium">{t("colPrayed")}</th>
               </tr>
             </thead>
             <tbody>
@@ -154,7 +155,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
                 <tr key={w.weekStart} className="border-b last:border-0">
                   <td className="py-2 pr-3 tabular-nums">{w.weekStart.slice(0, 10)}</td>
                   <td className="py-2 pr-3 tabular-nums">{w.leadersCheckedIn}/{w.activeLeaders}</td>
-                  <td className="py-2 pr-3 tabular-nums">{pct(w.leaderCheckinRate)}</td>
+                  <td className="py-2 pr-3 tabular-nums">{pct(w.leaderCheckinRate, empty)}</td>
                   <td className="py-2 pr-3 tabular-nums">{w.memberPrayers}</td>
                   <td className="py-2 tabular-nums">{w.prayedCount}</td>
                 </tr>

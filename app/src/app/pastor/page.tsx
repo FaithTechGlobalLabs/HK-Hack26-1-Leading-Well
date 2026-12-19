@@ -55,14 +55,14 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-heading font-bold">{t("title")}</h1>
+          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
           <Link className={buttonVariants({ size: "sm", variant: "outline", className: "mt-2" })} href="/pastor/care">
             {t("careLink")}
           </Link>
         </div>
         {church && (
-          <div className="rounded-lg border bg-card px-4 py-2 text-sm">
+          <div className="rounded-lg bg-muted/40 px-4 py-2 text-body">
             <p className="text-muted-foreground">{church.name}</p>
             <p>
               {t("inviteCode")}: <code className="font-mono font-semibold" data-testid="invite-code">{church.invite_code}</code>
@@ -81,9 +81,9 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           ] as const
         ).map(([k, v]) => (
           <Card key={k}>
-            <CardContent className="pt-4">
-              <p className="text-2xl font-semibold tabular-nums">{v}</p>
-              <p className="text-sm text-muted-foreground">{t(`stats.${k}`)}</p>
+            <CardContent className="p-4">
+              <p className="text-heading font-semibold tabular-nums">{v}</p>
+              <p className="text-compact text-muted-foreground">{t(`stats.${k}`)}</p>
             </CardContent>
           </Card>
         ))}
@@ -91,7 +91,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("importTitle")}</CardTitle>
+          <CardTitle>{t("importTitle")}</CardTitle>
           <CardDescription>{t("importHint")}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -101,7 +101,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("catalogTitle")}</CardTitle>
+          <CardTitle>{t("catalogTitle")}</CardTitle>
           <CardDescription>{t("catalogHint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -134,7 +134,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           </form>
 
           {notInCatalog.length > 0 && (
-            <form action={bulkAllowAction} className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3 text-sm">
+            <form action={bulkAllowAction} className="flex flex-wrap items-center gap-3 border-t pt-3 text-body">
               {notInCatalog.slice(0, 500).map((r) => (
                 <input key={r.id} type="hidden" name="ids" value={r.id} />
               ))}
@@ -145,10 +145,10 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
             </form>
           )}
 
-          <p className="text-sm text-muted-foreground">{t("showing", { n: filtered.length })}</p>
+          <p className="text-body text-muted-foreground">{t("showing", { n: filtered.length })}</p>
 
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm" data-testid="catalog-table">
+          <div className="overflow-x-auto rounded-lg border" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
+            <table className="w-full text-compact" data-testid="catalog-table">
               <thead className="bg-muted/60 text-left">
                 <tr>
                   <th className="p-2 font-medium">{t("col.resource")}</th>
@@ -165,7 +165,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                         <a href={r.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
                           {zh && r.title_zh ? r.title_zh : r.title}
                         </a>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-compact text-muted-foreground">
                           {r.source === "bibleproject" ? "BibleProject" : r.source === "rightnow" ? "RightNow Media" : t("sourceCustom")} · {r.units}×
                           {r.minutes_per_unit}′ · {r.language.join("/")} · {r.access === "subscription" ? t("subscription") : t("free")}
                         </p>
@@ -176,23 +176,24 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                         )}
                       </td>
                       <td className="p-2">
-                        <div className="flex flex-wrap gap-1">
-                          {r.tags.slice(0, 5).map((tg) => (
-                            <Badge key={tg.tag} variant="outline">
-                              {tagLabel(tg.tag, locale)}
-                            </Badge>
-                          ))}
-                        </div>
-                        <div className="mt-1 flex items-center gap-2">
+                        {r.tags.length > 0 && (
+                          <p className="text-compact text-muted-foreground">
+                            {r.tags
+                              .slice(0, 5)
+                              .map((tg) => tagLabel(tg.tag, locale))
+                              .join(" · ")}
+                          </p>
+                        )}
+                        <div className="mt-1 flex flex-wrap items-center gap-2">
                           <Badge variant={r.tag_status === "reviewed" ? "success" : "warning"}>{t(`tagStatus.${r.tag_status}`)}</Badge>
-                          <Link href={`/pastor/resources/${r.id}`} className="text-xs underline">
+                          <Link href={`/pastor/resources/${r.id}`} className="text-compact underline">
                             {t("reviewTags")}
                           </Link>
                         </div>
                       </td>
                       <td className="p-2">
                         <form action={updateCatalogEntryAction.bind(null, r.id)} className="flex flex-wrap items-center gap-1.5">
-                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-8 w-auto" aria-label={t("statusLabel")}>
+                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-9 w-auto" aria-label={t("statusLabel")}>
                             <option value="allowed">{t("status.allowed")}</option>
                             <option value="blocked">{t("status.blocked")}</option>
                           </Select>
@@ -203,16 +204,16 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                             max={1}
                             step={0.1}
                             defaultValue={e?.priority ?? 0.5}
-                            className="h-8 w-20"
+                            className="h-9 w-20"
                             aria-label={t("priority")}
                             title={t("priority")}
                           />
-                          <Input name="notes" defaultValue={e?.notes ?? ""} placeholder={t("notes")} className="h-8 w-40" aria-label={t("notes")} />
-                          <SubmitButton size="sm" variant={e ? "outline" : "default"}>
+                          <Input name="notes" defaultValue={e?.notes ?? ""} placeholder={t("notes")} className="h-9 w-40" aria-label={t("notes")} />
+                          <SubmitButton size="sm" variant="outline">
                             {e ? t("update") : t("add")}
                           </SubmitButton>
                         </form>
-                        {!e && <p className="mt-1 text-xs text-muted-foreground">{t("status.none")}</p>}
+                        {!e && <p className="mt-1 text-compact text-muted-foreground">{t("status.none")}</p>}
                       </td>
                     </tr>
                   );
@@ -222,7 +223,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           </div>
 
           {pages > 1 && (
-            <nav className="flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
+            <nav className="flex items-center justify-center gap-2 text-body" aria-label="Pagination">
               {page > 1 && (
                 <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={pageHref(page - 1)}>
                   ←

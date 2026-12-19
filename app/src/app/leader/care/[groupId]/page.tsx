@@ -10,7 +10,6 @@ import { PulseTrend } from "@/components/care/pulse-trend";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { CopyButton } from "@/components/copy-button";
 import { SubmitButton } from "@/components/submit-button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -61,14 +60,14 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/leader" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/leader" className="text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
-          <h1 className="text-2xl font-bold">{data.group.name}</h1>
-          <p className="text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
+          <h1 className="text-heading font-bold">{data.group.name}</h1>
+          <p className="text-body text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
         </div>
         {data.latestSeason && (
-          <Link className="text-sm underline" href={`/leader/seasons/${data.latestSeason.id}`}>
+          <Link className="text-body underline" href={`/leader/seasons/${data.latestSeason.id}`}>
             {t("planStudies")}
           </Link>
         )}
@@ -76,9 +75,9 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
 
       {safety && (
         <div role="alert" className="rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" data-testid="safety-alert">
-          <p className="font-semibold">{t("safetyTitle")}</p>
-          <p className="mt-1 text-sm">{t("safetyBody")}</p>
-          <p className="mt-2 text-sm font-medium">{tc(`signals.${safety.code}`)}</p>
+          <p className="text-body font-semibold">{t("safetyTitle")}</p>
+          <p className="mt-1 text-body">{t("safetyBody")}</p>
+          <p className="mt-2 text-body font-medium">{tc(`signals.${safety.code}`)}</p>
         </div>
       )}
 
@@ -95,16 +94,16 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           {shareUrl && qr ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-lg border bg-white p-1" />
+              <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-lg bg-white p-1" />
               <div className="flex flex-1 flex-col gap-2">
-                <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-sm">{shareUrl}</code>
+                <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-body">{shareUrl}</code>
                 <div>
                   <CopyButton value={shareUrl} label={tCommon("copy")} copiedLabel={tCommon("copied")} />
                 </div>
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">{t("noLink")}</p>
+            <p className="text-body text-muted-foreground">{t("noLink")}</p>
           )}
         </CardContent>
       </Card>
@@ -118,13 +117,13 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           <CardContent className="flex flex-col gap-4">
             <PulseForm mode="leader" submitAction={submitLeaderCheckinAction.bind(null, groupId)} />
             <div>
-              <p className="mb-2 text-sm font-medium">{t("ownCheckinsTitle")}</p>
+              <p className="mb-2 text-body font-medium">{t("ownCheckinsTitle")}</p>
               {data.ownCheckins.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("checkinEmpty")}</p>
+                <p className="text-body text-muted-foreground">{t("checkinEmpty")}</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col divide-y text-body">
                   {data.ownCheckins.map((p) => (
-                    <li key={p.evidence.id} className="rounded-lg border p-2 text-sm">
+                    <li key={p.evidence.id} className="py-2 first:pt-0 last:pb-0">
                       <span className="mr-2 text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
                       {p.body ?? t("noNote")}
                     </li>
@@ -150,22 +149,24 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
             </form>
             <div className="flex flex-col gap-2" data-testid="support-request-status">
               {openSupport.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("supportEmpty")}</p>
+                <p className="text-body text-muted-foreground">{t("supportEmpty")}</p>
               ) : (
-                openSupport.map((p) => (
-                  <div key={p.evidence.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="warning">{t("supportOpen")}</Badge>
-                      <span className="text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
-                    </div>
-                    {p.body && <p>{p.body}</p>}
-                    <form action={resolveSupportRequestFormAction.bind(null, groupId, p.evidence.id)}>
-                      <SubmitButton size="sm" variant="outline">
-                        {t("supportResolve")}
-                      </SubmitButton>
-                    </form>
-                  </div>
-                ))
+                <ul className="flex flex-col divide-y text-body">
+                  {openSupport.map((p) => (
+                    <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-compact font-medium">{t("supportOpen")}</span>
+                        <span className="text-compact text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
+                      </div>
+                      {p.body && <p>{p.body}</p>}
+                      <form action={resolveSupportRequestFormAction.bind(null, groupId, p.evidence.id)}>
+                        <SubmitButton size="sm" variant="outline">
+                          {t("supportResolve")}
+                        </SubmitButton>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </CardContent>
@@ -181,40 +182,46 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           <PrayerForm mode="leader" submitAction={submitLeaderPrayerAction.bind(null, groupId)} />
           <div className="flex flex-col gap-3" data-testid="leader-prayer-list">
             {data.prayerBoard.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("prayerEmpty")}</p>
+              <p className="text-body text-muted-foreground">{t("prayerEmpty")}</p>
             ) : (
-              data.prayerBoard.map((p) => {
-                if (p.evidence.kind !== "prayer") return null;
-                return (
-                  <div key={p.evidence.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
-                      <Badge variant="outline">{tc(`prayer.visibilityBadge.${p.evidence.visibility}`)}</Badge>
-                      {p.evidence.shareWithPastor && <Badge variant="secondary">{tc("prayer.sharedWithPastor")}</Badge>}
-                      {p.evidence.status === "answered" && <Badge variant="success">{tc("prayer.answered")}</Badge>}
-                    </div>
-                    <p>{p.body}</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <PrayButton
-                        count={p.evidence.prayedCount}
-                        action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
-                      />
-                      <form
-                        action={setPrayerStatusFormAction.bind(
-                          null,
-                          groupId,
-                          p.evidence.id,
-                          p.evidence.status === "open" ? "answered" : "open",
+              <ul className="flex flex-col divide-y text-body">
+                {data.prayerBoard.map((p) => {
+                  if (p.evidence.kind !== "prayer") return null;
+                  return (
+                    <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="font-medium">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
+                        <span className="text-compact text-muted-foreground">{tc(`prayer.visibilityBadge.${p.evidence.visibility}`)}</span>
+                        {p.evidence.shareWithPastor && (
+                          <span className="text-compact text-muted-foreground">{tc("prayer.sharedWithPastor")}</span>
                         )}
-                      >
-                        <SubmitButton size="sm" variant="ghost">
-                          {p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
-                        </SubmitButton>
-                      </form>
-                    </div>
-                  </div>
-                );
-              })
+                        {p.evidence.status === "answered" && (
+                          <span className="text-compact font-medium text-success">{tc("prayer.answered")}</span>
+                        )}
+                      </div>
+                      <p>{p.body}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <PrayButton
+                          count={p.evidence.prayedCount}
+                          action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
+                        />
+                        <form
+                          action={setPrayerStatusFormAction.bind(
+                            null,
+                            groupId,
+                            p.evidence.id,
+                            p.evidence.status === "open" ? "answered" : "open",
+                          )}
+                        >
+                          <SubmitButton size="sm" variant="ghost">
+                            {p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
+                          </SubmitButton>
+                        </form>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
         </CardContent>
@@ -228,7 +235,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <PulseTrend weeks={data.trend} />
-            <p className="text-xs text-muted-foreground">{t("pulsePrivacy")}</p>
+            <p className="text-compact text-muted-foreground">{t("pulsePrivacy")}</p>
           </CardContent>
         </Card>
 
@@ -239,14 +246,14 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           </CardHeader>
           <CardContent>
             {data.sharedMemberCheckins.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("membersEmpty")}</p>
+              <p className="text-body text-muted-foreground">{t("membersEmpty")}</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col divide-y text-body">
                 {data.sharedMemberCheckins.map((p) => (
-                  <li key={p.evidence.id} className="rounded-lg border p-2 text-sm">
+                  <li key={p.evidence.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{p.displayName ?? t("anonymousName")}</span>
-                      <span className="text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
+                      <span className="text-compact text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
                     </div>
                     {p.body && <p className="mt-1">{p.body}</p>}
                   </li>
@@ -264,20 +271,18 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           {data.hubRecords.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("timelineEmpty")}</p>
+            <p className="text-body text-muted-foreground">{t("timelineEmpty")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y text-body">
               {data.hubRecords.map((p) => {
                 const e = p.evidence;
                 return (
-                  <li key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{tc(`kinds.${e.kind}`)}</Badge>
-                      <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                  <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-compact text-muted-foreground">{tc(`kinds.${e.kind}`)}</span>
+                      <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
                       {e.kind === "follow_up" && (
-                        <Badge variant={e.status === "done" ? "success" : "warning"}>
-                          {e.status === "done" ? t("done") : t("open")}
-                        </Badge>
+                        <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
                       )}
                     </div>
                     {e.kind === "care_note" && (
@@ -291,9 +296,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <>
                         <p className="font-medium">{e.title}</p>
                         <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
-                        <form
-                          action={setFollowUpStatusFormAction.bind(null, groupId, e.id, e.status === "open" ? "done" : "open")}
-                        >
+                        <form action={setFollowUpStatusFormAction.bind(null, groupId, e.id, e.status === "open" ? "done" : "open")}>
                           <SubmitButton size="sm" variant="outline">
                             {e.status === "open" ? t("markDone") : t("reopen")}
                           </SubmitButton>
@@ -319,9 +322,9 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <>
                         <p className="font-medium">{e.leaderName}</p>
                         {p.body && <p>{p.body}</p>}
-                        <Badge variant={e.status === "open" ? "warning" : "success"}>
+                        <span className="text-compact font-medium">
                           {e.status === "open" ? t("supportOpen") : t("supportResolved")}
-                        </Badge>
+                        </span>
                       </>
                     )}
                   </li>
@@ -331,15 +334,15 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <form action={createFollowUpFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg border p-3">
-              <p className="font-medium">{t("addFollowUp")}</p>
+            <form action={createFollowUpFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+              <p className="text-body font-medium">{t("addFollowUp")}</p>
               <Label htmlFor="fu-title">{t("followUpTitle")}</Label>
               <Input id="fu-title" name="title" required maxLength={120} />
               <Label htmlFor="fu-subject">{t("followUpSubject")}</Label>
               <Input id="fu-subject" name="subject" maxLength={60} />
               <Label htmlFor="fu-due">{t("followUpDue")}</Label>
               <Input id="fu-due" name="due_at" type="date" required />
-              <label className="flex min-h-11 items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-body">
                 <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
@@ -348,20 +351,22 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               </div>
             </form>
 
-            <form action={createCareNoteFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg border p-3">
-              <p className="font-medium">{t("addCareNote")}</p>
+            <form action={createCareNoteFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+              <p className="text-body font-medium">{t("addCareNote")}</p>
               <Label htmlFor="note-title">{t("noteTitle")}</Label>
               <Input id="note-title" name="title" required maxLength={120} />
               <Label htmlFor="note-subject">{t("noteSubject")}</Label>
               <Input id="note-subject" name="subject" maxLength={60} />
               <Label htmlFor="note-body">{t("noteBody")}</Label>
               <Textarea id="note-body" name="body" required maxLength={2000} />
-              <label className="flex min-h-11 items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-body">
                 <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
               <div>
-                <SubmitButton size="sm">{t("add")}</SubmitButton>
+                <SubmitButton size="sm" variant="secondary">
+                  {t("add")}
+                </SubmitButton>
               </div>
             </form>
           </div>
@@ -375,11 +380,11 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {data.resources.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("resourcesEmpty")}</p>
+            <p className="text-body text-muted-foreground">{t("resourcesEmpty")}</p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2 text-body">
               {data.resources.map((r) => (
-                <li key={r.id} className="text-sm">
+                <li key={r.id}>
                   <a className="font-medium underline" href={r.url} target="_blank" rel="noreferrer">
                     {isZh(locale) ? r.title_zh || r.title : r.title}
                   </a>

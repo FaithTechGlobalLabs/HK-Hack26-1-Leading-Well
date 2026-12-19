@@ -97,4 +97,94 @@ test.describe("frontend quality", () => {
       await next.click();
     }
   });
+
+  test("staff workspaces keep calm surfaces, fewer badges and 13px text", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByTestId("demo-leader").click();
+    await page.waitForURL(/\/leader$/);
+    if (await page.getByTestId("consent-accept").count()) {
+      await page.getByTestId("consent-accept").click();
+      await page.getByTestId("consent-gate").waitFor({ state: "detached" });
+    }
+    await page.getByTestId("group-card").first().waitFor();
+    expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
+    const surfaceSelector = ":is(div,ul,ol,li,form,section,article).border";
+    const groupBorders = await page.locator(`[data-testid="group-card"] ${surfaceSelector}`).count();
+    expect(groupBorders).toBe(0);
+
+    await page.goto("/leader/care/group-demo");
+    await expect(page.getByTestId("care-brief")).toBeVisible();
+    expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
+    const leaderSurfaces = await page.evaluate(() => {
+      const surfaces = "div.border, ul.border, ol.border, li.border, form.border, section.border, article.border";
+      return {
+        careBriefBorders: document.querySelectorAll(`[data-testid="care-brief"] ${surfaces}`).length,
+        shareBorders: document.querySelectorAll(`[data-testid="member-share-link"] ${surfaces}`).length,
+        timelineBorders: document.querySelectorAll(`[data-testid="leader-care-timeline"] ${surfaces}`).length,
+        careBriefBadges: document.querySelectorAll('[data-testid="care-brief"] span.rounded-full').length,
+        prayerBadges: document.querySelectorAll('[data-testid="leader-prayer-list"] span.rounded-full').length,
+      };
+    });
+    expect(leaderSurfaces.careBriefBorders).toBe(0);
+    expect(leaderSurfaces.shareBorders).toBe(0);
+    expect(leaderSurfaces.timelineBorders).toBe(0);
+    expect(leaderSurfaces.careBriefBadges).toBeLessThanOrEqual(1);
+    expect(leaderSurfaces.prayerBadges).toBe(0);
+
+    await page.goto("/leader/seasons/season-demo");
+    await expect(page.getByTestId("response-count")).toBeVisible();
+    expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
+    if ((await page.getByTestId("recommendation-card").count()) === 0) {
+      await page.getByTestId("generate-recs").click();
+    }
+    await expect(page.getByTestId("recommendation-card").first()).toBeVisible();
+    const recChrome = await page.evaluate(() => ({
+      badges: document.querySelectorAll('[data-testid="recommendation-card"] span.rounded-full').length,
+      borders: document.querySelectorAll(
+        '[data-testid="recommendation-card"] div.border, [data-testid="recommendation-card"] ul.border, [data-testid="recommendation-card"] form.border',
+      ).length,
+    }));
+    expect(recChrome.badges).toBe(0);
+    expect(recChrome.borders).toBe(0);
+  });
+
+  test("scorecard tables scroll from the keyboard and localize headers", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await page.getByTestId("demo-pastor").click();
+    await page.waitForURL(/\/pastor\/care$/);
+    if (await page.getByTestId("consent-accept").count()) {
+      await page.getByTestId("consent-accept").click();
+      await page.getByTestId("consent-gate").waitFor({ state: "detached" });
+    }
+    expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/pastor/scorecard");
+    await expect(page.getByTestId("pastor-scorecard-page")).toBeVisible();
+    expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
+    const region = page.locator('[data-testid="pastor-scorecard-page"] [role="region"]').first();
+    await region.scrollIntoViewIfNeeded();
+    await expect(region).toHaveAttribute("tabindex", "0");
+    await region.focus();
+    await expect(region).toBeFocused();
+    const before = await region.evaluate((el) => el.scrollLeft);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(300);
+    const after = await region.evaluate((el) => el.scrollLeft);
+    expect(after).toBeGreaterThan(before);
+
+    await context.addCookies([{ name: "locale", value: "zh-Hant", url: "http://localhost" }]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/pastor/scorecard");
+    const flagsTable = page.getByTestId("scorecard-flags");
+    await expect(flagsTable).toContainText("提示");
+    await expect(flagsTable).toContainText("小組");
+    await expect(page.getByTestId("scorecard-weeks")).toContainText("簽到率");
+    await expect(page.getByTestId("scorecard-flags").locator("td").filter({ hasText: /group-demo/ }).first()).toBeVisible();
+  });
 });

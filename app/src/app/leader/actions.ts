@@ -39,6 +39,7 @@ export async function createSeasonAction(groupId: string, form: FormData) {
   const weeks = Math.min(52, Math.max(1, parseInt(String(form.get("weeks") ?? "6"), 10) || 6));
   if (!name) return;
   const season = await repo.createSeason({ group_id: groupId, name, target_weeks: weeks });
+  revalidatePath("/leader");
   redirect(`/leader/seasons/${season.id}`);
 }
 

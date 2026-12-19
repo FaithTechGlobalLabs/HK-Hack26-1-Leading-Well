@@ -110,7 +110,7 @@
     "aggregateNote": "Written answers are summarised without names and are not shown individually.",
     "observationsTitle": "Your observations",
     "observationsHint": "How much does the group need each area, from what you've seen? Your estimates help spot hidden needs.",
-    "obsUnset": "—",
+    "obsUnset": "Not set",
     "obs": {
       "0": "None",
       "1": "Low",
@@ -397,7 +397,8 @@
       "prep_burden": "Preparation time burden",
       "overall_satisfaction": "Overall satisfaction with care tools"
     },
-    "openBadge": "Open"
+    "openBadge": "Open",
+    "notAvailable": "Not available"
   },
   "ops": {
     "title": "Pilot operator scorecard",
@@ -423,7 +424,8 @@
     "colLeaders": "Leaders",
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
-    "colPrayed": "Prayed taps"
+    "colPrayed": "Prayed taps",
+    "notAvailable": "Not available"
   },
   "care": {
     "unavailableTitle": "Care hub is in demo mode",
@@ -463,7 +465,8 @@
       "openFollowUps": "Open follow-ups",
       "overdueFollowUps": "Overdue follow-ups",
       "attendanceLatest": "Latest attendance",
-      "hubRecords": "Hub records"
+      "hubRecords": "Hub records",
+      "notAvailable": "Not available"
     },
     "brief": {
       "title": "Care brief",

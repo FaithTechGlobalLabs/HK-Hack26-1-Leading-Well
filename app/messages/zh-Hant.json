@@ -110,7 +110,7 @@
     "aggregateNote": "文字答案只會匿名歸納，不會逐條顯示。",
     "observationsTitle": "你的觀察",
     "observationsHint": "根據你的觀察，小組在各方面的需要有多大？你的估計有助找出隱藏需要。",
-    "obsUnset": "—",
+    "obsUnset": "未設定",
     "obs": {
       "0": "沒有",
       "1": "低",
@@ -397,7 +397,8 @@
       "prep_burden": "預備時間負擔",
       "overall_satisfaction": "對關顧工具的整體滿意度"
     },
-    "openBadge": "待跟進"
+    "openBadge": "待跟進",
+    "notAvailable": "未有資料"
   },
   "ops": {
     "title": "試行營運計分表",
@@ -423,7 +424,8 @@
     "colLeaders": "組長",
     "colCheckinRate": "簽到率",
     "colMemberPrayers": "組員代禱",
-    "colPrayed": "代禱次數"
+    "colPrayed": "代禱次數",
+    "notAvailable": "未有資料"
   },
   "care": {
     "unavailableTitle": "關顧中心暫為示範模式",
@@ -463,7 +465,8 @@
       "openFollowUps": "待辦跟進",
       "overdueFollowUps": "逾期跟進",
       "attendanceLatest": "最近出席率",
-      "hubRecords": "中心紀錄"
+      "hubRecords": "中心紀錄",
+      "notAvailable": "未有資料"
     },
     "brief": {
       "title": "關顧簡報",
