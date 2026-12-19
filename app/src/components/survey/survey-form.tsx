@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitSurveyAction } from "@/app/s/[token]/actions";
-import { LanguageToggle } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { SurveyOutcome, type SurveyResult } from "@/components/survey/crisis-resources";
 import {
@@ -251,7 +251,6 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           <p className="truncate text-sm text-muted-foreground">{groupName}</p>
           <p className="truncate font-semibold">{seasonName}</p>
         </div>
-        <LanguageToggle />
       </div>
 
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -280,14 +279,8 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
               {questions.map(renderQuestion)}
               {step === "F" && (
                 <div className="flex flex-col gap-3 rounded-lg border p-4">
-                  <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="mt-1"
-                      checked={share}
-                      onChange={(e) => setShare(e.target.checked)}
-                      data-testid="share-name"
-                    />
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                    <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
                     <span>{t("shareName")}</span>
                   </label>
                   {share && (

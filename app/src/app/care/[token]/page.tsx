@@ -1,5 +1,4 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { LanguageToggle } from "@/components/language-toggle";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
@@ -38,8 +37,29 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           <h1 className="text-2xl font-bold">{data.group.name}</h1>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
-        <LanguageToggle />
       </div>
+
+      <CrisisResources prominent={false} locale={locale} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("addPrayerTitle")}</CardTitle>
+          <CardDescription>{t("privacyNote")}</CardDescription>
+        </CardHeader>
+        <CardContent data-testid="member-prayer-form">
+          <PrayerForm mode="member" submitAction={submitMemberPrayerAction.bind(null, token)} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("checkinTitle")}</CardTitle>
+          <CardDescription>{t("checkinHint")}</CardDescription>
+        </CardHeader>
+        <CardContent data-testid="member-pulse-form">
+          <PulseForm mode="member" submitAction={submitMemberCheckinAction.bind(null, token)} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -73,28 +93,6 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           )}
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("addPrayerTitle")}</CardTitle>
-          <CardDescription>{t("privacyNote")}</CardDescription>
-        </CardHeader>
-        <CardContent data-testid="member-prayer-form">
-          <PrayerForm mode="member" submitAction={submitMemberPrayerAction.bind(null, token)} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("checkinTitle")}</CardTitle>
-          <CardDescription>{t("checkinHint")}</CardDescription>
-        </CardHeader>
-        <CardContent data-testid="member-pulse-form">
-          <PulseForm mode="member" submitAction={submitMemberCheckinAction.bind(null, token)} />
-        </CardContent>
-      </Card>
-
-      <CrisisResources prominent={false} locale={locale} />
     </div>
   );
 }

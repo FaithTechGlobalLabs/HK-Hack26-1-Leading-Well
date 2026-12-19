@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SubmitButton } from "@/components/submit-button";
 import { getRepo } from "@/lib/data";
 import { pageUser } from "@/lib/page-auth";
@@ -50,10 +51,12 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
                 <div className="grid gap-2 sm:grid-cols-2">
                   {keys.map((k) => (
                     <div key={k} className="flex items-center gap-2 rounded-md border p-2 text-sm">
-                      <input id={`tag_${k}`} type="checkbox" name={`tag_${k}`} defaultChecked={current.has(k)} />
-                      <label htmlFor={`tag_${k}`} className="mr-auto">
-                        {tagLabel(k, locale)}
-                        {resource.tag_sources?.[k] === "ai" && <span className="ml-1 text-xs text-muted-foreground">(AI)</span>}
+                      <label htmlFor={`tag_${k}`} className="mr-auto flex min-h-11 items-center gap-2">
+                        <Checkbox id={`tag_${k}`} name={`tag_${k}`} defaultChecked={current.has(k)} />
+                        <span>
+                          {tagLabel(k, locale)}
+                          {resource.tag_sources?.[k] === "ai" && <span className="ml-1 text-xs text-muted-foreground">(AI)</span>}
+                        </span>
                       </label>
                       <input
                         type="range"

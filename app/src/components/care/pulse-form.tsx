@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import type { Rating } from "@/lib/care/types";
 import { cn } from "@/lib/utils";
@@ -122,8 +123,8 @@ export function PulseForm({
 
       {mode === "member" ? (
         <div className="flex flex-col gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" data-testid="pulse-share-name" checked={shareName} onChange={(e) => setShareName(e.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox data-testid="pulse-share-name" checked={shareName} onChange={(e) => setShareName(e.target.checked)} />
             {t("pulse.shareName")}
           </label>
           {shareName && (
@@ -138,18 +139,16 @@ export function PulseForm({
               />
             </div>
           )}
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
               data-testid="pulse-share-pastor"
               checked={sharePastor}
               onChange={(e) => setSharePastor(e.target.checked)}
             />
             {t("pulse.sharePastor")}
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
               data-testid="pulse-wants-contact"
               checked={wantsContact}
               onChange={(e) => setWantsContact(e.target.checked)}
@@ -158,9 +157,8 @@ export function PulseForm({
           </label>
         </div>
       ) : (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <Checkbox
             data-testid="pulse-share-pastor"
             checked={sharePastor}
             onChange={(e) => setSharePastor(e.target.checked)}
@@ -171,10 +169,8 @@ export function PulseForm({
 
       {mode === "member" && (
         <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1"
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
               data-testid="pulse-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}

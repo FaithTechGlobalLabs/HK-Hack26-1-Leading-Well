@@ -4,6 +4,7 @@ import { SeverityBadge } from "@/components/care/severity-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Select } from "@/components/ui/input";
 import { SubmitButton } from "@/components/submit-button";
 import { getLeaderGroupSnapshots } from "@/lib/care/service";
@@ -78,8 +79,8 @@ export default async function LeaderPage() {
                 <option value="zh-Hant">繁體中文</option>
                 <option value="en">English</option>
               </Select>
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" name="rightnow" defaultChecked={group.has_rightnow_access} />
+              <label className="flex min-h-11 items-center gap-1.5">
+                <Checkbox name="rightnow" defaultChecked={group.has_rightnow_access} />
                 {t("rightnowAccess")}
               </label>
               <SubmitButton size="sm" variant="outline">
@@ -160,8 +161,8 @@ export default async function LeaderPage() {
               <option value="zh-Hant">繁體中文</option>
               <option value="en">English</option>
             </Select>
-            <label className="flex h-10 items-center gap-1.5 text-sm">
-              <input type="checkbox" name="rightnow" />
+            <label className="flex min-h-11 items-center gap-1.5 text-sm">
+              <Checkbox name="rightnow" />
               {t("rightnowAccess")}
             </label>
             <SubmitButton>{t("createGroup")}</SubmitButton>

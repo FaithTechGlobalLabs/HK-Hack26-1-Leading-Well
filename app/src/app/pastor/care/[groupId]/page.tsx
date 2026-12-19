@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/input";
 import { getPastorGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
@@ -201,8 +202,8 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                 <Input id="pastor-fu-subject" name="subject" maxLength={60} />
                 <Label htmlFor="pastor-fu-due">{t("followUpDue")}</Label>
                 <Input id="pastor-fu-due" name="due_at" type="date" required />
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="share_with_pastor" defaultChecked />
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <Checkbox name="share_with_pastor" defaultChecked />
                   {t("sharePastor")}
                 </label>
                 <div>

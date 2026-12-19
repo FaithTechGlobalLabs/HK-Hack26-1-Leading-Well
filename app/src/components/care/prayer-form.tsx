@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { PILOT_CONSENT_VERSION, copyFor } from "@/lib/pilot/consent";
 
@@ -88,9 +89,8 @@ export function PrayerForm({
         </Select>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <Checkbox
           data-testid="prayer-share-pastor"
           checked={sharePastor}
           onChange={(e) => setSharePastor(e.target.checked)}
@@ -100,9 +100,8 @@ export function PrayerForm({
 
       {mode === "member" && (
         <>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
               data-testid="prayer-anonymous"
               checked={anonymous}
               onChange={(e) => setAnonymous(e.target.checked)}
@@ -126,10 +125,8 @@ export function PrayerForm({
 
       {mode === "member" && (
         <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1"
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
               data-testid="prayer-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
