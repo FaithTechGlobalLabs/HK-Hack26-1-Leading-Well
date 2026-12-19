@@ -128,3 +128,10 @@ test.describe("Accept-Language fallback", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   });
 });
+
+test("auth callback failure returns to the landing alert", async ({ page, context }) => {
+  await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+  await page.goto("/auth/callback");
+  await page.waitForURL(/\/\?error=auth$/);
+  await expect(page.getByRole("alert")).toContainText("That sign-in link did not work");
+});

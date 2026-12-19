@@ -113,7 +113,10 @@ export async function bulkAllowStateAction(_prev: FormActionState, form: FormDat
 
 export async function saveResourceTagsStateAction(resourceId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
   const values: Record<string, string> = {};
-  for (const [key, value] of form.entries()) if (key.startsWith("tag_") || key.startsWith("rel_")) values[key] = String(value);
+  for (const tag of NEED_TAGS) {
+    values[`tag_${tag}`] = form.get(`tag_${tag}`) === "on" ? "on" : "";
+    values[`rel_${tag}`] = String(form.get(`rel_${tag}`) ?? "0.7");
+  }
   try {
     await saveResourceTagsAction(resourceId, form);
     return { ok: true };

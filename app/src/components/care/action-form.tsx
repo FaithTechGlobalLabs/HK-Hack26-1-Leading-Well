@@ -51,12 +51,12 @@ export function ActionForm({
     <form ref={formRef} action={formAction} className={cn("flex flex-col gap-2", className)} data-testid={testId}>
       {children}
       <div className="flex flex-wrap items-start gap-3">
-        <Button type="submit" variant={variant} size={size} disabled={pending} className={submitClassName} data-testid={submitTestId}>
+        <Button type="submit" variant={variant} size={size} disabled={pending} aria-busy={pending} className={submitClassName} data-testid={submitTestId}>
           {pending ? (pendingLabel ?? submitLabel) : submitLabel}
         </Button>
         {state.error && (
           <p role="alert" className="text-body text-destructive">
-            {t("formError")}
+            {state.error === "unavailable" ? t("formErrorUnavailable") : t("formError")}
           </p>
         )}
       </div>
@@ -89,12 +89,12 @@ export function ActionButton({
   return (
     <form action={formAction} className="flex flex-col gap-1">
       {children}
-      <Button type="submit" variant={variant} size={size} disabled={pending || disabled} data-testid={testId}>
+      <Button type="submit" variant={variant} size={size} disabled={pending || disabled} aria-busy={pending} data-testid={testId}>
         {pending ? (pendingLabel ?? label) : label}
       </Button>
       {state.error && (
         <p role="alert" className="text-compact text-destructive">
-          {t("formError")}
+          {state.error === "unavailable" ? t("formErrorUnavailable") : t("formError")}
         </p>
       )}
     </form>

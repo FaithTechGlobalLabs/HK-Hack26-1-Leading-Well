@@ -53,7 +53,7 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
             <Label htmlFor="church-name">{t("churchName")}</Label>
             <Input id="church-name" name="name" required value={churchName} onChange={(e) => setChurchName(e.target.value)} aria-invalid={cState.error ? true : undefined} aria-describedby={cState.error ? "church-error" : undefined} />
             <LocaleSelect />
-            <Button type="submit" disabled={cPending}>
+            <Button type="submit" disabled={cPending} aria-busy={cPending}>
               {t("createChurch")}
             </Button>
             {cState.error && (
@@ -74,7 +74,7 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
             <Label htmlFor="invite">{t("inviteCode")}</Label>
             <Input id="invite" name="code" required value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} aria-invalid={jState.error ? true : undefined} aria-describedby={jState.error ? "invite-error" : undefined} />
             <LocaleSelect />
-            <Button type="submit" disabled={jPending}>
+            <Button type="submit" disabled={jPending} aria-busy={jPending}>
               {t("joinChurch")}
             </Button>
             {jState.error && (

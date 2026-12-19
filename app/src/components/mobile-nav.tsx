@@ -13,7 +13,7 @@ export function MobileNav({ links, label }: { links: { href: string; label: stri
   }, [pathname]);
   return (
     <details ref={ref} className="relative shrink-0 sm:hidden">
-      <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md border bg-card">
+      <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <Menu className="size-4" aria-hidden />
         <span className="sr-only">{label}</span>
       </summary>

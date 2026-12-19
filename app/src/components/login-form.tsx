@@ -25,7 +25,7 @@ export function LoginForm() {
         aria-invalid={state.error ? true : undefined}
         aria-describedby={state.error ? "email-error" : state.message ? "email-status" : undefined}
       />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
         {t("sendLink")}
       </Button>
       {state.message === "check_email" && (

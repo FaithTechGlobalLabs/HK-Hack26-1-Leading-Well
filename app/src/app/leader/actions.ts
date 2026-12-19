@@ -125,7 +125,11 @@ export interface FormActionState {
 }
 
 export async function createGroupStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
-  const v = { name: String(form.get("name") ?? "") };
+  const v = {
+    name: String(form.get("name") ?? ""),
+    locale: String(form.get("locale") ?? "zh-Hant"),
+    rightnow: form.get("rightnow") === "on" ? "on" : "",
+  };
   try {
     const repo = getRepo();
     const user = await requireUser(repo);
@@ -140,6 +144,10 @@ export async function createGroupStateAction(_prev: FormActionState, form: FormD
 }
 
 export async function updateGroupStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = {
+    locale: String(form.get("locale") ?? "zh-Hant"),
+    rightnow: form.get("rightnow") === "on" ? "on" : "",
+  };
   try {
     const repo = getRepo();
     await requireGroup(groupId, repo);
@@ -147,7 +155,7 @@ export async function updateGroupStateAction(groupId: string, _prev: FormActionS
     revalidatePath("/leader");
     return { ok: true };
   } catch {
-    return { ok: false, error: "invalid" };
+    return { ok: false, error: "invalid", values: v };
   }
 }
 
@@ -164,6 +172,7 @@ export async function createSeasonStateAction(groupId: string, _prev: FormAction
   } catch {
     return { ok: false, error: "invalid", values: v };
   }
+  revalidatePath("/leader");
   redirect(`/leader/seasons/${seasonId}`);
 }
 
@@ -188,7 +197,7 @@ export async function updateSeasonWeeksStateAction(seasonId: string, _prev: Form
 
 export async function saveObservationsStateAction(seasonId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
   const values: Record<string, string> = {};
-  for (const [key, value] of form.entries()) if (key.startsWith("obs_")) values[key] = String(value);
+  for (const tag of NEED_TAGS) values[`obs_${tag}`] = String(form.get(`obs_${tag}`) ?? "");
   try {
     await saveObservationsAction(seasonId, form);
     return { ok: true };

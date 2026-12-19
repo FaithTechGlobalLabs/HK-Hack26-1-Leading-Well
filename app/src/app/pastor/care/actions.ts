@@ -130,6 +130,7 @@ function formValues(form: FormData, keys: string[]): Record<string, string> {
 
 export async function createHubFollowUpStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
   const v = formValues(form, ["title", "subject", "due_at"]);
+  v.share_with_pastor = form.get("share_with_pastor") === "on" ? "on" : "";
   try {
     const { repo, user } = await requirePastor();
     const groupId = String(form.get("groupId") ?? "");

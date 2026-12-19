@@ -16,7 +16,7 @@ export function RelevanceInput({ name, defaultValue, label }: { name: string; de
         onChange={(e) => setValue(Number(e.target.value))}
         aria-label={label}
         aria-valuetext={value.toFixed(1)}
-        className="h-6 w-20"
+        className="h-6 w-20 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
       <output className="w-8 text-compact text-muted-foreground tabular-nums">{value.toFixed(1)}</output>
     </span>
