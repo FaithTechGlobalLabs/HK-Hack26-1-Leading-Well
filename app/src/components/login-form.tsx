@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { signInWithEmail, type FormState } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,15 @@ import { Input, Label } from "@/components/ui/input";
 export function LoginForm() {
   const t = useTranslations("landing");
   const [state, action, pending] = useActionState<FormState, FormData>(signInWithEmail, {});
+  const [email, setEmail] = useState("");
   return (
     <form action={action} className="flex flex-col gap-3">
       <Label htmlFor="email">{t("email")}</Label>
       <Input
         id="email"
         name="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
         type="email"
         required
         autoComplete="email"

@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlertTriangle, ExternalLink, EyeOff, Layers, Sparkles } from "lucide-react";
+import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CopyButton } from "@/components/copy-button";
-import { SubmitButton } from "@/components/submit-button";
 import { Bar } from "@/components/ui/bar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
@@ -16,13 +16,13 @@ import { pageUser, siteOrigin } from "@/lib/page-auth";
 import { AccessError, recomputeNeeds, requireSeason } from "@/lib/services";
 import { BIBLE_AREAS, LIVING, PRACTICES, tagLabel } from "@/lib/taxonomy";
 import {
-  dismissRecommendationAction,
-  generateRecommendationsAction,
-  pickRecommendationAction,
-  rateRecommendationAction,
-  saveObservationsAction,
-  setSeasonStatusAction,
-  updateSeasonWeeksAction,
+  dismissRecommendationStateAction,
+  generateRecommendationsStateAction,
+  pickRecommendationStateAction,
+  rateRecommendationStateAction,
+  saveObservationsStateAction,
+  setSeasonStatusStateAction,
+  updateSeasonWeeksStateAction,
 } from "../../actions";
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
@@ -103,26 +103,17 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
             </div>
             <div className="flex flex-wrap gap-2">
               {season.status !== "open" && (
-                <form action={setSeasonStatusAction.bind(null, id, "open")}>
-                  <SubmitButton size="sm">{t("openSurvey")}</SubmitButton>
-                </form>
+                <ActionButton action={setSeasonStatusStateAction.bind(null, id, "open")} label={t("openSurvey")} variant="default" />
               )}
               {season.status === "open" && (
-                <form action={setSeasonStatusAction.bind(null, id, "closed")}>
-                  <SubmitButton size="sm" variant="outline">
-                    {t("closeSurvey")}
-                  </SubmitButton>
-                </form>
+                <ActionButton action={setSeasonStatusStateAction.bind(null, id, "closed")} label={t("closeSurvey")} variant="outline" />
               )}
-              <form action={updateSeasonWeeksAction.bind(null, id)} className="flex items-center gap-2">
+              <ActionForm action={updateSeasonWeeksStateAction.bind(null, id)} className="flex flex-row items-center gap-2" submitLabel={tc("save")} variant="ghost" size="sm">
                 <Label htmlFor="weeks" className="text-body">
                   {t("targetWeeks")}
                 </Label>
                 <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-9 w-20" />
-                <SubmitButton size="sm" variant="ghost">
-                  {tc("save")}
-                </SubmitButton>
-              </form>
+              </ActionForm>
             </div>
             {season.status === "draft" && <p className="text-body text-muted-foreground">{t("draftHint")}</p>}
           </div>
@@ -151,7 +142,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
       <details className="rounded-lg border bg-card p-5">
         <summary className="inline-flex min-h-6 cursor-pointer items-center py-1 text-body font-semibold">{t("observationsTitle")}</summary>
         <p className="mt-2 text-body text-muted-foreground">{t("observationsHint")}</p>
-        <form action={saveObservationsAction.bind(null, id)} className="mt-4 flex flex-col gap-4">
+        <ActionForm action={saveObservationsStateAction.bind(null, id)} className="mt-4" submitLabel={t("saveObservations")} variant="secondary">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {observationTags(profile, observations).map((tag) => (
               <label key={tag} className="flex items-center justify-between gap-2 text-body">
@@ -171,10 +162,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
               </label>
             ))}
           </div>
-          <SubmitButton className="self-start" variant="secondary">
-            {t("saveObservations")}
-          </SubmitButton>
-        </form>
+        </ActionForm>
       </details>
 
       {/* Recommendations */}
@@ -183,12 +171,20 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
           <h2 id="recs-heading" className="text-title font-semibold">
             {t("recsTitle")}
           </h2>
-          <form action={generateRecommendationsAction.bind(null, id)}>
-            <SubmitButton disabled={!showBreakdown} pendingText={t("generating")} data-testid="generate-recs">
-              <Sparkles className="size-4" aria-hidden />
-              {recs.length ? t("regenerate") : t("generate")}
-            </SubmitButton>
-          </form>
+          <ActionButton
+            action={generateRecommendationsStateAction.bind(null, id)}
+            label={
+              <>
+                <Sparkles className="size-4" aria-hidden />
+                {recs.length ? t("regenerate") : t("generate")}
+              </>
+            }
+            pendingLabel={t("generating")}
+            disabled={!showBreakdown}
+            variant="default"
+            size="default"
+            testId="generate-recs"
+          />
         </div>
         {!showBreakdown && <p className="text-body text-muted-foreground">{t("recsNeedResponses", { min: MIN_RESPONSES })}</p>}
         {showBreakdown && recs.length === 0 && <p className="text-body text-muted-foreground">{t("recsEmpty")}</p>}
@@ -229,7 +225,7 @@ function NeedRow({ need, n, locale, t }: { need: TagNeed; n: number; locale: str
           {need.interestCount > 0 && ` · ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
         </span>
       </div>
-      <Bar value={need.need} tone={need.need >= 0.6 ? "warning" : "primary"} />
+      <Bar label={`${tagLabel(need.tag, locale)} ${t("needCount", { share: formatShare(need.count, n, locale) })}`} value={need.need} tone={need.need >= 0.6 ? "warning" : "primary"} />
     </li>
   );
 }
@@ -383,7 +379,7 @@ function RecommendationCard({
             {parts.map(([label, v, w]) => (
               <li key={label} className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-2">
                 <span>{label}</span>
-                <Bar value={v} tone={w < 0 ? "muted" : "primary"} />
+                <Bar label={`${label} ${Math.round(v * 100)}%`} value={v} tone={w < 0 ? "muted" : "primary"} />
                 <span className="text-right text-muted-foreground tabular-nums">
                   {w < 0 ? "−" : "×"}
                   {Math.abs(w).toFixed(2)}
@@ -394,22 +390,21 @@ function RecommendationCard({
         </details>
         {resource.attribution && <p className="text-compact text-muted-foreground">{resource.attribution}</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <form action={pickRecommendationAction.bind(null, seasonId, rec.id)}>
+          <ActionButton
+            action={pickRecommendationStateAction.bind(null, seasonId, rec.id)}
+            label={t("pick")}
+            pendingLabel={t("drafting")}
+            size="sm"
+            testId="pick-rec"
+          >
             <input type="hidden" name="locale" value={locale} />
-            <SubmitButton size="sm" pendingText={t("drafting")} data-testid="pick-rec">
-              {t("pick")}
-            </SubmitButton>
-          </form>
+          </ActionButton>
           {fb?.action !== "dismissed" && (
-            <form action={dismissRecommendationAction.bind(null, seasonId, rec.id)}>
-              <SubmitButton size="sm" variant="ghost">
-                {t("dismiss")}
-              </SubmitButton>
-            </form>
+            <ActionButton action={dismissRecommendationStateAction.bind(null, seasonId, rec.id)} label={t("dismiss")} variant="ghost" size="sm" />
           )}
         </div>
         {fb && (
-          <form action={rateRecommendationAction.bind(null, seasonId, rec.id)} className="flex flex-wrap items-end gap-2 border-t pt-3">
+          <ActionForm action={rateRecommendationStateAction.bind(null, seasonId, rec.id)} className="flex flex-row flex-wrap items-end gap-2 border-t pt-3" submitLabel={t("sendFeedback")} variant="outline" size="sm">
             <Select name="rating" defaultValue={fb.rating ? String(fb.rating) : ""} className="h-9 w-28" aria-label={t("rating")}>
               <option value="">{t("rating")}</option>
               {[5, 4, 3, 2, 1].map((r) => (
@@ -426,10 +421,7 @@ function RecommendationCard({
               className="min-h-9 flex-1 py-1"
               rows={1}
             />
-            <SubmitButton size="sm" variant="outline">
-              {t("sendFeedback")}
-            </SubmitButton>
-          </form>
+          </ActionForm>
         )}
       </CardContent>
     </Card>

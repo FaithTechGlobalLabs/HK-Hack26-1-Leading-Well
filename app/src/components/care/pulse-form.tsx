@@ -200,7 +200,7 @@ export function PulseForm({
       {result && (
         <div
           role={result.ok ? "status" : "alert"}
-          className="flex flex-col gap-3 rounded-lg border p-3"
+          className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3"
           data-testid="pulse-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}

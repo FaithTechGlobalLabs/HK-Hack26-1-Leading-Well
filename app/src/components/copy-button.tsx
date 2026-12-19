@@ -9,6 +9,7 @@ export function CopyButton({ value, label, copiedLabel }: { value: string; label
   return (
     <Button
       type="button"
+      aria-live="polite"
       variant="outline"
       size="sm"
       onClick={async () => {

@@ -1,15 +1,17 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
-export function PrayButton({ count, action }: { count: number; action: () => Promise<unknown> }) {
+export function PrayButton({ count, action }: { count: number; action: () => Promise<{ ok?: boolean }> }) {
   const t = useTranslations("care");
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [failed, setFailed] = useState(false);
   return (
+    <span className="inline-flex flex-col gap-1">
     <Button
       type="button"
       variant="outline"
@@ -18,12 +20,26 @@ export function PrayButton({ count, action }: { count: number; action: () => Pro
       data-testid="pray-button"
       onClick={() =>
         start(async () => {
-          await action();
-          router.refresh();
+          try {
+            const res = await action();
+            setFailed(res.ok === false);
+            router.refresh();
+          } catch {
+            setFailed(true);
+          }
         })
       }
     >
       {t("prayer.iPrayed")} · {count}
+      <span role="status" aria-live="polite" className="sr-only">
+        {pending ? "" : failed ? t("prayError") : ""}
+      </span>
     </Button>
+    {failed && (
+      <span role="alert" className="text-compact text-destructive">
+        {t("prayError")}
+      </span>
+    )}
+    </span>
   );
 }

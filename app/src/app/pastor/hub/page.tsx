@@ -78,9 +78,12 @@ export default async function HubPage() {
                   <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                  <p className="text-compact text-muted-foreground">
-                    {t("requiredColumns")}: <code>{required}</code>
-                  </p>
+                  <details className="text-compact text-muted-foreground">
+                    <summary className="inline-flex min-h-6 cursor-pointer items-center py-1">{t("requiredColumns")}</summary>
+                    <p className="mt-1">
+                      <code>{required}</code>
+                    </p>
+                  </details>
                   <div className="flex flex-wrap items-center gap-3 text-body">
                     <a className="underline" href={`/api/care/template/${c.id}`} download>
                       {t("template")}
@@ -256,7 +259,7 @@ export default async function HubPage() {
         <CardHeader>
           <CardTitle>{t("runsTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("runsTitle")} data-testid="hub-runs">
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("runsTitle")} data-testid="hub-runs">
           {data.connectorRuns.length === 0 ? (
             <p className="text-body text-muted-foreground">{t("runsEmpty")}</p>
           ) : (

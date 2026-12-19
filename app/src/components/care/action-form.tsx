@@ -72,19 +72,24 @@ export function ActionButton({
   variant = "outline",
   size = "sm",
   testId,
+  disabled,
+  children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
-  label: string;
-  pendingLabel?: string;
+  label: React.ReactNode;
+  pendingLabel?: React.ReactNode;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   testId?: string;
+  disabled?: boolean;
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("common");
   const [state, formAction, pending] = useActionState(action, {});
   return (
     <form action={formAction} className="flex flex-col gap-1">
-      <Button type="submit" variant={variant} size={size} disabled={pending} data-testid={testId}>
+      {children}
+      <Button type="submit" variant={variant} size={size} disabled={pending || disabled} data-testid={testId}>
         {pending ? (pendingLabel ?? label) : label}
       </Button>
       {state.error && (

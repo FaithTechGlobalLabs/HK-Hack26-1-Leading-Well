@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { ImportForm } from "@/components/import-form";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
-import { SubmitButton } from "@/components/submit-button";
 import { getRepo } from "@/lib/data";
 import { pageUser } from "@/lib/page-auth";
 import { isZh, tagLabel } from "@/lib/taxonomy";
-import { bulkAllowAction, updateCatalogEntryAction } from "./actions";
+import { bulkAllowStateAction, updateCatalogEntryStateAction } from "./actions";
 
 const PAGE_SIZE = 50;
 
@@ -82,8 +82,8 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
         ).map(([k, v]) => (
           <Card key={k}>
             <CardContent className="p-4">
-              <p className="text-heading font-semibold tabular-nums">{v}</p>
               <p className="text-compact text-muted-foreground">{t(`stats.${k}`)}</p>
+              <p className="text-heading font-semibold tabular-nums">{v}</p>
             </CardContent>
           </Card>
         ))}
@@ -134,20 +134,19 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           </form>
 
           {notInCatalog.length > 0 && (
-            <form action={bulkAllowAction} className="flex flex-wrap items-center gap-3 border-t pt-3 text-body">
-              {notInCatalog.slice(0, 500).map((r) => (
-                <input key={r.id} type="hidden" name="ids" value={r.id} />
-              ))}
+            <div className="flex flex-wrap items-center gap-3 border-t pt-3 text-body">
               <span>{t("notInCatalog", { n: notInCatalog.length })}</span>
-              <SubmitButton size="sm" variant="outline">
-                {t("allowAll")}
-              </SubmitButton>
-            </form>
+              <ActionButton action={bulkAllowStateAction} label={t("allowAll")} variant="outline" size="sm">
+                {notInCatalog.slice(0, 500).map((r) => (
+                  <input key={r.id} type="hidden" name="ids" value={r.id} />
+                ))}
+              </ActionButton>
+            </div>
           )}
 
           <p className="text-body text-muted-foreground">{t("showing", { n: filtered.length })}</p>
 
-          <div className="overflow-x-auto rounded-lg border" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
+          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
             <table className="w-full text-compact" data-testid="catalog-table">
               <thead className="bg-muted/60 text-left">
                 <tr>
@@ -167,12 +166,12 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                         </a>
                         <p className="text-compact text-muted-foreground">
                           {r.source === "bibleproject" ? "BibleProject" : r.source === "rightnow" ? "RightNow Media" : t("sourceCustom")} · {r.units}×
-                          {r.minutes_per_unit}′ · {r.language.join("/")} · {r.access === "subscription" ? t("subscription") : t("free")}
+                          {r.minutes_per_unit}′ · {r.language.map((l) => (l === "en" ? "English" : l === "zh-Hant" || l === "zh" ? "繁體中文" : l)).join("/")} · {r.access === "subscription" ? t("subscription") : t("free")}
                         </p>
                         {r.url_verified === false && (
-                          <Badge variant="warning" className="mt-1" data-testid="url-unverified">
+                          <p className="mt-1 text-compact text-destructive" data-testid="url-unverified">
                             {t("urlUnverified")}
-                          </Badge>
+                          </p>
                         )}
                       </td>
                       <td className="p-2">
@@ -192,7 +191,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                         </div>
                       </td>
                       <td className="p-2">
-                        <form action={updateCatalogEntryAction.bind(null, r.id)} className="flex flex-wrap items-center gap-1.5">
+                        <ActionForm action={updateCatalogEntryStateAction.bind(null, r.id)} className="flex flex-row flex-wrap items-center gap-1.5" submitLabel={e ? t("update") : t("add")} variant="outline" size="sm">
                           <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-9 w-auto" aria-label={t("statusLabel")}>
                             <option value="allowed">{t("status.allowed")}</option>
                             <option value="blocked">{t("status.blocked")}</option>
@@ -209,10 +208,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                             title={t("priority")}
                           />
                           <Input name="notes" defaultValue={e?.notes ?? ""} placeholder={t("notes")} className="h-9 w-40" aria-label={t("notes")} />
-                          <SubmitButton size="sm" variant="outline">
-                            {e ? t("update") : t("add")}
-                          </SubmitButton>
-                        </form>
+                        </ActionForm>
                         {!e && <p className="mt-1 text-compact text-muted-foreground">{t("status.none")}</p>}
                       </td>
                     </tr>
@@ -221,6 +217,8 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
               </tbody>
             </table>
           </div>
+
+          {rows.length === 0 && <p className="text-body text-muted-foreground">{t("emptyCatalog")}</p>}
 
           {pages > 1 && (
             <nav className="flex items-center justify-center gap-2 text-body" aria-label={t("pagination")}>

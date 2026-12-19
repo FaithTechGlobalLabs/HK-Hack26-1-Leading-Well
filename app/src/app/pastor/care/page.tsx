@@ -83,6 +83,7 @@ export default async function PastorCarePage() {
           <p className="text-body text-muted-foreground">{t("earlyWarningHint")}</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
+          {data.groups.length === 0 && <p className="text-body text-muted-foreground">{t("noGroups")}</p>}
           {data.groups.map((item) => (
             <Card key={item.group.id} data-testid="group-brief">
               <CardHeader>

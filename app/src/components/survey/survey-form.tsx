@@ -308,7 +308,19 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                   {share && (
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="displayName">{t("displayName")}</Label>
-                      <Input id="displayName" value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value)} />
+                      <Input
+                        id="displayName"
+                        value={displayName}
+                        maxLength={60}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        aria-invalid={share && !displayName.trim() ? true : undefined}
+                        aria-describedby={share && !displayName.trim() ? "share-name-hint" : undefined}
+                      />
+                      {share && !displayName.trim() && (
+                        <p id="share-name-hint" className="text-compact text-destructive">
+                          {t("nameRequired")}
+                        </p>
+                      )}
                     </div>
                   )}
                   <p className="text-compact text-muted-foreground">{t("privacyNote")}</p>

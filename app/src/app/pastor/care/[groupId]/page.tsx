@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
 import { PulseTrend } from "@/components/care/pulse-trend";
-import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -46,7 +45,6 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
           <h1 className="text-heading font-bold">{data.group.name}</h1>
           <p className="text-body text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
         </div>
-        <SeverityBadge severity={data.analysis.severity} />
       </div>
 
       <div data-testid="pastor-care-brief">

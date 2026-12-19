@@ -154,9 +154,84 @@ export async function updateGroupStateAction(groupId: string, _prev: FormActionS
 export async function createSeasonStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
   const v = { name: String(form.get("name") ?? ""), weeks: String(form.get("weeks") ?? "6") };
   if (!v.name.trim()) return { ok: false, error: "invalid", values: v };
-  const repo = getRepo();
-  await requireGroup(groupId, repo);
-  const weeks = Math.min(52, Math.max(1, parseInt(v.weeks, 10) || 6));
-  const season = await repo.createSeason({ group_id: groupId, name: v.name.trim().slice(0, 80), target_weeks: weeks });
-  redirect(`/leader/seasons/${season.id}`);
+  let seasonId: string;
+  try {
+    const repo = getRepo();
+    await requireGroup(groupId, repo);
+    const weeks = Math.min(52, Math.max(1, parseInt(v.weeks, 10) || 6));
+    const season = await repo.createSeason({ group_id: groupId, name: v.name.trim().slice(0, 80), target_weeks: weeks });
+    seasonId = season.id;
+  } catch {
+    return { ok: false, error: "invalid", values: v };
+  }
+  redirect(`/leader/seasons/${seasonId}`);
+}
+
+export async function setSeasonStatusStateAction(seasonId: string, status: SeasonStatus, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await setSeasonStatusAction(seasonId, status);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function updateSeasonWeeksStateAction(seasonId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = { weeks: String(form.get("weeks") ?? "") };
+  try {
+    await updateSeasonWeeksAction(seasonId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values: v };
+  }
+}
+
+export async function saveObservationsStateAction(seasonId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values: Record<string, string> = {};
+  for (const [key, value] of form.entries()) if (key.startsWith("obs_")) values[key] = String(value);
+  try {
+    await saveObservationsAction(seasonId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
+}
+
+export async function generateRecommendationsStateAction(seasonId: string, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await generateRecommendationsAction(seasonId);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function dismissRecommendationStateAction(seasonId: string, recommendationId: string, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await dismissRecommendationAction(seasonId, recommendationId);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function rateRecommendationStateAction(seasonId: string, recommendationId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values = { rating: String(form.get("rating") ?? ""), comment: String(form.get("comment") ?? "") };
+  try {
+    await rateRecommendationAction(seasonId, recommendationId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
+}
+
+export async function pickRecommendationStateAction(seasonId: string, recommendationId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  try {
+    const repo = getRepo();
+    await pickRecommendation(recommendationId, form.get("locale") === "en" ? "en" : form.get("locale") === "zh-Hant" ? "zh-Hant" : undefined, repo);
+    revalidatePath(`/leader/seasons/${seasonId}`);
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+  redirect(`/leader/seasons/${seasonId}#plans`);
 }

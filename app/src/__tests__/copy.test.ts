@@ -26,14 +26,14 @@ const banned: Array<[string, RegExp]> = [
   ["em dash", /\u2014/],
   ["spaced en dash", /\s\u2013\s/],
   ["legacy consent heading", /3-church pilot consent/i],
-  ["legacy scorecard heading", /\bPilot scorecard\b/],
-  ["legacy operator heading", /\bPilot operator scorecard\b/],
-  ["legacy survey heading", /\bLeader pilot survey\b/],
+  ["legacy scorecard heading", /\bPilot scorecard\b/i],
+  ["legacy operator heading", /\bPilot operator scorecard\b/i],
+  ["legacy survey heading", /\bLeader pilot survey\b/i],
   ["legacy zh headings", /試行計分表|組長試行問卷|試行營運計分表|三間教會試行同意書/],
   ["filler word", /\b(seamless(ly)?|cutting[- ]edge|revolutionary|world[- ]class|game[- ]chang(er|ing)|supercharge|effortless(ly)?|unlock|elevate|leverage)\b/i],
   ["fake live cue", /\bLIVE\b/],
   ["fake scroll cue", /\bSCROLL\b/],
-  ["engineering demo wording", /AI wording is a demo convenience|hidden texts/i],
+  ["engineering demo wording", /AI wording is a demo convenience|hidden texts|wording polish|fixed rules|措辭潤飾|all-or-nothing|allowlisted|deployment|workspace yet|this survey phase is locked|three churches|三間教會|redacted safety flags|已遮蔽|ask the operator/i],
 ];
 
 describe("copy hygiene", () => {

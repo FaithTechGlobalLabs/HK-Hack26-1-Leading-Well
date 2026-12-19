@@ -11,7 +11,8 @@
     "careOverview": "關顧總覽",
     "hub": "關顧中心",
     "language": "語言",
-    "primaryNav": "主導覽"
+    "primaryNav": "主導覽",
+    "skipToContent": "跳至主要內容"
   },
   "common": {
     "language": "語言",
@@ -68,7 +69,7 @@
     "inviteCode": "邀請碼",
     "joinChurch": "加入教會",
     "pilotChurch": "你正在加入試行教會：{name}。",
-    "alreadyInOtherChurch": "此電郵已屬於另一間教會。請聯絡營運者或使用其他電郵。",
+    "alreadyInOtherChurch": "此電郵已屬於另一間教會。請向教會管理員查詢或改用另一個電郵。",
     "alreadyInChurch": "此電郵已完成設定，請登入繼續。",
     "genericError": "操作未能完成，請檢查資料後再試一次。",
     "signOut": "改用另一個電郵"
@@ -272,7 +273,8 @@
       "empty": "請貼上 CSV 文字或選擇檔案。",
       "tooMany": "行數過多（上限 {max} 行）。",
       "generic": "部分行未能匯入。"
-    }
+    },
+    "emptyCatalog": "沒有符合篩選條件的資源。"
   },
   "survey": {
     "notFoundTitle": "找不到問卷",
@@ -325,7 +327,7 @@
     },
     "shareName": "私下分享我的名字（可選；組長只會看到整體結果）",
     "displayName": "你的名字",
-    "privacyNote": "我們不會儲存你的 IP 位址或裝置資料。自由文字中的姓名和聯絡資料會被自動移除。",
+    "privacyNote": "我們不會儲存你的 IP 位址或裝置資料。姓名和聯絡資料會自動從自由文字中移除。",
     "errorClosed": "此問卷已不再開放。",
     "errorInvalid": "出現問題，請再試一次。",
     "thanksTitle": "謝謝你！",
@@ -336,7 +338,8 @@
     "crisisBody": "看來你現在可能正經歷很艱難的時候。請聯絡以下 24 小時熱線；如有即時危險，請致電 999。組長已收到匿名通知，知道小組中有人可能需要支援。你的名字不會被分享。",
     "failedHelpTitle": "現在需要找人傾談嗎？",
     "tryAgain": "再試一次",
-    "errorTitle": "未能送出你的答案"
+    "errorTitle": "未能送出你的答案",
+    "nameRequired": "請填寫姓名，或關閉分享姓名後再提交。"
   },
   "pilot": {
     "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。",
@@ -344,8 +347,8 @@
     "beforeTitle": "試行前",
     "afterTitle": "試行後",
     "scaleHint": "1 = 非常不同意，5 = 非常同意。",
-    "surveyBeforeHint": "試行開始前的簡短檢視。在中期前你都可以更新答案。",
-    "surveyAfterHint": "中期後的簡短檢視。謝謝你幫助我們學習。",
+    "surveyBeforeHint": "試行開始前的簡短近況問卷。在中期前你都可以更新答案。",
+    "surveyAfterHint": "中期後的簡短近況問卷。謝謝你幫助我們學習。",
     "surveyNotActive": "此教會尚未啟用組長近況問卷。",
     "surveyLocked": "試行後問卷會在中期後開放。",
     "surveySubmit": "提交問卷",
@@ -353,7 +356,7 @@
     "surveyThanks": "謝謝你，回應已儲存。",
     "surveyErrorRequired": "請回答全部六項。",
     "surveyErrorRange": "每項答案必須介乎 1 至 5。",
-    "surveyErrorLocked": "此問卷階段尚未開放。",
+    "surveyErrorLocked": "此問卷尚未開放。",
     "commentLabel": "還有其他嗎？（可選）",
     "commentPlaceholder": "有甚麼幫助了你，或有甚麼困難？",
     "openSurvey": "開啟問卷",
@@ -363,7 +366,7 @@
       "crisis_clarity": "出現危機提示後，我知道該怎樣做。",
       "church_support": "我在這關顧角色中感到教會的支持。",
       "prep_burden": "預備小組聚會的時間負擔是可接受的。",
-      "overall_satisfaction": "整體而言，我對關顧工具感到滿意。"
+      "overall_satisfaction": "對關顧工具的整體滿意度"
     },
     "backToLeader": "返回我的小組",
     "surveyErrorRetry": "請重新登入後再試。"
@@ -376,7 +379,7 @@
     "periodEnd": "結束日期",
     "apply": "套用",
     "exportCsv": "匯出 CSV",
-    "unavailable": "此部署未提供計分表。",
+    "unavailable": "此教會的評分表暫未提供。",
     "summaryFlags": "期內提示數目",
     "summaryContact": "48 小時內聯絡",
     "summaryOpenFlags": "未聯絡提示",
@@ -419,7 +422,7 @@
       "crisis_clarity": "危機提示後的清楚方向",
       "church_support": "感到教會支持",
       "prep_burden": "預備時間負擔",
-      "overall_satisfaction": "整體而言，我對關顧工具感到滿意。"
+      "overall_satisfaction": "對關顧工具的整體滿意度"
     },
     "openBadge": "待跟進",
     "notAvailable": "未有資料"
@@ -450,13 +453,14 @@
     "colMemberPrayers": "組員代禱",
     "colPrayed": "代禱次數",
     "notAvailable": "未有資料",
-    "notFoundTitle": "只限營運人員",
-    "notFoundBody": "請以已加入名單的營運人員電郵登入，以查看試行評分表。",
-    "notFoundBack": "前往登入"
+    "notFoundTitle": "需要同工登入",
+    "notFoundBody": "請以教會同工電郵登入以查看評分表。",
+    "notFoundBack": "前往登入",
+    "noChurches": "尚未設定試行教會。"
   },
   "care": {
     "unavailableTitle": "關顧中心暫未在此提供",
-    "unavailableBody": "持續關顧功能尚未在此工作區提供。請使用示範模式或聯絡教會管理員。",
+    "unavailableBody": "持續關顧功能暫未在此提供。請向教會管理員查詢。",
     "unavailableShort": "關顧中心暫未在此提供。",
     "openCareHub": "開啟關顧中心",
     "severity": {
@@ -501,7 +505,7 @@
       "suggestionsTitle": "建議下一步",
       "themesTitle": "重複主題",
       "noThemes": "暫無重複主題。",
-      "note": "關顧訊號以固定規則計算，措辭潤飾不會改變嚴重程度或訊號。"
+      "note": "訊號來自小組分享的內容，幫助你留意可能需要關顧的人。"
     },
     "pulse": {
       "dimensions": {
@@ -566,7 +570,8 @@
       "event": "活動",
       "attendance": "出席",
       "follow_up": "跟進"
-    }
+    },
+    "prayError": "未能儲存，請再試一次。"
   },
   "member": {
     "notFoundTitle": "此關顧連結未能使用",
@@ -577,7 +582,7 @@
     "prayerEmpty": "暫未有人分享代禱。",
     "anonymous": "匿名",
     "addPrayerTitle": "分享代禱事項",
-    "privacyNote": "預設匿名。自由文字中的姓名和聯絡資料會被自動移除。",
+    "privacyNote": "預設匿名。姓名和聯絡資料會自動從自由文字中移除。",
     "checkinTitle": "一分鐘簽到",
     "checkinHint": "你近來真的好嗎？這能幫助組長好好關顧你。",
     "prayerJump": "分享代禱事項",
@@ -701,7 +706,8 @@
     "allowedResources": "此教會有 {total} 項資源，其中 {allowed} 項已批准。",
     "openCatalog": "開啟目錄",
     "openPlanning": "開啟規劃頁",
-    "privacyNote": "未分享的簽到和代禱會計入整體數據及預警訊號，但永遠不會個別顯示。"
+    "privacyNote": "未分享的簽到和代禱會計入整體數據及預警訊號，但永遠不會個別顯示。",
+    "noGroups": "暫未有可檢視的小組。"
   },
   "hub": {
     "back": "關顧總覽",
@@ -714,13 +720,13 @@
       "openFollowUps": "待辦跟進",
       "teachingResources": "教學資源"
     },
-    "connectorsTitle": "連接器",
-    "connectorsHint": "貼上或上載 CSV。匯入會整批處理，並自動略過重複項目。",
-    "requiredColumns": "必要欄位",
+    "connectorsTitle": "資料來源",
+    "connectorsHint": "貼上或上載 CSV。每次匯入會先檢查，重複項目會自動略過。",
+    "requiredColumns": "CSV 格式欄位",
     "template": "下載範本",
     "lastRun": "上次匯入 {date}",
     "neverRun": "仍未匯入",
-    "plannedBadge": "計劃中的連接器",
+    "plannedBadge": "即將推出",
     "teachingCount": "已連結 {n} 項教學資源",
     "teachingOpen": "管理教學資源",
     "connectors": {
@@ -750,7 +756,7 @@
       },
       "whatsapp": {
         "label": "WhatsApp",
-        "hint": "日後匯入 WhatsApp 小組簽到。"
+        "hint": "計劃中：匯入 WhatsApp 小組簽到。"
       },
       "church_management": {
         "label": "教會管理系統",
@@ -803,8 +809,8 @@
     "open": "待處理",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
-    "runsTitle": "最近匯入紀錄",
-    "runsEmpty": "仍未有匯入紀錄。",
+    "runsTitle": "最近匯入",
+    "runsEmpty": "暫無匯入紀錄。",
     "runsCol": {
       "connector": "連接器",
       "when": "日期",

@@ -202,7 +202,7 @@ export const QUESTIONS: SurveyQuestion[] = [
   {
     id: "d_events", section: "D", type: "multi", optional: true,
     text_en: "Has anything like this happened in the past 6 months? (optional, choose any)",
-    text_zh: "過去六個月有沒有發生以下事情？（可選，可選多項）",
+    text_zh: "過去六個月有沒有發生以下事情？（可選，可多選）",
     options: SITUATIONS.map(tagOpt),
   },
   {

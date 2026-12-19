@@ -48,7 +48,7 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
         ))}
         <li className={prominent || failed ? "text-body" : "text-compact"}>
           <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="hover:underline">
-            Open Up: openup.hk · WhatsApp 9101 2012
+            {zh ? "Open Up：openup.hk · WhatsApp 9101 2012" : "Open Up: openup.hk · WhatsApp 9101 2012"}
           </a>
         </li>
       </ul>
@@ -80,10 +80,11 @@ export function SurveyOutcome({
         className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
         data-testid="survey-thanks"
       >
+        <h1 className="sr-only">{t("thanksTitle")}</h1>
         {result.crisis && <CrisisResources prominent locale={locale} />}
-        <h1 className="text-heading font-bold" data-testid="survey-thanks-title">
+        <h2 className="text-heading font-bold" data-testid="survey-thanks-title">
           {t("thanksTitle")}
-        </h1>
+        </h2>
         <p className="text-body text-muted-foreground">{t("thanksBody")}</p>
         {!result.crisis && <CrisisResources prominent={false} locale={locale} />}
       </div>

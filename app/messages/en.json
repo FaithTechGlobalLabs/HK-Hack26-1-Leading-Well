@@ -11,7 +11,8 @@
     "careOverview": "Care overview",
     "hub": "Hub",
     "language": "Language",
-    "primaryNav": "Primary"
+    "primaryNav": "Primary",
+    "skipToContent": "Skip to content"
   },
   "common": {
     "language": "Language",
@@ -68,7 +69,7 @@
     "inviteCode": "Invite code",
     "joinChurch": "Join church",
     "pilotChurch": "You are joining the pilot church {name}.",
-    "alreadyInOtherChurch": "This email already belongs to another church. Ask the operator to move it or use a different email.",
+    "alreadyInOtherChurch": "This email already belongs to another church. Ask your church administrator to update it or use a different email.",
     "alreadyInChurch": "This email is already set up. Sign in to continue.",
     "genericError": "That did not work. Please check the details and try again.",
     "signOut": "Use a different email"
@@ -272,7 +273,8 @@
       "empty": "Paste CSV text or choose a file.",
       "tooMany": "Too many rows (max {max}).",
       "generic": "Some rows could not be imported."
-    }
+    },
+    "emptyCatalog": "No resources match these filters."
   },
   "survey": {
     "notFoundTitle": "Survey not found",
@@ -325,7 +327,7 @@
     },
     "shareName": "Share my name privately (optional; leader results show totals only)",
     "displayName": "Your name",
-    "privacyNote": "We don't store your IP address or device details. Free text is scrubbed of names and contact details.",
+    "privacyNote": "We don't store your IP address or device details. Names and contact details are removed automatically from free text.",
     "errorClosed": "This survey is no longer open.",
     "errorInvalid": "Something went wrong. Please try again.",
     "thanksTitle": "Thank you!",
@@ -336,7 +338,8 @@
     "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support; your name has not been shared.",
     "failedHelpTitle": "Need someone to talk to right now?",
     "tryAgain": "Try again",
-    "errorTitle": "We could not send your answers"
+    "errorTitle": "We could not send your answers",
+    "nameRequired": "Add your name or turn off name sharing to submit."
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",
@@ -345,7 +348,7 @@
     "afterTitle": "After the pilot",
     "scaleHint": "1 = strongly disagree, 5 = strongly agree.",
     "surveyBeforeHint": "A short check-in before the pilot starts. You can update your answer until the midpoint.",
-    "surveyAfterHint": "A short check-up after the midpoint. Thank you for helping us learn.",
+    "surveyAfterHint": "A short check-in after the midpoint. Thank you for helping us learn.",
     "surveyNotActive": "The leader check-in survey is not active for this church yet.",
     "surveyLocked": "The after-pilot survey opens after the midpoint.",
     "surveySubmit": "Submit survey",
@@ -353,7 +356,7 @@
     "surveyThanks": "Thank you. Your response is saved.",
     "surveyErrorRequired": "Please answer all six items.",
     "surveyErrorRange": "Each answer must be between 1 and 5.",
-    "surveyErrorLocked": "This survey phase is locked.",
+    "surveyErrorLocked": "This survey is not open yet.",
     "commentLabel": "Anything else? (optional)",
     "commentPlaceholder": "What helped or what was hard?",
     "openSurvey": "Open survey",
@@ -376,7 +379,7 @@
     "periodEnd": "Period end",
     "apply": "Apply",
     "exportCsv": "Export CSV",
-    "unavailable": "The scorecard is not available for this deployment.",
+    "unavailable": "This church's scorecard is not available yet.",
     "summaryFlags": "Flags in period",
     "summaryContact": "Contacted within 48h",
     "summaryOpenFlags": "Open flags",
@@ -401,7 +404,7 @@
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
     "colAnswered": "Answered",
-    "colPrayed": "Prayed taps",
+    "colPrayed": "Times prayed",
     "colGroupsPrayer": "Groups with prayer",
     "surveyTitle": "Leader before-and-after survey",
     "surveySummary": "{invited} leaders invited · {before} before · {after} after · {matched} matched pairs",
@@ -448,15 +451,16 @@
     "colLeaders": "Leaders",
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
-    "colPrayed": "Prayed taps",
+    "colPrayed": "Times prayed",
     "notAvailable": "Not available",
-    "notFoundTitle": "Operator access only",
-    "notFoundBody": "Sign in with an allowlisted operator email to view the pilot scorecard.",
-    "notFoundBack": "Go to sign in"
+    "notFoundTitle": "Staff sign-in required",
+    "notFoundBody": "Sign in with your church staff email to view the scorecard.",
+    "notFoundBack": "Go to sign in",
+    "noChurches": "No pilot churches are set up yet."
   },
   "care": {
     "unavailableTitle": "Care hub is not available here",
-    "unavailableBody": "Ongoing care features are not available in this workspace yet. Use the demo or contact your church administrator.",
+    "unavailableBody": "Ongoing care features are not available here yet. Ask your church administrator for access.",
     "unavailableShort": "Care hub is not available here yet.",
     "openCareHub": "Open care hub",
     "severity": {
@@ -501,7 +505,7 @@
       "suggestionsTitle": "Suggested next steps",
       "themesTitle": "Recurring themes",
       "noThemes": "No recurring themes yet.",
-      "note": "Care signals follow fixed rules. Wording polish never changes severity or signals."
+      "note": "Signals come from what your group has shared. They help you notice who may need care."
     },
     "pulse": {
       "dimensions": {
@@ -566,7 +570,8 @@
       "event": "Event",
       "attendance": "Attendance",
       "follow_up": "Follow-up"
-    }
+    },
+    "prayError": "That did not save. Please try again."
   },
   "member": {
     "notFoundTitle": "This care link is not available",
@@ -577,7 +582,7 @@
     "prayerEmpty": "No prayers have been shared yet.",
     "anonymous": "Anonymous",
     "addPrayerTitle": "Share a prayer request",
-    "privacyNote": "Anonymous by default. Free text is scrubbed of names and contact details.",
+    "privacyNote": "Anonymous by default. Names and contact details are removed automatically from free text.",
     "checkinTitle": "One-minute check-in",
     "checkinHint": "How are you really doing? This helps your leader care well.",
     "prayerJump": "Share a prayer",
@@ -667,7 +672,7 @@
     "hubTitle": "Care hub",
     "hubHint": "Imported notes, events, attendance, follow-ups and teaching resources.",
     "hubLinked": "Linked records",
-    "hubRuns": "Connector runs",
+    "hubRuns": "Imports",
     "openHub": "Open care hub",
     "catalogLink": "Study catalog",
     "back": "Care overview",
@@ -701,7 +706,8 @@
     "allowedResources": "{allowed} of {total} resources are allowed for this church.",
     "openCatalog": "Open catalog",
     "openPlanning": "Open planning page",
-    "privacyNote": "Unshared check-ins and prayers count in aggregates and early-warning signals but never appear individually."
+    "privacyNote": "Unshared check-ins and prayers count in aggregates and early-warning signals but never appear individually.",
+    "noGroups": "No groups to review yet."
   },
   "hub": {
     "back": "Care overview",
@@ -710,17 +716,17 @@
     "catalogLink": "Study catalog",
     "stats": {
       "linkedRecords": "Linked records",
-      "connectorRuns": "Connector runs",
+      "connectorRuns": "Imports",
       "openFollowUps": "Open follow-ups",
       "teachingResources": "Teaching resources"
     },
-    "connectorsTitle": "Connectors",
-    "connectorsHint": "Paste or upload a CSV. Imports are all-or-nothing and skip duplicates automatically.",
-    "requiredColumns": "Required columns",
+    "connectorsTitle": "Data sources",
+    "connectorsHint": "Paste or upload a CSV. Each import is checked before anything is saved, and duplicates are skipped.",
+    "requiredColumns": "CSV format fields",
     "template": "Download template",
     "lastRun": "Last import {date}",
     "neverRun": "No imports yet",
-    "plannedBadge": "Planned connector",
+    "plannedBadge": "Coming soon",
     "teachingCount": "{n} teaching resources linked",
     "teachingOpen": "Manage teaching resources",
     "connectors": {
@@ -750,7 +756,7 @@
       },
       "whatsapp": {
         "label": "WhatsApp",
-        "hint": "Bring group check-ins from WhatsApp later."
+        "hint": "Planned: bring group check-ins from WhatsApp."
       },
       "church_management": {
         "label": "Church management",
@@ -803,8 +809,8 @@
     "open": "Open",
     "markDone": "Mark done",
     "reopen": "Reopen",
-    "runsTitle": "Recent connector runs",
-    "runsEmpty": "No connector runs yet.",
+    "runsTitle": "Recent imports",
+    "runsEmpty": "No imports yet.",
     "runsCol": {
       "connector": "Connector",
       "when": "Date",

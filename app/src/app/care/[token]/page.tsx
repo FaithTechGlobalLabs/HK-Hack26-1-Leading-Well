@@ -63,7 +63,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
         </CardContent>
       </Card>
 
-      <Card id="prayer-form" className="scroll-mt-4">
+      <Card id="prayer-form" tabIndex={-1} className="scroll-mt-4 focus:outline-none">
         <CardHeader className="p-4 pb-2">
           <CardTitle>{t("addPrayerTitle")}</CardTitle>
           <CardDescription>{t("privacyNote")}</CardDescription>
@@ -73,7 +73,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
         </CardContent>
       </Card>
 
-      <Card id="checkin-form" className="scroll-mt-4">
+      <Card id="checkin-form" tabIndex={-1} className="scroll-mt-4 focus:outline-none">
         <CardHeader className="p-4 pb-2">
           <CardTitle>{t("checkinTitle")}</CardTitle>
           <CardDescription>{t("checkinHint")}</CardDescription>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createChurch, joinChurch, type FormState } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,8 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
   const t = useTranslations("onboarding");
   const [cState, cAction, cPending] = useActionState<FormState, FormData>(createChurch, {});
   const [jState, jAction, jPending] = useActionState<FormState, FormData>(joinChurch, {});
+  const [churchName, setChurchName] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   return (
     <div className="flex flex-col gap-4">
       {pilotChurch && (
@@ -49,7 +51,7 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
         <CardContent>
           <form action={cAction} className="flex flex-col gap-3">
             <Label htmlFor="church-name">{t("churchName")}</Label>
-            <Input id="church-name" name="name" required aria-invalid={cState.error ? true : undefined} />
+            <Input id="church-name" name="name" required value={churchName} onChange={(e) => setChurchName(e.target.value)} aria-invalid={cState.error ? true : undefined} />
             <LocaleSelect />
             <Button type="submit" disabled={cPending}>
               {t("createChurch")}
@@ -70,7 +72,7 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
         <CardContent>
           <form action={jAction} className="flex flex-col gap-3">
             <Label htmlFor="invite">{t("inviteCode")}</Label>
-            <Input id="invite" name="code" required aria-invalid={jState.error ? true : undefined} />
+            <Input id="invite" name="code" required value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} aria-invalid={jState.error ? true : undefined} />
             <LocaleSelect />
             <Button type="submit" disabled={jPending}>
               {t("joinChurch")}

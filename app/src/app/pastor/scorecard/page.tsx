@@ -4,6 +4,7 @@ import { ConsentGate } from "@/components/pilot/consent-gate";
 import { Scorecard } from "@/components/pilot/scorecard";
 import { buttonVariants } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
+import { Input } from "@/components/ui/input";
 import { getRepo } from "@/lib/data";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
@@ -66,11 +67,11 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
-          <input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-10" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodEnd")}</span>
-          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="end" defaultValue={displayEnd} className="h-10" />
         </label>
         <SubmitButton size="sm" variant="secondary">
           {t("apply")}

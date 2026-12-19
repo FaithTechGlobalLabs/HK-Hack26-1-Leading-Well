@@ -76,3 +76,44 @@ export async function saveResourceTagsAction(resourceId: string, form: FormData)
   revalidatePath("/pastor");
   revalidatePath(`/pastor/resources/${resourceId}`);
 }
+
+
+export interface FormActionState {
+  ok?: boolean;
+  error?: string;
+  values?: Record<string, string>;
+}
+
+export async function updateCatalogEntryStateAction(resourceId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values = {
+    status: String(form.get("status") ?? ""),
+    priority: String(form.get("priority") ?? ""),
+    notes: String(form.get("notes") ?? ""),
+  };
+  try {
+    await updateCatalogEntryAction(resourceId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
+}
+
+export async function bulkAllowStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
+  try {
+    await bulkAllowAction(form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function saveResourceTagsStateAction(resourceId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values: Record<string, string> = {};
+  for (const [key, value] of form.entries()) if (key.startsWith("tag_") || key.startsWith("rel_")) values[key] = String(value);
+  try {
+    await saveResourceTagsAction(resourceId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
+}

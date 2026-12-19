@@ -59,7 +59,7 @@ export async function Scorecard({
           <CardTitle>{t("flagsTitle")}</CardTitle>
           <CardDescription>{t("flagsHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-flags">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -115,7 +115,7 @@ export async function Scorecard({
           <CardTitle>{t("weeksTitle")}</CardTitle>
           <CardDescription>{t("weeksHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-weeks">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -161,7 +161,7 @@ export async function Scorecard({
             })}
           </CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-survey">
             <thead>
               <tr className="border-b text-left text-muted-foreground">

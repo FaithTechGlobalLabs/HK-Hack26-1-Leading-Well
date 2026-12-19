@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { importConnectorAction, type ImportState } from "@/app/pastor/care/actions";
@@ -11,6 +11,7 @@ export function HubImportForm({ connectorId, sample }: { connectorId: string; sa
   const t = useTranslations("hub");
   const router = useRouter();
   const [state, action] = useActionState<ImportState, FormData>(importConnectorAction, {});
+  const [csv, setCsv] = useState("");
   const lastImported = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (state.imported !== undefined && state.imported !== lastImported.current) {
@@ -28,7 +29,15 @@ export function HubImportForm({ connectorId, sample }: { connectorId: string; sa
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`csv-${connectorId}`}>{t("pasteLabel")}</Label>
-        <Textarea id={`csv-${connectorId}`} name="csv" rows={4} className="font-mono text-compact" placeholder={sample} />
+        <Textarea
+          id={`csv-${connectorId}`}
+          name="csv"
+          rows={4}
+          value={csv}
+          onChange={(e) => setCsv(e.target.value)}
+          className="font-mono text-compact"
+          placeholder={sample}
+        />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>

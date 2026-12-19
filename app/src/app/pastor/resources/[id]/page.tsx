@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ActionForm } from "@/components/care/action-form";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { SubmitButton } from "@/components/submit-button";
 import { getRepo } from "@/lib/data";
 import { pageUser } from "@/lib/page-auth";
 import { BIBLE_AREAS, LIVING, PRACTICES, isZh, tagLabel } from "@/lib/taxonomy";
-import { saveResourceTagsAction } from "../../actions";
+import { saveResourceTagsStateAction } from "../../actions";
 
 export default async function ResourceTagsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -43,7 +43,7 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-body text-muted-foreground">{t("reviewHint")}</p>
-          <form action={saveResourceTagsAction.bind(null, resource.id)} className="flex flex-col gap-6" data-testid="tag-review">
+          <ActionForm action={saveResourceTagsStateAction.bind(null, resource.id)} className="gap-6" testId="tag-review" submitLabel={t("approveTags")}>
             {families.map(([fam, keys]) => (
               <fieldset key={fam}>
                 <legend className="mb-2 text-title font-semibold">{tl(fam)}</legend>
@@ -72,8 +72,7 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
                 </div>
               </fieldset>
             ))}
-            <SubmitButton className="self-start">{t("approveTags")}</SubmitButton>
-          </form>
+          </ActionForm>
         </CardContent>
       </Card>
     </div>

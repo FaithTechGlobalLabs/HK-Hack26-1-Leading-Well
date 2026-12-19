@@ -30,7 +30,7 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
       <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-10" data-testid="survey-not-active">
         <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
         <p className="text-body text-muted-foreground">{t("surveyNotActive")}</p>
-        <Link href="/leader" className="text-body underline">
+        <Link href="/leader" className="inline-flex min-h-6 items-center text-body underline">
           ← {t("backToLeader")}
         </Link>
       </div>
@@ -42,7 +42,7 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
       <div className="mx-auto max-w-2xl px-4 py-10" data-testid="survey-locked">
         <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
         <p className="mt-2 text-body text-muted-foreground">{t("surveyLocked")}</p>
-        <Link href="/leader" className="text-body underline">
+        <Link href="/leader" className="inline-flex min-h-6 items-center text-body underline">
           ← {t("backToLeader")}
         </Link>
       </div>
@@ -55,7 +55,7 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
       <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-10" data-testid="survey-not-active">
         <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
         <p className="text-body text-muted-foreground">{t("surveyNotActive")}</p>
-        <Link href="/leader" className="text-body underline">
+        <Link href="/leader" className="inline-flex min-h-6 items-center text-body underline">
           ← {t("backToLeader")}
         </Link>
       </div>

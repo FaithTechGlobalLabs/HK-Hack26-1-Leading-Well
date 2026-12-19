@@ -4,6 +4,7 @@ import { Scorecard } from "@/components/pilot/scorecard";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { getRepo } from "@/lib/data";
 import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
 import { loadOperatorData, requireOperator } from "@/lib/pilot/operator";
@@ -66,11 +67,11 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
-          <input type="date" name="start" defaultValue={startInput} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="start" defaultValue={startInput} className="h-10" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodEnd")}</span>
-          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="end" defaultValue={displayEnd} className="h-10" />
         </label>
         <input type="hidden" name="church" value={selected?.churchId ?? ""} />
         <SubmitButton size="sm" variant="secondary">
@@ -92,11 +93,12 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         ))}
       </nav>
 
+      {data.churches.length === 0 && <p className="text-body text-muted-foreground">{t("noChurches")}</p>}
       <Card>
         <CardHeader>
           <CardTitle>{t("aggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="ops-aggregate-table">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -160,7 +162,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         <CardHeader>
           <CardTitle>{t("weeklyAggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="ops-weekly">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
