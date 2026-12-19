@@ -64,11 +64,14 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Jira Sync Rules
 - **Cloud URL:** https://atlassian.net
-- **Project Key:** CGAI
+- **Project Key:** help me CGAI
 - When starting work on a ticket, transition its status to "In Progress".
 - After completing code changes or passing tests for a ticket, add a summary comment of the modified files to the Jira issue and move it to "In Review".
 
+
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+
 
 ## Repository layout
 
