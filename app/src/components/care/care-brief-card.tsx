@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { localized } from "@/lib/care/text";
 import type { CareAnalysis } from "@/lib/care/types";
@@ -21,7 +20,7 @@ export async function CareBriefCard({
   const stats = analysis.stats;
   const avg = stats.avgComposite == null ? t("stats.avgHidden") : `${stats.avgComposite.toFixed(1)} / 5`;
   const attendance =
-    stats.latestAttendanceRate == null ? "—" : `${Math.round(stats.latestAttendanceRate * 100)}%`;
+    stats.latestAttendanceRate == null ? t("stats.notAvailable") : `${Math.round(stats.latestAttendanceRate * 100)}%`;
   const statItems: [string, string | number][] = [
     [t("stats.checkins"), stats.checkins],
     [t("stats.avgPulse"), avg],
@@ -43,51 +42,51 @@ export async function CareBriefCard({
       <CardContent className="flex flex-col gap-4">
         {!!analysis.signals.length && (
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("brief.signalsTitle")}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <p className="text-body font-semibold">{t("brief.signalsTitle")}</p>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
               {analysis.signals.map((s) => (
-                <Badge key={s.code} variant={s.level === "crisis" ? "destructive" : s.level === "concern" ? "warning" : "outline"}>
+                <li key={s.code} className={s.level === "crisis" ? "font-medium text-destructive" : undefined}>
                   {t(`signals.${s.code}`)}
-                </Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {statItems.map(([label, value]) => (
-            <div key={label} className="rounded-lg border bg-muted/30 p-3">
-              <p className="text-xs text-muted-foreground">{label}</p>
-              <p className="text-lg font-semibold tabular-nums">{value}</p>
+            <div key={label} className="rounded-md bg-muted/40 p-3">
+              <dt className="text-compact text-muted-foreground">{label}</dt>
+              <dd className="text-title font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
         {!compact && (
           <>
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("brief.suggestionsTitle")}</p>
-              <ul className="list-disc pl-5 text-sm">
+              <p className="text-body font-semibold">{t("brief.suggestionsTitle")}</p>
+              <ul className="list-disc pl-5 text-body">
                 {analysis.suggestions.map((code) => (
                   <li key={code}>{t(`suggestions.${code}`)}</li>
                 ))}
               </ul>
             </div>
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("brief.themesTitle")}</p>
+              <p className="text-body font-semibold">{t("brief.themesTitle")}</p>
               {analysis.themes.length ? (
-                <div className="flex flex-wrap gap-1.5">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
                   {analysis.themes.map((theme) => (
-                    <Badge key={theme.tag} variant="secondary">
+                    <li key={theme.tag}>
                       {tagLabel(theme.tag, locale)} · {theme.count}
-                    </Badge>
+                    </li>
                   ))}
-                </div>
+                </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">{t("brief.noThemes")}</p>
+                <p className="text-body text-muted-foreground">{t("brief.noThemes")}</p>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">{t("brief.note")}</p>
+            <p className="text-compact text-muted-foreground">{t("brief.note")}</p>
           </>
         )}
       </CardContent>

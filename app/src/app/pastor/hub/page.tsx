@@ -37,11 +37,11 @@ export default async function HubPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="hub-page">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-heading font-bold">{t("title")}</h1>
+          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
           {t("catalogLink")}
@@ -52,8 +52,8 @@ export default async function HubPage() {
         {tiles.map(([label, value]) => (
           <Card key={label}>
             <CardContent className="p-4">
-              <p className="text-xs text-muted-foreground">{label}</p>
-              <p className="text-2xl font-semibold tabular-nums">{value}</p>
+              <p className="text-compact text-muted-foreground">{label}</p>
+              <p className="text-heading font-semibold tabular-nums">{value}</p>
             </CardContent>
           </Card>
         ))}
@@ -61,8 +61,8 @@ export default async function HubPage() {
 
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{t("connectorsTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("connectorsHint")}</p>
+          <h2 className="text-title font-semibold">{t("connectorsTitle")}</h2>
+          <p className="text-body text-muted-foreground">{t("connectorsHint")}</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           {IMPORT_CONNECTORS.map((c) => {
@@ -74,14 +74,14 @@ export default async function HubPage() {
             return (
               <Card key={c.id} data-testid={`connector-${c.id}`}>
                 <CardHeader>
-                  <CardTitle className="text-base">{t(`connectors.${c.id}.label`)}</CardTitle>
+                  <CardTitle>{t(`connectors.${c.id}.label`)}</CardTitle>
                   <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-compact text-muted-foreground">
                     {t("requiredColumns")}: <code>{required}</code>
                   </p>
-                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-3 text-body">
                     <a className="underline" href={`/api/care/template/${c.id}`} download>
                       {t("template")}
                     </a>
@@ -97,10 +97,10 @@ export default async function HubPage() {
 
           <Card data-testid="connector-teaching_resources">
             <CardHeader>
-              <CardTitle className="text-base">{t("connectors.teaching_resources.label")}</CardTitle>
+              <CardTitle>{t("connectors.teaching_resources.label")}</CardTitle>
               <CardDescription>{t("connectors.teaching_resources.hint")}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
+            <CardContent className="flex flex-col gap-3 text-body">
               <p>{t("teachingCount", { n: data.stats.teachingResources })}</p>
               <div>
                 <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
@@ -114,8 +114,8 @@ export default async function HubPage() {
             <Card key={c.id} data-testid={`connector-${c.id}`} className="opacity-70">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="text-base">{t(`connectors.${c.id}.label`)}</CardTitle>
-                  <Badge variant="outline">{t("plannedBadge")}</Badge>
+                  <CardTitle>{t(`connectors.${c.id}.label`)}</CardTitle>
+                  <span className="text-compact text-muted-foreground">{t("plannedBadge")}</span>
                 </div>
                 <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
               </CardHeader>
@@ -180,76 +180,76 @@ export default async function HubPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3" data-testid="hub-timeline">
           {data.timeline.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("timelineEmpty")}</p>
+            <p className="text-body text-muted-foreground">{t("timelineEmpty")}</p>
           ) : (
-            data.timeline.map((p) => {
-              const e = p.evidence;
-              const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
-              if (p.redacted) {
+            <ul className="flex flex-col divide-y text-body">
+              {data.timeline.map((p) => {
+                const e = p.evidence;
+                const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
+                if (p.redacted) {
+                  return (
+                    <li key={e.id} className="my-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="destructive">{t("safetyFlag")}</Badge>
+                        <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                        <span className="text-compact text-muted-foreground">{groupName}</span>
+                      </div>
+                    </li>
+                  );
+                }
                 return (
-                  <div key={e.id} className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="destructive">{t("safetyFlag")}</Badge>
-                      <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
-                      <span className="text-muted-foreground">{groupName}</span>
-                    </div>
-                  </div>
-                );
-              }
-              return (
-                <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{tc(`kinds.${e.kind}`)}</Badge>
-                    <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
-                    <span className="text-muted-foreground">{groupName}</span>
-                    <span className="text-muted-foreground">
-                      {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
-                    </span>
-                    {e.kind === "follow_up" && (
-                      <Badge variant={e.status === "done" ? "success" : "warning"}>
-                        {e.status === "done" ? t("done") : t("open")}
-                      </Badge>
-                    )}
-                  </div>
-                  {p.displayName && <p className="font-medium">{p.displayName}</p>}
-                  {e.kind === "care_note" && (
-                    <>
-                      <p className="font-medium">{e.title}</p>
-                      <p>{p.body}</p>
-                    </>
-                  )}
-                  {e.kind === "follow_up" && (
-                    <>
-                      <p className="font-medium">{e.title}</p>
-                      <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                      <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
-                        <SubmitButton size="sm" variant="outline">
-                          {e.status === "open" ? t("markDone") : t("reopen")}
-                        </SubmitButton>
-                      </form>
-                    </>
-                  )}
-                  {e.kind === "event" && (
-                    <>
-                      <p className="font-medium">{e.title}</p>
-                      <span className="text-muted-foreground">{e.location}</span>
-                    </>
-                  )}
-                  {e.kind === "attendance" && (
-                    <>
-                      <p className="font-medium">{e.eventName}</p>
-                      <span className="text-muted-foreground">
-                        {e.attended}
-                        {e.invited != null ? ` / ${e.invited}` : ""}
+                  <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-compact text-muted-foreground">{tc(`kinds.${e.kind}`)}</span>
+                      <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                      <span className="text-compact text-muted-foreground">{groupName}</span>
+                      <span className="text-compact text-muted-foreground">
+                        {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
                       </span>
-                    </>
-                  )}
-                  {e.kind === "support_request" && p.body && <p>{p.body}</p>}
-                  {e.kind === "checkin" && p.body && <p>{p.body}</p>}
-                  {e.kind === "prayer" && <p>{p.body}</p>}
-                </div>
-              );
-            })
+                      {e.kind === "follow_up" && (
+                        <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
+                      )}
+                    </div>
+                    {p.displayName && <p className="font-medium">{p.displayName}</p>}
+                    {e.kind === "care_note" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <p>{p.body}</p>
+                      </>
+                    )}
+                    {e.kind === "follow_up" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
+                        <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
+                          <SubmitButton size="sm" variant="outline">
+                            {e.status === "open" ? t("markDone") : t("reopen")}
+                          </SubmitButton>
+                        </form>
+                      </>
+                    )}
+                    {e.kind === "event" && (
+                      <>
+                        <p className="font-medium">{e.title}</p>
+                        <span className="text-muted-foreground">{e.location}</span>
+                      </>
+                    )}
+                    {e.kind === "attendance" && (
+                      <>
+                        <p className="font-medium">{e.eventName}</p>
+                        <span className="text-muted-foreground">
+                          {e.attended}
+                          {e.invited != null ? ` / ${e.invited}` : ""}
+                        </span>
+                      </>
+                    )}
+                    {e.kind === "support_request" && p.body && <p>{p.body}</p>}
+                    {e.kind === "checkin" && p.body && <p>{p.body}</p>}
+                    {e.kind === "prayer" && <p>{p.body}</p>}
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </CardContent>
       </Card>
@@ -258,18 +258,18 @@ export default async function HubPage() {
         <CardHeader>
           <CardTitle>{t("runsTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" data-testid="hub-runs">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("runsTitle")}>
           {data.connectorRuns.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("runsEmpty")}</p>
+            <p className="text-body text-muted-foreground">{t("runsEmpty")}</p>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-compact">
               <thead className="text-muted-foreground">
                 <tr>
-                  <th className="py-1">{t("runsCol.connector")}</th>
-                  <th className="py-1">{t("runsCol.when")}</th>
-                  <th className="py-1">{t("runsCol.inserted")}</th>
-                  <th className="py-1">{t("runsCol.skipped")}</th>
-                  <th className="py-1">{t("runsCol.errors")}</th>
+                  <th className="py-1 font-medium">{t("runsCol.connector")}</th>
+                  <th className="py-1 font-medium">{t("runsCol.when")}</th>
+                  <th className="py-1 font-medium">{t("runsCol.inserted")}</th>
+                  <th className="py-1 font-medium">{t("runsCol.skipped")}</th>
+                  <th className="py-1 font-medium">{t("runsCol.errors")}</th>
                 </tr>
               </thead>
               <tbody>

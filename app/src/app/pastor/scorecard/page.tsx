@@ -22,7 +22,7 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
   if (!repo.getPilotScorecard) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10" data-testid="pastor-scorecard-page">
-        <p className="text-muted-foreground">{t("unavailable")}</p>
+        <p className="text-body text-muted-foreground">{t("unavailable")}</p>
       </div>
     );
   }
@@ -32,11 +32,11 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-scorecard-page">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-heading font-bold">{t("title")}</h1>
+          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
         </div>
         <Link
           href={`/api/pastor/scorecard/export?start=${dateInputValue(period.start)}&end=${displayEnd}`}
@@ -47,14 +47,14 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
         </Link>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-sm">
+      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
-          <input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-9 rounded-md border bg-background px-2 text-body" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodEnd")}</span>
-          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2" />
+          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2 text-body" />
         </label>
         <SubmitButton size="sm" variant="secondary">
           {t("apply")}

@@ -40,11 +40,11 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-group-care">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
-          <h1 className="text-2xl font-bold">{data.group.name}</h1>
-          <p className="text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
+          <h1 className="text-heading font-bold">{data.group.name}</h1>
+          <p className="text-body text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
         </div>
         <SeverityBadge severity={data.analysis.severity} />
       </div>
@@ -60,7 +60,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <PulseTrend weeks={data.trend} />
-          <p className="text-xs text-muted-foreground">{t("aggregateNote")}</p>
+          <p className="text-compact text-muted-foreground">{t("aggregateNote")}</p>
         </CardContent>
       </Card>
 
@@ -72,71 +72,71 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {data.timeline.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("timelineEmpty")}</p>
+              <p className="text-body text-muted-foreground">{t("timelineEmpty")}</p>
             ) : (
-              data.timeline.map((p) => {
-                const e = p.evidence;
-                if (p.redacted) {
+              <ul className="flex flex-col divide-y text-body">
+                {data.timeline.map((p) => {
+                  const e = p.evidence;
+                  if (p.redacted) {
+                    return (
+                      <li key={e.id} className="my-2 rounded-md border border-destructive/40 bg-destructive/5 p-3" data-testid="safety-flag">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="destructive">{t("safetyFlag")}</Badge>
+                          <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{t("safetyFlagBody")}</p>
+                      </li>
+                    );
+                  }
                   return (
-                    <div key={e.id} className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm" data-testid="safety-flag">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="destructive">{t("safetyFlag")}</Badge>
-                        <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                    <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="text-compact text-muted-foreground">{tc(`kinds.${e.kind}`)}</span>
+                        <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                        {p.displayName && <span className="font-medium">{p.displayName}</span>}
+                        {e.kind === "follow_up" && (
+                          <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
+                        )}
                       </div>
-                      <p className="mt-1 text-muted-foreground">{t("safetyFlagBody")}</p>
-                    </div>
-                  );
-                }
-                return (
-                  <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{tc(`kinds.${e.kind}`)}</Badge>
-                      <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
-                      {p.displayName && <span className="font-medium">{p.displayName}</span>}
-                      {e.kind === "follow_up" && (
-                        <Badge variant={e.status === "done" ? "success" : "warning"}>
-                          {e.status === "done" ? t("done") : t("open")}
-                        </Badge>
+                      {e.kind === "checkin" && p.body && <p>{p.body}</p>}
+                      {e.kind === "prayer" && <p>{p.body}</p>}
+                      {e.kind === "care_note" && (
+                        <>
+                          <p className="font-medium">{e.title}</p>
+                          <p>{p.body}</p>
+                        </>
                       )}
-                    </div>
-                    {e.kind === "checkin" && p.body && <p>{p.body}</p>}
-                    {e.kind === "prayer" && <p>{p.body}</p>}
-                    {e.kind === "care_note" && (
-                      <>
-                        <p className="font-medium">{e.title}</p>
-                        <p>{p.body}</p>
-                      </>
-                    )}
-                    {e.kind === "follow_up" && (
-                      <>
-                        <p className="font-medium">{e.title}</p>
-                        <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
-                      </>
-                    )}
-                    {e.kind === "event" && (
-                      <>
-                        <p className="font-medium">{e.title}</p>
-                        <p className="text-muted-foreground">{e.location}</p>
-                      </>
-                    )}
-                    {e.kind === "attendance" && (
-                      <>
-                        <p className="font-medium">{e.eventName}</p>
-                        <p className="text-muted-foreground">
-                          {e.attended}
-                          {e.invited != null ? ` / ${e.invited}` : ""}
-                        </p>
-                      </>
-                    )}
-                    {e.kind === "support_request" && (
-                      <>
-                        <p className="font-medium">{e.leaderName}</p>
-                        {p.body && <p>{p.body}</p>}
-                      </>
-                    )}
-                  </div>
-                );
-              })
+                      {e.kind === "follow_up" && (
+                        <>
+                          <p className="font-medium">{e.title}</p>
+                          <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
+                        </>
+                      )}
+                      {e.kind === "event" && (
+                        <>
+                          <p className="font-medium">{e.title}</p>
+                          <p className="text-muted-foreground">{e.location}</p>
+                        </>
+                      )}
+                      {e.kind === "attendance" && (
+                        <>
+                          <p className="font-medium">{e.eventName}</p>
+                          <p className="text-muted-foreground">
+                            {e.attended}
+                            {e.invited != null ? ` / ${e.invited}` : ""}
+                          </p>
+                        </>
+                      )}
+                      {e.kind === "support_request" && (
+                        <>
+                          <p className="font-medium">{e.leaderName}</p>
+                          {p.body && <p>{p.body}</p>}
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </CardContent>
         </Card>
@@ -149,15 +149,13 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
             </CardHeader>
             <CardContent>
               {data.analysis.themes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("themesEmpty")}</p>
+                <p className="text-body text-muted-foreground">{t("themesEmpty")}</p>
               ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {data.analysis.themes.map((theme) => (
-                    <Badge key={theme.tag} variant="secondary">
-                      {tagLabel(theme.tag, data.group.locale)} · {theme.count}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="text-body">
+                  {data.analysis.themes
+                    .map((theme) => `${tagLabel(theme.tag, data.group.locale)} ${theme.count}`)
+                    .join(" · ")}
+                </p>
               )}
             </CardContent>
           </Card>
@@ -169,40 +167,40 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {followUps.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("followUpsEmpty")}</p>
+                <p className="text-body text-muted-foreground">{t("followUpsEmpty")}</p>
               ) : (
-                followUps.map((p) => {
-                  if (p.evidence.kind !== "follow_up") return null;
-                  const e = p.evidence;
-                  return (
-                    <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{e.title}</span>
-                        {e.subject && <span className="text-muted-foreground">{e.subject}</span>}
-                        <Badge variant={e.status === "done" ? "success" : "warning"}>
-                          {e.status === "done" ? t("done") : t("open")}
-                        </Badge>
-                      </div>
-                      <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                      <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
-                        <SubmitButton size="sm" variant="outline">
-                          {e.status === "open" ? t("markDone") : t("reopen")}
-                        </SubmitButton>
-                      </form>
-                    </div>
-                  );
-                })
+                <ul className="flex flex-col divide-y text-body">
+                  {followUps.map((p) => {
+                    if (p.evidence.kind !== "follow_up") return null;
+                    const e = p.evidence;
+                    return (
+                      <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium">{e.title}</span>
+                          {e.subject && <span className="text-muted-foreground">{e.subject}</span>}
+                          <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
+                        </div>
+                        <span className="text-compact text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
+                        <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
+                          <SubmitButton size="sm" variant="outline">
+                            {e.status === "open" ? t("markDone") : t("reopen")}
+                          </SubmitButton>
+                        </form>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-              <form action={createHubFollowUpAction} className="flex flex-col gap-2 rounded-lg border p-3" data-testid="pastor-follow-up-form">
+              <form action={createHubFollowUpAction} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3" data-testid="pastor-follow-up-form">
                 <input type="hidden" name="groupId" value={data.group.id} />
-                <p className="font-medium">{t("addFollowUp")}</p>
+                <p className="text-body font-medium">{t("addFollowUp")}</p>
                 <Label htmlFor="pastor-fu-title">{t("followUpTitle")}</Label>
                 <Input id="pastor-fu-title" name="title" required maxLength={120} />
                 <Label htmlFor="pastor-fu-subject">{t("followUpSubject")}</Label>
                 <Input id="pastor-fu-subject" name="subject" maxLength={60} />
                 <Label htmlFor="pastor-fu-due">{t("followUpDue")}</Label>
                 <Input id="pastor-fu-due" name="due_at" type="date" required />
-                <label className="flex min-h-11 items-center gap-2 text-sm">
+                <label className="flex min-h-11 items-center gap-2 text-body">
                   <Checkbox name="share_with_pastor" defaultChecked />
                   {t("sharePastor")}
                 </label>
@@ -218,16 +216,14 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
               <CardTitle>{t("teachingTitle")}</CardTitle>
               <CardDescription>{t("teachingHint")}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3 text-sm">
-              <p>
-                {t("allowedResources", { allowed: data.resourceStats.allowed, total: data.resourceStats.total })}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
+            <CardContent className="flex flex-col gap-3 text-body">
+              <p>{t("allowedResources", { allowed: data.resourceStats.allowed, total: data.resourceStats.total })}</p>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link className={buttonVariants({ size: "sm" })} href="/pastor">
                   {t("openCatalog")}
                 </Link>
                 {data.latestSeason && (
-                  <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={`/leader/seasons/${data.latestSeason.id}`}>
+                  <Link className="text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${data.latestSeason.id}`}>
                     {t("openPlanning")}
                   </Link>
                 )}
@@ -237,7 +233,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">{t("privacyNote")}</p>
+      <p className="text-compact text-muted-foreground">{t("privacyNote")}</p>
     </div>
   );
 }
