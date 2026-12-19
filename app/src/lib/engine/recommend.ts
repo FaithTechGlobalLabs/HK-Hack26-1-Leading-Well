@@ -1,5 +1,5 @@
 import type { GroupNeedProfile } from "./needs";
-import { clamp01 } from "./needs";
+import { clamp01, MIN_RESPONSES } from "./needs";
 
 export type ResourceSource = "bibleproject" | "rightnow" | "custom";
 export type ResourceFormat = "video" | "discussion" | "reading";
@@ -70,6 +70,11 @@ export interface Recommendation {
   score: number;
   breakdown: ScoreBreakdown;
   rank: number;
+}
+
+export interface RecommendationOutcome {
+  recommendations: Recommendation[];
+  code?: "insufficient_responses";
 }
 
 export const SCORE_WEIGHTS = {
@@ -273,6 +278,7 @@ export function mmrSelect<T>(
 // ---------- pipeline ----------
 
 export function recommend(resources: Resource[], catalog: CatalogEntry[], ctx: RecommendContext): Recommendation[] {
+  if (ctx.profile.n < MIN_RESPONSES) return [];
   const k = Math.min(5, Math.max(3, ctx.k ?? 4));
   const { eligible } = filterResources(resources, catalog, ctx);
   if (!eligible.length) return [];
@@ -301,4 +307,9 @@ export function recommend(resources: Resource[], catalog: CatalogEntry[], ctx: R
   );
 
   return picked.map((p, i) => ({ resource: p.resource, score: p.breakdown.total, breakdown: p.breakdown, rank: i + 1 }));
+}
+
+export function recommendOutcome(resources: Resource[], catalog: CatalogEntry[], ctx: RecommendContext): RecommendationOutcome {
+  if (ctx.profile.n < MIN_RESPONSES) return { recommendations: [], code: "insufficient_responses" };
+  return { recommendations: recommend(resources, catalog, ctx) };
 }
