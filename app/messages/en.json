@@ -312,7 +312,8 @@
     "supportTitle": "If you need someone to talk to",
     "supportBody": "These Hong Kong support lines are free and confidential.",
     "crisisTitle": "You don't have to face this alone",
-    "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support — your name has not been shared."
+    "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support — your name has not been shared.",
+    "failedHelpTitle": "Need someone to talk to right now?"
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",

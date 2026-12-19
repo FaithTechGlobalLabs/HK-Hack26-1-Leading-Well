@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
 
@@ -9,17 +11,31 @@ export const HELPLINES = [
   { name_en: "Emergency services", name_zh: "緊急服務", phone: "999" },
 ];
 
-export function CrisisResources({ prominent, locale }: { prominent: boolean; locale: string }) {
+export type SurveyResult = {
+  ok: boolean;
+  crisis: boolean;
+  reason: "closed" | "invalid" | "error" | null;
+};
+
+export function CrisisResources({ prominent, locale, failed = false }: { prominent: boolean; locale: string; failed?: boolean }) {
   const t = useTranslations("survey");
   const zh = locale.startsWith("zh");
+  const title = failed ? t("failedHelpTitle") : prominent ? t("crisisTitle") : t("supportTitle");
+  const body = failed || !prominent ? t("supportBody") : t("crisisBody");
   return (
     <div
       role={prominent ? "alert" : undefined}
       data-testid={prominent ? "crisis-resources" : undefined}
       className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-4"}
     >
-      <p className="font-semibold">{prominent ? t("crisisTitle") : t("supportTitle")}</p>
-      <p className="mt-1 text-sm">{prominent ? t("crisisBody") : t("supportBody")}</p>
+      {prominent ? (
+        <h1 tabIndex={-1} className="font-semibold">
+          {title}
+        </h1>
+      ) : (
+        <p className="font-semibold">{title}</p>
+      )}
+      <p className="mt-1 text-sm">{body}</p>
       <ul className="mt-3 flex flex-col gap-2">
         {HELPLINES.map((h) => (
           <li key={h.phone}>
@@ -36,6 +52,31 @@ export function CrisisResources({ prominent, locale }: { prominent: boolean; loc
           </a>
         </li>
       </ul>
+    </div>
+  );
+}
+
+export function SurveyOutcome({ result, locale }: { result: SurveyResult; locale: string }) {
+  const t = useTranslations("survey");
+  if (result.ok) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-thanks">
+        {result.crisis && <CrisisResources prominent locale={locale} />}
+        <h1 className="text-2xl font-semibold" data-testid="survey-thanks-title">
+          {t("thanksTitle")}
+        </h1>
+        <p className="text-muted-foreground">{t("thanksBody")}</p>
+        {!result.crisis && <CrisisResources prominent={false} locale={locale} />}
+      </div>
+    );
+  }
+  const message = result.reason === "closed" ? t("errorClosed") : t("errorInvalid");
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-error">
+      <CrisisResources prominent failed locale={locale} />
+      <p role="alert" className="text-sm text-destructive" data-testid="survey-error-message">
+        {message}
+      </p>
     </div>
   );
 }
