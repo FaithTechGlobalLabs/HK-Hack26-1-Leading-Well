@@ -6,7 +6,7 @@ Every crisis check-in and every support request is a flag. A flag is met when th
 
 ## Daily check (operator and pastor)
 
-1. Pastor opens `/pastor/scorecard`; operator opens `/ops/pilot`.
+1. Pastor opens `/pastor/scorecard`; operator signs in with the allowlisted email at `/` (magic link lands on `/ops/pilot` even without a church profile) and opens `/ops/pilot`.
 2. Review the open flags list. Each row names the group and flag kind only, never a member name.
 3. Contact the group's leader today. Ask the leader to log a care note or follow-up in `/leader/care/<groupId>` (or the pastor logs a care note in `/pastor/care/<groupId>`).
 4. Confirm the flag row now shows first contact under 48 hours and the open list no longer shows it.

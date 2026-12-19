@@ -1,9 +1,10 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 test("care hub: member care link, leader care, pastor warning and hub import", async ({ page, context }) => {
-  const screenshots = path.join(process.cwd(), "verify", "screenshots");
+  const screenshots = process.env.E2E_SCREENSHOT_DIR ?? path.join(os.tmpdir(), "leading-well-e2e-screenshots");
   fs.mkdirSync(screenshots, { recursive: true });
   await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
 

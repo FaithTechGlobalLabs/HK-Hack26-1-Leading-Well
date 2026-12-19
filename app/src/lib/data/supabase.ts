@@ -118,7 +118,14 @@ function toEvidence(row: any): Evidence {
 }
 
 function toCareLink(row: any): CareLink {
-  return { token: row.token, groupId: row.group_id, churchId: row.church_id, active: Boolean(row.active) };
+  return {
+    token: row.token,
+    groupId: row.group_id,
+    churchId: row.church_id,
+    active: Boolean(row.active),
+    ...(row.group_name ? { groupName: String(row.group_name) } : {}),
+    ...(row.group_locale === "zh-Hant" || row.group_locale === "en" ? { groupLocale: row.group_locale } : {}),
+  };
 }
 
 function toConnectorRun(row: any): ConnectorRun {
@@ -173,6 +180,12 @@ export class SupabaseCareRepo implements CareRepo {
         .maybeSingle(),
     );
     return row ? toCareLink(row) : null;
+  }
+
+  async listMemberPrayers(token: string): Promise<Evidence[]> {
+    const sb = await this.client();
+    const rows = check(await sb.rpc("list_group_prayers", { p_token: token })) as any[];
+    return (rows ?? []).map(toEvidence);
   }
 
   async listGroupEvidence(groupId: string): Promise<Evidence[]> {

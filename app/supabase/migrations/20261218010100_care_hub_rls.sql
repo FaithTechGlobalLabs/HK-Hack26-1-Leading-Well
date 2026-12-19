@@ -7,25 +7,19 @@ alter table connector_runs enable row level security;
 create policy care_links_select on care_links for select to authenticated
   using (public.can_access_group(group_id));
 
-create policy care_evidence_leader_select on care_evidence for select to authenticated
-  using (
-    group_id is not null
-    and exists (select 1 from groups g where g.id = care_evidence.group_id and g.leader_id = auth.uid())
-  );
-
-create policy care_evidence_pastor_select on care_evidence for select to authenticated
-  using (church_id = public.my_church_id() and public.my_role() = 'pastor');
-
 create policy connector_runs_select on connector_runs for select to authenticated
   using (church_id = public.my_church_id() and public.my_role() = 'pastor');
 
--- No authenticated insert/update/delete policies: writes go through the validated RPCs or service role.
+-- No authenticated select/insert/update/delete policies on care_evidence:
+-- reads go through redacted SECURITY DEFINER RPCs and writes through validated RPCs or service role.
+revoke select on table public.care_evidence from anon, authenticated;
 
 create or replace function public.get_care_link(p_token text)
-returns table (token text, group_id uuid, church_id uuid, active boolean)
+returns table (token text, group_id uuid, church_id uuid, active boolean, group_name text, group_locale text)
 language sql stable security definer set search_path = public as $$
-  select l.token, l.group_id, l.church_id, l.active
+  select l.token, l.group_id, l.church_id, l.active, g.name as group_name, g.locale as group_locale
   from care_links l
+  join groups g on g.id = l.group_id and g.church_id = l.church_id
   where l.token = p_token and l.active = true
 $$;
 
@@ -168,10 +162,17 @@ language sql stable security definer set search_path = public as $$
     e.status, e.completed_at, e.resolved_at, e.prayed_count, e.consent_version
   from care_evidence e
   where e.group_id = p_group_id
-    and exists (select 1 from groups g where g.id = p_group_id and g.leader_id = auth.uid())
+    and exists (
+      select 1 from groups g
+      where g.id = p_group_id and g.leader_id = auth.uid() and g.church_id = public.my_church_id()
+    )
     and not (
       e.kind = 'checkin' and e.author_role = 'member' and not e.share_with_leader
       and not (e.crisis or coalesce((e.payload->>'wantsContact')::boolean, false))
+    )
+    and not (
+      e.kind = 'checkin' and e.author_role = 'leader'
+      and coalesce(e.payload->'author'->>'userId', '') <> auth.uid()::text
     )
 $$;
 
@@ -181,15 +182,15 @@ language sql stable security definer set search_path = public as $$
   select
     e.id, e.dedupe_key, e.church_id, e.group_id, e.kind, e.occurred_at, e.created_at, e.source,
     case
-      when e.kind = 'checkin' and e.author_role = 'member' and not e.share_with_pastor and e.crisis
+      when e.kind = 'checkin' and not e.share_with_pastor and e.crisis
       then jsonb_build_object(
-        'author', jsonb_build_object('role', 'member', 'displayName', null, 'shareWithLeader', false, 'shareWithPastor', false),
+        'author', jsonb_build_object('role', e.author_role, 'displayName', null, 'shareWithLeader', false, 'shareWithPastor', false),
         'answers', jsonb_build_object('walk', 3, 'prayer', 3, 'fellowship', 3, 'peace', 3),
         'note', null, 'themes', '{}'::jsonb, 'wantsContact', false, 'crisis', e.crisis
       )
-      when e.kind = 'prayer' and e.author_role = 'member' and not e.share_with_pastor and e.crisis
+      when e.kind = 'prayer' and not e.share_with_pastor and e.crisis
       then jsonb_build_object(
-        'author', jsonb_build_object('role', 'member', 'displayName', null),
+        'author', jsonb_build_object('role', e.author_role, 'displayName', null),
         'body', '', 'themes', '{}'::jsonb, 'visibility', 'leaders', 'shareWithPastor', false,
         'status', coalesce(e.status, 'open'), 'answeredAt', e.payload->'answeredAt',
         'prayedCount', e.prayed_count, 'crisis', true
@@ -204,10 +205,8 @@ language sql stable security definer set search_path = public as $$
     and public.my_role() = 'pastor'
     and (
       e.kind in ('event', 'attendance', 'support_request')
-      or (e.kind = 'checkin' and e.author_role = 'leader')
-      or (e.kind = 'checkin' and e.author_role = 'member' and (e.share_with_pastor or e.crisis))
-      or (e.kind = 'prayer' and e.author_role = 'leader')
-      or (e.kind = 'prayer' and e.author_role = 'member' and (e.share_with_pastor or e.crisis))
+      or (e.kind = 'checkin' and (e.share_with_pastor or e.crisis))
+      or (e.kind = 'prayer' and (e.share_with_pastor or e.crisis))
       or (e.kind = 'care_note' and e.share_with_pastor)
       or (e.kind = 'follow_up' and e.share_with_pastor)
     )

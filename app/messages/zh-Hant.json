@@ -300,7 +300,7 @@
         "hint": "可選填。"
       }
     },
-    "shareName": "與組長分享我的名字（可選）",
+    "shareName": "私下分享我的名字（可選——組長只會看到整體結果）",
     "displayName": "你的名字",
     "privacyNote": "我們不會儲存你的 IP 位址或裝置資料。自由文字中的姓名和聯絡資料會被自動移除。",
     "errorClosed": "此問卷已不再開放。",
@@ -311,7 +311,8 @@
     "supportBody": "以下香港支援熱線免費並保密。",
     "crisisTitle": "你不需要獨自面對",
     "crisisBody": "看來你現在可能正經歷很艱難的時候。請聯絡以下 24 小時熱線；如有即時危險，請致電 999。組長已收到匿名通知，知道小組中有人可能需要支援——你的名字不會被分享。",
-    "failedHelpTitle": "現在需要找人傾談嗎？"
+    "failedHelpTitle": "現在需要找人傾談嗎？",
+    "tryAgain": "再試一次"
   },
   "pilot": {
     "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。",
@@ -393,7 +394,8 @@
       "church_support": "感到教會支持",
       "prep_burden": "預備時間負擔",
       "overall_satisfaction": "對關顧工具的整體滿意度"
-    }
+    },
+    "openBadge": "待跟進"
   },
   "ops": {
     "title": "試行營運計分表",
@@ -414,7 +416,12 @@
     "openFlagsTitle": "跨教會未聯絡的 48 小時提示",
     "flagCrisis": "危機簽到",
     "flagSupport": "支援請求",
-    "weeklyAggregateTitle": "每週趨勢（所有教會）"
+    "weeklyAggregateTitle": "每週趨勢（所有教會）",
+    "colWeek": "週次",
+    "colLeaders": "組長",
+    "colCheckinRate": "簽到率",
+    "colMemberPrayers": "組員代禱",
+    "colPrayed": "代禱次數"
   },
   "care": {
     "unavailableTitle": "關顧中心暫為示範模式",
@@ -483,7 +490,9 @@
       "thanks": "謝謝你——你的簽到已送出。",
       "errorInvalid": "出現問題，請檢查連結後再試。",
       "errorUnavailable": "關顧中心現時未能使用。",
-      "privacyNote": "你的簽到會計入小組總數。除非你選擇分享，否則姓名和內容不會顯示。"
+      "privacyNote": "你的簽到會計入小組總數。除非你選擇分享，否則姓名和內容不會顯示。",
+      "scaleLow": "很吃力",
+      "scaleHigh": "很好"
     },
     "prayer": {
       "textLabel": "代禱事項",

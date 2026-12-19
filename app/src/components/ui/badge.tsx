@@ -10,7 +10,7 @@ const badgeVariants = cva("inline-flex items-center rounded-full border px-2 py-
       outline: "text-foreground",
       warning: "border-transparent bg-warning/25 text-foreground",
       success: "border-transparent bg-success/20 text-foreground",
-      destructive: "border-transparent bg-destructive/15 text-destructive",
+      destructive: "border-transparent bg-destructive text-white",
     },
   },
   defaultVariants: { variant: "default" },

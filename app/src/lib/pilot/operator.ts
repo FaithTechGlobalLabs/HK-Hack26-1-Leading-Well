@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Evidence } from "../care/types";
 import { getRepo, type Repo } from "../data";
 import { createSupabaseServiceClient } from "../supabase/admin";
+import { createSupabaseServerClient } from "../supabase/server";
 import {
   buildPilotScorecard,
   defaultPeriod,
@@ -37,8 +38,9 @@ export async function getOperatorSession(repo: Repo = getRepo()): Promise<Operat
     const cookieEmail = (await cookies()).get(OPERATOR_COOKIE)?.value;
     return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail!.trim().toLowerCase() } : null;
   }
-  const user = await repo.getCurrentUser();
-  return user && isOperatorEmail(user.email, allowlist) ? { email: (user.email ?? "").toLowerCase() } : null;
+  const { data } = await (await createSupabaseServerClient()).auth.getUser();
+  const email = data.user?.email;
+  return isOperatorEmail(email, allowlist) ? { email: email!.trim().toLowerCase() } : null;
 }
 
 export async function requireOperator(repo: Repo = getRepo()): Promise<OperatorSession> {

@@ -1,5 +1,4 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { LanguageToggle } from "@/components/language-toggle";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
@@ -9,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
+import { copyFor } from "@/lib/pilot/consent";
 import { prayForRequestAction, submitMemberCheckinAction, submitMemberPrayerAction } from "./actions";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -21,6 +21,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   const t = await getTranslations("member");
   const tc = await getTranslations("care");
   const locale = await getLocale();
+  const consent = copyFor(locale);
 
   if (!data) {
     return (
@@ -38,8 +39,41 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           <h1 className="text-2xl font-bold">{data.group.name}</h1>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
-        <LanguageToggle />
       </div>
+
+      <CrisisResources prominent={false} locale={locale} />
+
+      <Card data-testid="member-consent-notice">
+        <CardHeader>
+          <CardTitle>{consent.title}</CardTitle>
+          <CardDescription>{consent.intro}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 text-sm">
+          <p>{consent.data}</p>
+          <p>{consent.visibility}</p>
+          <p>{consent.scorecard}</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("addPrayerTitle")}</CardTitle>
+          <CardDescription>{t("privacyNote")}</CardDescription>
+        </CardHeader>
+        <CardContent data-testid="member-prayer-form">
+          <PrayerForm mode="member" submitAction={submitMemberPrayerAction.bind(null, token)} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("checkinTitle")}</CardTitle>
+          <CardDescription>{t("checkinHint")}</CardDescription>
+        </CardHeader>
+        <CardContent data-testid="member-pulse-form">
+          <PulseForm mode="member" submitAction={submitMemberCheckinAction.bind(null, token)} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -73,28 +107,6 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           )}
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("addPrayerTitle")}</CardTitle>
-          <CardDescription>{t("privacyNote")}</CardDescription>
-        </CardHeader>
-        <CardContent data-testid="member-prayer-form">
-          <PrayerForm mode="member" submitAction={submitMemberPrayerAction.bind(null, token)} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("checkinTitle")}</CardTitle>
-          <CardDescription>{t("checkinHint")}</CardDescription>
-        </CardHeader>
-        <CardContent data-testid="member-pulse-form">
-          <PulseForm mode="member" submitAction={submitMemberCheckinAction.bind(null, token)} />
-        </CardContent>
-      </Card>
-
-      <CrisisResources prominent={false} locale={locale} />
     </div>
   );
 }

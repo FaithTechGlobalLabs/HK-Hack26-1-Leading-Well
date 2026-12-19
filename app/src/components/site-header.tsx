@@ -11,7 +11,7 @@ export async function SiteHeader() {
   const user = await repo.getCurrentUser();
   return (
     <header className="border-b bg-card/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
         <Link href="/" className="mr-auto font-semibold">
           {t("appName")}
           {repo.kind === "demo" && <span className="ml-2 rounded bg-warning/30 px-1.5 py-0.5 text-xs font-medium">{t("demoMode")}</span>}

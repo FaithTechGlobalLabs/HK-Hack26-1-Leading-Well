@@ -12,6 +12,7 @@ import { CopyButton } from "@/components/copy-button";
 import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { getLeaderGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
@@ -338,8 +339,8 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               <Input id="fu-subject" name="subject" maxLength={60} />
               <Label htmlFor="fu-due">{t("followUpDue")}</Label>
               <Input id="fu-due" name="due_at" type="date" required />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="share_with_pastor" />
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
               <div>
@@ -355,8 +356,8 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               <Input id="note-subject" name="subject" maxLength={60} />
               <Label htmlFor="note-body">{t("noteBody")}</Label>
               <Textarea id="note-body" name="body" required maxLength={2000} />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="share_with_pastor" />
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
               <div>

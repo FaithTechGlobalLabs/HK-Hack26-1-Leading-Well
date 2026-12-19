@@ -300,7 +300,7 @@
         "hint": "Optional."
       }
     },
-    "shareName": "Share my name with my leader (optional)",
+    "shareName": "Share my name privately (optional — leader results show totals only)",
     "displayName": "Your name",
     "privacyNote": "We don't store your IP address or device details. Free text is scrubbed of names and contact details.",
     "errorClosed": "This survey is no longer open.",
@@ -311,7 +311,8 @@
     "supportBody": "These Hong Kong support lines are free and confidential.",
     "crisisTitle": "You don't have to face this alone",
     "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support — your name has not been shared.",
-    "failedHelpTitle": "Need someone to talk to right now?"
+    "failedHelpTitle": "Need someone to talk to right now?",
+    "tryAgain": "Try again"
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",
@@ -393,7 +394,8 @@
       "church_support": "Feeling supported by the church",
       "prep_burden": "Preparation time burden",
       "overall_satisfaction": "Overall satisfaction with care tools"
-    }
+    },
+    "openBadge": "Open"
   },
   "ops": {
     "title": "Pilot operator scorecard",
@@ -414,7 +416,12 @@
     "openFlagsTitle": "Open 48-hour flags across churches",
     "flagCrisis": "Crisis check-in",
     "flagSupport": "Support request",
-    "weeklyAggregateTitle": "Weekly trend (all churches)"
+    "weeklyAggregateTitle": "Weekly trend (all churches)",
+    "colWeek": "Week",
+    "colLeaders": "Leaders",
+    "colCheckinRate": "Check-in rate",
+    "colMemberPrayers": "Member prayers",
+    "colPrayed": "Prayed taps"
   },
   "care": {
     "unavailableTitle": "Care hub is in demo mode",
@@ -483,7 +490,9 @@
       "thanks": "Thank you — your check-in has been sent.",
       "errorInvalid": "Something went wrong. Please check the link and try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
-      "privacyNote": "Your check-in counts in group totals. Your name and text stay hidden unless you choose to share."
+      "privacyNote": "Your check-in counts in group totals. Your name and text stay hidden unless you choose to share.",
+      "scaleLow": "Struggling",
+      "scaleHigh": "Thriving"
     },
     "prayer": {
       "textLabel": "Prayer request",

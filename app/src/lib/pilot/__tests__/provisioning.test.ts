@@ -9,21 +9,21 @@ import {
 
 const specs: PilotChurchSpec[] = [
   {
-    pilotKey: "kln",
+    pilotKey: "kln-pilot-2026",
     name: "Kowloon Church",
     locale: "zh-Hant",
     pastorEmail: "pastor1@example.org",
     groups: [{ name: "Tuesday Men", leaderEmails: ["leader1@example.org"] }],
   },
   {
-    pilotKey: "hk",
+    pilotKey: "hk-pilot-2026",
     name: "Hong Kong Church",
     locale: "en",
     pastorEmail: "pastor2@example.org",
     groups: [{ name: "Friday Women", leaderEmails: ["leader2@example.org"] }],
   },
   {
-    pilotKey: "nt",
+    pilotKey: "nt-pilot-2026",
     name: "New Territories Church",
     locale: "en",
     pastorEmail: "pastor3@example.org",
@@ -39,8 +39,12 @@ describe("pilot provisioning plan", () => {
     const plan = buildPlan(parsed.specs, {}, "https://pilot.example.org");
     expect(plan.errors).toEqual([]);
     expect(plan.totals).toMatchObject({ churches: 3, pastors: 3, groups: 3, leaders: 3, careLinks: 3 });
-    expect(plan.churches[0].groups[0].careUrl).toBe(`https://pilot.example.org/care/${careTokenFor("kln", "Tuesday Men")}`);
-    expect(careTokenFor("kln", "Tuesday Men").length).toBeLessThanOrEqual(64);
+    expect(plan.churches[0].groups[0].careUrl).toBe(`https://pilot.example.org/care/${plan.churches[0].groups[0].careToken}`);
+    expect(plan.churches[0].groups[0].careToken).toMatch(/^care-[A-Za-z0-9_-]{20,}$/);
+    const first = careTokenFor();
+    const second = careTokenFor();
+    expect(first).not.toBe(second);
+    expect(first.length).toBeLessThanOrEqual(64);
   });
 
   it("rejects duplicate leader emails across churches and names the email", () => {
@@ -55,7 +59,7 @@ describe("pilot provisioning plan", () => {
     const second = buildPlan(
       specs,
       {
-        kln: {
+        "kln-pilot-2026": {
           churchId: "church-1",
           inviteCode: "INV-1",
           pastorUserId: "user-p1",
@@ -77,7 +81,7 @@ describe("pilot provisioning plan", () => {
   it("parses CLI flags including repeated --group and --dry-run", () => {
     const args = parseProvisionArgs([
       "--dry-run",
-      "--pilot-key", "kln",
+      "--pilot-key", "kln-pilot-2026",
       "--name", "Kowloon Church",
       "--locale", "zh-Hant",
       "--pastor-email", "pastor@example.org",

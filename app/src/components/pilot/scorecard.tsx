@@ -50,7 +50,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
           <CardTitle className="text-base">{t("flagsTitle")}</CardTitle>
           <CardDescription>{t("flagsHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
           <table className="w-full text-sm" data-testid="scorecard-flags">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -71,8 +71,8 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
                   <td className="py-2 pr-3 tabular-nums">{f.firstContactAt ? f.firstContactAt.slice(0, 16).replace("T", " ") : t("noContact")}</td>
                   <td className="py-2 pr-3 tabular-nums">{hours(f.hoursToFirstContact)}</td>
                   <td className="py-2">
-                    <Badge variant={f.met48h ? "success" : "warning"} data-testid={`flag-48h-${f.flagId}`}>
-                      {f.met48h ? t("met48h") : t("missed48h")}
+                    <Badge variant={f.met48h ? "success" : f.open ? "warning" : "destructive"} data-testid={`flag-48h-${f.flagId}`}>
+                      {f.met48h ? t("met48h") : f.open ? t("openBadge") : t("missed48h")}
                     </Badge>
                   </td>
                 </tr>
@@ -106,7 +106,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
           <CardTitle className="text-base">{t("weeksTitle")}</CardTitle>
           <CardDescription>{t("weeksHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
           <table className="w-full text-sm" data-testid="scorecard-weeks">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -152,7 +152,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
             })}
           </CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
           <table className="w-full text-sm" data-testid="scorecard-survey">
             <thead>
               <tr className="border-b text-left text-muted-foreground">

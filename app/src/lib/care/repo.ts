@@ -10,6 +10,7 @@ export interface CareRepo {
   getCareLink(token: string): Promise<CareLink | null>;
   getCareLinkForGroup(groupId: string): Promise<CareLink | null>;
   listGroupEvidence(groupId: string): Promise<Evidence[]>;
+  listMemberPrayers?(token: string): Promise<Evidence[]>;
   listChurchEvidence(churchId: string): Promise<Evidence[]>;
   appendEvidence(items: NewEvidence[], opts?: { token?: string }): Promise<{ inserted: number; skipped: number }>;
   updateFollowUp(id: string, status: FollowUpStatus, completedAt: string | null): Promise<void>;

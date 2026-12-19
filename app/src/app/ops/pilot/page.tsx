@@ -50,30 +50,31 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
           <span className="text-muted-foreground">{t("periodEnd")}</span>
           <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2" />
         </label>
+        <input type="hidden" name="church" value={selected?.churchId ?? ""} />
         <SubmitButton size="sm" variant="secondary">
           {t("apply")}
         </SubmitButton>
       </form>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("tabsLabel")}>
+      <nav className="flex flex-wrap gap-2" aria-label={t("tabsLabel")}>
         {data.churches.map((c) => (
           <Link
             key={c.churchId}
             href={`/ops/pilot?church=${encodeURIComponent(c.churchId)}&start=${startInput}&end=${displayEnd}`}
             className={buttonVariants({ size: "sm", variant: selected?.churchId === c.churchId ? "default" : "outline" })}
             data-testid="ops-church-tab"
-            aria-selected={selected?.churchId === c.churchId}
+            aria-current={selected?.churchId === c.churchId ? "page" : undefined}
           >
             {c.churchName}
           </Link>
         ))}
-      </div>
+      </nav>
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t("aggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
           <table className="w-full text-sm" data-testid="ops-aggregate-table">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -137,15 +138,15 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         <CardHeader>
           <CardTitle className="text-base">{t("weeklyAggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
           <table className="w-full text-sm" data-testid="ops-weekly">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3">Week</th>
-                <th className="py-2 pr-3">Leaders</th>
-                <th className="py-2 pr-3">Check-in rate</th>
-                <th className="py-2 pr-3">Member prayers</th>
-                <th className="py-2">Prayed taps</th>
+                <th className="py-2 pr-3">{t("colWeek")}</th>
+                <th className="py-2 pr-3">{t("colLeaders")}</th>
+                <th className="py-2 pr-3">{t("colCheckinRate")}</th>
+                <th className="py-2 pr-3">{t("colMemberPrayers")}</th>
+                <th className="py-2">{t("colPrayed")}</th>
               </tr>
             </thead>
             <tbody>

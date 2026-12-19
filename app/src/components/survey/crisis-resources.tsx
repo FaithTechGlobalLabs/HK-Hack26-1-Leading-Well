@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /** Hong Kong support lines shown after the survey (prominently when a crisis is detected). */
 export const HELPLINES = [
@@ -56,11 +58,30 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
   );
 }
 
-export function SurveyOutcome({ result, locale }: { result: SurveyResult; locale: string }) {
+export function SurveyOutcome({
+  result,
+  locale,
+  onRetry,
+}: {
+  result: SurveyResult;
+  locale: string;
+  onRetry?: () => void;
+}) {
   const t = useTranslations("survey");
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    containerRef.current?.focus();
+  }, [result]);
   if (result.ok) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-thanks">
+      <div
+        ref={containerRef}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
+        data-testid="survey-thanks"
+      >
         {result.crisis && <CrisisResources prominent locale={locale} />}
         <h1 className="text-2xl font-semibold" data-testid="survey-thanks-title">
           {t("thanksTitle")}
@@ -72,11 +93,21 @@ export function SurveyOutcome({ result, locale }: { result: SurveyResult; locale
   }
   const message = result.reason === "closed" ? t("errorClosed") : t("errorInvalid");
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-error">
+    <div
+      ref={containerRef}
+      tabIndex={-1}
+      className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
+      data-testid="survey-error"
+    >
       <CrisisResources prominent failed locale={locale} />
       <p role="alert" className="text-sm text-destructive" data-testid="survey-error-message">
         {message}
       </p>
+      {onRetry && (
+        <Button type="button" variant="outline" onClick={onRetry} data-testid="survey-retry">
+          {t("tryAgain")}
+        </Button>
+      )}
     </div>
   );
 }
