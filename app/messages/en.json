@@ -57,7 +57,10 @@
     "leaderTitle": "I'm a care group leader",
     "leaderHint": "Join your church with the invite code.",
     "inviteCode": "Invite code",
-    "joinChurch": "Join church"
+    "joinChurch": "Join church",
+    "pilotChurch": "You are joining the pilot church {name}.",
+    "alreadyInOtherChurch": "This email already belongs to another church. Ask the operator to move it or use a different email.",
+    "alreadyInChurch": "This email is already set up. Sign in to continue."
   },
   "leader": {
     "title": "My care groups",
