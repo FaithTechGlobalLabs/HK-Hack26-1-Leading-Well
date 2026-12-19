@@ -6,6 +6,7 @@ import { submitSurveyAction } from "@/app/s/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { SurveyOutcome, type SurveyResult } from "@/components/survey/crisis-resources";
 import {
@@ -18,7 +19,6 @@ import {
   type SurveyAnswers,
   type SurveyQuestion,
 } from "@/lib/survey/questions";
-import { cn } from "@/lib/utils";
 
 const CONTEXT_KEY: Record<string, keyof SurveyAnswers["context"]> = {
   a_life_stage: "lifeStage",
@@ -29,36 +29,6 @@ const CONTEXT_KEY: Record<string, keyof SurveyAnswers["context"]> = {
 
 type Step = "intro" | Section;
 const STEPS: Step[] = ["intro", ...SECTIONS];
-
-function Choice({
-  selected,
-  onClick,
-  children,
-  testId,
-  ariaLabel,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  testId?: string;
-  ariaLabel?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      aria-label={ariaLabel}
-      data-testid={testId}
-      className={cn(
-        "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-        selected ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function SurveyForm({ token, groupName, seasonName }: { token: string; groupName: string; seasonName: string }) {
   const t = useTranslations("survey");
@@ -130,111 +100,132 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
     });
   }
 
-  function toggleMulti(q: SurveyQuestion, v: string) {
+  function setMulti(q: SurveyQuestion, values: string[]) {
     update((a) => {
       const key = q.id === "e_interests" ? "interests" : "events";
-      const list = a[key];
-      if (list.includes(v)) a[key] = list.filter((x) => x !== v);
-      else if (!q.max || list.length < q.max) a[key] = [...list, v];
+      a[key] = q.max ? values.slice(0, q.max) : values;
       return a;
     });
   }
 
-  function renderOptions(q: SurveyQuestion, options: Option[]) {
+  function renderOptions(q: SurveyQuestion, options: Option[], questionLabel: string) {
     const current = valueOf(q);
-    const multi = q.type === "multi";
+    if (q.type === "multi") {
+      const selected = (current as string[] | undefined) ?? [];
+      return (
+        <ChoiceGroup
+          variant="list"
+          mode="multi"
+          name={q.id}
+          label={questionLabel}
+          value={selected}
+          onChange={(values) => setMulti(q, values)}
+          options={options.map((o) => ({
+            value: o.value,
+            label: label(o),
+            testId: `opt-${q.id}-${o.value}`,
+            disabled: Boolean(q.max && selected.length >= q.max && !selected.includes(o.value)),
+          }))}
+        />
+      );
+    }
     return (
-      <div className={cn("grid gap-2", options.length > 6 ? "grid-cols-2" : "grid-cols-1")}>
-        {options.map((o) => (
-          <Choice
-            key={o.value}
-            testId={`opt-${q.id}-${o.value}`}
-            selected={multi ? (current as string[]).includes(o.value) : current === o.value}
-            onClick={() => (multi ? toggleMulti(q, o.value) : setSingle(q, o.value))}
-          >
-            {label(o)}
-          </Choice>
-        ))}
-      </div>
+      <ChoiceGroup
+        variant="list"
+        name={q.id}
+        label={questionLabel}
+        value={(current as string | undefined) ?? ""}
+        onChange={(value) => setSingle(q, value)}
+        options={options.map((o) => ({
+          value: o.value,
+          label: label(o),
+          ariaLabel: label(o),
+          testId: `opt-${q.id}-${o.value}`,
+        }))}
+      />
     );
   }
 
   function renderQuestion(q: SurveyQuestion) {
-    let body: React.ReactNode = null;
+    const questionText = qText(q);
     if (q.type === "scale") {
-      const current = valueOf(q);
-      body = (
-        <div>
-          <div className="grid grid-cols-5 gap-2">
-            {Array.from({ length: q.max ?? 5 }, (_, i) => String(i + 1)).map((v) => (
-              <Choice key={v} testId={`opt-${q.id}-${v}`} selected={current === v} onClick={() => setSingle(q, v)}>
-                <span className="block text-center">{v}</span>
-              </Choice>
-            ))}
-          </div>
-          <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-            <span>{t("scaleLow")}</span>
-            <span>{t("scaleHigh")}</span>
-          </div>
-        </div>
-      );
-    } else if (q.type === "emotion") {
-      body = (
-        <div className="flex flex-col gap-4">
-          {q.options!.map((emo) => (
-            <fieldset key={emo.value}>
-              <legend className="mb-1.5 text-sm font-medium">{label(emo)}</legend>
-              <div className="grid grid-cols-5 gap-1.5">
-                {INTENSITY_LABELS.map((lvl) => {
-                  const selected = answers.emotions[emo.value as keyof SurveyAnswers["emotions"]] === Number(lvl.value);
-                  return (
-                    <Choice
-                      key={lvl.value}
-                      testId={`opt-emo-${emo.value}-${lvl.value}`}
-                      ariaLabel={`${label(emo)}: ${label(lvl)}`}
-                      selected={selected}
-                      onClick={() =>
-                        update((a) => {
-                          a.emotions[emo.value as keyof SurveyAnswers["emotions"]] = Number(lvl.value);
-                          return a;
-                        })
-                      }
-                    >
-                      <span className="block text-center text-xs leading-tight">{label(lvl)}</span>
-                    </Choice>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
-        </div>
-      );
-    } else if (q.type === "text") {
-      body = (
-        <Textarea
-          value={freeText}
-          onChange={(e) => setFreeText(e.target.value)}
-          maxLength={2000}
-          rows={5}
-          data-testid="free-text"
-          aria-label={qText(q)}
+      const current = valueOf(q) as string | undefined;
+      return (
+        <ChoiceGroup
+          key={q.id}
+          name={q.id}
+          label={questionText}
+          value={current ?? ""}
+          onChange={(value) => setSingle(q, value)}
+          columns={5}
+          lowLabel={t("scaleLow")}
+          highLabel={t("scaleHigh")}
+          options={Array.from({ length: q.max ?? 5 }, (_, i) => String(i + 1)).map((v) => ({
+            value: v,
+            label: v,
+            ariaLabel: `${questionText}: ${v}`,
+            testId: `opt-${q.id}-${v}`,
+          }))}
         />
       );
-    } else if (q.options) {
-      body = renderOptions(q, q.options);
     }
-    return (
-      <fieldset key={q.id} className="flex flex-col gap-3">
-        <legend className="mb-3 font-medium">
-          {qText(q)}
-          {q.max && q.type === "multi" ? <span className="ml-1 text-sm font-normal text-muted-foreground">({t("pickUpTo", { n: q.max })})</span> : null}
-        </legend>
-        {body}
-      </fieldset>
-    );
+    if (q.type === "emotion") {
+      return (
+        <fieldset key={q.id} className="flex flex-col gap-4">
+          <legend className="text-body font-medium">{questionText}</legend>
+          {q.options!.map((emo) => (
+            <ChoiceGroup
+              key={emo.value}
+              name={`emo-${emo.value}`}
+              label={label(emo)}
+              value={String(answers.emotions[emo.value as keyof SurveyAnswers["emotions"]] ?? "")}
+              onChange={(value) =>
+                update((a) => {
+                  a.emotions[emo.value as keyof SurveyAnswers["emotions"]] = Number(value);
+                  return a;
+                })
+              }
+              columns={5}
+              optionClassName="text-compact leading-tight"
+              options={INTENSITY_LABELS.map((lvl) => ({
+                value: lvl.value,
+                label: label(lvl),
+                ariaLabel: `${label(emo)}: ${label(lvl)}`,
+                testId: `opt-emo-${emo.value}-${lvl.value}`,
+              }))}
+            />
+          ))}
+        </fieldset>
+      );
+    }
+    if (q.type === "text") {
+      return (
+        <fieldset key={q.id} className="flex flex-col gap-3">
+          <legend className="text-body font-medium">{questionText}</legend>
+          <Textarea
+            value={freeText}
+            onChange={(e) => setFreeText(e.target.value)}
+            maxLength={2000}
+            rows={5}
+            data-testid="free-text"
+            aria-label={questionText}
+          />
+        </fieldset>
+      );
+    }
+    if (q.options) {
+      const questionLabel = q.type === "multi" && q.max ? `${questionText} (${t("pickUpTo", { n: q.max })})` : questionText;
+      return (
+        <div key={q.id} className="flex flex-col gap-3">
+          {renderOptions(q, q.options, questionLabel)}
+        </div>
+      );
+    }
+    return null;
   }
 
   function submit() {
+    if (pending) return;
     start(async () => {
       try {
         const res = await submitSurveyAction(token, {
@@ -269,25 +260,30 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
     <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm text-muted-foreground">{groupName}</p>
-          <p className="truncate font-semibold">{seasonName}</p>
+          <p className="truncate text-body text-muted-foreground">{groupName}</p>
+          <p className="truncate text-body font-semibold">{seasonName}</p>
         </div>
       </div>
 
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-        <div className="h-full bg-primary transition-all" style={{ width: `${(stepIdx / (STEPS.length - 1)) * 100}%` }} />
+        <div
+          className="h-full bg-primary transition-[width] duration-200"
+          style={{ width: `${(stepIdx / (STEPS.length - 1)) * 100}%` }}
+        />
       </div>
-      <p className="text-xs text-muted-foreground">{t("progress", { n: stepIdx + 1, total: STEPS.length })}</p>
+      <p role="status" aria-live="polite" className="text-compact text-muted-foreground">
+        {t("progress", { n: stepIdx + 1, total: STEPS.length })}
+      </p>
 
       <Card>
         <CardContent className="flex flex-col gap-6 pt-6">
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
+              <h1 ref={headingRef} tabIndex={-1} className="text-heading font-semibold focus:outline-none">
                 {t("introTitle")}
               </h1>
-              <p>{t("introBody")}</p>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+              <p className="text-prose">{t("introBody")}</p>
+              <ul className="list-disc space-y-1 pl-5 text-prose text-muted-foreground">
                 <li>{t("introNotTest")}</li>
                 <li>{t("introAnonymous")}</li>
                 <li>{t("introTime")}</li>
@@ -296,15 +292,15 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           ) : (
             <>
               <div>
-                <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+                <h2 ref={headingRef} tabIndex={-1} className="text-title font-semibold focus:outline-none">
                   {t(`section.${step}.title`)}
                 </h2>
-                <p className="text-sm text-muted-foreground">{t(`section.${step}.hint`)}</p>
+                <p className="text-body text-muted-foreground">{t(`section.${step}.hint`)}</p>
               </div>
               {questions.map(renderQuestion)}
               {step === "F" && (
                 <div className="flex flex-col gap-3 rounded-lg border p-4">
-                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <label className="flex min-h-11 items-center gap-2 text-body">
                     <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
                     <span>{t("shareName")}</span>
                   </label>
@@ -314,7 +310,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                       <Input id="displayName" value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value)} />
                     </div>
                   )}
-                  <p className="text-xs text-muted-foreground">{t("privacyNote")}</p>
+                  <p className="text-compact text-muted-foreground">{t("privacyNote")}</p>
                 </div>
               )}
             </>
@@ -327,7 +323,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           {t("back")}
         </Button>
         {isLast ? (
-          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} data-testid="survey-submit">
+          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit">
             {pending ? t("submitting") : t("submit")}
           </Button>
         ) : (

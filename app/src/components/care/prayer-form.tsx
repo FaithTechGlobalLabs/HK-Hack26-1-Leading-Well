@@ -45,6 +45,7 @@ export function PrayerForm({
   const [pending, start] = useTransition();
 
   function submit() {
+    if (pending) return;
     const input: PrayerInput = {
       text,
       visibility,
@@ -52,11 +53,15 @@ export function PrayerForm({
       ...(mode === "member" ? { anonymous, displayName, consentVersion: consent ? PILOT_CONSENT_VERSION : "" } : {}),
     };
     start(async () => {
-      const res = await submitAction(input);
-      setResult(res);
-      if (res.ok) {
-        setText("");
-        router.refresh();
+      try {
+        const res = await submitAction(input);
+        setResult(res);
+        if (res.ok) {
+          setText("");
+          router.refresh();
+        }
+      } catch {
+        setResult({ ok: false, crisis: false, error: "unavailable" });
       }
     });
   }
@@ -89,7 +94,7 @@ export function PrayerForm({
         </Select>
       </div>
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-body">
         <Checkbox
           data-testid="prayer-share-pastor"
           checked={sharePastor}
@@ -100,7 +105,7 @@ export function PrayerForm({
 
       {mode === "member" && (
         <>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-anonymous"
               checked={anonymous}
@@ -125,7 +130,7 @@ export function PrayerForm({
 
       {mode === "member" && (
         <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-consent"
               checked={consent}
@@ -133,7 +138,7 @@ export function PrayerForm({
             />
             <span>{copyFor(locale).member}</span>
           </label>
-          <p className="text-xs text-muted-foreground">{tPilot("memberConsentHint")}</p>
+          <p className="text-compact text-muted-foreground">{tPilot("memberConsentHint")}</p>
         </div>
       )}
 
@@ -142,6 +147,7 @@ export function PrayerForm({
           type="button"
           onClick={submit}
           disabled={pending || (mode === "member" && !consent) || !text.trim()}
+          aria-busy={pending}
           data-testid="prayer-submit"
         >
           {pending ? t("prayer.submitting") : t("prayer.submit")}
@@ -155,7 +161,7 @@ export function PrayerForm({
           data-testid="prayer-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}
-          <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
+          <p className={result.ok ? "text-body text-success" : "text-body text-destructive"}>
             {result.error === "unavailable"
               ? t("prayer.errorUnavailable")
               : result.error
