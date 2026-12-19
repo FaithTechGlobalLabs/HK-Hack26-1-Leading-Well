@@ -15,7 +15,8 @@
     "demo:responses": "tsx scripts/generate-responses.ts",
     "verify:rls": "tsx scripts/verify-rls.ts",
     "pilot:provision": "tsx scripts/provision-church.ts",
-    "pilot:preflight": "tsx scripts/pilot-preflight.ts"
+    "pilot:preflight": "tsx scripts/pilot-preflight.ts",
+    "pilot:staging-check": "tsx scripts/check-staging-env.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
