@@ -225,6 +225,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   }
 
   function submit() {
+    if (pending) return;
     start(async () => {
       try {
         const res = await submitSurveyAction(token, {
@@ -322,7 +323,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           {t("back")}
         </Button>
         {isLast ? (
-          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} data-testid="survey-submit">
+          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit">
             {pending ? t("submitting") : t("submit")}
           </Button>
         ) : (

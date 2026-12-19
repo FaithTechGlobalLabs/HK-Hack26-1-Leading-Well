@@ -33,6 +33,7 @@ export function LeaderSurveyForm({
   const complete = LEADER_SURVEY_ITEMS.every((item) => typeof answers[item.key] === "number");
 
   function submit() {
+    if (pending) return;
     start(async () => {
       const res = await submitAction({ phase, answers, comment });
       setResult(res);
@@ -88,7 +89,7 @@ export function LeaderSurveyForm({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Button type="button" onClick={submit} disabled={pending || !complete} data-testid="survey-submit">
+          <Button type="button" onClick={submit} disabled={pending || !complete} aria-busy={pending} data-testid="survey-submit">
             {pending ? t("surveySubmitting") : t("surveySubmit")}
           </Button>
           {result && !result.ok && (

@@ -64,6 +64,7 @@ export function PulseForm({
   const [pending, start] = useTransition();
 
   function submit() {
+    if (pending) return;
     const input: PulseInput = {
       walk: answers.walk,
       prayer: answers.prayer,
@@ -75,11 +76,15 @@ export function PulseForm({
         : { shareWithLeader: shareName, displayName, shareWithPastor: sharePastor, wantsContact, consentVersion: consent ? PILOT_CONSENT_VERSION : "" }),
     };
     start(async () => {
-      const res = await submitAction(input);
-      setResult(res);
-      if (res.ok) {
-        setNote("");
-        router.refresh();
+      try {
+        const res = await submitAction(input);
+        setResult(res);
+        if (res.ok) {
+          setNote("");
+          router.refresh();
+        }
+      } catch {
+        setResult({ ok: false, crisis: false, error: "unavailable" });
       }
     });
   }
@@ -183,7 +188,7 @@ export function PulseForm({
       )}
 
       <div>
-        <Button type="button" onClick={submit} disabled={pending || (mode === "member" && !consent)} data-testid="pulse-submit">
+        <Button type="button" onClick={submit} disabled={pending || (mode === "member" && !consent)} aria-busy={pending} data-testid="pulse-submit">
           {pending ? t("pulse.submitting") : t("pulse.submit")}
         </Button>
       </div>

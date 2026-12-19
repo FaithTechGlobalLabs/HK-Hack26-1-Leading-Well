@@ -45,6 +45,7 @@ export function PrayerForm({
   const [pending, start] = useTransition();
 
   function submit() {
+    if (pending) return;
     const input: PrayerInput = {
       text,
       visibility,
@@ -52,11 +53,15 @@ export function PrayerForm({
       ...(mode === "member" ? { anonymous, displayName, consentVersion: consent ? PILOT_CONSENT_VERSION : "" } : {}),
     };
     start(async () => {
-      const res = await submitAction(input);
-      setResult(res);
-      if (res.ok) {
-        setText("");
-        router.refresh();
+      try {
+        const res = await submitAction(input);
+        setResult(res);
+        if (res.ok) {
+          setText("");
+          router.refresh();
+        }
+      } catch {
+        setResult({ ok: false, crisis: false, error: "unavailable" });
       }
     });
   }
@@ -142,6 +147,7 @@ export function PrayerForm({
           type="button"
           onClick={submit}
           disabled={pending || (mode === "member" && !consent) || !text.trim()}
+          aria-busy={pending}
           data-testid="prayer-submit"
         >
           {pending ? t("prayer.submitting") : t("prayer.submit")}
