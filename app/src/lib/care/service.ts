@@ -307,7 +307,7 @@ export async function submitMemberCheckin(token: string, raw: unknown, repo: Rep
     wantsContact: input.wantsContact,
     crisis,
   };
-  await care.appendEvidence([item]);
+  await care.appendEvidence([item], { token });
   return { ok: true, crisis };
 }
 
@@ -382,7 +382,7 @@ export async function submitMemberPrayer(token: string, raw: unknown, repo: Repo
     prayedCount: 0,
     crisis,
   };
-  await care.appendEvidence([item]);
+  await care.appendEvidence([item], { token });
   return { ok: true, crisis };
 }
 
@@ -537,7 +537,7 @@ export async function prayForRequest(prayerId: string, access: PrayerAccess, rep
   const prayer = evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === prayerId);
   if (!prayer || prayer.groupId !== groupId || prayer.crisis) return { ok: false };
   if (access.kind === "member" && prayer.visibility !== "group") return { ok: false };
-  await care.incrementPrayed(prayerId);
+  await care.incrementPrayed(prayerId, access.kind === "member" ? { token: access.token } : undefined);
   return { ok: true };
 }
 
