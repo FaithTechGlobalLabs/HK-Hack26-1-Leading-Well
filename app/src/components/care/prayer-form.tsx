@@ -125,8 +125,13 @@ export function PrayerForm({
                 maxLength={60}
                 onChange={(e) => setDisplayName(e.target.value)}
                 aria-invalid={nameMissing ? true : undefined}
+                aria-describedby={nameMissing ? "prayer-name-hint" : undefined}
               />
-              {nameMissing && <p className="text-compact text-destructive">{tMember("nameRequired")}</p>}
+              {nameMissing && (
+                <p id="prayer-name-hint" className="text-compact text-destructive">
+                  {tMember("nameRequired")}
+                </p>
+              )}
             </div>
           )}
         </>

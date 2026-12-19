@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/care/action-form";
+import { RelevanceInput } from "@/components/relevance-input";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getRepo } from "@/lib/data";
@@ -57,15 +58,10 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
                           {resource.tag_sources?.[k] === "ai" && <span className="ml-1 text-compact text-muted-foreground">(AI)</span>}
                         </span>
                       </label>
-                      <input
-                        type="range"
+                      <RelevanceInput
                         name={`rel_${k}`}
-                        min={0.1}
-                        max={1}
-                        step={0.1}
                         defaultValue={current.get(k) ?? 0.7}
-                        aria-label={`${t("relevance")}: ${tagLabel(k, locale)}`}
-                        className="h-6 w-24"
+                        label={`${t("relevance")}: ${tagLabel(k, locale)}`}
                       />
                     </div>
                   ))}

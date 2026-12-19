@@ -33,11 +33,15 @@ export interface OperatorSession {
 
 export async function getOperatorSession(repo: Repo = getRepo()): Promise<OperatorSession | null> {
   const allowlist = parseOperatorEmails();
-  if (!allowlist.length) return null;
   if (repo.kind === "demo") {
     const cookieEmail = (await cookies()).get(OPERATOR_COOKIE)?.value;
-    return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail!.trim().toLowerCase() } : null;
+    if (!cookieEmail) return null;
+    if (!allowlist.length) {
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cookieEmail) ? { email: cookieEmail.trim().toLowerCase() } : null;
+    }
+    return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail.trim().toLowerCase() } : null;
   }
+  if (!allowlist.length) return null;
   const { data } = await (await createSupabaseServerClient()).auth.getUser();
   const email = data.user?.email;
   return isOperatorEmail(email, allowlist) ? { email: email!.trim().toLowerCase() } : null;

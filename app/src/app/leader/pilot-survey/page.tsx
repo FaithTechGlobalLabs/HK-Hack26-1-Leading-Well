@@ -66,6 +66,7 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
 
   async function submitSurvey(input: SurveySubmitInput): Promise<{ ok: boolean; error?: string }> {
     "use server";
+    try {
     const r = getRepo();
     const u = await r.getCurrentUser();
     if (!u || u.role !== "leader") return { ok: false, error: "unauthorized" };
@@ -88,6 +89,9 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
       comment: scrubSurveyComment(input.comment),
     });
     return { ok: true };
+    } catch {
+      return { ok: false, error: "retry" };
+    }
   }
 
   return (

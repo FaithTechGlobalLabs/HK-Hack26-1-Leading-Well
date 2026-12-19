@@ -185,7 +185,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                         )}
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           <Badge variant={r.tag_status === "reviewed" ? "success" : "warning"}>{t(`tagStatus.${r.tag_status}`)}</Badge>
-                          <Link href={`/pastor/resources/${r.id}`} className="text-compact underline">
+                          <Link href={`/pastor/resources/${r.id}`} className="inline-flex min-h-6 items-center text-compact underline">
                             {t("reviewTags")}
                           </Link>
                         </div>

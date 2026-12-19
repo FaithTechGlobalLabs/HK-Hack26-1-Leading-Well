@@ -51,13 +51,13 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
         <CardContent>
           <form action={cAction} className="flex flex-col gap-3">
             <Label htmlFor="church-name">{t("churchName")}</Label>
-            <Input id="church-name" name="name" required value={churchName} onChange={(e) => setChurchName(e.target.value)} aria-invalid={cState.error ? true : undefined} />
+            <Input id="church-name" name="name" required value={churchName} onChange={(e) => setChurchName(e.target.value)} aria-invalid={cState.error ? true : undefined} aria-describedby={cState.error ? "church-error" : undefined} />
             <LocaleSelect />
             <Button type="submit" disabled={cPending}>
               {t("createChurch")}
             </Button>
             {cState.error && (
-              <p role="alert" className="text-body text-destructive">
+              <p id="church-error" role="alert" className="text-body text-destructive">
                 {errorText(t, cState.error)}
               </p>
             )}
@@ -72,13 +72,13 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
         <CardContent>
           <form action={jAction} className="flex flex-col gap-3">
             <Label htmlFor="invite">{t("inviteCode")}</Label>
-            <Input id="invite" name="code" required value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} aria-invalid={jState.error ? true : undefined} />
+            <Input id="invite" name="code" required value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} aria-invalid={jState.error ? true : undefined} aria-describedby={jState.error ? "invite-error" : undefined} />
             <LocaleSelect />
             <Button type="submit" disabled={jPending}>
               {t("joinChurch")}
             </Button>
             {jState.error && (
-              <p role="alert" className="text-body text-destructive">
+              <p id="invite-error" role="alert" className="text-body text-destructive">
                 {errorText(t, jState.error)}
               </p>
             )}

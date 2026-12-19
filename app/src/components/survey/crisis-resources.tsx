@@ -36,18 +36,18 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
         <p className="text-body font-semibold">{title}</p>
       )}
       <p className={prominent || failed ? "mt-1 text-body" : "mt-1 text-compact"}>{body}</p>
-      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-2 flex flex-col gap-1"}>
+      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-1.5 flex flex-col gap-0.5"}>
         {HELPLINES.map((h) => (
           <li key={h.phone}>
-            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className={`flex min-h-6 items-center gap-2 py-1 hover:underline ${prominent || failed ? "text-body" : "text-compact"}`}>
+            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className={`flex min-h-6 items-center gap-2 hover:underline ${prominent || failed ? "py-1 text-body" : "text-compact"}`}>
               <Phone className="size-4 shrink-0" aria-hidden />
-              <span className="font-medium tabular-nums">{h.phone}</span>
+              <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">{h.phone}</span>
               <span className="text-muted-foreground">{zh ? h.name_zh : h.name_en}</span>
             </a>
           </li>
         ))}
         <li className={prominent || failed ? "text-body" : "text-compact"}>
-          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="hover:underline">
+          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="underline underline-offset-2">
             {zh ? "Open Up：openup.hk · WhatsApp 9101 2012" : "Open Up: openup.hk · WhatsApp 9101 2012"}
           </a>
         </li>

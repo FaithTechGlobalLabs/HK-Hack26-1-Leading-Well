@@ -32,7 +32,8 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
   if (!repo.getPilotScorecard) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10" data-testid="pastor-scorecard-page">
-        <p className="text-body text-muted-foreground">{t("unavailable")}</p>
+        <h1 className="text-heading font-bold">{t("title")}</h1>
+        <p className="mt-2 text-body text-muted-foreground">{t("unavailable")}</p>
       </div>
     );
   }

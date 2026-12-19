@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getRepo } from "@/lib/data";
+import { getOperatorSession, isOperatorEmail } from "@/lib/pilot/operator";
 import { signOut } from "@/app/auth/actions";
 import { LanguageToggle } from "./language-toggle";
+import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 import { Button } from "./ui/button";
 
@@ -11,7 +13,9 @@ export async function SiteHeader() {
   const t = await getTranslations("nav");
   const repo = getRepo();
   const user = await repo.getCurrentUser();
-  const navLinks =
+  const operator = await getOperatorSession(repo);
+  const isOperator = Boolean(operator || (user?.email && isOperatorEmail(user.email)));
+  const baseLinks =
     user?.role === "pastor"
       ? [
           { href: "/pastor/care", label: t("careOverview") },
@@ -21,6 +25,9 @@ export async function SiteHeader() {
       : user
         ? [{ href: "/leader", label: t("groups") }]
         : [];
+  const navLinks = isOperator ? [...baseLinks, { href: "/ops/pilot", label: t("operations") }] : baseLinks;
+  const showNav = navLinks.length > 0;
+  const showSignOut = Boolean(user || operator);
 
   return (
     <header className="border-b bg-card/80 backdrop-blur">
@@ -34,31 +41,18 @@ export async function SiteHeader() {
             </span>
           )}
         </Link>
-        {user && (
+        {showNav && (
           <>
             <nav className="hidden items-center gap-1 whitespace-nowrap text-body sm:flex" aria-label={t("primaryNav")}>
               {navLinks.map((link) => (
                 <NavLink key={link.href} className="rounded-md px-2 py-1.5 hover:bg-muted" href={link.href} label={link.label} />
               ))}
             </nav>
-            <details className="relative shrink-0 sm:hidden">
-              <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md border bg-card">
-                <Menu className="size-4" aria-hidden />
-                <span className="sr-only">{t("menu")}</span>
-              </summary>
-              <nav
-                className="absolute right-0 z-20 mt-1 flex min-w-36 flex-col gap-0.5 rounded-lg border bg-card p-1 shadow-md"
-                aria-label={t("menu")}
-              >
-                {navLinks.map((link) => (
-                  <NavLink key={link.href} className="rounded-md px-2 py-1.5 text-body whitespace-nowrap hover:bg-muted" href={link.href} label={link.label} />
-                ))}
-              </nav>
-            </details>
+            <MobileNav links={navLinks} label={t("menu")} />
           </>
         )}
         <LanguageToggle />
-        {user && (
+        {showSignOut && (
           <form action={signOut} className="shrink-0">
             <Button variant="ghost" size="icon" type="submit" aria-label={t("signOut")} title={t("signOut")}>
               <LogOut className="size-4" aria-hidden />

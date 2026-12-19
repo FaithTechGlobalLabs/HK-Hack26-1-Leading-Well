@@ -125,7 +125,7 @@ export default async function LeaderPage() {
                           {t("weeks", { n: s.target_weeks })} · {t("responses", { n: s.responses })} · {t(`status.${s.status}`)}
                         </p>
                       </div>
-                      <Link className="text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${s.id}`}>
+                      <Link className="inline-flex min-h-6 items-center text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${s.id}`}>
                         {t("openDashboard")}
                       </Link>
                     </li>

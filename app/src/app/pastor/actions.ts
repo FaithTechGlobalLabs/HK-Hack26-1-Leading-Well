@@ -24,6 +24,7 @@ export interface ImportState {
 }
 
 export async function importCsvAction(_prev: ImportState, form: FormData): Promise<ImportState> {
+  try {
   const { repo, user } = await requirePastor();
   const file = form.get("file");
   let csv = String(form.get("csv") ?? "");
@@ -46,6 +47,9 @@ export async function importCsvAction(_prev: ImportState, form: FormData): Promi
   revalidatePath("/pastor/hub");
   revalidatePath("/pastor/care");
   return { imported, errors };
+  } catch {
+    return { errors: ["Import failed. Please try again."] };
+  }
 }
 
 export async function updateCatalogEntryAction(resourceId: string, form: FormData) {

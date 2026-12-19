@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
@@ -23,7 +24,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {t("skipToContent")}
           </a>
           <SiteHeader />
-          <main id="main-content" className="flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
+          <footer className="border-t">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-compact text-muted-foreground">
+              <span>{t("helpHint")}</span>
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                {t("privacy")}
+              </Link>
+            </div>
+          </footer>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -378,7 +378,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
             <ul className="flex flex-col gap-2 text-body">
               {data.resources.map((r) => (
                 <li key={r.id}>
-                  <a className="font-medium underline" href={r.url} target="_blank" rel="noreferrer">
+                  <a className="inline-flex min-h-6 items-center font-medium underline" href={r.url} target="_blank" rel="noreferrer">
                     {isZh(locale) ? r.title_zh || r.title : r.title}
                   </a>
                   <p className="text-muted-foreground">{r.description}</p>

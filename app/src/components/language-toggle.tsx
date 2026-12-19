@@ -28,7 +28,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           disabled={pending}
           onClick={() => choose(l)}
           aria-pressed={locale === l}
-          className={cn("rounded-md px-2 py-1 whitespace-nowrap", locale === l ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+          className={cn("rounded-md px-2 py-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", locale === l ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
         >
           {label}
         </button>

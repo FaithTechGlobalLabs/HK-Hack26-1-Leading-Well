@@ -145,8 +145,13 @@ export function PulseForm({
                 maxLength={60}
                 onChange={(e) => setDisplayName(e.target.value)}
                 aria-invalid={nameMissing ? true : undefined}
+                aria-describedby={nameMissing ? "pulse-name-hint" : undefined}
               />
-              {nameMissing && <p className="text-compact text-destructive">{tMember("nameRequired")}</p>}
+              {nameMissing && (
+                <p id="pulse-name-hint" className="text-compact text-destructive">
+                  {tMember("nameRequired")}
+                </p>
+              )}
             </div>
           )}
           <label className="flex min-h-11 items-center gap-2 text-body">

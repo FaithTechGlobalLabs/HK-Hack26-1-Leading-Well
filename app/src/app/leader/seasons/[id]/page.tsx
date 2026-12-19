@@ -349,7 +349,10 @@ function RecommendationCard({
           <span>{resource.source === "bibleproject" ? "BibleProject" : resource.source === "rightnow" ? "RightNow Media" : t("custom")}</span>
           {resource.access === "subscription" && <span>{t("subscription")}</span>}
           {fb && <span>{t(`feedback.${fb.action}`)}</span>}
-          <span className="ml-auto text-body font-semibold text-foreground">{Math.round(rec.score * 100)}</span>
+          <span className="ml-auto text-body font-semibold text-foreground" aria-label={t("matchScore", { score: Math.round(rec.score * 100) })}>
+            {Math.round(rec.score * 100)}
+            <span className="text-compact font-normal text-muted-foreground">/100</span>
+          </span>
         </div>
         <CardTitle className="mt-1">
           <a href={resource.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">

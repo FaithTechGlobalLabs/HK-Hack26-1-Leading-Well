@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { demoSignIn, resetDemo } from "@/app/auth/actions";
+import { demoOperatorSignIn, demoSignIn, resetDemo } from "@/app/auth/actions";
 import { LoginForm } from "@/components/login-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getRepo } from "@/lib/data";
@@ -104,6 +104,11 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
             <form action={resetDemo}>
               <Button variant="ghost" size="sm" type="submit">
                 {t("resetDemo")}
+              </Button>
+            </form>
+            <form action={demoOperatorSignIn}>
+              <Button variant="ghost" size="sm" type="submit" data-testid="demo-operator">
+                {t("demoOperator")}
               </Button>
             </form>
           </div>

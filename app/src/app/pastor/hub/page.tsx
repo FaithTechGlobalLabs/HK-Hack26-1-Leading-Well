@@ -85,7 +85,7 @@ export default async function HubPage() {
                     </p>
                   </details>
                   <div className="flex flex-wrap items-center gap-3 text-body">
-                    <a className="underline" href={`/api/care/template/${c.id}`} download>
+                    <a className="inline-flex min-h-6 items-center underline" href={`/api/care/template/${c.id}`} download>
                       {t("template")}
                     </a>
                     <span className="text-muted-foreground">

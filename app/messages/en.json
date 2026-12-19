@@ -12,7 +12,10 @@
     "hub": "Hub",
     "language": "Language",
     "primaryNav": "Primary",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "privacy": "Privacy notice",
+    "operations": "Operations",
+    "helpHint": "Need help? Ask your church administrator."
   },
   "common": {
     "language": "Language",
@@ -55,7 +58,8 @@
     "goCare": "Care overview",
     "goHub": "Care hub",
     "authError": "That sign-in link did not work. Please request a new one.",
-    "signInError": "We could not send the link. Please try again."
+    "signInError": "We could not send the link. Please try again.",
+    "demoOperator": "Open operator view"
   },
   "onboarding": {
     "title": "Set up your account",
@@ -200,7 +204,8 @@
       "growing": "Growing",
       "mature": "Mature"
     },
-    "feedbackCommentLabel": "Feedback comment"
+    "feedbackCommentLabel": "Feedback comment",
+    "matchScore": "Match score {score} out of 100"
   },
   "pastor": {
     "title": "Study catalog",
@@ -407,7 +412,7 @@
     "colPrayed": "Times prayed",
     "colGroupsPrayer": "Groups with prayer",
     "surveyTitle": "Leader before-and-after survey",
-    "surveySummary": "{invited} leaders invited · {before} before · {after} after · {matched} matched pairs",
+    "surveySummary": "{invited, plural, one {# leader invited} other {# leaders invited}} · before {before} · after {after} · {matched, plural, one {# matched pair} other {# matched pairs}}",
     "colItem": "Item",
     "colBefore": "Before",
     "colAfter": "After",
@@ -428,8 +433,8 @@
     "notAvailable": "Not available"
   },
   "ops": {
-    "title": "Operator scorecard",
-    "subtitle": "Cross-church aggregate view. Aggregates only: no member names, prayer bodies or free text.",
+    "title": "Cross-church overview",
+    "subtitle": "See how each church is doing. Totals only: no member names, prayer bodies or free text.",
     "periodStart": "Period start",
     "periodEnd": "Period end",
     "apply": "Apply",
@@ -524,7 +529,7 @@
       "submit": "Submit check-in",
       "submitting": "Sending…",
       "thanks": "Thank you. Your check-in has been sent.",
-      "errorInvalid": "Something went wrong. Please check the link and try again.",
+      "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
       "privacyNote": "Your check-in counts in group totals. Your name and text stay hidden unless you choose to share.",
       "scaleLow": "Struggling",
@@ -549,7 +554,7 @@
       "submit": "Post prayer",
       "submitting": "Posting…",
       "thanks": "Thank you. Your prayer request has been posted.",
-      "errorInvalid": "Something went wrong. Please check the link and try again.",
+      "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
       "iPrayed": "I prayed",
       "answered": "Answered",
@@ -712,7 +717,7 @@
   "hub": {
     "back": "Care overview",
     "title": "Care hub",
-    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; more connectors can plug in later.",
+    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; more data sources can plug in later.",
     "catalogLink": "Study catalog",
     "stats": {
       "linkedRecords": "Linked records",
@@ -777,14 +782,14 @@
       "invalid_bool": "invalid true/false value",
       "unknown_group": "unknown group name",
       "missing_value": "missing value",
-      "unknown_connector": "unknown connector"
+      "unknown_connector": "unknown data source"
     },
     "formErrors": {
       "too_large": "File is too large (max 512 KB).",
       "empty": "Paste CSV text or choose a file.",
       "unavailable": "Care hub is unavailable.",
       "too_many_rows": "Too many rows (max 1000).",
-      "invalid_connector": "Unknown connector.",
+      "invalid_connector": "Unknown data source.",
       "teaching_resources": "Import teaching resources from the study catalog page."
     },
     "manualTitle": "Add a record manually",
@@ -812,11 +817,14 @@
     "runsTitle": "Recent imports",
     "runsEmpty": "No imports yet.",
     "runsCol": {
-      "connector": "Connector",
+      "connector": "Data source",
       "when": "Date",
       "inserted": "Inserted",
       "skipped": "Skipped",
       "errors": "Errors"
     }
+  },
+  "privacy": {
+    "help": "If you have questions about your data, contact your church administrator."
   }
 }

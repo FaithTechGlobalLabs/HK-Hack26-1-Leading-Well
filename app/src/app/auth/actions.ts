@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO_COOKIE, resetDemoDb } from "@/lib/data/demo";
+import { OPERATOR_COOKIE } from "@/lib/pilot/operator";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
 
 export interface FormState {
@@ -29,6 +30,12 @@ export async function signInWithEmail(_prev: FormState, form: FormData): Promise
   return { ok: true, message: "check_email" };
 }
 
+export async function demoOperatorSignIn() {
+  if (supabaseConfigured()) throw new Error("Demo operator sign-in is disabled when Supabase is configured");
+  (await cookies()).set(OPERATOR_COOKIE, "operator@demo.local", { path: "/", sameSite: "lax", httpOnly: true });
+  redirect("/ops/pilot");
+}
+
 export async function demoSignIn(role: "pastor" | "leader") {
   if (supabaseConfigured()) throw new Error("Demo sign-in is disabled when Supabase is configured");
   (await cookies()).set(DEMO_COOKIE, role === "pastor" ? "user-pastor" : "user-leader", { path: "/", sameSite: "lax", httpOnly: true });
@@ -47,6 +54,7 @@ export async function signOut() {
     await sb.auth.signOut();
   } else {
     (await cookies()).delete(DEMO_COOKIE);
+    (await cookies()).delete(OPERATOR_COOKIE);
   }
   redirect("/");
 }
