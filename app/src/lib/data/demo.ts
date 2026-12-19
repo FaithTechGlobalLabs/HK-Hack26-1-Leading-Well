@@ -12,6 +12,24 @@ import { syntheticAnswers } from "../engine/synthetic";
 import { loadCatalogSeeds } from "../catalog/load";
 import { offlineTags, resourceEmbeddingText } from "../catalog/parse";
 import type { GroupNeedProfile } from "../engine/needs";
+import { mergeEvidence } from "../care/ingest";
+import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
+import { buildPilotScorecard } from "../pilot/scorecard";
+import type { CareRepo } from "../care/repo";
+import type {
+  AttendanceEvidence,
+  CareLink,
+  CareNoteEvidence,
+  CheckinEvidence,
+  ConnectorRun,
+  EventEvidence,
+  Evidence,
+  FollowUpEvidence,
+  NewEvidence,
+  PrayerEvidence,
+  Rating,
+  SupportRequestEvidence,
+} from "../care/types";
 import type {
   AppUser,
   CatalogResource,
@@ -44,9 +62,14 @@ interface DemoDb {
   catalog: (CatalogEntry & { church_id: string })[];
   recommendations: RecommendationRow[];
   plans: SessionPlanRow[];
+  evidence: Evidence[];
+  connectorRuns: ConnectorRun[];
+  careLinks: CareLink[];
+  pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
+  leaderSurveys: LeaderSurveyResponse[];
 }
 
-const DB_VERSION = 2;
+const DB_VERSION = 5;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -56,10 +79,24 @@ function dbFile(): string {
 }
 
 export function buildDemoDb(): DemoDb {
-  const church: Church = { id: "church-demo", name: "Grace Community Church (demo)", locale: "en", invite_code: "DEMO-INVITE" };
+  const nowMs = Date.now();
+  const pilotStartedAt = new Date(nowMs - 21 * 86_400_000).toISOString();
+  const afterSurveyAt = new Date(nowMs + 7 * 86_400_000).toISOString();
+  const cycleKey = pilotStartedAt.slice(0, 10);
+  const church: Church = {
+    id: "church-demo",
+    name: "Grace Community Church (demo)",
+    locale: "en",
+    invite_code: "DEMO-INVITE",
+    pilot_key: "demo",
+    pilot_started_at: pilotStartedAt,
+    after_survey_at: afterSurveyAt,
+    pilot_active: true,
+  };
   const users: AppUser[] = [
     { id: "user-pastor", email: "pastor@example.org", role: "pastor", church_id: church.id, display_name: "Pastor Demo", locale: "en" },
     { id: "user-leader", email: "leader@example.org", role: "leader", church_id: church.id, display_name: "Leader Demo", locale: "en" },
+    { id: "user-leader-2", email: "leader2@example.org", role: "leader", church_id: church.id, display_name: "May Chan", locale: "en" },
   ];
   const group: Group = {
     id: "group-demo",
@@ -70,6 +107,19 @@ export function buildDemoDb(): DemoDb {
     has_rightnow_access: true,
     created_at: now(),
   };
+  const group2: Group = {
+    id: "group-demo-2",
+    church_id: church.id,
+    leader_id: "user-leader-2",
+    name: "Friday Women's Group",
+    locale: "en",
+    has_rightnow_access: true,
+    created_at: now(),
+  };
+  const careLinks: CareLink[] = [
+    { token: "demo-care", groupId: group.id, churchId: church.id, active: true },
+    { token: "demo-care-2", groupId: group2.id, churchId: church.id, active: true },
+  ];
   const season: Season = {
     id: "season-demo",
     group_id: group.id,
@@ -97,6 +147,280 @@ export function buildDemoDb(): DemoDb {
       };
     },
   );
+  const base = Date.now();
+  const ago = (days: number) => new Date(base - days * 86_400_000).toISOString();
+  const native = { kind: "native" as const };
+  const score = (n: number) => n as Rating;
+  const evidence: Evidence[] = [];
+
+  const priorScores: [number, number, number, number][] = [
+    [5, 5, 4, 5],
+    [4, 4, 4, 4],
+    [5, 4, 5, 4],
+    [4, 5, 4, 5],
+    [4, 4, 5, 4],
+    [5, 4, 5, 4],
+  ];
+  [27, 25, 23, 21, 19, 17].forEach((days, i) => {
+    const [walk, prayer, fellowship, peace] = priorScores[i];
+    const item: CheckinEvidence = {
+      id: `ev-checkin-prior-${i}`,
+      dedupeKey: `checkin:seed-prior-${i}`,
+      churchId: church.id,
+      groupId: group.id,
+      occurredAt: ago(days),
+      createdAt: ago(days),
+      source: { ...native, channel: "checkin" },
+      kind: "checkin",
+      author: { role: "member", displayName: null, shareWithLeader: false, shareWithPastor: false },
+      answers: { walk: score(walk), prayer: score(prayer), fellowship: score(fellowship), peace: score(peace) },
+      note: null,
+      themes: {},
+      wantsContact: false,
+      crisis: false,
+    };
+    evidence.push(item);
+  });
+
+  const checkin = (
+    id: string,
+    groupId: string,
+    author: CheckinEvidence["author"],
+    days: number,
+    answers: Record<string, number>,
+    extra: Partial<Pick<CheckinEvidence, "note" | "themes" | "wantsContact" | "crisis">> = {},
+  ): CheckinEvidence => ({
+    id,
+    dedupeKey: `checkin:${id}`,
+    churchId: church.id,
+    groupId,
+    occurredAt: ago(days),
+    createdAt: ago(days),
+    source: { ...native, channel: "checkin" },
+    kind: "checkin",
+    author,
+    answers: {
+      walk: score(answers.walk),
+      prayer: score(answers.prayer),
+      fellowship: score(answers.fellowship),
+      peace: score(answers.peace),
+      ...(answers.capacity != null ? { capacity: score(answers.capacity) } : {}),
+    },
+    note: extra.note ?? null,
+    themes: extra.themes ?? {},
+    wantsContact: extra.wantsContact ?? false,
+    crisis: extra.crisis ?? false,
+  });
+
+  evidence.push(
+    checkin("ev-checkin-leader-12", group.id, { role: "leader", userId: "user-leader", displayName: "Leader Demo", shareWithPastor: true }, 12, { walk: 4, prayer: 4, fellowship: 4, peace: 4, capacity: 3 }),
+    checkin("ev-checkin-leader-6", group.id, { role: "leader", userId: "user-leader", displayName: "Leader Demo", shareWithPastor: true }, 6, { walk: 4, prayer: 4, fellowship: 4, peace: 2, capacity: 2 }),
+    checkin("ev-checkin-leader-2", group.id, { role: "leader", userId: "user-leader", displayName: "Leader Demo", shareWithPastor: true }, 2, { walk: 2, prayer: 2, fellowship: 3, peace: 2, capacity: 2 }, {
+      note: "Carrying a lot and feeling under-equipped to shepherd through grief.",
+      themes: { rest: 1, grief: 2, anxiety: 1 },
+    }),
+    checkin("ev-checkin-kayan", group.id, { role: "member", displayName: "Ka Yan", shareWithLeader: true, shareWithPastor: true }, 5, { walk: 3, prayer: 3, fellowship: 4, peace: 3 }),
+    checkin("ev-checkin-ben", group.id, { role: "member", displayName: "Ben", shareWithLeader: true, shareWithPastor: true }, 4, { walk: 4, prayer: 4, fellowship: 4, peace: 4 }, {
+      note: "Work has been stressful, but prayer is helping.",
+      themes: { anxiety: 1, work_purpose: 1 },
+    }),
+    checkin("ev-checkin-anon-3", group.id, { role: "member", displayName: null, shareWithLeader: false, shareWithPastor: false }, 3, { walk: 2, prayer: 2, fellowship: 2, peace: 2 }, {
+      note: "Feeling lonely since moving here; I want to pray more.",
+      themes: { loneliness: 2, prayer: 2 },
+    }),
+    checkin("ev-checkin-anon-1", group.id, { role: "member", displayName: null, shareWithLeader: false, shareWithPastor: false }, 1, { walk: 1, prayer: 2, fellowship: 2, peace: 1 }, {
+      note: "Some days I feel hopeless and don't want to go on.",
+      themes: { hope: 2, loneliness: 1 },
+      wantsContact: true,
+      crisis: true,
+    }),
+    checkin("ev-checkin-g2-may-12", group2.id, { role: "leader", userId: "user-leader-2", displayName: "May Chan", shareWithPastor: true }, 12, { walk: 5, prayer: 5, fellowship: 5, peace: 5, capacity: 4 }),
+    checkin("ev-checkin-g2-may-5", group2.id, { role: "leader", userId: "user-leader-2", displayName: "May Chan", shareWithPastor: true }, 5, { walk: 4, prayer: 4, fellowship: 4, peace: 4, capacity: 4 }),
+    checkin("ev-checkin-g2-grace", group2.id, { role: "member", displayName: "Grace", shareWithLeader: true, shareWithPastor: true }, 4, { walk: 4, prayer: 4, fellowship: 4, peace: 4 }),
+    checkin("ev-checkin-g2-anon", group2.id, { role: "member", displayName: null, shareWithLeader: false, shareWithPastor: true }, 3, { walk: 4, prayer: 4, fellowship: 4, peace: 4 }),
+  );
+
+  const prayer = (
+    id: string,
+    groupId: string,
+    author: PrayerEvidence["author"],
+    days: number,
+    body: string,
+    extra: Partial<Pick<PrayerEvidence, "visibility" | "shareWithPastor" | "status" | "answeredAt" | "prayedCount" | "themes" | "crisis">> = {},
+  ): PrayerEvidence => ({
+    id,
+    dedupeKey: `prayer:${id}`,
+    churchId: church.id,
+    groupId,
+    occurredAt: ago(days),
+    createdAt: ago(days),
+    source: { ...native, channel: "prayer" },
+    kind: "prayer",
+    body,
+    themes: extra.themes ?? {},
+    author,
+    visibility: extra.visibility ?? "group",
+    shareWithPastor: extra.shareWithPastor ?? false,
+    status: extra.status ?? "open",
+    answeredAt: extra.answeredAt ?? null,
+    prayedCount: extra.prayedCount ?? 0,
+    crisis: extra.crisis ?? false,
+  });
+
+  evidence.push(
+    prayer("ev-prayer-1", group.id, { role: "member", displayName: null }, 3, "Please pray for my mother who is in hospital. I feel alone in this.", {
+      visibility: "group",
+      shareWithPastor: true,
+      prayedCount: 4,
+      themes: { loneliness: 2, grief: 1 },
+    }),
+    prayer("ev-prayer-2", group.id, { role: "member", displayName: "Ka Yan" }, 8, "Thank you - my job interview went well!", {
+      visibility: "group",
+      shareWithPastor: false,
+      status: "answered",
+      answeredAt: ago(4),
+      prayedCount: 7,
+      themes: { work_purpose: 1 },
+    }),
+    prayer("ev-prayer-3", group.id, { role: "member", displayName: null }, 2, "I'm wrestling with doubt and finding it hard to pray.", {
+      visibility: "leaders",
+      shareWithPastor: false,
+      prayedCount: 1,
+      themes: { doubt: 1, prayer: 1 },
+    }),
+    prayer("ev-prayer-4", group.id, { role: "leader", userId: "user-leader", displayName: "Leader Demo" }, 4, "Pray for wisdom and rest as I shepherd this group.", {
+      visibility: "group",
+      shareWithPastor: true,
+      prayedCount: 5,
+      themes: { rest: 1 },
+    }),
+    prayer("ev-prayer-5", group.id, { role: "member", displayName: null }, 6, "Please pray for my family relationships.", {
+      visibility: "group",
+      shareWithPastor: false,
+      prayedCount: 2,
+      themes: { relationships: 1 },
+    }),
+    prayer("ev-prayer-g2-1", group2.id, { role: "leader", userId: "user-leader-2", displayName: "May Chan" }, 3, "Pray for our group to grow in trust.", {
+      visibility: "group",
+      shareWithPastor: true,
+      prayedCount: 3,
+      themes: { community: 1 },
+    }),
+    prayer("ev-prayer-g2-2", group2.id, { role: "member", displayName: null }, 2, "Please pray for my studies.", {
+      visibility: "group",
+      shareWithPastor: true,
+      prayedCount: 1,
+      themes: { anxiety: 1 },
+    }),
+  );
+
+  const hubBase = (id: string, groupId: string | null, days: number, source: Evidence["source"]) => ({
+    id,
+    dedupeKey: `seed:${id}`,
+    churchId: church.id,
+    groupId,
+    occurredAt: ago(days),
+    createdAt: ago(days),
+    source,
+  });
+
+  const note = (
+    id: string,
+    groupId: string,
+    days: number,
+    title: string,
+    body: string,
+    subject: string | null,
+    authorId: string,
+    authorName: string,
+    shareWithPastor: boolean,
+  ): CareNoteEvidence => ({
+    ...hubBase(id, groupId, days, { ...native, channel: "care_note" }),
+    groupId,
+    kind: "care_note",
+    title,
+    body,
+    subject,
+    authorId,
+    authorName,
+    shareWithPastor,
+  });
+
+  const followUp = (
+    id: string,
+    groupId: string,
+    days: number,
+    title: string,
+    subject: string | null,
+    dueDays: number,
+    status: "open" | "done",
+    shareWithPastor: boolean,
+  ): FollowUpEvidence => ({
+    ...hubBase(id, groupId, days, { ...native, channel: "follow_up" }),
+    groupId,
+    kind: "follow_up",
+    title,
+    subject,
+    dueAt: ago(dueDays),
+    status,
+    completedAt: status === "done" ? ago(dueDays - 1) : null,
+    shareWithPastor,
+  });
+
+  const event = (id: string, groupId: string | null, days: number, title: string, eventKind: EventEvidence["eventKind"], location: string | null): EventEvidence => ({
+    ...hubBase(id, groupId, days, { ...native, channel: "event" }),
+    kind: "event",
+    title,
+    eventKind,
+    location,
+  });
+
+  const attendance = (id: string, groupId: string | null, days: number, eventName: string, eventKind: AttendanceEvidence["eventKind"], attended: number, invited: number | null): AttendanceEvidence => ({
+    ...hubBase(id, groupId, days, { ...native, channel: "attendance" }),
+    kind: "attendance",
+    eventKind,
+    eventName,
+    attended,
+    invited,
+  });
+
+  const support: SupportRequestEvidence = {
+    ...hubBase("ev-support-1", group.id, 1, { ...native, channel: "support_request" }),
+    groupId: group.id,
+    kind: "support_request",
+    leaderId: "user-leader",
+    leaderName: "Leader Demo",
+    message: "I feel under-equipped to support a member walking through grief.",
+    status: "open",
+    resolvedAt: null,
+  };
+
+  evidence.push(
+    note("ev-note-1", group.id, 2, "Hospital visit follow-up", "Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.", "Ka Yan", "user-leader", "Leader Demo", true),
+    note("ev-note-2", group.id, 5, "After-group note", "Several members stayed to talk about work stress.", null, "user-leader", "Leader Demo", false),
+    followUp("ev-followup-1", group.id, 9, "Check in with Ben after two missed meetings", "Ben", 8, "open", true),
+    followUp("ev-followup-2", group.id, 10, "Send study guide to Grace", "Grace", 9, "done", false),
+    support,
+    event("ev-event-1", group.id, 7, "Sunday service", "service", "Main hall"),
+    event("ev-event-2", null, 3, "Advent Prayer Workshop", "workshop", "Church hall"),
+    attendance("ev-att-1", group.id, 21, "Sunday Service", "service", 14, 20),
+    attendance("ev-att-2", group.id, 14, "Sunday Service", "service", 13, 20),
+    attendance("ev-att-3", group.id, 7, "Sunday Service", "service", 9, 20),
+    attendance("ev-att-4", group.id, 1, "Sunday Service", "service", 8, 20),
+    attendance("ev-att-5", group.id, 5, "Alpha course - week 3", "class", 3, 5),
+    note("ev-note-g2-1", group2.id, 3, "Prayer walk follow-up", "Walked and prayed with two members after the workshop; both said they felt encouraged.", null, "user-leader-2", "May Chan", true),
+    attendance("ev-att-g2-1", group2.id, 14, "Sunday Service", "service", 6, 6),
+    attendance("ev-att-g2-2", group2.id, 7, "Sunday Service", "service", 6, 6),
+    followUp("ev-followup-g2-1", group2.id, 11, "Welcome call to new member", null, 10, "done", true),
+  );
+
+  const connectorRuns: ConnectorRun[] = [
+    { id: "run-seed-1", churchId: church.id, connectorId: "care_notes", importedBy: "user-pastor", importedAt: ago(2), inserted: 2, skipped: 0, errors: 0 },
+    { id: "run-seed-2", churchId: church.id, connectorId: "attendance", importedBy: "user-pastor", importedAt: ago(1), inserted: 5, skipped: 0, errors: 0 },
+    { id: "run-seed-3", churchId: church.id, connectorId: "follow_ups", importedBy: "user-pastor", importedAt: ago(3), inserted: 2, skipped: 0, errors: 0 },
+    { id: "run-seed-4", churchId: church.id, connectorId: "teaching_resources", importedBy: "user-pastor", importedAt: ago(4), inserted: 10, skipped: 0, errors: 0 },
+  ];
+
   const resources = loadCatalogSeeds().map(({ hint_tags, ...seed }) => {
     const tags = offlineTags({ ...seed, hint_tags });
     return {
@@ -108,11 +432,35 @@ export function buildDemoDb(): DemoDb {
       tag_sources: Object.fromEntries(tags.map((t) => [t.tag, "ai" as const])),
     };
   });
+  const leaderSurveys: LeaderSurveyResponse[] = [
+    {
+      id: "survey-demo-before",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      phase: "before",
+      cycleKey,
+      answers: { confidence_support: 3, awareness_wellbeing: 3, crisis_clarity: 2, church_support: 3, prep_burden: 3, overall_satisfaction: 3 },
+      comment: null,
+      submittedAt: ago(20),
+    },
+    {
+      id: "survey-demo-after",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      phase: "after",
+      cycleKey,
+      answers: { confidence_support: 4, awareness_wellbeing: 4, crisis_clarity: 4, church_support: 4, prep_burden: 4, overall_satisfaction: 4 },
+      comment: null,
+      submittedAt: ago(6),
+    },
+  ];
   return {
     version: DB_VERSION,
     churches: [church],
     users,
-    groups: [group],
+    groups: [group, group2],
     seasons: [season],
     responses,
     observations: [],
@@ -121,6 +469,11 @@ export function buildDemoDb(): DemoDb {
     catalog: resources.map((r) => ({ church_id: church.id, resource_id: r.id, status: "allowed", priority: 0.5, notes: null })),
     recommendations: [],
     plans: [],
+    evidence,
+    connectorRuns,
+    careLinks,
+    pilotConsents: [],
+    leaderSurveys,
   };
 }
 
@@ -166,8 +519,9 @@ function embeddingFor(r: Pick<CatalogResource, "id" | "title" | "description" | 
   return e;
 }
 
-export class DemoRepo implements Repo {
+export class DemoRepo implements Repo, CareRepo {
   readonly kind = "demo" as const;
+  readonly care = this;
 
   async getCurrentUser(): Promise<AppUser | null> {
     const id = (await cookies()).get(DEMO_COOKIE)?.value;
@@ -365,5 +719,103 @@ export class DemoRepo implements Repo {
     load().plans.push(row);
     save();
     return row;
+  }
+
+  async getCareLink(token: string) {
+    return load().careLinks.find((l) => l.token === token) ?? null;
+  }
+  async getCareLinkForGroup(groupId: string) {
+    const links = load().careLinks.filter((l) => l.groupId === groupId);
+    return links.find((l) => l.active) ?? links[0] ?? null;
+  }
+  async listGroupEvidence(groupId: string) {
+    return load().evidence.filter((e) => e.groupId === groupId);
+  }
+  async listChurchEvidence(churchId: string) {
+    return load().evidence.filter((e) => e.churchId === churchId);
+  }
+  async appendEvidence(items: NewEvidence[]) {
+    const db = load();
+    const { next, inserted, skipped } = mergeEvidence(db.evidence, items);
+    const createdAt = now();
+    for (const item of next) db.evidence.push({ ...item, consentVersion: item.consentVersion ?? null, id: randomUUID(), createdAt } as Evidence);
+    if (next.length) save();
+    return { inserted, skipped };
+  }
+  async updateFollowUp(id: string, status: FollowUpEvidence["status"], completedAt: string | null) {
+    const item = load().evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === id);
+    if (!item) return;
+    item.status = status;
+    item.completedAt = completedAt;
+    save();
+  }
+  async updatePrayerStatus(id: string, status: PrayerEvidence["status"], answeredAt: string | null) {
+    const item = load().evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === id);
+    if (!item) return;
+    item.status = status;
+    item.answeredAt = answeredAt;
+    save();
+  }
+  async incrementPrayed(id: string) {
+    const item = load().evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === id);
+    if (!item) return;
+    item.prayedCount += 1;
+    save();
+  }
+  async resolveSupportRequest(id: string, resolvedAt: string) {
+    const item = load().evidence.find((e): e is SupportRequestEvidence => e.kind === "support_request" && e.id === id);
+    if (!item) return;
+    item.status = "resolved";
+    item.resolvedAt = resolvedAt;
+    save();
+  }
+  async listConnectorRuns(churchId: string) {
+    return load()
+      .connectorRuns.filter((r) => r.churchId === churchId)
+      .sort((a, b) => b.importedAt.localeCompare(a.importedAt));
+  }
+  async recordConnectorRun(run: ConnectorRun) {
+    load().connectorRuns.push(run);
+    save();
+  }
+  async getStaffConsent(user: AppUser, version: string) {
+    return load().pilotConsents.some((c) => c.user_id === user.id && c.consent_version === version);
+  }
+  async acceptStaffConsent(user: AppUser, version: string) {
+    const db = load();
+    const existing = db.pilotConsents.find((c) => c.user_id === user.id && c.consent_version === version);
+    if (existing) existing.accepted_at = now();
+    else db.pilotConsents.push({ user_id: user.id, church_id: user.church_id, role: user.role, consent_version: version, accepted_at: now() });
+    save();
+  }
+  async getLeaderSurvey(leaderId: string, phase: SurveyPhase, cycleKey: string) {
+    return load().leaderSurveys.find((s) => s.leaderId === leaderId && s.phase === phase && s.cycleKey === cycleKey) ?? null;
+  }
+  async upsertLeaderSurvey(draft: LeaderSurveyDraft) {
+    const db = load();
+    const { rows, response } = upsertLeaderSurveyRow(db.leaderSurveys, draft);
+    db.leaderSurveys = rows;
+    save();
+    return response;
+  }
+  async listLeaderSurveys(churchId: string) {
+    return load().leaderSurveys.filter((s) => s.churchId === churchId);
+  }
+  async listPilotChurches() {
+    return load()
+      .churches.filter((c) => c.pilot_active)
+      .map((c) => ({ id: c.id, name: c.name, pilotKey: c.pilot_key ?? null }));
+  }
+  async getPilotScorecard(churchId: string, period: { start: string; end: string }) {
+    const db = load();
+    return buildPilotScorecard({
+      churchId,
+      periodStart: period.start,
+      periodEnd: period.end,
+      evidence: db.evidence.filter((e) => e.churchId === churchId),
+      leaders: db.users.filter((u) => u.church_id === churchId).map((u) => ({ userId: u.id, role: u.role })),
+      groups: db.groups.filter((g) => g.church_id === churchId).map((g) => ({ id: g.id })),
+      surveys: db.leaderSurveys.filter((s) => s.churchId === churchId),
+    });
   }
 }

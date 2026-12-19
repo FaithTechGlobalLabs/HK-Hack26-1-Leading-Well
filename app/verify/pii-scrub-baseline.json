@@ -1,0 +1,156 @@
+{
+  "property": "For every generated free-text answer with one contact identifier (email, HK/international phone, HKID, messenger handle), scrubPII removes its normalized form and full digit sequence.",
+  "cases": 1493,
+  "findings": [
+    {
+      "key": "email:fullwidth-local",
+      "failing": 5,
+      "total": 5
+    },
+    {
+      "key": "handle:messenger",
+      "failing": 4,
+      "total": 4
+    },
+    {
+      "key": "hk-phone:dot:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:dot:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:dot:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:plus852-dash",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:plus852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth-space:plus852-tight",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:plus852-dash",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:plus852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:fullwidth:plus852-tight",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-space:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-space:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-space:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-tight:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-tight:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:paren-tight:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:slash:852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:slash:none",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hk-phone:slash:paren852-space",
+      "failing": 24,
+      "total": 24
+    },
+    {
+      "key": "hkid:dash-all",
+      "failing": 12,
+      "total": 12
+    },
+    {
+      "key": "hkid:dash-letter",
+      "failing": 12,
+      "total": 12
+    },
+    {
+      "key": "hkid:fullwidth",
+      "failing": 12,
+      "total": 12
+    },
+    {
+      "key": "hkid:space-letter",
+      "failing": 12,
+      "total": 12
+    }
+  ]
+}

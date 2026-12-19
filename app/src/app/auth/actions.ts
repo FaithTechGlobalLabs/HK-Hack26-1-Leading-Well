@@ -32,7 +32,7 @@ export async function signInWithEmail(_prev: FormState, form: FormData): Promise
 export async function demoSignIn(role: "pastor" | "leader") {
   if (supabaseConfigured()) throw new Error("Demo sign-in is disabled when Supabase is configured");
   (await cookies()).set(DEMO_COOKIE, role === "pastor" ? "user-pastor" : "user-leader", { path: "/", sameSite: "lax", httpOnly: true });
-  redirect(role === "pastor" ? "/pastor" : "/leader");
+  redirect(role === "pastor" ? "/pastor/care" : "/leader");
 }
 
 export async function resetDemo() {
@@ -57,8 +57,8 @@ export async function createChurch(_prev: FormState, form: FormData): Promise<Fo
   if (!name) return { error: "required" };
   const sb = await createSupabaseServerClient();
   const { error } = await sb.rpc("create_church", { church_name: name, church_locale: locale });
-  if (error) return { error: error.message };
-  redirect("/pastor");
+  if (error) return { error: error.message.includes("profile exists") ? "alreadyInChurch" : error.message };
+  redirect("/pastor/care");
 }
 
 export async function joinChurch(_prev: FormState, form: FormData): Promise<FormState> {
@@ -67,6 +67,6 @@ export async function joinChurch(_prev: FormState, form: FormData): Promise<Form
   if (!code) return { error: "required" };
   const sb = await createSupabaseServerClient();
   const { error } = await sb.rpc("join_church", { code, user_locale: locale });
-  if (error) return { error: error.message };
+  if (error) return { error: error.message.includes("another church") ? "alreadyInOtherChurch" : error.message };
   redirect("/leader");
 }

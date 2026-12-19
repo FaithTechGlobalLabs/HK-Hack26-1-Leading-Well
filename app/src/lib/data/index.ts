@@ -4,6 +4,7 @@ import { SupabaseRepo } from "./supabase";
 import type { AppUser, Group, Repo } from "./types";
 
 export * from "./types";
+export { SupabaseCareRepo } from "./supabase";
 
 /** Supabase when configured, otherwise the local demo store (offline mode). */
 export function getRepo(): Repo {

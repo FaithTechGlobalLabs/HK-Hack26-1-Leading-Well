@@ -2,6 +2,9 @@ import type { SurveyAnswers } from "../survey/questions";
 import type { GroupNeedProfile } from "../engine/needs";
 import type { CatalogEntry, Resource, ResourceTag, ScoreBreakdown } from "../engine/recommend";
 import type { SessionPlan } from "../ai/mock";
+import type { CareRepo } from "../care/repo";
+import type { LeaderSurveyDraft, LeaderSurveyResponse, SurveyPhase } from "../pilot/survey";
+import type { PilotScorecard } from "../pilot/scorecard";
 
 export type Role = "pastor" | "leader";
 export type Locale = "en" | "zh-Hant";
@@ -20,6 +23,10 @@ export interface Church {
   name: string;
   locale: Locale;
   invite_code: string;
+  pilot_key?: string | null;
+  pilot_started_at?: string | null;
+  after_survey_at?: string | null;
+  pilot_active?: boolean;
 }
 
 export interface Group {
@@ -117,6 +124,7 @@ export interface NewResource extends Omit<CatalogResource, "id" | "tags" | "embe
  */
 export interface Repo {
   readonly kind: "supabase" | "demo";
+  readonly care?: CareRepo;
 
   getCurrentUser(): Promise<AppUser | null>;
   getChurch(id: string): Promise<Church | null>;
@@ -167,4 +175,13 @@ export interface Repo {
 
   listSessionPlans(seasonId: string): Promise<SessionPlanRow[]>;
   saveSessionPlan(input: Omit<SessionPlanRow, "id" | "created_at">): Promise<SessionPlanRow>;
+
+  getStaffConsent?(user: AppUser, version: string): Promise<boolean>;
+  acceptStaffConsent?(user: AppUser, version: string): Promise<void>;
+
+  getLeaderSurvey?(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null>;
+  upsertLeaderSurvey?(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse>;
+  listLeaderSurveys?(churchId: string): Promise<LeaderSurveyResponse[]>;
+  getPilotScorecard?(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard>;
+  listPilotChurches?(): Promise<{ id: string; name: string; pilotKey: string | null }[]>;
 }

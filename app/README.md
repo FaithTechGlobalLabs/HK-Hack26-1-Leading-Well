@@ -1,10 +1,6 @@
-# Care Group Planner (MVP)
+# Leading Well (Care Hub + Care Group Planner prototype)
 
-This app helps church care group leaders choose and prepare study material.
-Members take a short anonymous survey (EN / 繁中). The app then:
-- computes the group's Bible knowledge gaps and life needs;
-- recommends resources from a pastor-curated catalog (BibleProject and RightNow Media);
-- drafts a session plan with tiered questions.
+This app helps Hong Kong churches shepherd small group leaders and members. The home experience is ongoing care: weekly leader and member check-ins, a group prayer board, a pastor early-warning overview, and a hub that brings scattered care notes, events, attendance, follow-ups and teaching resources into one place. The original Care Group Planner remains as a secondary tool: members take a short anonymous survey, the app finds group needs, recommends resources from a pastor-curated catalog, and drafts a session plan.
 
 ## Quick start (offline demo, no credentials needed)
 
@@ -17,12 +13,15 @@ npm run dev        # http://localhost:3000
 With no Supabase or OpenAI environment variables set, the app runs in **demo mode**:
 - Data lives in a local JSON store at `.data/demo-db.json`.
 - AI calls use a deterministic mock.
-- The demo store is seeded with a church, a group and 8 synthetic survey responses.
+- The demo store is seeded with a church, two groups, 8 synthetic survey responses, checked-in care evidence, prayers, hub records and connector runs.
+- Group-demo (`Tuesday Night Care Group`) shows a crisis flag, a declining pulse trend, a leader support request, an overdue follow-up and an attendance drop. `Friday Women's Group` is steady.
 - The catalog comes from `data/bibleproject.json` and `data/rightnow-sample.csv`.
 
-To try it, use the buttons on the landing page:
-- "Continue as a leader" / "Continue as a pastor".
-- The member survey is at `/s/demo`.
+To try it, use the buttons on the landing page or open a route directly:
+- Member care link: `/care/demo-care` (prayer board + anonymous-by-default check-in).
+- Leader: "Continue as a leader" then `/leader` -> `/leader/care/group-demo`.
+- Pastor: "Continue as a pastor" then `/pastor/care`, `/pastor/hub` and `/pastor` (catalog).
+- Original member survey: `/s/demo`.
 - "Reset demo data" restores the seeded state.
 
 ## Scripts
@@ -30,9 +29,9 @@ To try it, use the buttons on the landing page:
 | Command | Purpose |
 |---|---|
 | `npm run typecheck` / `npm run lint` | TypeScript and ESLint |
-| `npm test` | Vitest: engine (needs, scoring, RRF, MMR), PII scrub, CSV parsing, i18n key coverage |
+| `npm test` | Vitest: planning engine, care early-warning engine, privacy projection, connectors, PII scrub, CSV parsing, i18n key coverage |
 | `npm run build` | Production build |
-| `npm run e2e` | Playwright smoke test (survey → dashboard → recommendations → session plan). Builds and starts the app in offline demo mode with mocked AI and a throwaway demo store. Uses installed Google Chrome; set `E2E_BROWSER_CHANNEL=` to use bundled Chromium after `npx playwright install chromium`. |
+| `npm run e2e` | Playwright end-to-end tests: care hub (member care link → leader group care → pastor early warning → hub CSV import) and the original planning smoke test. Builds and starts the app in offline demo mode with mocked AI and a throwaway demo store. Uses installed Google Chrome; set `E2E_BROWSER_CHANNEL=` to use bundled Chromium after `npx playwright install chromium`. |
 | `npm run seed:catalog` | Load `data/bibleproject.json` + `data/rightnow-sample.csv` → AI tag (offline keyword tagger without a key) → embed → upsert as global resources. Dry run (prints counts) without Supabase env or with `-- --dry-run`; `-- --limit N` for a subset. |
 | `npm run demo:responses -- --token <token> [--count 8] [--knowledge 0.4] [--themes anxiety,rest]` | Submit synthetic survey responses through the normal scrub/analyse pipeline. Uses Supabase with the service-role key when configured, otherwise the local demo store (token `demo`). |
 
@@ -58,6 +57,57 @@ To try it, use the buttons on the landing page:
    - Set the same environment variables.
    - Set `NEXT_PUBLIC_SITE_URL` to the deployed URL.
 
+## Care hub
+
+### Routes
+
+| Route | Who | What it does |
+|---|---|---|
+| `/care/[token]` | Member (no login) | Public capability link. Group prayer board, check-in form, privacy choices and Hong Kong support lines. |
+| `/leader` | Leader / pastor | Care-first group cards plus the original planning seasons and forms. |
+| `/leader/care/[groupId]` | Leader of the group | Share link + QR, leader check-in, support request, prayer board, group pulse, shared member check-ins, care hub timeline, follow-ups and resources. |
+| `/pastor/care` | Pastor | Early-warning overview sorted by severity, leader support requests, shared prayers and hub summary. |
+| `/pastor/care/[groupId]` | Pastor (same church) | Group care brief, weekly pulse trend, shared/redacted timeline, themes, follow-ups and teaching resources. |
+| `/pastor/hub` | Pastor | Connector cards, CSV import, templates, manual records, unified church timeline and connector runs. |
+| `/pastor` | Pastor | Existing study resource catalog and resource import. |
+| `/leader/seasons/[id]` | Leader / pastor | Existing planning dashboard, survey, recommendations and session plans. |
+
+### Early warning
+
+The engine is deterministic; AI can polish wording but cannot change severity or signals.
+
+- **Crisis now:** any check-in or prayer with a safety flag in the last 14 days.
+- **Trend over time:** the last 28 days are split into two 14-day halves. A group is flagged when at least 3 recent check-ins exist and at least half are low (composite ≤ 2.0) or the recent average dropped by 0.75 and is at most 3.0.
+- **Explicit asks:** open leader support requests and member contact requests.
+- **Hub signals:** attendance drop across the last two gatherings for an event kind, and follow-ups open past their due date.
+- Low-capacity leader signals appear only on the leader's own view unless the leader chooses to share check-ins with the pastor.
+- Groups below 3 recent check-ins show counts instead of pulse averages.
+
+### Privacy tiers
+
+- **Members** are anonymous by default. They choose whether to share a name with their leader, share a check-in with the pastor, post a prayer to the group board or leaders only, and share a request with the pastor.
+- **Leaders** see their own check-ins, member check-ins explicitly shared with them, and all prayers for their group. Anonymous crisis or contact check-ins appear only as a redacted safety flag; no note text, scores or name are carried in the redacted row.
+- **Pastors** see group aggregates and trends, safety flags (redacted unless shared), explicit support requests, and only the check-ins, prayers, care notes and follow-ups explicitly shared with them. Unshared items still count in aggregates.
+- Free text is PII-scrubbed before storage and before any AI call. Prayer boards hide crisis-flagged requests from the public group board.
+
+### Hub connectors
+
+The hub is connector-shaped: CSV import and paste work today, and live connectors are represented as planned cards. A future Supabase migration can add `CareRepo`; no migration is included in this prototype.
+
+| Connector | Required columns | Optional columns |
+|---|---|---|
+| Care notes | `occurred_at,group,title,body` | `subject,share_with_pastor,external_id` |
+| Events | `occurred_at,title,kind` | `group,location,external_id` |
+| Attendance | `occurred_at,event,kind,attended` | `invited,group,external_id` |
+| Follow-ups | `title,group,due_at` | `subject,status,share_with_pastor,external_id` |
+| Teaching resources | Existing catalog CSV at `/pastor` | See `/pastor/template.csv` |
+
+- `kind` accepts `service`, `workshop`, `class`, `group_meeting` or `care_event`.
+- Blank `group` means church-wide for events and attendance; care notes and follow-ups require an exact existing group name.
+- Imports are all-or-nothing per file, capped at 512 KB and 1000 rows. Re-importing the same rows is skipped by dedupe key.
+- `share_with_pastor` defaults to true for pastor-imported care notes and follow-ups; set `false` to keep a record out of the pastor timeline.
+- Planned live connectors shown in the UI: Google Sheets, WhatsApp and church management systems.
+
 ## How it works
 
 - `src/lib/engine`: pure TypeScript algorithms.
@@ -78,7 +128,8 @@ To try it, use the buttons on the landing page:
 
 ## Privacy and safety
 
-- Responses are anonymous by default. A member can opt in to share their name.
+- Care hub privacy tiers, redaction rules and crisis-first UI are described in the Care hub section. A crisis-flagged submission shows Hong Kong support lines before any thank-you copy, and the member page always keeps a quiet support block visible.
+- Survey responses are anonymous by default. A member can opt in to share their name.
 - No IP address or user agent is stored.
 - Survey submissions only go through the server action, which validates and PII-scrubs before storing. The `submit_survey_response` RPC is executable by `service_role` only (migration `20261114010000_lock_submit_rpc.sql`), so `SUPABASE_SERVICE_ROLE_KEY` must be set on the server.
 - Free text is PII-scrubbed before storage and before any LLM call. The scrub covers EN/ZH names, HK phone numbers, HKID and emails.
@@ -97,5 +148,21 @@ To try it, use the buttons on the landing page:
 
 ## Known limitations / TODO
 
+- The care hub is demo-mode only. `SupabaseRepo` does not implement `CareRepo`; hosted Supabase mode shows an unavailable notice on care pages until a migration adds tables, RLS and public member-link RPCs. The survey/planning flow still works in Supabase mode.
+- The care hub AI summary uses the deterministic template in demo mode. The optional OpenAI wording path is wired but not exercised offline.
+- CSV group matching is exact; groups are never auto-created from imports.
 - Pastors can edit tags on global (shared) resources.
 - The demo store on Vercel uses `/tmp`, which is ephemeral per instance.
+
+## 3-church pilot
+
+- `docs/pilot/onboarding.md` is the 3-church onboarding checklist.
+- `docs/pilot/runbook.md` is the 48-hour flag follow-up runbook.
+- `docs/pilot/scorecard.md` defines the scorecard and thresholds.
+- `docs/pilot/care-hub-schema.md` documents the care hub schema and RLS.
+- `docs/pilot/staging-verification.md` is the staging verification sequence; `docs/pilot/jira-sync.md` records the Jira status convention.
+- `docs/pilot/quality-benchmark.md` links the four FIX-05 critic reports under `docs/pilot/reviews/`.
+- `npm run pilot:staging-check` verifies staging-only `STAGING_*` variables before hosted lanes.
+- `npm run pilot:provision -- --config pilot.json --dry-run` previews church provisioning; `npm run pilot:preflight` checks env, migrations, catalog, pilot churches, care links and leader before surveys.
+- `npm run verify:rls` runs the cross-church Isolation assertions against staging.
+- `/pastor/scorecard` and the allowlisted server-only `/ops/pilot` (set `PILOT_OPERATOR_EMAILS`) render the pilot scorecards with CSV export.

@@ -1,20 +1,36 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { SeverityBadge } from "@/components/care/severity-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Select } from "@/components/ui/input";
 import { SubmitButton } from "@/components/submit-button";
+import { getLeaderGroupSnapshots } from "@/lib/care/service";
+import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
-import { pageUser } from "@/lib/page-auth";
+import { requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
+import { phaseFor, timingFromChurch } from "@/lib/pilot/survey";
 import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
 
 export default async function LeaderPage() {
   const repo = getRepo();
-  const user = await pageUser(repo);
+  const user = await requireRole("leader", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   const t = await getTranslations("leader");
   const tc = await getTranslations("common");
+  const tCare = await getTranslations("care");
+  const tPilot = await getTranslations("pilot");
+  const locale = await getLocale();
+  const church = await repo.getChurch(user.church_id);
+  const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
   const groups = await repo.listGroups(user);
+  const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
+  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s.analysis]));
   const data = await Promise.all(
     groups.map(async (g) => {
       const seasons = await repo.listSeasons(g.id);
@@ -30,9 +46,26 @@ export default async function LeaderPage() {
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {data.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noGroups")}</p>}
+      {surveyPhase && (
+        <Card data-testid="pilot-survey-card">
+          <CardHeader>
+            <CardTitle>{tPilot("surveyTitle")}</CardTitle>
+            <CardDescription>{tPilot(surveyPhase === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/leader/pilot-survey" className={buttonVariants({ size: "sm" })} data-testid="open-pilot-survey">
+              {tPilot("openSurvey")}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
 
-      {data.map(({ group, seasons }) => (
+      {data.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("noGroups")}</p>}
+      {!repo.care && <p className="text-sm text-muted-foreground">{tCare("unavailableShort")}</p>}
+
+      {data.map(({ group, seasons }) => {
+        const snapshot = snapshotByGroup.get(group.id);
+        return (
         <Card key={group.id} data-testid="group-card">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div>
@@ -46,8 +79,8 @@ export default async function LeaderPage() {
                 <option value="zh-Hant">繁體中文</option>
                 <option value="en">English</option>
               </Select>
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" name="rightnow" defaultChecked={group.has_rightnow_access} />
+              <label className="flex min-h-11 items-center gap-1.5">
+                <Checkbox name="rightnow" defaultChecked={group.has_rightnow_access} />
                 {t("rightnowAccess")}
               </label>
               <SubmitButton size="sm" variant="outline">
@@ -56,6 +89,28 @@ export default async function LeaderPage() {
             </form>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+            {snapshot && (
+              <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3" data-testid="care-snapshot">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <SeverityBadge severity={snapshot.severity} />
+                  <Link className={buttonVariants({ size: "sm" })} href={`/leader/care/${group.id}`} data-testid="open-care-hub">
+                    {tCare("openCareHub")}
+                  </Link>
+                </div>
+                <p className="text-sm">{localized(snapshot.summary, locale === "en" ? "en" : "zh-Hant")}</p>
+                <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                  <span>
+                    {tCare("stats.checkins")}: {snapshot.stats.checkins}
+                  </span>
+                  <span>
+                    {tCare("stats.openFollowUps")}: {snapshot.stats.openFollowUps}
+                  </span>
+                  <span>
+                    {tCare("stats.overdueFollowUps")}: {snapshot.stats.overdueFollowUps}
+                  </span>
+                </div>
+              </div>
+            )}
             {seasons.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noSeasons")}</p>
             ) : (
@@ -89,7 +144,8 @@ export default async function LeaderPage() {
             </form>
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
 
       <Card>
         <CardHeader>
@@ -105,8 +161,8 @@ export default async function LeaderPage() {
               <option value="zh-Hant">繁體中文</option>
               <option value="en">English</option>
             </Select>
-            <label className="flex h-10 items-center gap-1.5 text-sm">
-              <input type="checkbox" name="rightnow" />
+            <label className="flex min-h-11 items-center gap-1.5 text-sm">
+              <Checkbox name="rightnow" />
               {t("rightnowAccess")}
             </label>
             <SubmitButton>{t("createGroup")}</SubmitButton>

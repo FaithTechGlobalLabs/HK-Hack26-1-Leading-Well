@@ -247,3 +247,34 @@ export async function generateSessionPlan(resource: Resource, profile: GroupNeed
     return mockSessionPlan(resource, profile, locale);
   }
 }
+
+const careSummarySchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["en", "zh"],
+  properties: { en: { type: "string" }, zh: { type: "string" } },
+};
+const careSummaryZod = z.object({ en: z.string(), zh: z.string() });
+
+export async function polishCareSummary(
+  facts: { severity: string; signals: string[]; summary: { en: string; zh: string } },
+  fallback: { en: string; zh: string },
+): Promise<{ en: string; zh: string }> {
+  if (!aiEnabled()) return fallback;
+  try {
+    const out = await structured(
+      "care_brief_summary",
+      careSummarySchema,
+      careSummaryZod,
+      `You rewrite a short pastoral care brief summary for a church leader or pastor. ` +
+        `Keep the same facts, severity and numbers; never invent names, diagnoses or details. ` +
+        `Return a concise English version and a Traditional Chinese (Hong Kong) version.`,
+      JSON.stringify(facts),
+    );
+    if (!out.en.trim() || !out.zh.trim()) return fallback;
+    return { en: out.en.trim(), zh: out.zh.trim() };
+  } catch (e) {
+    console.error("polishCareSummary failed, using template", e);
+    return fallback;
+  }
+}

@@ -26,6 +26,10 @@ test("survey submit → leader dashboard → recommendations → session plan", 
   await page.goto("/");
   await page.getByTestId("demo-leader").click();
   await page.waitForURL(/\/leader/);
+  if (await page.getByTestId("consent-accept").count()) {
+    await page.getByTestId("consent-accept").click();
+    await page.getByTestId("group-card").first().waitFor();
+  }
   await page.goto("/leader/seasons/season-demo");
   await expect(page.getByTestId("response-count")).toContainText("9");
   await expect(page.getByTestId("needs-dashboard")).toBeVisible();

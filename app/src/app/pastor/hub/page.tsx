@@ -1,0 +1,292 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { CareUnavailable } from "@/components/care/unavailable";
+import { HubImportForm } from "@/components/hub/import-form";
+import { SubmitButton } from "@/components/submit-button";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { IMPORT_CONNECTORS, PLANNED_CONNECTORS } from "@/lib/care/connectors";
+import { getHubPageData } from "@/lib/care/service";
+import { getRepo } from "@/lib/data";
+import { requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
+import { createHubManualAction, setHubFollowUpStatusFormAction } from "../care/actions";
+
+export default async function HubPage() {
+  const repo = getRepo();
+  const user = await requireRole("pastor", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
+  if (!repo.care) return <CareUnavailable />;
+  const data = await getHubPageData(user, repo);
+  const t = await getTranslations("hub");
+  const tc = await getTranslations("care");
+  const groupNames = new Map(data.groups.map((g) => [g.id, g.name]));
+
+  const tiles: [string, number][] = [
+    [t("stats.linkedRecords"), data.stats.linkedRecords],
+    [t("stats.connectorRuns"), data.stats.connectorRuns],
+    [t("stats.openFollowUps"), data.stats.openFollowUps],
+    [t("stats.teachingResources"), data.stats.teachingResources],
+  ];
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="hub-page">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Link href="/pastor/care" className="text-sm text-muted-foreground hover:underline">
+            ← {t("back")}
+          </Link>
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
+          {t("catalogLink")}
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {tiles.map(([label, value]) => (
+          <Card key={label}>
+            <CardContent className="p-4">
+              <p className="text-xs text-muted-foreground">{label}</p>
+              <p className="text-2xl font-semibold tabular-nums">{value}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">{t("connectorsTitle")}</h2>
+          <p className="text-sm text-muted-foreground">{t("connectorsHint")}</p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {IMPORT_CONNECTORS.map((c) => {
+            const lastRun = data.connectorRuns.find((r) => r.connectorId === c.id);
+            const required = c.columns
+              .filter((col) => col.required)
+              .map((col) => col.name)
+              .join(", ");
+            return (
+              <Card key={c.id} data-testid={`connector-${c.id}`}>
+                <CardHeader>
+                  <CardTitle className="text-base">{t(`connectors.${c.id}.label`)}</CardTitle>
+                  <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <p className="text-xs text-muted-foreground">
+                    {t("requiredColumns")}: <code>{required}</code>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <a className="underline" href={`/api/care/template/${c.id}`} download>
+                      {t("template")}
+                    </a>
+                    <span className="text-muted-foreground">
+                      {lastRun ? t("lastRun", { date: lastRun.importedAt.slice(0, 10) }) : t("neverRun")}
+                    </span>
+                  </div>
+                  <HubImportForm connectorId={c.id} sample={c.sample} />
+                </CardContent>
+              </Card>
+            );
+          })}
+
+          <Card data-testid="connector-teaching_resources">
+            <CardHeader>
+              <CardTitle className="text-base">{t("connectors.teaching_resources.label")}</CardTitle>
+              <CardDescription>{t("connectors.teaching_resources.hint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              <p>{t("teachingCount", { n: data.stats.teachingResources })}</p>
+              <div>
+                <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
+                  {t("teachingOpen")}
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          {PLANNED_CONNECTORS.map((c) => (
+            <Card key={c.id} data-testid={`connector-${c.id}`} className="opacity-70">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-base">{t(`connectors.${c.id}.label`)}</CardTitle>
+                  <Badge variant="outline">{t("plannedBadge")}</Badge>
+                </div>
+                <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("manualTitle")}</CardTitle>
+          <CardDescription>{t("manualHint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={createHubManualAction} className="grid gap-3 md:grid-cols-2" data-testid="hub-manual-form">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="manual-group">{t("manualGroup")}</Label>
+              <Select id="manual-group" name="groupId" defaultValue="">
+                <option value="">{t("manualChurchWide")}</option>
+                {data.groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="manual-kind">{t("manualKind")}</Label>
+              <Select id="manual-kind" name="kind" defaultValue="care_note">
+                <option value="care_note">{tc("kinds.care_note")}</option>
+                <option value="follow_up">{tc("kinds.follow_up")}</option>
+                <option value="event">{tc("kinds.event")}</option>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="manual-title">{t("manualTitleLabel")}</Label>
+              <Input id="manual-title" name="title" required maxLength={120} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="manual-subject">{t("manualSubject")}</Label>
+              <Input id="manual-subject" name="subject" maxLength={60} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="manual-due">{t("manualDue")}</Label>
+              <Input id="manual-due" name="due_at" type="date" />
+            </div>
+            <div className="flex flex-col gap-1 md:col-span-2">
+              <Label htmlFor="manual-body">{t("manualBody")}</Label>
+              <Textarea id="manual-body" name="body" maxLength={2000} />
+            </div>
+            <div className="md:col-span-2">
+              <SubmitButton>{t("manualSubmit")}</SubmitButton>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("timelineTitle")}</CardTitle>
+          <CardDescription>{t("timelineHint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3" data-testid="hub-timeline">
+          {data.timeline.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("timelineEmpty")}</p>
+          ) : (
+            data.timeline.map((p) => {
+              const e = p.evidence;
+              const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
+              if (p.redacted) {
+                return (
+                  <div key={e.id} className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="destructive">{t("safetyFlag")}</Badge>
+                      <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                      <span className="text-muted-foreground">{groupName}</span>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={e.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{tc(`kinds.${e.kind}`)}</Badge>
+                    <span className="text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
+                    <span className="text-muted-foreground">{groupName}</span>
+                    <span className="text-muted-foreground">
+                      {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
+                    </span>
+                    {e.kind === "follow_up" && (
+                      <Badge variant={e.status === "done" ? "success" : "warning"}>
+                        {e.status === "done" ? t("done") : t("open")}
+                      </Badge>
+                    )}
+                  </div>
+                  {p.displayName && <p className="font-medium">{p.displayName}</p>}
+                  {e.kind === "care_note" && (
+                    <>
+                      <p className="font-medium">{e.title}</p>
+                      <p>{p.body}</p>
+                    </>
+                  )}
+                  {e.kind === "follow_up" && (
+                    <>
+                      <p className="font-medium">{e.title}</p>
+                      <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
+                      <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
+                        <SubmitButton size="sm" variant="outline">
+                          {e.status === "open" ? t("markDone") : t("reopen")}
+                        </SubmitButton>
+                      </form>
+                    </>
+                  )}
+                  {e.kind === "event" && (
+                    <>
+                      <p className="font-medium">{e.title}</p>
+                      <span className="text-muted-foreground">{e.location}</span>
+                    </>
+                  )}
+                  {e.kind === "attendance" && (
+                    <>
+                      <p className="font-medium">{e.eventName}</p>
+                      <span className="text-muted-foreground">
+                        {e.attended}
+                        {e.invited != null ? ` / ${e.invited}` : ""}
+                      </span>
+                    </>
+                  )}
+                  {e.kind === "support_request" && p.body && <p>{p.body}</p>}
+                  {e.kind === "checkin" && p.body && <p>{p.body}</p>}
+                  {e.kind === "prayer" && <p>{p.body}</p>}
+                </div>
+              );
+            })
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("runsTitle")}</CardTitle>
+        </CardHeader>
+        <CardContent className="overflow-x-auto" data-testid="hub-runs">
+          {data.connectorRuns.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("runsEmpty")}</p>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="text-muted-foreground">
+                <tr>
+                  <th className="py-1">{t("runsCol.connector")}</th>
+                  <th className="py-1">{t("runsCol.when")}</th>
+                  <th className="py-1">{t("runsCol.inserted")}</th>
+                  <th className="py-1">{t("runsCol.skipped")}</th>
+                  <th className="py-1">{t("runsCol.errors")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.connectorRuns.map((r) => (
+                  <tr key={r.id} className="border-t">
+                    <td className="py-1.5">{t(`connectors.${r.connectorId}.label`)}</td>
+                    <td className="py-1.5 tabular-nums">{r.importedAt.slice(0, 10)}</td>
+                    <td className="py-1.5 tabular-nums">{r.inserted}</td>
+                    <td className="py-1.5 tabular-nums">{r.skipped}</td>
+                    <td className="py-1.5 tabular-nums">{r.errors}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

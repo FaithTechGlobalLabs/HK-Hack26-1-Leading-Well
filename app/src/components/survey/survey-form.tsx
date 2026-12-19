@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { submitSurveyAction } from "@/app/s/[token]/actions";
-import { LanguageToggle } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
-import { CrisisResources } from "@/components/survey/crisis-resources";
+import { SurveyOutcome, type SurveyResult } from "@/components/survey/crisis-resources";
 import {
   INTENSITY_LABELS,
   QUESTIONS,
@@ -30,12 +30,25 @@ const CONTEXT_KEY: Record<string, keyof SurveyAnswers["context"]> = {
 type Step = "intro" | Section;
 const STEPS: Step[] = ["intro", ...SECTIONS];
 
-function Choice({ selected, onClick, children, testId }: { selected: boolean; onClick: () => void; children: React.ReactNode; testId?: string }) {
+function Choice({
+  selected,
+  onClick,
+  children,
+  testId,
+  ariaLabel,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  testId?: string;
+  ariaLabel?: string;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={selected}
+      aria-label={ariaLabel}
       data-testid={testId}
       className={cn(
         "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
@@ -57,9 +70,13 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const [freeText, setFreeText] = useState("");
   const [share, setShare] = useState(false);
   const [displayName, setDisplayName] = useState("");
-  const [result, setResult] = useState<{ crisis: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SurveyResult | null>(null);
   const [pending, start] = useTransition();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus();
+    window.scrollTo({ top: 0 });
+  }, [stepIdx]);
 
   const step = STEPS[stepIdx];
   const label = (o: { en: string; zh: string }) => (zh ? o.zh : o.en);
@@ -165,8 +182,8 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
       body = (
         <div className="flex flex-col gap-4">
           {q.options!.map((emo) => (
-            <div key={emo.value}>
-              <p className="mb-1.5 text-sm font-medium">{label(emo)}</p>
+            <fieldset key={emo.value}>
+              <legend className="mb-1.5 text-sm font-medium">{label(emo)}</legend>
               <div className="grid grid-cols-5 gap-1.5">
                 {INTENSITY_LABELS.map((lvl) => {
                   const selected = answers.emotions[emo.value as keyof SurveyAnswers["emotions"]] === Number(lvl.value);
@@ -174,6 +191,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                     <Choice
                       key={lvl.value}
                       testId={`opt-emo-${emo.value}-${lvl.value}`}
+                      ariaLabel={`${label(emo)}: ${label(lvl)}`}
                       selected={selected}
                       onClick={() =>
                         update((a) => {
@@ -187,7 +205,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
           ))}
         </div>
       );
@@ -217,19 +235,21 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   }
 
   function submit() {
-    setError(null);
     start(async () => {
-      const res = await submitSurveyAction(token, {
-        locale: zh ? "zh-Hant" : "en",
-        answers,
-        freeText,
-        shareWithLeader: share,
-        displayName: share ? displayName : "",
-      });
-      if (res.ok) {
-        setResult({ crisis: res.crisis });
-        window.scrollTo({ top: 0 });
-      } else setError(res.error === "closed" ? t("errorClosed") : t("errorInvalid"));
+      try {
+        const res = await submitSurveyAction(token, {
+          locale: zh ? "zh-Hant" : "en",
+          answers,
+          freeText,
+          shareWithLeader: share,
+          displayName: share ? displayName : "",
+        });
+        if (res.ok) setResult({ ok: true, crisis: res.crisis, reason: null });
+        else setResult({ ok: false, crisis: false, reason: res.error === "closed" ? "closed" : "invalid" });
+      } catch {
+        setResult({ ok: false, crisis: false, reason: "error" });
+      }
+      window.scrollTo({ top: 0 });
     });
   }
 
@@ -239,13 +259,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   };
 
   if (result) {
-    return (
-      <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-thanks">
-        <h1 className="text-2xl font-semibold">{t("thanksTitle")}</h1>
-        <p className="text-muted-foreground">{t("thanksBody")}</p>
-        <CrisisResources prominent={result.crisis} locale={locale} />
-      </div>
-    );
+    return <SurveyOutcome result={result} locale={locale} onRetry={result.ok ? undefined : () => setResult(null)} />;
   }
 
   const isLast = stepIdx === STEPS.length - 1;
@@ -258,7 +272,6 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           <p className="truncate text-sm text-muted-foreground">{groupName}</p>
           <p className="truncate font-semibold">{seasonName}</p>
         </div>
-        <LanguageToggle />
       </div>
 
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -270,7 +283,9 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
         <CardContent className="flex flex-col gap-6 pt-6">
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 className="text-xl font-semibold">{t("introTitle")}</h1>
+              <h1 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
+                {t("introTitle")}
+              </h1>
               <p>{t("introBody")}</p>
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 <li>{t("introNotTest")}</li>
@@ -281,20 +296,16 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           ) : (
             <>
               <div>
-                <h2 className="text-lg font-semibold">{t(`section.${step}.title`)}</h2>
+                <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+                  {t(`section.${step}.title`)}
+                </h2>
                 <p className="text-sm text-muted-foreground">{t(`section.${step}.hint`)}</p>
               </div>
               {questions.map(renderQuestion)}
               {step === "F" && (
                 <div className="flex flex-col gap-3 rounded-lg border p-4">
-                  <label className="flex items-start gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="mt-1"
-                      checked={share}
-                      onChange={(e) => setShare(e.target.checked)}
-                      data-testid="share-name"
-                    />
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                    <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
                     <span>{t("shareName")}</span>
                   </label>
                   {share && (
@@ -310,12 +321,6 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           )}
         </CardContent>
       </Card>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
 
       <div className="flex justify-between gap-2 pb-8">
         <Button type="button" variant="outline" onClick={() => go(-1)} disabled={stepIdx === 0 || pending}>

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { analyseFreeText, explainRecommendations, generateSessionPlan } from "./ai";
-import { computeGroupProfile, computeMemberProfile, type GroupNeedProfile } from "./engine/needs";
+import { computeGroupProfile, computeMemberProfile, MIN_RESPONSES, type GroupNeedProfile } from "./engine/needs";
 import { keywordCrisis, scrubPII } from "./engine/pii";
-import { recommend, RETRIEVE_N, type Resource } from "./engine/recommend";
+import { recommendOutcome, RETRIEVE_N, type RecommendationOutcome, type Resource } from "./engine/recommend";
 import { needsSummarySentence } from "./engine/text";
 import { QUIZ_QUESTIONS, type SurveyAnswers } from "./survey/questions";
 import { EMOTIONS, NEED_TAGS, SITUATIONS } from "./taxonomy";
@@ -109,10 +109,10 @@ export async function recomputeNeeds(seasonId: string, repo: Repo = getRepo()): 
 
 // ---------- recommendations ----------
 
-export async function generateRecommendations(seasonId: string, repo: Repo = getRepo()) {
+export async function generateRecommendations(seasonId: string, repo: Repo = getRepo()): Promise<RecommendationOutcome> {
   const { season, group } = await requireSeason(seasonId, repo);
   const profile = (await repo.getNeedProfile(seasonId))?.profile ?? (await recomputeNeeds(seasonId, repo));
-  if (profile.n === 0) return [];
+  if (profile.n < MIN_RESPONSES) return { recommendations: [], code: "insufficient_responses" };
 
   const [resources, catalog, picked] = await Promise.all([
     repo.listResources(group.church_id),
@@ -126,7 +126,7 @@ export async function generateRecommendations(seasonId: string, repo: Repo = get
     .vectorRank(needsSummarySentence(profile), resources.map((r) => r.id), RETRIEVE_N)
     .catch(() => undefined);
 
-  const recs = recommend(resources, catalog, {
+  const outcome = recommendOutcome(resources, catalog, {
     profile,
     locale: group.locale,
     hasRightNowAccess: group.has_rightnow_access,
@@ -136,6 +136,7 @@ export async function generateRecommendations(seasonId: string, repo: Repo = get
     vectorRanking,
     k: 4,
   });
+  const recs = outcome.recommendations;
   const rationales = await explainRecommendations(recs, profile);
   const rmap = new Map(rationales.map((r) => [r.resource_id, r]));
   await repo.replaceRecommendations(
@@ -149,7 +150,7 @@ export async function generateRecommendations(seasonId: string, repo: Repo = get
       rank: r.rank,
     })),
   );
-  return recs;
+  return outcome;
 }
 
 export async function pickRecommendation(recommendationId: string, locale?: Locale, repo: Repo = getRepo()) {

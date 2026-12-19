@@ -1,4 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { CareRepo } from "../care/repo";
+import type { CareLink, ConnectorRun, Evidence, FollowUpStatus, NewEvidence } from "../care/types";
+import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
+import { buildPilotScorecard, type PilotScorecard } from "../pilot/scorecard";
 import type { CatalogEntry, ResourceTag } from "../engine/recommend";
 import type { GroupNeedProfile } from "../engine/needs";
 import { embed } from "../ai";
@@ -49,13 +53,272 @@ function toRecommendation(row: any): RecommendationRow {
   return { ...rest, feedback: fb ? { action: fb.action, rating: fb.rating, comment: fb.comment } : null };
 }
 
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+function carePayload(e: NewEvidence): Record<string, unknown> {
+  const { dedupeKey: _d, churchId: _c, kind: _k, occurredAt: _o, source: _s, groupId: _g, consentVersion: _cv, ...payload } = e as any;
+  return payload;
+}
+
+function toCareRow(e: NewEvidence) {
+  const authorRole = e.kind === "checkin" || e.kind === "prayer" ? e.author.role : e.kind === "event" || e.kind === "attendance" ? null : "leader";
+  let shareWithPastor = false;
+  if (e.kind === "checkin") shareWithPastor = e.author.shareWithPastor;
+  else if (e.kind === "prayer") shareWithPastor = e.shareWithPastor;
+  else if (e.kind === "care_note" || e.kind === "follow_up") shareWithPastor = e.shareWithPastor;
+  return {
+    dedupe_key: e.dedupeKey,
+    church_id: e.churchId,
+    group_id: e.groupId ?? null,
+    kind: e.kind,
+    occurred_at: e.occurredAt,
+    source: e.source,
+    payload: carePayload(e),
+    author_role: authorRole,
+    crisis: e.kind === "checkin" || e.kind === "prayer" ? e.crisis : false,
+    visibility: e.kind === "prayer" ? e.visibility : null,
+    share_with_leader: e.kind === "checkin" && e.author.role === "member" ? e.author.shareWithLeader : false,
+    share_with_pastor: shareWithPastor,
+    status: e.kind === "prayer" || e.kind === "follow_up" || e.kind === "support_request" ? e.status : null,
+    completed_at: e.kind === "follow_up" ? e.completedAt : null,
+    resolved_at: e.kind === "support_request" ? e.resolvedAt : null,
+    prayed_count: e.kind === "prayer" ? e.prayedCount : 0,
+    consent_version: e.consentVersion ?? null,
+  };
+}
+
+function toEvidence(row: any): Evidence {
+  const payload = row.payload ?? {};
+  const evidence: any = {
+    ...payload,
+    id: row.id,
+    dedupeKey: row.dedupe_key,
+    churchId: row.church_id,
+    groupId: row.group_id,
+    kind: row.kind,
+    occurredAt: row.occurred_at,
+    createdAt: row.created_at,
+    source: row.source,
+    consentVersion: row.consent_version ?? null,
+  };
+  if (row.kind === "prayer") {
+    evidence.prayedCount = Number(row.prayed_count ?? evidence.prayedCount ?? 0);
+    evidence.status = row.status ?? evidence.status ?? "open";
+  }
+  if (row.kind === "follow_up") {
+    evidence.status = row.status ?? evidence.status ?? "open";
+    evidence.completedAt = row.completed_at ?? evidence.completedAt ?? null;
+  }
+  if (row.kind === "support_request") {
+    evidence.status = row.status ?? evidence.status ?? "open";
+    evidence.resolvedAt = row.resolved_at ?? evidence.resolvedAt ?? null;
+  }
+  return evidence as Evidence;
+}
+
+function toCareLink(row: any): CareLink {
+  return {
+    token: row.token,
+    groupId: row.group_id,
+    churchId: row.church_id,
+    active: Boolean(row.active),
+    ...(row.group_name ? { groupName: String(row.group_name) } : {}),
+    ...(row.group_locale === "zh-Hant" || row.group_locale === "en" ? { groupLocale: row.group_locale } : {}),
+  };
+}
+
+function toConnectorRun(row: any): ConnectorRun {
+  return {
+    id: row.id,
+    churchId: row.church_id,
+    connectorId: row.connector_id,
+    importedBy: row.imported_by,
+    importedAt: row.imported_at,
+    inserted: row.inserted,
+    skipped: row.skipped,
+    errors: row.errors,
+  };
+}
+
+function toLeaderSurvey(row: any): LeaderSurveyResponse {
+  return {
+    id: row.id,
+    churchId: row.church_id,
+    groupId: row.group_id,
+    leaderId: row.leader_id,
+    phase: row.phase,
+    cycleKey: row.cycle_key,
+    answers: row.answers,
+    comment: row.comment ?? null,
+    submittedAt: row.submitted_at,
+  };
+}
+
+export class SupabaseCareRepo implements CareRepo {
+  constructor(
+    private client: () => Promise<SupabaseClient>,
+    private getUser: () => Promise<AppUser | null>,
+  ) {}
+
+  async getCareLink(token: string): Promise<CareLink | null> {
+    const sb = await this.client();
+    const rows = check(await sb.rpc("get_care_link", { p_token: token })) as any[];
+    return rows?.[0] ? toCareLink(rows[0]) : null;
+  }
+
+  async getCareLinkForGroup(groupId: string): Promise<CareLink | null> {
+    const sb = await this.client();
+    const row = check(
+      await sb
+        .from("care_links")
+        .select("*")
+        .eq("group_id", groupId)
+        .order("active", { ascending: false })
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    );
+    return row ? toCareLink(row) : null;
+  }
+
+  async listMemberPrayers(token: string): Promise<Evidence[]> {
+    const sb = await this.client();
+    const rows = check(await sb.rpc("list_group_prayers", { p_token: token })) as any[];
+    return (rows ?? []).map(toEvidence);
+  }
+
+  async listGroupEvidence(groupId: string): Promise<Evidence[]> {
+    const sb = await this.client();
+    const user = await this.getUser();
+    if (!user) return [];
+    if (user.role === "pastor") {
+      const rows = check(await sb.rpc("evidence_for_pastor", { p_church_id: user.church_id })) as any[];
+      return (rows ?? []).filter((r) => r.group_id === groupId).map(toEvidence);
+    }
+    const rows = check(await sb.rpc("evidence_for_leader", { p_group_id: groupId })) as any[];
+    return (rows ?? []).map(toEvidence);
+  }
+
+  async listChurchEvidence(churchId: string): Promise<Evidence[]> {
+    const sb = await this.client();
+    const user = await this.getUser();
+    if (!user) return [];
+    if (user.role === "pastor") {
+      const rows = check(await sb.rpc("evidence_for_pastor", { p_church_id: churchId })) as any[];
+      return (rows ?? []).map(toEvidence);
+    }
+    const groups = check(await sb.from("groups").select("id").eq("leader_id", user.id)) as any[];
+    const out: Evidence[] = [];
+    for (const g of groups ?? []) {
+      const rows = check(await sb.rpc("evidence_for_leader", { p_group_id: g.id })) as any[];
+      out.push(...(rows ?? []).map(toEvidence));
+    }
+    return out;
+  }
+
+  async appendEvidence(items: NewEvidence[], opts?: { token?: string }): Promise<{ inserted: number; skipped: number }> {
+    const svc = createSupabaseServiceClient();
+    let inserted = 0;
+    let skipped = 0;
+    const rows: any[] = [];
+    for (const item of items) {
+      if (opts?.token && item.kind === "prayer" && item.author.role === "member") {
+        const res = await svc.rpc("submit_care_prayer", { p_token: opts.token, p_payload: item as any });
+        if (res.error) {
+          if ((res.error as any).code === "23505") skipped++;
+          else throw new Error(res.error.message ?? String(res.error));
+        } else inserted++;
+      } else if (opts?.token && item.kind === "checkin" && item.author.role === "member") {
+        const res = await svc.rpc("submit_care_checkin", { p_token: opts.token, p_payload: item as any });
+        if (res.error) {
+          if ((res.error as any).code === "23505") skipped++;
+          else throw new Error(res.error.message ?? String(res.error));
+        } else inserted++;
+      } else {
+        rows.push(toCareRow(item));
+      }
+    }
+    if (rows.length) {
+      const res = await svc
+        .from("care_evidence")
+        .upsert(rows, { onConflict: "church_id,dedupe_key", ignoreDuplicates: true })
+        .select("id");
+      if (res.error) throw new Error(res.error.message ?? String(res.error));
+      inserted += res.data?.length ?? 0;
+      skipped += rows.length - (res.data?.length ?? 0);
+    }
+    return { inserted, skipped };
+  }
+
+  private async mutatePayload(id: string, patchRow: Record<string, unknown>, patchPayload: Record<string, unknown>) {
+    const svc = createSupabaseServiceClient();
+    const row = check(await svc.from("care_evidence").select("payload").eq("id", id).maybeSingle()) as any;
+    if (!row) return;
+    check(await svc.from("care_evidence").update({ ...patchRow, payload: { ...(row.payload ?? {}), ...patchPayload } }).eq("id", id));
+  }
+
+  async updateFollowUp(id: string, status: FollowUpStatus, completedAt: string | null): Promise<void> {
+    await this.mutatePayload(id, { status, completed_at: completedAt }, { status, completedAt });
+  }
+
+  async updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void> {
+    await this.mutatePayload(id, { status }, { status, answeredAt });
+  }
+
+  async incrementPrayed(id: string, opts?: { token?: string }): Promise<void> {
+    if (opts?.token) {
+      check(await createSupabaseServiceClient().rpc("increment_prayed", { p_prayer_id: id, p_token: opts.token }));
+      return;
+    }
+    const svc = createSupabaseServiceClient();
+    const row = check(await svc.from("care_evidence").select("payload, prayed_count").eq("id", id).maybeSingle()) as any;
+    if (!row) return;
+    const next = Number(row.prayed_count ?? 0) + 1;
+    check(
+      await svc
+        .from("care_evidence")
+        .update({ prayed_count: next, payload: { ...(row.payload ?? {}), prayedCount: next } })
+        .eq("id", id),
+    );
+  }
+
+  async resolveSupportRequest(id: string, resolvedAt: string): Promise<void> {
+    await this.mutatePayload(id, { status: "resolved", resolved_at: resolvedAt }, { status: "resolved", resolvedAt });
+  }
+
+  async listConnectorRuns(churchId: string): Promise<ConnectorRun[]> {
+    const sb = await this.client();
+    const rows = check(await sb.from("connector_runs").select("*").eq("church_id", churchId).order("imported_at", { ascending: false })) as any[];
+    return (rows ?? []).map(toConnectorRun);
+  }
+
+  async recordConnectorRun(run: ConnectorRun): Promise<void> {
+    const svc = createSupabaseServiceClient();
+    check(
+      await svc.from("connector_runs").insert({
+        id: run.id,
+        church_id: run.churchId,
+        connector_id: run.connectorId,
+        imported_by: run.importedBy,
+        imported_at: run.importedAt,
+        inserted: run.inserted,
+        skipped: run.skipped,
+        errors: run.errors,
+      }),
+    );
+  }
+}
+
 export class SupabaseRepo implements Repo {
   readonly kind = "supabase" as const;
+  readonly care: CareRepo;
   private clientPromise: Promise<SupabaseClient> | null = null;
 
   /** Pass a client (e.g. the service-role client in scripts) to bypass the cookie-based server client. */
   constructor(client?: SupabaseClient) {
     if (client) this.clientPromise = Promise.resolve(client);
+    this.care = new SupabaseCareRepo(() => this.db(), () => this.getCurrentUser());
   }
 
   private db(): Promise<SupabaseClient> {
@@ -294,5 +557,91 @@ export class SupabaseRepo implements Repo {
   async saveSessionPlan(input: Omit<SessionPlanRow, "id" | "created_at">) {
     const sb = await this.db();
     return check(await sb.from("session_plans").insert(input).select().single());
+  }
+
+  async getStaffConsent(user: AppUser, version: string): Promise<boolean> {
+    const sb = await this.db();
+    const row = check(await sb.from("pilot_consents").select("id").eq("user_id", user.id).eq("consent_version", version).maybeSingle());
+    return !!row;
+  }
+
+  async acceptStaffConsent(user: AppUser, version: string): Promise<void> {
+    const sb = await this.db();
+    check(
+      await sb.from("pilot_consents").upsert(
+        { user_id: user.id, church_id: user.church_id, role: user.role, consent_version: version, accepted_at: new Date().toISOString() },
+        { onConflict: "user_id,consent_version" },
+      ),
+    );
+  }
+
+  async getLeaderSurvey(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null> {
+    const sb = await this.db();
+    const row = check(
+      await sb
+        .from("pilot_leader_surveys")
+        .select("*")
+        .eq("leader_id", leaderId)
+        .eq("phase", phase)
+        .eq("cycle_key", cycleKey)
+        .maybeSingle(),
+    );
+    return row ? toLeaderSurvey(row) : null;
+  }
+
+  async upsertLeaderSurvey(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse> {
+    const sb = await this.db();
+    const row = check(
+      await sb
+        .from("pilot_leader_surveys")
+        .upsert(
+          {
+            church_id: draft.churchId,
+            group_id: draft.groupId,
+            leader_id: draft.leaderId,
+            phase: draft.phase,
+            cycle_key: draft.cycleKey,
+            answers: draft.answers,
+            comment: scrubSurveyComment(draft.comment ?? null),
+            submitted_at: draft.submittedAt ?? new Date().toISOString(),
+          },
+          { onConflict: "leader_id,phase,cycle_key" },
+        )
+        .select("*")
+        .single(),
+    );
+    return toLeaderSurvey(row);
+  }
+
+  async listLeaderSurveys(churchId: string): Promise<LeaderSurveyResponse[]> {
+    const sb = await this.db();
+    const rows = check(
+      await sb.from("pilot_leader_surveys").select("*").eq("church_id", churchId).order("submitted_at"),
+    ) as any[];
+    return (rows ?? []).map(toLeaderSurvey);
+  }
+
+  async getPilotScorecard(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard> {
+    const user = await this.getCurrentUser();
+    if (!user || user.role !== "pastor" || user.church_id !== churchId) throw new Error("Access denied");
+    const svc = createSupabaseServiceClient();
+    const [evidenceRes, profilesRes, groupsRes, surveysRes] = await Promise.all([
+      svc.from("care_evidence").select("*").eq("church_id", churchId),
+      svc.from("profiles").select("user_id, role").eq("church_id", churchId),
+      svc.from("groups").select("id").eq("church_id", churchId),
+      svc.from("pilot_leader_surveys").select("*").eq("church_id", churchId).order("submitted_at"),
+    ]);
+    for (const res of [evidenceRes, profilesRes, groupsRes, surveysRes]) {
+      if (res.error) throw new Error(res.error.message ?? String(res.error));
+    }
+    return buildPilotScorecard({
+      churchId,
+      periodStart: period.start,
+      periodEnd: period.end,
+      evidence: ((evidenceRes.data ?? []) as any[]).map(toEvidence),
+      leaders: ((profilesRes.data ?? []) as any[]).map((p) => ({ userId: p.user_id, role: p.role })),
+      groups: ((groupsRes.data ?? []) as any[]).map((g) => ({ id: g.id })),
+      surveys: ((surveysRes.data ?? []) as any[]).map(toLeaderSurvey),
+    });
   }
 }
