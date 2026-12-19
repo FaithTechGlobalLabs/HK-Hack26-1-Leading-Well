@@ -11,7 +11,15 @@ function hours(value: number | null, empty: string): string {
   return value == null ? empty : `${value.toFixed(1)} h`;
 }
 
-export async function Scorecard({ scorecard, locale }: { scorecard: PilotScorecard; locale: string }) {
+export async function Scorecard({
+  scorecard,
+  locale,
+  groupNames = {},
+}: {
+  scorecard: PilotScorecard;
+  locale: string;
+  groupNames?: Record<string, string>;
+}) {
   const t = await getTranslations("scorecard");
   const zh = locale.startsWith("zh");
   const empty = t("notAvailable");
@@ -51,7 +59,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
           <CardTitle>{t("flagsTitle")}</CardTitle>
           <CardDescription>{t("flagsHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-flags">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -67,7 +75,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
               {scorecard.flags.map((f) => (
                 <tr key={f.flagId} className="border-b last:border-0">
                   <td className="py-2 pr-3">{t(`flagKind.${f.kind}`)}</td>
-                  <td className="py-2 pr-3">{f.groupId}</td>
+                  <td className="py-2 pr-3">{groupNames[f.groupId] ?? f.groupId}</td>
                   <td className="py-2 pr-3 tabular-nums">{f.createdAt.slice(0, 16).replace("T", " ")}</td>
                   <td className="py-2 pr-3 tabular-nums">{f.firstContactAt ? f.firstContactAt.slice(0, 16).replace("T", " ") : t("noContact")}</td>
                   <td className="py-2 pr-3 tabular-nums">{hours(f.hoursToFirstContact, empty)}</td>
@@ -93,7 +101,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
               <ul className="mt-1 list-disc pl-5 text-body">
                 {scorecard.openFlags.map((f) => (
                   <li key={f.flagId}>
-                    {t(`flagKind.${f.kind}`)} · {f.groupId} · {f.createdAt.slice(0, 10)}
+                    {t(`flagKind.${f.kind}`)} · {groupNames[f.groupId] ?? f.groupId} · {f.createdAt.slice(0, 10)}
                   </li>
                 ))}
               </ul>
@@ -107,7 +115,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
           <CardTitle>{t("weeksTitle")}</CardTitle>
           <CardDescription>{t("weeksHint")}</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-weeks">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -153,7 +161,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
             })}
           </CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-survey">
             <thead>
               <tr className="border-b text-left text-muted-foreground">

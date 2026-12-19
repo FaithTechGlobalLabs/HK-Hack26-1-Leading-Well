@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,22 +31,32 @@ export function LeaderSurveyForm({
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; error?: string } | null>(null);
   const complete = LEADER_SURVEY_ITEMS.every((item) => typeof answers[item.key] === "number");
+  const thanksRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result?.ok) thanksRef.current?.focus();
+  }, [result]);
 
   function submit() {
     if (pending) return;
     start(async () => {
-      const res = await submitAction({ phase, answers, comment });
-      setResult(res);
+      try {
+        const res = await submitAction({ phase, answers, comment });
+        setResult(res);
+      } catch {
+        setResult({ ok: false, error: "retry" });
+      }
     });
   }
 
   if (result?.ok) {
     return (
-      <Card data-testid="leader-survey-thanks" role="status" aria-live="polite">
-        <CardContent className="pt-6">
-          <p className="text-body font-medium">{t("surveyThanks")}</p>
-        </CardContent>
-      </Card>
+      <div ref={thanksRef} tabIndex={-1} className="focus:outline-none">
+        <Card data-testid="leader-survey-thanks" role="status" aria-live="polite">
+          <CardContent className="pt-6">
+            <p className="text-body font-medium">{t("surveyThanks")}</p>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
@@ -98,6 +108,8 @@ export function LeaderSurveyForm({
                 ? t("surveyErrorLocked")
                 : result.error === "range"
                   ? t("surveyErrorRange")
+                  : result.error === "unauthorized" || result.error === "retry"
+                  ? t("surveyErrorRetry")
                   : t("surveyErrorRequired")}
             </p>
           )}

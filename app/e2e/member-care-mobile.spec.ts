@@ -9,12 +9,13 @@ test.describe("member care mobile", () => {
     await expect(page.getByRole("button", { name: "EN", exact: true })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "繁中", exact: true })).toHaveCount(1);
 
-    const support = page.getByText("If you need someone to talk to", { exact: true });
+    const support = page.getByTestId("support-resources");
     await expect(support).toBeVisible();
     const box = await support.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+    await expect(page.getByTestId("member-quick-actions").getByRole("link", { name: "Share a prayer" })).toBeVisible();
   });
 
   test("320x568: support visible before scroll, forms before board, no horizontal scroll", async ({ page, context }) => {
@@ -23,12 +24,15 @@ test.describe("member care mobile", () => {
     await page.goto("/care/demo-care");
     await expect(page.getByTestId("member-care-page")).toBeVisible();
 
-    const support = page.getByText("If you need someone to talk to", { exact: true });
+    const support = page.getByTestId("support-resources");
     await expect(support).toBeVisible();
     const box = await support.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThanOrEqual(568);
+    const quick = await page.getByTestId("member-quick-actions").boundingBox();
+    expect(quick).not.toBeNull();
+    expect(quick!.y + quick!.height).toBeLessThanOrEqual(568);
 
     const formsBeforeBoard = await page.evaluate(() => {
       const prayer = document.querySelector('[data-testid="member-prayer-form"]');

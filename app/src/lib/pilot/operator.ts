@@ -33,11 +33,15 @@ export interface OperatorSession {
 
 export async function getOperatorSession(repo: Repo = getRepo()): Promise<OperatorSession | null> {
   const allowlist = parseOperatorEmails();
-  if (!allowlist.length) return null;
   if (repo.kind === "demo") {
     const cookieEmail = (await cookies()).get(OPERATOR_COOKIE)?.value;
-    return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail!.trim().toLowerCase() } : null;
+    if (!cookieEmail) return null;
+    if (!allowlist.length) {
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cookieEmail) ? { email: cookieEmail.trim().toLowerCase() } : null;
+    }
+    return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail.trim().toLowerCase() } : null;
   }
+  if (!allowlist.length) return null;
   const { data } = await (await createSupabaseServerClient()).auth.getUser();
   const email = data.user?.email;
   return isOperatorEmail(email, allowlist) ? { email: email!.trim().toLowerCase() } : null;
@@ -54,6 +58,7 @@ export interface OperatorChurchScorecard {
   churchName: string;
   pilotKey: string | null;
   scorecard: PilotScorecard;
+  groupNames?: Record<string, string>;
 }
 
 export interface OperatorAggregate {
@@ -197,7 +202,8 @@ export async function loadOperatorData(
     const list = repo.listPilotChurches ? await repo.listPilotChurches() : [];
     for (const c of list) {
       const scorecard = repo.getPilotScorecard ? await repo.getPilotScorecard(c.id, period) : null;
-      if (scorecard) churches.push({ churchId: c.id, churchName: c.name, pilotKey: c.pilotKey, scorecard });
+      const groupNames = repo.listGroupNames ? await repo.listGroupNames(c.id) : {};
+      if (scorecard) churches.push({ churchId: c.id, churchName: c.name, pilotKey: c.pilotKey, scorecard, groupNames });
     }
   } else {
     const admin = createSupabaseServiceClient();
@@ -211,10 +217,11 @@ export async function loadOperatorData(
       const [ev, prof, grp, surv] = await Promise.all([
         admin.from("care_evidence").select("*").eq("church_id", c.id),
         admin.from("profiles").select("user_id, role").eq("church_id", c.id),
-        admin.from("groups").select("id").eq("church_id", c.id),
+        admin.from("groups").select("id, name").eq("church_id", c.id),
         admin.from("pilot_leader_surveys").select("*").eq("church_id", c.id).order("submitted_at"),
       ]);
       for (const res of [ev, prof, grp, surv]) if (res.error) throw new Error(res.error.message ?? String(res.error));
+      const groupNames = Object.fromEntries(((grp.data ?? []) as any[]).map((g) => [g.id, g.name ?? g.id]));
       const scorecard = buildPilotScorecard({
         churchId: c.id,
         periodStart: period.start,
@@ -224,7 +231,7 @@ export async function loadOperatorData(
         groups: ((grp.data ?? []) as any[]).map((g) => ({ id: g.id })),
         surveys: ((surv.data ?? []) as any[]).map(rowToSurvey),
       });
-      churches.push({ churchId: c.id, churchName: c.name, pilotKey: c.pilot_key ?? null, scorecard });
+      churches.push({ churchId: c.id, churchName: c.name, pilotKey: c.pilot_key ?? null, scorecard, groupNames });
     }
   }
   const aggregate = aggregateOperatorScorecards(churches);

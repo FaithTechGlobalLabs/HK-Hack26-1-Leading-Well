@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Select } from "@/components/ui/input";
-import { SubmitButton } from "@/components/submit-button";
+import { ActionForm } from "@/components/care/action-form";
 import { getLeaderGroupSnapshots } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
@@ -13,7 +13,7 @@ import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { phaseFor, timingFromChurch } from "@/lib/pilot/survey";
-import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
+import { createGroupStateAction, createSeasonStateAction, updateGroupStateAction } from "./actions";
 
 export default async function LeaderPage() {
   const repo = getRepo();
@@ -73,7 +73,13 @@ export default async function LeaderPage() {
                   {group.locale === "en" ? "English" : "繁體中文"} · {group.has_rightnow_access ? t("rightnowYes") : t("rightnowNo")}
                 </CardDescription>
               </div>
-              <form action={updateGroupAction.bind(null, group.id)} className="flex flex-wrap items-center gap-2 text-body">
+              <ActionForm
+                action={updateGroupStateAction.bind(null, group.id)}
+                className="flex flex-wrap items-center gap-2 text-body"
+                submitLabel={tc("save")}
+                variant="outline"
+                size="sm"
+              >
                 <Select name="locale" defaultValue={group.locale} className="h-9 w-auto" aria-label={tc("language")}>
                   <option value="zh-Hant">繁體中文</option>
                   <option value="en">English</option>
@@ -82,10 +88,7 @@ export default async function LeaderPage() {
                   <Checkbox name="rightnow" defaultChecked={group.has_rightnow_access} />
                   {t("rightnowAccess")}
                 </label>
-                <SubmitButton size="sm" variant="outline">
-                  {tc("save")}
-                </SubmitButton>
-              </form>
+              </ActionForm>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               {snapshot && (
@@ -122,14 +125,19 @@ export default async function LeaderPage() {
                           {t("weeks", { n: s.target_weeks })} · {t("responses", { n: s.responses })} · {t(`status.${s.status}`)}
                         </p>
                       </div>
-                      <Link className="text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${s.id}`}>
+                      <Link className="inline-flex min-h-6 items-center text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${s.id}`}>
                         {t("openDashboard")}
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
-              <form action={createSeasonAction.bind(null, group.id)} className="flex flex-wrap items-end gap-2">
+              <ActionForm
+                action={createSeasonStateAction.bind(null, group.id)}
+                className="flex flex-wrap items-end gap-2"
+                submitLabel={t("createSeason")}
+                variant="secondary"
+              >
                 <div className="flex min-w-48 flex-1 flex-col gap-1">
                   <Label htmlFor={`season-${group.id}`}>{t("newSeason")}</Label>
                   <Input id={`season-${group.id}`} name="name" placeholder={t("seasonPlaceholder")} required />
@@ -138,8 +146,7 @@ export default async function LeaderPage() {
                   <Label htmlFor={`weeks-${group.id}`}>{t("targetWeeks")}</Label>
                   <Input id={`weeks-${group.id}`} name="weeks" type="number" min={1} max={52} defaultValue={6} />
                 </div>
-                <SubmitButton variant="secondary">{t("createSeason")}</SubmitButton>
-              </form>
+              </ActionForm>
             </CardContent>
           </Card>
         );
@@ -150,7 +157,7 @@ export default async function LeaderPage() {
           <CardTitle>{t("newGroup")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={createGroupAction} className="flex flex-wrap items-end gap-3">
+          <ActionForm action={createGroupStateAction} className="flex flex-wrap items-end gap-3" submitLabel={t("createGroup")}>
             <div className="flex min-w-56 flex-1 flex-col gap-1">
               <Label htmlFor="group-name">{t("groupName")}</Label>
               <Input id="group-name" name="name" required />
@@ -163,8 +170,7 @@ export default async function LeaderPage() {
               <Checkbox name="rightnow" />
               {t("rightnowAccess")}
             </label>
-            <SubmitButton>{t("createGroup")}</SubmitButton>
-          </form>
+          </ActionForm>
         </CardContent>
       </Card>
     </div>

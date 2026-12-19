@@ -27,30 +27,28 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
   return (
     <div
       role={prominent ? "alert" : undefined}
-      data-testid={prominent ? "crisis-resources" : undefined}
-      className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-4"}
+      data-testid={prominent ? "crisis-resources" : "support-resources"}
+      className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-3"}
     >
       {prominent ? (
-        <h1 tabIndex={-1} className="text-title font-semibold">
-          {title}
-        </h1>
+        <h2 className="text-title font-semibold">{title}</h2>
       ) : (
         <p className="text-body font-semibold">{title}</p>
       )}
-      <p className="mt-1 text-body">{body}</p>
-      <ul className="mt-3 flex flex-col gap-2">
+      <p className={prominent || failed ? "mt-1 text-body" : "mt-1 text-compact"}>{body}</p>
+      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-1.5 flex flex-col gap-0.5"}>
         {HELPLINES.map((h) => (
           <li key={h.phone}>
-            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-body hover:underline">
+            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className={`flex min-h-6 items-center gap-2 hover:underline ${prominent || failed ? "py-1 text-body" : "text-compact"}`}>
               <Phone className="size-4 shrink-0" aria-hidden />
-              <span className="font-medium tabular-nums">{h.phone}</span>
+              <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">{h.phone}</span>
               <span className="text-muted-foreground">{zh ? h.name_zh : h.name_en}</span>
             </a>
           </li>
         ))}
-        <li className="text-body">
-          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="hover:underline">
-            Open Up: openup.hk · WhatsApp 9101 2012
+        <li className={prominent || failed ? "text-body" : "text-compact"}>
+          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            {zh ? "Open Up：openup.hk · WhatsApp 9101 2012" : "Open Up: openup.hk · WhatsApp 9101 2012"}
           </a>
         </li>
       </ul>
@@ -82,10 +80,11 @@ export function SurveyOutcome({
         className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
         data-testid="survey-thanks"
       >
+        <h1 className="sr-only">{t("thanksTitle")}</h1>
         {result.crisis && <CrisisResources prominent locale={locale} />}
-        <h1 className="text-heading font-semibold" data-testid="survey-thanks-title">
+        <h2 className="text-heading font-bold" data-testid="survey-thanks-title">
           {t("thanksTitle")}
-        </h1>
+        </h2>
         <p className="text-body text-muted-foreground">{t("thanksBody")}</p>
         {!result.crisis && <CrisisResources prominent={false} locale={locale} />}
       </div>
@@ -99,6 +98,7 @@ export function SurveyOutcome({
       className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
       data-testid="survey-error"
     >
+      <h1 className="sr-only">{t("errorTitle")}</h1>
       <CrisisResources prominent failed locale={locale} />
       <p role="alert" className="text-body text-destructive" data-testid="survey-error-message">
         {message}

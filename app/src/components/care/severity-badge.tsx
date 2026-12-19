@@ -14,7 +14,7 @@ export async function SeverityBadge({ severity, className }: { severity: Severit
   return (
     <Badge
       variant={VARIANTS[severity]}
-      className={`${severity === "concern" ? "border-warning bg-warning/40" : ""} ${className ?? ""}`}
+      className={`${severity === "concern" ? "bg-warning/40" : ""} ${className ?? ""}`}
       data-testid="severity-badge"
     >
       {t(`severity.${severity}`)}

@@ -4,6 +4,7 @@ import { Scorecard } from "@/components/pilot/scorecard";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { getRepo } from "@/lib/data";
 import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
 import { loadOperatorData, requireOperator } from "@/lib/pilot/operator";
@@ -17,14 +18,30 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
   await requireOperator(repo);
   const t = await getTranslations("ops");
   const locale = await getLocale();
+  const tc = await getTranslations("common");
   const empty = t("notAvailable");
   const params = await searchParams;
+  const raws = params?.start;
+  const rawe = params?.end;
+  const invalidRange = Boolean(
+    (raws || rawe) &&
+      (!Number.isFinite(raws ? Date.parse(raws) : NaN) ||
+        !Number.isFinite(rawe ? Date.parse(rawe) : NaN) ||
+        Date.parse(raws ?? "") >= Date.parse(rawe ?? "")),
+  );
   const period = periodFromQuery(params?.start, params?.end);
   const data = await loadOperatorData(repo, period);
   const selected = data.churches.find((c) => c.churchId === params?.church) ?? data.churches[0];
   const displayEnd = dateInputValue(new Date(Date.parse(period.end) - 1).toISOString());
   const startInput = dateInputValue(period.start);
-  const allOpen = data.churches.flatMap((c) => c.scorecard.openFlags.map((f) => ({ ...f, churchName: c.churchName, churchId: c.churchId })));
+  const allOpen = data.churches.flatMap((c) =>
+    c.scorecard.openFlags.map((f) => ({
+      ...f,
+      churchName: c.churchName,
+      churchId: c.churchId,
+      groupName: (c.groupNames ?? {})[f.groupId] ?? f.groupId,
+    })),
+  );
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="ops-pilot-page">
@@ -42,14 +59,19 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         </Link>
       </div>
 
+      {invalidRange && (
+        <p role="alert" className="text-body text-destructive">
+          {tc("invalidPeriod")}
+        </p>
+      )}
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
-          <input type="date" name="start" defaultValue={startInput} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="start" defaultValue={startInput} className="h-10" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodEnd")}</span>
-          <input type="date" name="end" defaultValue={displayEnd} className="h-9 rounded-md border bg-background px-2 text-body" />
+          <Input type="date" name="end" defaultValue={displayEnd} className="h-10" />
         </label>
         <input type="hidden" name="church" value={selected?.churchId ?? ""} />
         <SubmitButton size="sm" variant="secondary">
@@ -71,11 +93,12 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         ))}
       </nav>
 
+      {data.churches.length === 0 && <p className="text-body text-muted-foreground">{t("noChurches")}</p>}
       <Card>
         <CardHeader>
           <CardTitle>{t("aggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="ops-aggregate-table">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -120,7 +143,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
             <ul className="list-disc space-y-1 pl-5 text-body" data-testid="ops-open-flags">
               {allOpen.map((f) => (
                 <li key={`${f.churchId}-${f.flagId}`}>
-                  {f.churchName} · {f.kind === "crisis_checkin" ? t("flagCrisis") : t("flagSupport")} · {f.groupId} · {f.createdAt.slice(0, 10)}
+                  {f.churchName} · {f.kind === "crisis_checkin" ? t("flagCrisis") : t("flagSupport")} · {f.groupName} · {f.createdAt.slice(0, 10)}
                 </li>
               ))}
             </ul>
@@ -131,7 +154,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
       {selected && (
         <section className="flex flex-col gap-3">
           <h2 className="text-title font-semibold">{selected.churchName}</h2>
-          <Scorecard scorecard={selected.scorecard} locale={locale} />
+          <Scorecard scorecard={selected.scorecard} locale={locale} groupNames={selected.groupNames} />
         </section>
       )}
 
@@ -139,7 +162,7 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
         <CardHeader>
           <CardTitle>{t("weeklyAggregateTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
+        <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("weeklyAggregateTitle")}>
           <table className="w-full min-w-[36rem] text-compact" data-testid="ops-weekly">
             <thead>
               <tr className="border-b text-left text-muted-foreground">

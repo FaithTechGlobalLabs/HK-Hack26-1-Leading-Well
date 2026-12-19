@@ -33,6 +33,7 @@ export function PrayerForm({
 }) {
   const t = useTranslations("care");
   const tPilot = useTranslations("pilot");
+  const tMember = useTranslations("member");
   const locale = useLocale();
   const router = useRouter();
   const [text, setText] = useState("");
@@ -43,6 +44,7 @@ export function PrayerForm({
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<PrayerResult | null>(null);
   const [pending, start] = useTransition();
+  const nameMissing = mode === "member" && !anonymous && !displayName.trim();
 
   function submit() {
     if (pending) return;
@@ -122,14 +124,21 @@ export function PrayerForm({
                 value={displayName}
                 maxLength={60}
                 onChange={(e) => setDisplayName(e.target.value)}
+                aria-invalid={nameMissing ? true : undefined}
+                aria-describedby={nameMissing ? "prayer-name-hint" : undefined}
               />
+              {nameMissing && (
+                <p id="prayer-name-hint" className="text-compact text-destructive">
+                  {tMember("nameRequired")}
+                </p>
+              )}
             </div>
           )}
         </>
       )}
 
       {mode === "member" && (
-        <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
+        <div className="flex flex-col gap-1 rounded-lg bg-muted/40 p-3">
           <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-consent"
@@ -146,7 +155,7 @@ export function PrayerForm({
         <Button
           type="button"
           onClick={submit}
-          disabled={pending || (mode === "member" && !consent) || !text.trim()}
+          disabled={pending || (mode === "member" && !consent) || !text.trim() || nameMissing}
           aria-busy={pending}
           data-testid="prayer-submit"
         >
@@ -157,7 +166,7 @@ export function PrayerForm({
       {result && (
         <div
           role={result.ok ? "status" : "alert"}
-          className="flex flex-col gap-3 rounded-lg border p-3"
+          className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3"
           data-testid="prayer-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}

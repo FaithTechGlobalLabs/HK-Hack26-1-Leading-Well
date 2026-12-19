@@ -106,7 +106,7 @@ export function parseResourceCsv(csv: string, source: "rightnow" | "custom" = "r
       format: fmt(row.format),
       has_guide: /^(true|yes|1)$/i.test(row.has_guide ?? ""),
       access: source === "rightnow" ? "subscription" : "free",
-      attribution: source === "rightnow" ? "RightNow Media (rightnowmedia.org) — requires your church's subscription." : null,
+      attribution: source === "rightnow" ? "RightNow Media (rightnowmedia.org). Requires your church's subscription." : null,
       hint_tags: normaliseHints(list(row.hint_tags)),
       url_verified: !/^(false|no|0)$/i.test(row.url_verified ?? ""),
     });

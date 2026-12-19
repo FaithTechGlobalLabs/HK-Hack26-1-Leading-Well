@@ -70,6 +70,18 @@ test("header stays on one row at 320px signed out and signed in", async ({ page,
   expect(layout!.scrollWidth).toBeLessThanOrEqual(320);
 });
 
+test("demo operator entry opens the ops view and signs out", async ({ page, context }) => {
+  await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.getByTestId("demo-operator").click();
+  await page.waitForURL(/\/ops\/pilot/);
+  await expect(page.getByTestId("ops-pilot-page")).toBeVisible();
+  await expect(page.locator("header").getByRole("link", { name: "Operations" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL(/\/$/);
+});
+
 test("desktop staff nav stays on one line and resource page has one h1", async ({ page, context }) => {
   await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -115,4 +127,11 @@ test.describe("Accept-Language fallback", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   });
+});
+
+test("auth callback failure returns to the landing alert", async ({ page, context }) => {
+  await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+  await page.goto("/auth/callback");
+  await page.waitForURL(/\/\?error=auth$/);
+  await expect(page.locator("main [role='alert']")).toContainText("That sign-in link did not work");
 });

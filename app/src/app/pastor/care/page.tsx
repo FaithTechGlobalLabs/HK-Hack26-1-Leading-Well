@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ActionButton } from "@/components/care/action-form";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { SeverityBadge } from "@/components/care/severity-badge";
-import { SubmitButton } from "@/components/submit-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPastorCareOverview } from "@/lib/care/service";
@@ -12,7 +12,7 @@ import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { tagLabel } from "@/lib/taxonomy";
-import { resolveSupportRequestFormAction } from "./actions";
+import { resolveSupportStateAction } from "./actions";
 
 export default async function PastorCarePage() {
   const repo = getRepo();
@@ -83,6 +83,7 @@ export default async function PastorCarePage() {
           <p className="text-body text-muted-foreground">{t("earlyWarningHint")}</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
+          {data.groups.length === 0 && <p className="text-body text-muted-foreground">{t("noGroups")}</p>}
           {data.groups.map((item) => (
             <Card key={item.group.id} data-testid="group-brief">
               <CardHeader>
@@ -157,11 +158,7 @@ export default async function PastorCarePage() {
                       <span className="text-compact text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
                     </div>
                     {p.body && <p>{p.body}</p>}
-                    <form action={resolveSupportRequestFormAction.bind(null, group.id, p.evidence.id)}>
-                      <SubmitButton size="sm" variant="outline">
-                        {t("resolve")}
-                      </SubmitButton>
-                    </form>
+                    <ActionButton action={resolveSupportStateAction.bind(null, group.id, p.evidence.id)} label={t("resolve")} variant="outline" size="sm" />
                   </li>
                 ))}
               </ul>

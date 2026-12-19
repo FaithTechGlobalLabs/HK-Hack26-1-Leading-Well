@@ -184,4 +184,5 @@ export interface Repo {
   listLeaderSurveys?(churchId: string): Promise<LeaderSurveyResponse[]>;
   getPilotScorecard?(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard>;
   listPilotChurches?(): Promise<{ id: string; name: string; pilotKey: string | null }[]>;
+  listGroupNames?(churchId: string): Promise<Record<string, string>>;
 }

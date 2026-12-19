@@ -9,23 +9,32 @@
     "catalog": "Catalog",
     "signOut": "Sign out",
     "careOverview": "Care overview",
-    "hub": "Hub"
+    "hub": "Hub",
+    "language": "Language",
+    "primaryNav": "Primary",
+    "skipToContent": "Skip to content",
+    "privacy": "Privacy notice",
+    "operations": "Operations",
+    "helpHint": "Need help? Ask your church administrator."
   },
   "common": {
     "language": "Language",
     "save": "Save",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "formError": "That did not save. Please check the fields and try again.",
+    "formErrorUnavailable": "That service is unavailable right now. Please try again shortly.",
+    "invalidPeriod": "That date range was not valid, so the default period is shown."
   },
   "landing": {
     "title": "Care for every group, all week long",
-    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for scattering care notes, events, attendance and follow-ups.",
+    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for gathering care notes, events, attendance and follow-ups.",
     "f1Title": "Weekly check-ins",
     "f1Body": "A no-login care link lets members share how they are walking with God, in prayer, fellowship and peace, anonymous by default.",
     "f2Title": "Prayer board",
     "f2Body": "Members and leaders post prayers, pray for one another and mark answers, with clear visibility controls.",
     "f3Title": "Pastor early warning",
-    "f3Body": "Deterministic signals flag crises, low trends, attendance drops and overdue follow-ups without exposing hidden texts.",
+    "f3Body": "Clear care signals help pastors notice crises, low trends, attendance drops and overdue follow-ups while private notes stay private.",
     "f4Title": "Church care hub",
     "f4Body": "Import care notes, events, attendance and follow-ups, and link teaching resources in one timeline.",
     "welcomeBack": "Welcome back",
@@ -47,7 +56,10 @@
     "resetDemo": "Reset demo data",
     "demoMemberCare": "Open member care link",
     "goCare": "Care overview",
-    "goHub": "Care hub"
+    "goHub": "Care hub",
+    "authError": "That sign-in link did not work. Please request a new one.",
+    "signInError": "We could not send the link. Please try again.",
+    "demoOperator": "Open operator view"
   },
   "onboarding": {
     "title": "Set up your account",
@@ -61,13 +73,15 @@
     "inviteCode": "Invite code",
     "joinChurch": "Join church",
     "pilotChurch": "You are joining the pilot church {name}.",
-    "alreadyInOtherChurch": "This email already belongs to another church. Ask the operator to move it or use a different email.",
-    "alreadyInChurch": "This email is already set up. Sign in to continue."
+    "alreadyInOtherChurch": "This email already belongs to another church. Ask your church administrator to update it or use a different email.",
+    "alreadyInChurch": "This email is already set up. Sign in to continue.",
+    "genericError": "That did not work. Please check the details and try again.",
+    "signOut": "Use a different email"
   },
   "leader": {
     "title": "My care groups",
     "subtitle": "See each group's care pulse, share the care link, and plan studies when the group is ready.",
-    "noGroups": "No groups yet — create your first group below.",
+    "noGroups": "No groups yet. Create your first group below.",
     "rightnowYes": "Has RightNow Media access",
     "rightnowNo": "No RightNow Media access",
     "rightnowAccess": "RightNow Media access",
@@ -99,7 +113,7 @@
     "crisisTitle": "{n, plural, one {One response may need care} other {# responses may need care}}",
     "crisisBody": "Someone indicated they may be going through a very hard time. Their identity is not shown. Consider gently reminding the whole group that you're available, sharing support lines (e.g. Samaritan Befrienders HK 2389 2222) and involving your pastor.",
     "shareTitle": "Share the survey",
-    "shareHint": "Send this link or QR code to your members. Responses are anonymous unless a member chooses to share their name.",
+    "shareHint": "Send this link or QR code to your members. Responses are anonymous; leader results show group totals only, never individual answers.",
     "qrAlt": "QR code for the survey link",
     "openSurvey": "Open survey",
     "closeSurvey": "Close survey",
@@ -139,7 +153,7 @@
       "3": "Deep dive"
     },
     "spread": "Knowledge spread",
-    "spreadWide": "Wide — use tiered questions",
+    "spreadWide": "Wide range, so use tiered questions",
     "spreadNarrow": "Narrow",
     "formatPref": "Preferred format",
     "format": {
@@ -185,11 +199,13 @@
       "application": "Application",
       "prayer": "Prayer focus",
       "questions": "Discussion questions",
-      "tieredHint": "Use the tier that fits each person — the group has a wide range of Bible knowledge.",
+      "tieredHint": "Use the tier that fits each person, because the group has a wide range of Bible knowledge.",
       "beginner": "Beginner",
       "growing": "Growing",
       "mature": "Mature"
-    }
+    },
+    "feedbackCommentLabel": "Feedback comment",
+    "matchScore": "Match score {score} out of 100"
   },
   "pastor": {
     "title": "Study catalog",
@@ -202,7 +218,7 @@
       "pendingReview": "Tags to review"
     },
     "importTitle": "Import resources (CSV)",
-    "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored — members open RightNow content with your church's subscription.",
+    "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored; members open RightNow content with your church's subscription.",
     "csvFile": "CSV file",
     "csvPaste": "…or paste CSV",
     "source": "Source",
@@ -212,7 +228,7 @@
     "downloadTemplate": "Download template",
     "imported": "{n, plural, =0 {Nothing imported} one {Imported # resource} other {Imported # resources}}",
     "catalogTitle": "Catalog",
-    "catalogHint": "Only allowed resources are recommended. Priority (0–1) gently boosts a resource.",
+    "catalogHint": "Only allowed resources are recommended. Priority (0 to 1) gently boosts a resource.",
     "search": "Search title or description",
     "allSources": "All sources",
     "statusLabel": "Status",
@@ -241,9 +257,9 @@
     },
     "subscription": "subscription",
     "free": "free",
-    "urlUnverified": "Link unverified — please replace",
+    "urlUnverified": "Link unverified. Please replace.",
     "reviewTags": "Review tags",
-    "priority": "Priority (0–1)",
+    "priority": "Priority (0 to 1)",
     "notes": "Notes",
     "update": "Update",
     "add": "Add",
@@ -251,7 +267,19 @@
     "reviewHint": "Tick the topics this resource really covers and set how central each one is. Approved tags are marked as reviewed.",
     "relevance": "Relevance",
     "approveTags": "Approve tags",
-    "careLink": "Care overview"
+    "careLink": "Care overview",
+    "pagination": "Pagination",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "csvErrors": {
+      "missingFields": "Row {row}: add a title and URL.",
+      "invalidUrl": "Row {row}: URL must start with http:// or https://.",
+      "tooLarge": "File is too large (max 512 KB).",
+      "empty": "Paste CSV text or choose a file.",
+      "tooMany": "Too many rows (max {max}).",
+      "generic": "Some rows could not be imported."
+    },
+    "emptyCatalog": "No resources match these filters."
   },
   "survey": {
     "notFoundTitle": "Survey not found",
@@ -304,7 +332,7 @@
     },
     "shareName": "Share my name privately (optional; leader results show totals only)",
     "displayName": "Your name",
-    "privacyNote": "We don't store your IP address or device details. Free text is scrubbed of names and contact details.",
+    "privacyNote": "We don't store your IP address or device details. Names and contact details are removed automatically from free text.",
     "errorClosed": "This survey is no longer open.",
     "errorInvalid": "Something went wrong. Please try again.",
     "thanksTitle": "Thank you!",
@@ -314,24 +342,26 @@
     "crisisTitle": "You don't have to face this alone",
     "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support; your name has not been shared.",
     "failedHelpTitle": "Need someone to talk to right now?",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "errorTitle": "We could not send your answers",
+    "nameRequired": "Add your name or turn off name sharing to submit."
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",
-    "surveyTitle": "Leader pilot survey",
+    "surveyTitle": "Leader check-in survey",
     "beforeTitle": "Before the pilot",
     "afterTitle": "After the pilot",
     "scaleHint": "1 = strongly disagree, 5 = strongly agree.",
     "surveyBeforeHint": "A short check-in before the pilot starts. You can update your answer until the midpoint.",
-    "surveyAfterHint": "A short check-up after the midpoint. Thank you for helping us learn.",
-    "surveyNotActive": "The leader pilot survey is not active for this church yet.",
+    "surveyAfterHint": "A short check-in after the midpoint. Thank you for helping us learn.",
+    "surveyNotActive": "The leader check-in survey is not active for this church yet.",
     "surveyLocked": "The after-pilot survey opens after the midpoint.",
     "surveySubmit": "Submit survey",
     "surveySubmitting": "Sending…",
     "surveyThanks": "Thank you. Your response is saved.",
     "surveyErrorRequired": "Please answer all six items.",
     "surveyErrorRange": "Each answer must be between 1 and 5.",
-    "surveyErrorLocked": "This survey phase is locked.",
+    "surveyErrorLocked": "This survey is not open yet.",
     "commentLabel": "Anything else? (optional)",
     "commentPlaceholder": "What helped or what was hard?",
     "openSurvey": "Open survey",
@@ -342,17 +372,19 @@
       "church_support": "I feel supported by my church in this care role.",
       "prep_burden": "Preparing for group time takes a manageable amount of effort.",
       "overall_satisfaction": "Overall, I am satisfied with the care tools."
-    }
+    },
+    "backToLeader": "Back to my groups",
+    "surveyErrorRetry": "Please sign in again and retry."
   },
   "scorecard": {
-    "title": "Pilot scorecard",
+    "title": "Care scorecard",
     "subtitle": "48-hour flag follow-up, weekly leader and prayer activity, and leader survey results for your church.",
     "back": "Back to care overview",
     "periodStart": "Period start",
     "periodEnd": "Period end",
     "apply": "Apply",
     "exportCsv": "Export CSV",
-    "unavailable": "The scorecard is not available for this deployment.",
+    "unavailable": "This church's scorecard is not available yet.",
     "summaryFlags": "Flags in period",
     "summaryContact": "Contacted within 48h",
     "summaryOpenFlags": "Open flags",
@@ -371,16 +403,16 @@
     "noFlags": "No flags in this period.",
     "openFlagsTitle": "Open flags with no contact",
     "weeksTitle": "Weekly activity",
-    "weeksHint": "Weeks start on Monday in the church locale. Aggregates only.",
+    "weeksHint": "Weeks start on Monday in the church's time zone. Aggregates only.",
     "colWeek": "Week of",
     "colLeaders": "Leaders checked in",
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
     "colAnswered": "Answered",
-    "colPrayed": "Prayed taps",
+    "colPrayed": "Times prayed",
     "colGroupsPrayer": "Groups with prayer",
     "surveyTitle": "Leader before-and-after survey",
-    "surveySummary": "{invited} leaders invited · {before} before · {after} after · {matched} matched pairs",
+    "surveySummary": "{invited, plural, one {# leader invited} other {# leaders invited}} · before {before} · after {after} · {matched, plural, one {# matched pair} other {# matched pairs}}",
     "colItem": "Item",
     "colBefore": "Before",
     "colAfter": "After",
@@ -401,8 +433,8 @@
     "notAvailable": "Not available"
   },
   "ops": {
-    "title": "Pilot operator scorecard",
-    "subtitle": "Cross-church aggregate view. Aggregates only: no member names, prayer bodies or free text.",
+    "title": "Cross-church overview",
+    "subtitle": "See how each church is doing. Totals only: no member names, prayer bodies or free text.",
     "periodStart": "Period start",
     "periodEnd": "Period end",
     "apply": "Apply",
@@ -424,13 +456,17 @@
     "colLeaders": "Leaders",
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
-    "colPrayed": "Prayed taps",
-    "notAvailable": "Not available"
+    "colPrayed": "Times prayed",
+    "notAvailable": "Not available",
+    "notFoundTitle": "Staff sign-in required",
+    "notFoundBody": "Sign in with your church staff email to view the scorecard.",
+    "notFoundBack": "Go to sign in",
+    "noChurches": "No pilot churches are set up yet."
   },
   "care": {
-    "unavailableTitle": "Care hub is in demo mode",
-    "unavailableBody": "Ongoing care features are available in the offline demo until the next database migration.",
-    "unavailableShort": "Care hub is available in demo mode until the next migration.",
+    "unavailableTitle": "Care hub is not available here",
+    "unavailableBody": "Ongoing care features are not available here yet. Ask your church administrator for access.",
+    "unavailableShort": "Care hub is not available here yet.",
     "openCareHub": "Open care hub",
     "severity": {
       "ok": "Steady",
@@ -474,7 +510,7 @@
       "suggestionsTitle": "Suggested next steps",
       "themesTitle": "Recurring themes",
       "noThemes": "No recurring themes yet.",
-      "note": "Signals are deterministic. AI wording is a demo convenience and falls back to these templates."
+      "note": "Signals come from what your group has shared. They help you notice who may need care."
     },
     "pulse": {
       "dimensions": {
@@ -493,7 +529,7 @@
       "submit": "Submit check-in",
       "submitting": "Sending…",
       "thanks": "Thank you. Your check-in has been sent.",
-      "errorInvalid": "Something went wrong. Please check the link and try again.",
+      "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
       "privacyNote": "Your check-in counts in group totals. Your name and text stay hidden unless you choose to share.",
       "scaleLow": "Struggling",
@@ -518,7 +554,7 @@
       "submit": "Post prayer",
       "submitting": "Posting…",
       "thanks": "Thank you. Your prayer request has been posted.",
-      "errorInvalid": "Something went wrong. Please check the link and try again.",
+      "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
       "iPrayed": "I prayed",
       "answered": "Answered",
@@ -539,7 +575,8 @@
       "event": "Event",
       "attendance": "Attendance",
       "follow_up": "Follow-up"
-    }
+    },
+    "prayError": "That did not save. Please try again."
   },
   "member": {
     "notFoundTitle": "This care link is not available",
@@ -550,9 +587,13 @@
     "prayerEmpty": "No prayers have been shared yet.",
     "anonymous": "Anonymous",
     "addPrayerTitle": "Share a prayer request",
-    "privacyNote": "Anonymous by default. Free text is scrubbed of names and contact details.",
+    "privacyNote": "Anonymous by default. Names and contact details are removed automatically from free text.",
     "checkinTitle": "One-minute check-in",
-    "checkinHint": "How are you really doing? This helps your leader care well."
+    "checkinHint": "How are you really doing? This helps your leader care well.",
+    "prayerJump": "Share a prayer",
+    "checkinJump": "One-minute check-in",
+    "nameRequired": "Add your name or turn off name sharing to submit.",
+    "quickLinks": "Quick actions"
   },
   "leaderHub": {
     "back": "My care groups",
@@ -614,7 +655,7 @@
     "title": "Care overview",
     "subtitle": "Early warning across every group, with one place for support requests and shared prayers.",
     "inviteCode": "Leader invite code",
-    "scorecardLink": "Pilot scorecard",
+    "scorecardLink": "Care scorecard",
     "stats": {
       "groupsAttention": "Groups needing attention",
       "crisisNow": "Crisis flags now",
@@ -630,13 +671,13 @@
     "supportHint": "Leaders asked for help caring for their group.",
     "supportEmpty": "No open support requests.",
     "resolve": "Mark resolved",
-    "prayersTitle": "Prayer shared with you",
+    "prayersTitle": "Prayers shared with you",
     "prayersHint": "Only prayers explicitly shared with the pastor appear here.",
     "prayersEmpty": "No prayers shared with you yet.",
     "hubTitle": "Care hub",
     "hubHint": "Imported notes, events, attendance, follow-ups and teaching resources.",
     "hubLinked": "Linked records",
-    "hubRuns": "Connector runs",
+    "hubRuns": "Imports",
     "openHub": "Open care hub",
     "catalogLink": "Study catalog",
     "back": "Care overview",
@@ -670,26 +711,27 @@
     "allowedResources": "{allowed} of {total} resources are allowed for this church.",
     "openCatalog": "Open catalog",
     "openPlanning": "Open planning page",
-    "privacyNote": "Unshared check-ins and prayers count in aggregates and early-warning signals but never appear individually."
+    "privacyNote": "Unshared check-ins and prayers count in aggregates and early-warning signals but never appear individually.",
+    "noGroups": "No groups to review yet."
   },
   "hub": {
     "back": "Care overview",
     "title": "Care hub",
-    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; live connectors can plug in later.",
+    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; more data sources can plug in later.",
     "catalogLink": "Study catalog",
     "stats": {
       "linkedRecords": "Linked records",
-      "connectorRuns": "Connector runs",
+      "connectorRuns": "Imports",
       "openFollowUps": "Open follow-ups",
       "teachingResources": "Teaching resources"
     },
-    "connectorsTitle": "Connectors",
-    "connectorsHint": "Paste or upload a CSV. Imports are all-or-nothing and skip duplicates automatically.",
-    "requiredColumns": "Required columns",
+    "connectorsTitle": "Data sources",
+    "connectorsHint": "Paste or upload a CSV. Each import is checked before anything is saved, and duplicates are skipped.",
+    "requiredColumns": "CSV format fields",
     "template": "Download template",
     "lastRun": "Last import {date}",
     "neverRun": "No imports yet",
-    "plannedBadge": "Planned connector",
+    "plannedBadge": "Coming soon",
     "teachingCount": "{n} teaching resources linked",
     "teachingOpen": "Manage teaching resources",
     "connectors": {
@@ -719,7 +761,7 @@
       },
       "whatsapp": {
         "label": "WhatsApp",
-        "hint": "Bring group check-ins from WhatsApp in later."
+        "hint": "Planned: bring group check-ins from WhatsApp."
       },
       "church_management": {
         "label": "Church management",
@@ -740,14 +782,14 @@
       "invalid_bool": "invalid true/false value",
       "unknown_group": "unknown group name",
       "missing_value": "missing value",
-      "unknown_connector": "unknown connector"
+      "unknown_connector": "unknown data source"
     },
     "formErrors": {
       "too_large": "File is too large (max 512 KB).",
       "empty": "Paste CSV text or choose a file.",
       "unavailable": "Care hub is unavailable.",
       "too_many_rows": "Too many rows (max 1000).",
-      "invalid_connector": "Unknown connector.",
+      "invalid_connector": "Unknown data source.",
       "teaching_resources": "Import teaching resources from the study catalog page."
     },
     "manualTitle": "Add a record manually",
@@ -772,14 +814,17 @@
     "open": "Open",
     "markDone": "Mark done",
     "reopen": "Reopen",
-    "runsTitle": "Recent connector runs",
-    "runsEmpty": "No connector runs yet.",
+    "runsTitle": "Recent imports",
+    "runsEmpty": "No imports yet.",
     "runsCol": {
-      "connector": "Connector",
+      "connector": "Data source",
       "when": "Date",
       "inserted": "Inserted",
       "skipped": "Skipped",
       "errors": "Errors"
     }
+  },
+  "privacy": {
+    "help": "If you have questions about your data, contact your church administrator."
   }
 }

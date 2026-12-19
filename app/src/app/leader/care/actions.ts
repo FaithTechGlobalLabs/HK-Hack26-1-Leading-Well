@@ -170,3 +170,74 @@ export async function resolveSupportRequestFormAction(
 ): Promise<void> {
   await resolveSupportRequestAction(groupId, supportRequestId);
 }
+
+
+export interface FormActionState {
+  ok?: boolean;
+  error?: string;
+  values?: Record<string, string>;
+}
+
+function values(form: FormData, keys: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of keys) {
+    if (key === "share_with_pastor") out[key] = form.get(key) === "on" ? "on" : "";
+    else out[key] = String(form.get(key) ?? "");
+  }
+  return out;
+}
+
+export async function createFollowUpStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = values(form, ["title", "subject", "due_at", "share_with_pastor"]);
+  const result = await createFollowUpAction(groupId, {
+    title: v.title,
+    subject: v.subject,
+    dueAt: v.due_at,
+    shareWithPastor: v.share_with_pastor === "on",
+  });
+  return result.ok ? { ok: true } : { ok: false, error: "invalid", values: v };
+}
+
+export async function createCareNoteStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = values(form, ["title", "subject", "body", "share_with_pastor"]);
+  const result = await createCareNoteAction(groupId, {
+    title: v.title,
+    body: v.body,
+    subject: v.subject,
+    shareWithPastor: v.share_with_pastor === "on",
+  });
+  return result.ok ? { ok: true } : { ok: false, error: "invalid", values: v };
+}
+
+export async function requestSupportStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = values(form, ["message"]);
+  const result = await requestSupportAction(groupId, { message: v.message });
+  return result.ok ? { ok: true } : { ok: false, error: "invalid", values: v };
+}
+
+export async function resolveSupportStateAction(groupId: string, supportRequestId: string, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await resolveSupportRequestAction(groupId, supportRequestId);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function setFollowUpStatusStateAction(groupId: string, followUpId: string, status: "open" | "done", _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await setFollowUpStatusAction(groupId, followUpId, status);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function setPrayerStatusStateAction(groupId: string, prayerId: string, status: "open" | "answered", _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await setPrayerStatusAction(groupId, prayerId, status);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}

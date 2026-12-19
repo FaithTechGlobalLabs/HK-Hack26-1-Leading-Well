@@ -135,6 +135,7 @@ test.describe("frontend quality", () => {
 
     await page.goto("/leader/seasons/season-demo");
     await expect(page.getByTestId("response-count")).toBeVisible();
+    expect(await visibleText(page)).not.toMatch(/\u2014| \u2013 /);
     expect((await minTextSizeInViewport(page)).size).toBeGreaterThanOrEqual(13);
     if ((await page.getByTestId("recommendation-card").count()) === 0) {
       await page.getByTestId("generate-recs").click();
@@ -185,6 +186,61 @@ test.describe("frontend quality", () => {
     await expect(flagsTable).toContainText("提示");
     await expect(flagsTable).toContainText("小組");
     await expect(page.getByTestId("scorecard-weeks")).toContainText("簽到率");
-    await expect(page.getByTestId("scorecard-flags").locator("td").filter({ hasText: /group-demo/ }).first()).toBeVisible();
+    await expect(page.getByTestId("scorecard-flags").locator("td").filter({ hasText: /Tuesday Night Care Group/ }).first()).toBeVisible();
+  });
+
+  test("reduced motion disables transitions and animations", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+    const buttonMotion = await page.getByTestId("demo-leader").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { property: style.transitionProperty, duration: style.transitionDuration, animation: style.animationName };
+    });
+    expect(buttonMotion.property === "none" || buttonMotion.duration === "0s").toBe(true);
+    expect(buttonMotion.animation).toBe("none");
+
+    await page.goto("/s/demo");
+    const progressMotion = await page
+      .locator('main [class*="transition-"]')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { property: style.transitionProperty, duration: style.transitionDuration, animation: style.animationName };
+      });
+    expect(progressMotion.property === "none" || progressMotion.duration === "0s").toBe(true);
+    expect(progressMotion.animation).toBe("none");
+  });
+
+  test("member name sharing requires a name and staff form failures keep input", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/care/demo-care");
+    await expect(page.getByTestId("member-care-page")).toBeVisible();
+    await page.getByTestId("pulse-consent").check();
+    await page.getByTestId("pulse-share-name").check();
+    await expect(page.getByTestId("pulse-submit")).toBeDisabled();
+    await expect(page.getByText("Add your name or turn off name sharing to submit.")).toBeVisible();
+    await page.getByTestId("pulse-share-name").uncheck();
+    await expect(page.getByTestId("pulse-submit")).toBeEnabled();
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await page.getByTestId("demo-leader").click();
+    await page.waitForURL(/\/leader$/);
+    if (await page.getByTestId("consent-accept").count()) {
+      await page.getByTestId("consent-accept").click();
+      await page.getByTestId("consent-gate").waitFor({ state: "detached" });
+    }
+    await page.goto("/leader/care/group-demo");
+    await expect(page.getByTestId("care-brief")).toBeVisible();
+    const followUp = page.getByTestId("leader-follow-up-form");
+    await followUp.locator('input[name="title"]').fill("   ");
+    await followUp.locator('input[name="due_at"]').fill("2026-12-31");
+    await followUp.getByRole("button", { name: "Add" }).click();
+    await expect(followUp.getByRole("alert")).toBeVisible();
+    await expect(followUp.locator('input[name="title"]')).toHaveValue("   ");
+    await expect(followUp.locator('input[name="due_at"]')).toHaveValue("2026-12-31");
   });
 });

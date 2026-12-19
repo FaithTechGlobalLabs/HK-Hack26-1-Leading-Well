@@ -24,6 +24,7 @@ export interface ImportState {
 }
 
 export async function importCsvAction(_prev: ImportState, form: FormData): Promise<ImportState> {
+  try {
   const { repo, user } = await requirePastor();
   const file = form.get("file");
   let csv = String(form.get("csv") ?? "");
@@ -46,6 +47,9 @@ export async function importCsvAction(_prev: ImportState, form: FormData): Promi
   revalidatePath("/pastor/hub");
   revalidatePath("/pastor/care");
   return { imported, errors };
+  } catch {
+    return { errors: ["Import failed. Please try again."] };
+  }
 }
 
 export async function updateCatalogEntryAction(resourceId: string, form: FormData) {
@@ -75,4 +79,48 @@ export async function saveResourceTagsAction(resourceId: string, form: FormData)
   await repo.setResourceTags(resourceId, tags, "pastor");
   revalidatePath("/pastor");
   revalidatePath(`/pastor/resources/${resourceId}`);
+}
+
+
+export interface FormActionState {
+  ok?: boolean;
+  error?: string;
+  values?: Record<string, string>;
+}
+
+export async function updateCatalogEntryStateAction(resourceId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values = {
+    status: String(form.get("status") ?? ""),
+    priority: String(form.get("priority") ?? ""),
+    notes: String(form.get("notes") ?? ""),
+  };
+  try {
+    await updateCatalogEntryAction(resourceId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
+}
+
+export async function bulkAllowStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
+  try {
+    await bulkAllowAction(form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function saveResourceTagsStateAction(resourceId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const values: Record<string, string> = {};
+  for (const tag of NEED_TAGS) {
+    values[`tag_${tag}`] = form.get(`tag_${tag}`) === "on" ? "on" : "";
+    values[`rel_${tag}`] = String(form.get(`rel_${tag}`) ?? "0.7");
+  }
+  try {
+    await saveResourceTagsAction(resourceId, form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values };
+  }
 }
