@@ -16,11 +16,22 @@ function print(checks: ReturnType<typeof runPreflight>) {
 }
 
 async function main() {
-  const env = {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-  };
+  const staging = Boolean(
+    process.env.STAGING_SUPABASE_URL?.trim() ||
+      process.env.STAGING_SUPABASE_ANON_KEY?.trim() ||
+      process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY?.trim(),
+  );
+  const env = staging
+    ? {
+        NEXT_PUBLIC_SUPABASE_URL: process.env.STAGING_SUPABASE_URL?.trim(),
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.STAGING_SUPABASE_ANON_KEY?.trim(),
+        SUPABASE_SERVICE_ROLE_KEY: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY?.trim(),
+      }
+    : {
+        NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      };
   if (isDemoMode(env)) {
     const checks = runPreflight({ env, appliedMigrations: [], catalogResourceCount: 0, pilotChurches: [] });
     print(checks);

@@ -4,6 +4,7 @@ import { analyseFreeText, polishCareSummary } from "../ai";
 import { parseCsv } from "../csv";
 import { getRepo, type AppUser, type Church, type Group, type Repo, type Season } from "../data";
 import { keywordCrisis, scrubPII } from "../engine/pii";
+import { PILOT_CONSENT_VERSION } from "../pilot/consent";
 import { AccessError } from "../services";
 import type { CareRepo } from "./repo";
 import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
@@ -202,7 +203,9 @@ async function activeLink(token: string, repo: Repo): Promise<ActiveLink | null>
   const care = requireCareRepo(repo);
   const link = /^[A-Za-z0-9_-]{1,64}$/.test(token) ? await care.getCareLink(token) : null;
   if (!link || !link.active) return null;
-  const group = await repo.getGroup(link.groupId);
+  const group = (await repo.getGroup(link.groupId)) ?? (link.groupName && link.groupLocale
+    ? { id: link.groupId, church_id: link.churchId, leader_id: "", name: link.groupName, locale: link.groupLocale, has_rightnow_access: false, created_at: "" }
+    : null);
   if (!group || group.church_id !== link.churchId) return null;
   return { care, link, group };
 }
@@ -284,6 +287,7 @@ export async function submitMemberCheckin(token: string, raw: unknown, repo: Rep
   const parsed = memberCheckinSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const input = parsed.data;
+  if (input.consentVersion !== PILOT_CONSENT_VERSION) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const active = await activeLink(token, repo).catch(() => null);
   if (!active) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
 
@@ -363,7 +367,7 @@ export async function submitMemberPrayer(token: string, raw: unknown, repo: Repo
   const parsed = prayerSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const input = parsed.data;
-  if (!input.consentVersion) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
+  if (input.consentVersion !== PILOT_CONSENT_VERSION) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const active = await activeLink(token, repo).catch(() => null);
   if (!active) return { ok: false, crisis: fallbackCrisis, error: "invalid" };
   const { scrubbed, themes, crisis } = await analyseText(input.text);
@@ -665,7 +669,9 @@ export async function recordTeachingResourcesRun(
 export async function getMemberCarePage(token: string, repo: Repo = getRepo()): Promise<MemberCarePage | null> {
   const active = await activeLink(token, repo);
   if (!active) return null;
-  const evidence = await active.care.listGroupEvidence(active.group.id);
+  const evidence = active.care.listMemberPrayers
+    ? await active.care.listMemberPrayers(token)
+    : await active.care.listGroupEvidence(active.group.id);
   const viewer: CareViewer = { role: "member", groupId: active.group.id };
   return { link: active.link, group: active.group, prayers: visiblePrayerBoard(viewer, evidence) };
 }

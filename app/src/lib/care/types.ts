@@ -130,6 +130,8 @@ export interface CareLink {
   groupId: string;
   churchId: string;
   active: boolean;
+  groupName?: string;
+  groupLocale?: "en" | "zh-Hant";
 }
 
 export interface ConnectorRun {

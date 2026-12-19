@@ -9,20 +9,20 @@ The care hub has two tables in `app/supabase/migrations/20261218010000_care_hub.
 
 ## Row level security
 
-- Leaders can select `care_evidence` only for groups where `groups.leader_id = auth.uid()`.
-- Pastors can select `care_evidence` only where `church_id = public.my_church_id()` and `my_role() = 'pastor'`.
+- `care_evidence` has no direct select policy and no select grant for `anon` or `authenticated`. Reads happen only through the redacted SECURITY DEFINER RPCs below.
+- `care_links` and `connector_runs` keep their select policies for authenticated staff.
 - Authenticated users cannot insert or update `care_evidence` directly. Writes go through validated RPCs or the service role.
 
 ## Member-link RPCs
 
-- `get_care_link(token)` returns only an active link.
-- `list_group_prayers(token)` returns only group-visible, non-crisis prayers for the link group.
+- `get_care_link(token)` returns only an active link, plus its group name and locale for the zero-login member page.
+- `list_group_prayers(token)` returns only group-visible, non-crisis prayers for the link group; the member page reads the board through it.
 - `submit_care_prayer(token, payload)` and `submit_care_checkin(token, payload)` reject unknown or inactive tokens, scope rows to the link church and group, store privacy flags and `consent_version`, and are executable only by `service_role`.
 - `increment_prayed(prayer_id, token)` increments a group-visible non-crisis prayer in the link group.
 
 ## Redacted read paths
 
-- `evidence_for_leader(group_id)` returns a group leader's rows. An anonymous member crisis or contact check-in is reduced to a flag row with null note, default scores, and null name. Unshared non-crisis member check-ins are hidden.
-- `evidence_for_pastor(church_id)` returns a pastor's own-church rows with the same redaction rules for unshared crisis check-ins and prayers, and hides other unshared personal rows.
+- `evidence_for_leader(group_id)` returns a group leader's rows for a group in the caller's church. An anonymous member crisis or contact check-in is reduced to a flag row with null note, default scores, and null name. Unshared non-crisis member check-ins and other leaders' check-ins are hidden.
+- `evidence_for_pastor(church_id)` returns a pastor's own-church rows with the same redaction rules for unshared crisis check-ins and prayers, and hides other unshared personal rows (including unshared leader prayers and check-ins).
 
 The app also runs `projectForViewer` after loading rows, so privacy is enforced at both the database boundary and the projection layer.

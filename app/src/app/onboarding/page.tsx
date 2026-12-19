@@ -12,11 +12,11 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
   if (await getRepo().getCurrentUser()) redirect("/leader");
   const t = await getTranslations("onboarding");
   const key = (await searchParams)?.pilot_key?.trim();
-  let pilotChurch: { name: string; locale: string; invite_code: string } | null = null;
+  let pilotChurch: { name: string; locale: string } | null = null;
   if (key && /^[A-Za-z0-9_-]{1,64}$/.test(key)) {
     const { data: row } = await sb.rpc("pilot_church_by_key", { p_pilot_key: key });
     const first = Array.isArray(row) ? row[0] : row;
-    if (first) pilotChurch = { name: first.name, locale: first.locale, invite_code: first.invite_code };
+    if (first) pilotChurch = { name: first.name, locale: first.locale };
   }
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10">

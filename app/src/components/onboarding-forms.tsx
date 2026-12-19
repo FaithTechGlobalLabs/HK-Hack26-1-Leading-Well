@@ -20,7 +20,6 @@ function LocaleSelect() {
 export interface PilotChurchOption {
   name: string;
   locale: string;
-  invite_code: string;
 }
 
 function errorText(t: ReturnType<typeof useTranslations>, code: string | undefined): string | null {
@@ -67,7 +66,7 @@ export function OnboardingForms({ pilotChurch }: { pilotChurch?: PilotChurchOpti
         <CardContent>
           <form action={jAction} className="flex flex-col gap-3">
             <Label htmlFor="invite">{t("inviteCode")}</Label>
-            <Input id="invite" name="code" defaultValue={pilotChurch?.invite_code ?? ""} required />
+            <Input id="invite" name="code" required />
             <LocaleSelect />
             <Button type="submit" disabled={jPending}>
               {t("joinChurch")}

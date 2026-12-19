@@ -63,19 +63,40 @@ end $$;
 -- crisis prayer hidden from the public board.
 do $$
 begin
-  assert (select count(*) from public.list_group_prayers('care-a-active')) = 1,
-    'public board should return only the non-crisis group-visible prayer';
+  assert (select count(*) from public.list_group_prayers('care-a-active')) = 2,
+    'public board should return only non-crisis group-visible prayers';
   assert not exists (select 1 from public.list_group_prayers('care-a-active') where payload->>'body' = 'crisis prayer'),
     'crisis prayer must be hidden from the board';
 end $$;
 
--- cross-church selects return zero rows for anon and for another church's pastor.
+-- Seed an unshared leader prayer; pastor must not receive it.
+insert into care_evidence (
+  dedupe_key, church_id, group_id, kind, occurred_at, payload, author_role, visibility, share_with_pastor
+) values (
+  'leader-unshared',
+  '00000000-0000-0000-0000-0000000000a1',
+  '00000000-0000-0000-0000-000000000101',
+  'prayer',
+  now(),
+  '{"body":"leader private","visibility":"group","author":{"role":"leader","userId":"00000000-0000-0000-0000-000000000011","displayName":"Leader A"},"shareWithPastor":false}'::jsonb,
+  'leader',
+  'group',
+  false
+);
+
+-- cross-church reads return zero rows for anon and for another church's pastor;
+-- direct base-table reads are denied and only redacted RPCs are available.
 set local role anon;
 do $$
 begin
   begin
     perform count(*) from care_evidence;
     raise exception 'anon should not read care_evidence';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.evidence_for_pastor('00000000-0000-0000-0000-0000000000a1');
+    raise exception 'anon should not execute evidence_for_pastor';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -85,8 +106,27 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000021"}', true);
 do $$
 begin
-  assert (select count(*) from care_evidence where church_id = '00000000-0000-0000-0000-0000000000a1') = 0,
-    'pastor B must not read church A evidence';
+  begin
+    perform count(*) from care_evidence;
+    raise exception 'authenticated should not read care_evidence base table';
+  exception when insufficient_privilege then null;
+  end;
+  assert (select count(*) from public.evidence_for_pastor('00000000-0000-0000-0000-0000000000a1')) = 0,
+    'pastor B must not read church A evidence via RPC';
+  assert (select count(*) from public.evidence_for_pastor('00000000-0000-0000-0000-0000000000b1')) = 0,
+    'church B has no evidence yet';
+end $$;
+
+-- pastor A sees own church rows but not the unshared leader prayer.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000012"}', true);
+do $$
+begin
+  assert (select count(*) from public.evidence_for_pastor('00000000-0000-0000-0000-0000000000a1')) > 0,
+    'pastor A should see shared church evidence';
+  assert not exists (
+    select 1 from public.evidence_for_pastor('00000000-0000-0000-0000-0000000000a1')
+    where payload->>'body' = 'leader private'
+  ), 'unshared leader prayer must be hidden from the pastor';
 end $$;
 
 -- leader redacted path returns only a flag row with null note, scores and name.
@@ -100,6 +140,8 @@ begin
   assert r.payload->'author'->>'displayName' is null, 'name must be redacted';
   assert not exists (select 1 from public.evidence_for_leader('00000000-0000-0000-0000-000000000101') where payload->>'note' = 'private note'),
     'raw note must not be returned to the leader';
+  assert (select count(*) from public.evidence_for_leader('00000000-0000-0000-0000-000000000102')) = 0,
+    'leader A must not read group B via RPC';
 end $$;
 
 rollback;

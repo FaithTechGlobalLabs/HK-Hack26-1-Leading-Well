@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { checkStagingEnv, printStagingChecks, stagingEnvOk } from "./check-staging-env";
 
-const url = process.env.STAGING_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.STAGING_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+const url = process.env.STAGING_SUPABASE_URL;
+const anonKey = process.env.STAGING_SUPABASE_ANON_KEY;
+const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 
 let failures = 0;
 function report(name: string, ok: boolean, detail = "") {
@@ -18,6 +19,11 @@ async function signIn(client: SupabaseClient, email: string, password: string) {
 }
 
 async function main() {
+  const envChecks = checkStagingEnv(process.env);
+  if (!stagingEnvOk(envChecks)) {
+    printStagingChecks(envChecks);
+    process.exit(1);
+  }
   if (!url || !anonKey || !serviceKey) {
     report("env", false, "set STAGING_SUPABASE_URL, STAGING_SUPABASE_ANON_KEY and STAGING_SUPABASE_SERVICE_ROLE_KEY");
     process.exit(1);
@@ -77,8 +83,39 @@ async function main() {
       { token: `rls-b-${suffix}`, church_id: churchB, group_id: gidB, active: true },
     ]);
     await admin.from("care_evidence").insert([
-      { dedupe_key: `rls-a-${suffix}`, church_id: churchA, group_id: gidA, kind: "prayer", occurred_at: new Date().toISOString(), payload: { body: "A" } },
-      { dedupe_key: `rls-b-${suffix}`, church_id: churchB, group_id: gidB, kind: "prayer", occurred_at: new Date().toISOString(), payload: { body: "B" } },
+      {
+        dedupe_key: `rls-a-${suffix}`,
+        church_id: churchA,
+        group_id: gidA,
+        kind: "prayer",
+        occurred_at: new Date().toISOString(),
+        payload: { body: "A", visibility: "group", author: { role: "member", displayName: null }, shareWithPastor: true },
+        author_role: "member",
+        visibility: "group",
+        share_with_pastor: true,
+      },
+      {
+        dedupe_key: `rls-b-${suffix}`,
+        church_id: churchB,
+        group_id: gidB,
+        kind: "prayer",
+        occurred_at: new Date().toISOString(),
+        payload: { body: "B", visibility: "group", author: { role: "member", displayName: null }, shareWithPastor: true },
+        author_role: "member",
+        visibility: "group",
+        share_with_pastor: true,
+      },
+      {
+        dedupe_key: `rls-a-unshared-leader-${suffix}`,
+        church_id: churchA,
+        group_id: gidA,
+        kind: "prayer",
+        occurred_at: new Date().toISOString(),
+        payload: { body: "Unshared leader prayer", visibility: "group", author: { role: "leader", userId: leaderA.id, displayName: "Leader A" }, shareWithPastor: false },
+        author_role: "leader",
+        visibility: "group",
+        share_with_pastor: false,
+      },
     ]);
 
     const leaderAClient = await signIn(createClient(url, anonKey, { auth: { persistSession: false } }), leaderA.email, password);
@@ -87,18 +124,28 @@ async function main() {
     const anonRead = await anon.from("care_evidence").select("id");
     report("anon cannot read care_evidence", !!anonRead.error || (anonRead.data?.length ?? 0) === 0);
 
-    const leaderOwn = await leaderAClient.from("care_evidence").select("id").eq("church_id", churchA);
-    report("leader A reads own group evidence", !leaderOwn.error && (leaderOwn.data?.length ?? 0) > 0);
+    const leaderTable = await leaderAClient.from("care_evidence").select("id").eq("church_id", churchA);
+    report("leader A cannot read care_evidence base table", !!leaderTable.error || (leaderTable.data?.length ?? 0) === 0);
 
-    const leaderCross = await leaderAClient.from("care_evidence").select("id").eq("church_id", churchB);
-    report("leader A cannot read church B evidence", !leaderCross.error && (leaderCross.data?.length ?? 0) === 0);
-    report("leader A has no church B evidence rows", (leaderCross.data ?? []).length === 0);
+    const leaderRpc = await leaderAClient.rpc("evidence_for_leader", { p_group_id: gidA });
+    report("leader A reads own group evidence via RPC", !leaderRpc.error && ((leaderRpc.data as any[])?.length ?? 0) > 0);
 
-    const pastorOwn = await pastorAClient.from("care_evidence").select("id").eq("church_id", churchA);
-    report("pastor A reads own church evidence", !pastorOwn.error && (pastorOwn.data?.length ?? 0) > 0);
+    const leaderCrossRpc = await leaderAClient.rpc("evidence_for_leader", { p_group_id: gidB });
+    report("leader A cannot read group B evidence via RPC", !leaderCrossRpc.error && ((leaderCrossRpc.data as any[])?.length ?? 0) === 0);
 
-    const pastorCross = await pastorAClient.from("care_evidence").select("id").eq("church_id", churchB);
-    report("pastor A cannot read church B evidence", !pastorCross.error && (pastorCross.data?.length ?? 0) === 0);
+    const pastorTable = await pastorAClient.from("care_evidence").select("id").eq("church_id", churchA);
+    report("pastor A cannot read care_evidence base table", !!pastorTable.error || (pastorTable.data?.length ?? 0) === 0);
+
+    const pastorRpc = await pastorAClient.rpc("evidence_for_pastor", { p_church_id: churchA });
+    const pastorRows = ((pastorRpc.data ?? []) as any[]);
+    report("pastor A reads own church evidence via RPC", !pastorRpc.error && pastorRows.length > 0);
+    report(
+      "pastor A does not receive an unshared leader prayer",
+      !pastorRows.some((row) => row.payload?.body === "Unshared leader prayer"),
+    );
+
+    const pastorCrossRpc = await pastorAClient.rpc("evidence_for_pastor", { p_church_id: churchB });
+    report("pastor A cannot read church B evidence via RPC", !pastorCrossRpc.error && ((pastorCrossRpc.data as any[])?.length ?? 0) === 0);
 
     const roleEscalation = await leaderAClient.from("profiles").update({ role: "pastor" }).eq("user_id", leaderA.id).select("role");
     report("leader cannot change own role", !!roleEscalation.error || (roleEscalation.data?.length ?? 0) === 0);

@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 export type PilotLocale = "en" | "zh-Hant";
 
 export interface PilotGroupSpec {
@@ -69,10 +71,11 @@ export function slug(value: string): string {
   return out || "item";
 }
 
-export function careTokenFor(pilotKey: string, groupName: string): string {
-  const token = `care-${slug(pilotKey)}-${slug(groupName)}`;
-  return token.slice(0, 64);
+export function careTokenFor(): string {
+  return `care-${randomBytes(18).toString("base64url")}`;
 }
+
+const PILOT_KEY_RE = /^[a-z0-9][a-z0-9-]{11,47}$/;
 
 export function parseGroupFlag(value: string): { group?: PilotGroupSpec; error?: string } {
   const idx = value.indexOf(":");
@@ -97,6 +100,7 @@ export function validateSpecs(specs: PilotChurchSpec[]): string[] {
   const leaderOwners = new Map<string, string>();
   for (const spec of specs) {
     if (!spec.pilotKey.trim()) errors.push("pilot-key is required");
+    else if (!PILOT_KEY_RE.test(spec.pilotKey)) errors.push(`pilot-key "${spec.pilotKey}" must be at least 12 lowercase letters, digits or hyphens`);
     else if (keys.has(spec.pilotKey)) errors.push(`duplicate pilot-key "${spec.pilotKey}"`);
     keys.add(spec.pilotKey);
     if (!spec.name.trim()) errors.push(`church name is required for ${spec.pilotKey || "config"}`);
@@ -210,7 +214,7 @@ export function buildPlan(
     const state = existing[spec.pilotKey];
     const groups = spec.groups.map((group) => {
       for (const email of group.leaderEmails) leaders.add(email.trim().toLowerCase());
-      const careToken = state?.careTokens?.[group.name] ?? careTokenFor(spec.pilotKey, group.name);
+      const careToken = state?.careTokens?.[group.name] ?? careTokenFor();
       return {
         name: group.name,
         leaderEmails: group.leaderEmails,

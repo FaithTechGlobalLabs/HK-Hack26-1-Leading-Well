@@ -6,9 +6,9 @@ alter table churches add column if not exists after_survey_at timestamptz;
 alter table churches add column if not exists pilot_active boolean not null default false;
 
 create or replace function public.pilot_church_by_key(p_pilot_key text)
-returns table (id uuid, name text, locale text, invite_code text)
+returns table (id uuid, name text, locale text)
 language sql stable security definer set search_path = public as $$
-  select c.id, c.name, c.locale, c.invite_code
+  select c.id, c.name, c.locale
   from churches c
   where c.pilot_key = p_pilot_key and c.pilot_active = true
 $$;

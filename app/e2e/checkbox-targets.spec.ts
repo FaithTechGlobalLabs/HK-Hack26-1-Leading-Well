@@ -33,6 +33,8 @@ test("checkbox targets are at least 24x24 on member, survey and staff forms", as
   await assertCheckboxTargets(page, '[data-testid="member-pulse-form"]');
   const prayerSubmit = page.getByTestId("prayer-submit");
   await expect(prayerSubmit).toBeDisabled();
+  await page.getByTestId("prayer-text").fill("Please pray for my exam stress.");
+  await expect(prayerSubmit).toBeDisabled();
   await page.getByTestId("prayer-consent").check();
   await expect(prayerSubmit).toBeEnabled();
 

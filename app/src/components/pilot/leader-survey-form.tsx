@@ -40,7 +40,7 @@ export function LeaderSurveyForm({
 
   if (result?.ok) {
     return (
-      <Card data-testid="leader-survey-thanks">
+      <Card data-testid="leader-survey-thanks" role="status" aria-live="polite">
         <CardContent className="pt-6">
           <p className="font-medium">{t("surveyThanks")}</p>
         </CardContent>
@@ -55,29 +55,33 @@ export function LeaderSurveyForm({
         <CardDescription>{t("scaleHint")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        {LEADER_SURVEY_ITEMS.map((item) => (
-          <div key={item.key} className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium">{t(`items.${item.key}`)}</p>
-            <div className="flex gap-1.5">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={answers[item.key] === n}
-                  data-testid={`survey-item-${item.key}-${n}`}
-                  onClick={() => setAnswers((a) => ({ ...a, [item.key]: n }))}
-                  className={
-                    answers[item.key] === n
-                      ? "size-9 rounded-lg border border-primary bg-primary text-sm font-medium text-primary-foreground"
-                      : "size-9 rounded-lg border bg-card text-sm font-medium hover:bg-muted"
-                  }
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+        {LEADER_SURVEY_ITEMS.map((item) => {
+          const itemLabel = t(`items.${item.key}`);
+          return (
+            <fieldset key={item.key} className="flex flex-col gap-1.5">
+              <legend className="text-sm font-medium">{itemLabel}</legend>
+              <div className="flex gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={answers[item.key] === n}
+                    aria-label={`${itemLabel}: ${n}`}
+                    data-testid={`survey-item-${item.key}-${n}`}
+                    onClick={() => setAnswers((a) => ({ ...a, [item.key]: n }))}
+                    className={
+                      answers[item.key] === n
+                        ? "size-9 rounded-lg border border-primary bg-primary text-sm font-medium text-primary-foreground"
+                        : "size-9 rounded-lg border bg-card text-sm font-medium hover:bg-muted"
+                    }
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          );
+        })}
         <div className="flex flex-col gap-1">
           <Label htmlFor="survey-comment">{t("commentLabel")}</Label>
           <Textarea
@@ -95,7 +99,7 @@ export function LeaderSurveyForm({
             {pending ? t("surveySubmitting") : t("surveySubmit")}
           </Button>
           {result && !result.ok && (
-            <p className="text-sm text-destructive" data-testid="survey-error">
+            <p role="alert" className="text-sm text-destructive" data-testid="survey-error">
               {result.error === "locked"
                 ? t("surveyErrorLocked")
                 : result.error === "range"

@@ -86,28 +86,38 @@ export function PulseForm({
 
   return (
     <div className="flex flex-col gap-4">
-      {dimensions.map((dim) => (
-        <div key={dim} className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium">{t(`pulse.dimensions.${dim}`)}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {RATINGS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={answers[dim] === n}
-                data-testid={`pulse-${dim}-${n}`}
-                onClick={() => setAnswers((a) => ({ ...a, [dim]: n }))}
-                className={cn(
-                  "size-9 rounded-lg border text-sm font-medium transition-colors",
-                  answers[dim] === n ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
-                )}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+      {dimensions.map((dim) => {
+        const dimLabel = t(`pulse.dimensions.${dim}`);
+        return (
+          <fieldset key={dim} className="flex flex-col gap-1.5">
+            <legend className="text-sm font-medium">{dimLabel}</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {RATINGS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={answers[dim] === n}
+                  aria-label={`${dimLabel}: ${n}`}
+                  data-testid={`pulse-${dim}-${n}`}
+                  onClick={() => setAnswers((a) => ({ ...a, [dim]: n }))}
+                  className={cn(
+                    "size-9 rounded-lg border text-sm font-medium transition-colors",
+                    answers[dim] === n ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>1 – {t("pulse.scaleLow")}</span>
+              <span>5 – {t("pulse.scaleHigh")}</span>
+            </div>
+          </fieldset>
+        );
+      })}
+
+      {mode === "member" && <p className="text-xs text-muted-foreground">{t("pulse.privacyNote")}</p>}
 
       <div className="flex flex-col gap-1">
         <Label htmlFor="pulse-note">{t("pulse.noteLabel")}</Label>
@@ -188,7 +198,11 @@ export function PulseForm({
       </div>
 
       {result && (
-        <div className="flex flex-col gap-3 rounded-lg border p-3" data-testid="pulse-result">
+        <div
+          role={result.ok ? "status" : "alert"}
+          className="flex flex-col gap-3 rounded-lg border p-3"
+          data-testid="pulse-result"
+        >
           {result.crisis && <CrisisResources prominent locale={locale} />}
           <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
             {result.error === "unavailable"

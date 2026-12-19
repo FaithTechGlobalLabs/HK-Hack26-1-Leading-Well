@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
+import { copyFor } from "@/lib/pilot/consent";
 import { prayForRequestAction, submitMemberCheckinAction, submitMemberPrayerAction } from "./actions";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -20,6 +21,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   const t = await getTranslations("member");
   const tc = await getTranslations("care");
   const locale = await getLocale();
+  const consent = copyFor(locale);
 
   if (!data) {
     return (
@@ -40,6 +42,18 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
       </div>
 
       <CrisisResources prominent={false} locale={locale} />
+
+      <Card data-testid="member-consent-notice">
+        <CardHeader>
+          <CardTitle>{consent.title}</CardTitle>
+          <CardDescription>{consent.intro}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 text-sm">
+          <p>{consent.data}</p>
+          <p>{consent.visibility}</p>
+          <p>{consent.scorecard}</p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

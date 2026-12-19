@@ -30,7 +30,10 @@ create policy groups_insert on groups for insert to authenticated
       (public.my_role() = 'leader' and leader_id = auth.uid())
       or (
         public.my_role() = 'pastor'
-        and exists (select 1 from profiles p where p.user_id = groups.leader_id and p.church_id = public.my_church_id())
+        and exists (
+          select 1 from profiles p
+          where p.user_id = groups.leader_id and p.church_id = public.my_church_id() and p.role = 'leader'
+        )
       )
     )
   );
@@ -42,6 +45,12 @@ create policy groups_update on groups for update to authenticated
     church_id = public.my_church_id()
     and (
       (public.my_role() = 'leader' and leader_id = auth.uid())
-      or public.my_role() = 'pastor'
+      or (
+        public.my_role() = 'pastor'
+        and exists (
+          select 1 from profiles p
+          where p.user_id = groups.leader_id and p.church_id = public.my_church_id() and p.role = 'leader'
+        )
+      )
     )
   );

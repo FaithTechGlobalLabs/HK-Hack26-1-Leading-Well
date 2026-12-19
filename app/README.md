@@ -160,6 +160,9 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 - `docs/pilot/runbook.md` is the 48-hour flag follow-up runbook.
 - `docs/pilot/scorecard.md` defines the scorecard and thresholds.
 - `docs/pilot/care-hub-schema.md` documents the care hub schema and RLS.
+- `docs/pilot/staging-verification.md` is the staging verification sequence; `docs/pilot/jira-sync.md` records the Jira status convention.
+- `docs/pilot/quality-benchmark.md` links the four FIX-05 critic reports under `docs/pilot/reviews/`.
+- `npm run pilot:staging-check` verifies staging-only `STAGING_*` variables before hosted lanes.
 - `npm run pilot:provision -- --config pilot.json --dry-run` previews church provisioning; `npm run pilot:preflight` checks env, migrations, catalog, pilot churches, care links and leader before surveys.
 - `npm run verify:rls` runs the cross-church Isolation assertions against staging.
 - `/pastor/scorecard` and the allowlisted server-only `/ops/pilot` (set `PILOT_OPERATOR_EMAILS`) render the pilot scorecards with CSV export.

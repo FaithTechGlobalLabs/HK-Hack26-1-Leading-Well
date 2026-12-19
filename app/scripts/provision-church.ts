@@ -1,17 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import fs from "node:fs";
-import { randomBytes } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   buildPlan,
+  careTokenFor,
   parsePilotConfig,
   parseProvisionArgs,
   type ExistingPilotState,
   type PilotChurchSpec,
 } from "../src/lib/pilot/provisioning";
+import { checkStagingEnv, printStagingChecks, stagingEnvOk } from "./check-staging-env";
 
-const url = process.env.STAGING_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+const url = process.env.STAGING_SUPABASE_URL;
+const serviceKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 function printPlan(specs: PilotChurchSpec[], existing: Record<string, ExistingPilotState> = {}) {
@@ -66,6 +67,11 @@ async function main() {
   }
   if (!url || !serviceKey) {
     console.error("error: set STAGING_SUPABASE_URL and STAGING_SUPABASE_SERVICE_ROLE_KEY for a real run, or use --dry-run");
+    process.exit(1);
+  }
+  const envChecks = checkStagingEnv(process.env);
+  if (!stagingEnvOk(envChecks)) {
+    printStagingChecks(envChecks);
     process.exit(1);
   }
 
@@ -166,11 +172,7 @@ async function main() {
         const found = await admin.from("care_links").select("token").eq("group_id", groupId).eq("active", true).maybeSingle();
         if (found.data) token = (found.data as any).token;
         else {
-          token = `care-${spec.pilotKey}-${group.name}`
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "")
-            .slice(0, 64) || `care-${randomBytes(8).toString("hex")}`;
+          token = careTokenFor();
           const inserted = await admin.from("care_links").insert({ token, church_id: churchId, group_id: groupId, active: true });
           if (inserted.error) throw inserted.error;
         }

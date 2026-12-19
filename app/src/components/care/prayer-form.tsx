@@ -138,13 +138,22 @@ export function PrayerForm({
       )}
 
       <div>
-        <Button type="button" onClick={submit} disabled={pending || (mode === "member" && !consent)} data-testid="prayer-submit">
+        <Button
+          type="button"
+          onClick={submit}
+          disabled={pending || (mode === "member" && !consent) || !text.trim()}
+          data-testid="prayer-submit"
+        >
           {pending ? t("prayer.submitting") : t("prayer.submit")}
         </Button>
       </div>
 
       {result && (
-        <div className="flex flex-col gap-3 rounded-lg border p-3" data-testid="prayer-result">
+        <div
+          role={result.ok ? "status" : "alert"}
+          className="flex flex-col gap-3 rounded-lg border p-3"
+          data-testid="prayer-result"
+        >
           {result.crisis && <CrisisResources prominent locale={locale} />}
           <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
             {result.error === "unavailable"

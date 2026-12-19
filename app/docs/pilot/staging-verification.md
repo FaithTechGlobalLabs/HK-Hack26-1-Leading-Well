@@ -9,6 +9,7 @@ export STAGING_SUPABASE_URL=...
 export STAGING_SUPABASE_ANON_KEY=...
 export STAGING_SUPABASE_SERVICE_ROLE_KEY=...
 unset NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY
+# Optional but recommended: export PRODUCTION_SUPABASE_URL=https://<prod-ref>.supabase.co so project refs can be compared
 ```
 
 ## 2. Check the environment
@@ -44,7 +45,7 @@ Every assertion must print `PASS` and the command must exit 0.
 npm run pilot:preflight
 ```
 
-Every check must print `PASS`.
+Every check must print `PASS`. Preflight reads `STAGING_*` when those variables are set, and fails instead of silently passing in demo mode.
 
 ## 7. Provisioning dry run, then real run on staging
 
@@ -57,7 +58,7 @@ Re-run the real command once to confirm idempotency (same ids, no duplicate rows
 
 ## 8. Hosted browser checks
 
-Run the hosted Playwright spec with the staging app running and `E2E_HOSTED=1`, `E2E_CARE_TOKEN=<staging care token>` plus the `STAGING_*` variables set. The spec covers:
+Run the hosted Playwright spec with `E2E_HOSTED=1`, `E2E_CARE_TOKEN=<staging care token>`, optional staff credentials `E2E_LEADER_EMAIL`, `E2E_PASTOR_EMAIL`, `E2E_STAFF_PASSWORD`, `E2E_GROUP_ID`, and the `STAGING_*` variables set (Playwright maps `STAGING_*` into the app's `NEXT_PUBLIC_*`/service env for the hosted server). The spec covers:
 
 - Member care link renders and posts a prayer with the consent version stored.
 - Leader consent gate and group care render church-scoped data.
