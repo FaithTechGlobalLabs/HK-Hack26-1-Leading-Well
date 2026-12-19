@@ -314,7 +314,32 @@
     "failedHelpTitle": "Need someone to talk to right now?"
   },
   "pilot": {
-    "memberConsentHint": "Required before posting a prayer or check-in."
+    "memberConsentHint": "Required before posting a prayer or check-in.",
+    "surveyTitle": "Leader pilot survey",
+    "beforeTitle": "Before the pilot",
+    "afterTitle": "After the pilot",
+    "scaleHint": "1 = strongly disagree, 5 = strongly agree.",
+    "surveyBeforeHint": "A short check-in before the pilot starts. You can update your answer until the midpoint.",
+    "surveyAfterHint": "A short check-up after the midpoint. Thank you for helping us learn.",
+    "surveyNotActive": "The leader pilot survey is not active for this church yet.",
+    "surveyLocked": "The after-pilot survey opens after the midpoint.",
+    "surveySubmit": "Submit survey",
+    "surveySubmitting": "Sending…",
+    "surveyThanks": "Thank you. Your response is saved.",
+    "surveyErrorRequired": "Please answer all six items.",
+    "surveyErrorRange": "Each answer must be between 1 and 5.",
+    "surveyErrorLocked": "This survey phase is locked.",
+    "commentLabel": "Anything else? (optional)",
+    "commentPlaceholder": "What helped or what was hard?",
+    "openSurvey": "Open survey",
+    "items": {
+      "confidence_support": "I feel confident supporting a member who is struggling.",
+      "awareness_wellbeing": "I am aware of how my group is doing overall.",
+      "crisis_clarity": "I know what to do after a crisis flag appears.",
+      "church_support": "I feel supported by my church in this care role.",
+      "prep_burden": "Preparing for group time takes a manageable amount of effort.",
+      "overall_satisfaction": "Overall, I am satisfied with the care tools."
+    }
   },
   "care": {
     "unavailableTitle": "Care hub is in demo mode",
