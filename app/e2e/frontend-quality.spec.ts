@@ -187,4 +187,28 @@ test.describe("frontend quality", () => {
     await expect(page.getByTestId("scorecard-weeks")).toContainText("簽到率");
     await expect(page.getByTestId("scorecard-flags").locator("td").filter({ hasText: /group-demo/ }).first()).toBeVisible();
   });
+
+  test("reduced motion disables transitions and animations", async ({ page, context }) => {
+    await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+    const buttonMotion = await page.getByTestId("demo-leader").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { property: style.transitionProperty, duration: style.transitionDuration, animation: style.animationName };
+    });
+    expect(buttonMotion.property === "none" || buttonMotion.duration === "0s").toBe(true);
+    expect(buttonMotion.animation).toBe("none");
+
+    await page.goto("/s/demo");
+    const progressMotion = await page
+      .locator('main [class*="transition-"]')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { property: style.transitionProperty, duration: style.transitionDuration, animation: style.animationName };
+      });
+    expect(progressMotion.property === "none" || progressMotion.duration === "0s").toBe(true);
+    expect(progressMotion.animation).toBe("none");
+  });
 });

@@ -67,7 +67,7 @@
   "leader": {
     "title": "My care groups",
     "subtitle": "See each group's care pulse, share the care link, and plan studies when the group is ready.",
-    "noGroups": "No groups yet — create your first group below.",
+    "noGroups": "No groups yet. Create your first group below.",
     "rightnowYes": "Has RightNow Media access",
     "rightnowNo": "No RightNow Media access",
     "rightnowAccess": "RightNow Media access",
@@ -99,7 +99,7 @@
     "crisisTitle": "{n, plural, one {One response may need care} other {# responses may need care}}",
     "crisisBody": "Someone indicated they may be going through a very hard time. Their identity is not shown. Consider gently reminding the whole group that you're available, sharing support lines (e.g. Samaritan Befrienders HK 2389 2222) and involving your pastor.",
     "shareTitle": "Share the survey",
-    "shareHint": "Send this link or QR code to your members. Responses are anonymous unless a member chooses to share their name.",
+    "shareHint": "Send this link or QR code to your members. Responses are anonymous; leader results show group totals only, never individual answers.",
     "qrAlt": "QR code for the survey link",
     "openSurvey": "Open survey",
     "closeSurvey": "Close survey",
@@ -139,7 +139,7 @@
       "3": "Deep dive"
     },
     "spread": "Knowledge spread",
-    "spreadWide": "Wide — use tiered questions",
+    "spreadWide": "Wide range, so use tiered questions",
     "spreadNarrow": "Narrow",
     "formatPref": "Preferred format",
     "format": {
@@ -185,7 +185,7 @@
       "application": "Application",
       "prayer": "Prayer focus",
       "questions": "Discussion questions",
-      "tieredHint": "Use the tier that fits each person — the group has a wide range of Bible knowledge.",
+      "tieredHint": "Use the tier that fits each person, because the group has a wide range of Bible knowledge.",
       "beginner": "Beginner",
       "growing": "Growing",
       "mature": "Mature"
@@ -202,7 +202,7 @@
       "pendingReview": "Tags to review"
     },
     "importTitle": "Import resources (CSV)",
-    "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored — members open RightNow content with your church's subscription.",
+    "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored; members open RightNow content with your church's subscription.",
     "csvFile": "CSV file",
     "csvPaste": "…or paste CSV",
     "source": "Source",
@@ -212,7 +212,7 @@
     "downloadTemplate": "Download template",
     "imported": "{n, plural, =0 {Nothing imported} one {Imported # resource} other {Imported # resources}}",
     "catalogTitle": "Catalog",
-    "catalogHint": "Only allowed resources are recommended. Priority (0–1) gently boosts a resource.",
+    "catalogHint": "Only allowed resources are recommended. Priority (0 to 1) gently boosts a resource.",
     "search": "Search title or description",
     "allSources": "All sources",
     "statusLabel": "Status",
@@ -241,9 +241,9 @@
     },
     "subscription": "subscription",
     "free": "free",
-    "urlUnverified": "Link unverified — please replace",
+    "urlUnverified": "Link unverified. Please replace.",
     "reviewTags": "Review tags",
-    "priority": "Priority (0–1)",
+    "priority": "Priority (0 to 1)",
     "notes": "Notes",
     "update": "Update",
     "add": "Add",
@@ -318,13 +318,13 @@
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",
-    "surveyTitle": "Leader pilot survey",
+    "surveyTitle": "Leader check-in survey",
     "beforeTitle": "Before the pilot",
     "afterTitle": "After the pilot",
     "scaleHint": "1 = strongly disagree, 5 = strongly agree.",
     "surveyBeforeHint": "A short check-in before the pilot starts. You can update your answer until the midpoint.",
     "surveyAfterHint": "A short check-up after the midpoint. Thank you for helping us learn.",
-    "surveyNotActive": "The leader pilot survey is not active for this church yet.",
+    "surveyNotActive": "The leader check-in survey is not active for this church yet.",
     "surveyLocked": "The after-pilot survey opens after the midpoint.",
     "surveySubmit": "Submit survey",
     "surveySubmitting": "Sending…",
@@ -345,7 +345,7 @@
     }
   },
   "scorecard": {
-    "title": "Pilot scorecard",
+    "title": "Care scorecard",
     "subtitle": "48-hour flag follow-up, weekly leader and prayer activity, and leader survey results for your church.",
     "back": "Back to care overview",
     "periodStart": "Period start",
@@ -401,7 +401,7 @@
     "notAvailable": "Not available"
   },
   "ops": {
-    "title": "Pilot operator scorecard",
+    "title": "Operator scorecard",
     "subtitle": "Cross-church aggregate view. Aggregates only: no member names, prayer bodies or free text.",
     "periodStart": "Period start",
     "periodEnd": "Period end",
@@ -614,7 +614,7 @@
     "title": "Care overview",
     "subtitle": "Early warning across every group, with one place for support requests and shared prayers.",
     "inviteCode": "Leader invite code",
-    "scorecardLink": "Pilot scorecard",
+    "scorecardLink": "Care scorecard",
     "stats": {
       "groupsAttention": "Groups needing attention",
       "crisisNow": "Crisis flags now",
@@ -675,7 +675,7 @@
   "hub": {
     "back": "Care overview",
     "title": "Care hub",
-    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; live connectors can plug in later.",
+    "subtitle": "Bring scattered church data and resources into one place. Import what you have today; more connectors can plug in later.",
     "catalogLink": "Study catalog",
     "stats": {
       "linkedRecords": "Linked records",

@@ -154,6 +154,14 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 - Pastors can edit tags on global (shared) resources.
 - The demo store on Vercel uses `/tmp`, which is ephemeral per instance.
 
+## Design notes
+
+- Type scale lives in `src/app/globals.css`: body steps `text-compact` (13px), `text-body` (14px) and `text-prose` (16px); heading steps `text-title` (18px), `text-heading` (24px) and `text-display` (32px). `font-mono` is reserved for genuine code values such as invite codes and CSV examples.
+- `src/components/ui/choice-group.tsx` is the shared native radio/checkbox control for scales, emotions and multi-select choices, with `fieldset`/`legend` grouping, arrow-key/Space keyboard behavior and `data-testid` passthrough on the wrapping label.
+- `prefers-reduced-motion: reduce` disables transitions and animations. The warning meter fill and input placeholder colors meet WCAG contrast (3:1 non-text and 4.5:1 text).
+- `npm run e2e` includes `navigation.spec.ts` and `frontend-quality.spec.ts`; `BENCH_SCREENSHOTS=1` captures the before/after media under `docs/pilot/media/`.
+- `docs/pilot/quality-benchmark.md` records the Planning Center benchmark rubric, the three loop round records under `docs/pilot/reviews/round-*.md`, scores and screenshots.
+
 ## 3-church pilot
 
 - `docs/pilot/onboarding.md` is the 3-church onboarding checklist.

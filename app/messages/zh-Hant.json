@@ -67,7 +67,7 @@
   "leader": {
     "title": "我的關顧小組",
     "subtitle": "查看每個小組的關顧狀況、分享關顧連結，並在小組準備好時規劃查經。",
-    "noGroups": "仍未有小組——請在下面建立第一個小組。",
+    "noGroups": "仍未有小組，請在下面建立第一個小組。",
     "rightnowYes": "有 RightNow Media 使用權",
     "rightnowNo": "沒有 RightNow Media 使用權",
     "rightnowAccess": "RightNow Media 使用權",
@@ -99,7 +99,7 @@
     "crisisTitle": "有 {n} 份回應可能需要關顧",
     "crisisBody": "有組員表示可能正經歷十分艱難的時候。系統不會顯示其身份。你可以溫柔地提醒全組你隨時願意傾談，分享支援熱線（例如香港撒瑪利亞防止自殺會 2389 2222），並與牧者商量。",
     "shareTitle": "分享問卷",
-    "shareHint": "把這個連結或二維碼傳給組員。除非組員選擇分享名字，否則回應均為匿名。",
+    "shareHint": "把這個連結或二維碼傳給組員。回應均為匿名；組長只會看到小組整體數字，不會看到個別答案。",
     "qrAlt": "問卷連結二維碼",
     "openSurvey": "開放問卷",
     "closeSurvey": "關閉問卷",
@@ -139,7 +139,7 @@
       "3": "深入"
     },
     "spread": "知識差距",
-    "spreadWide": "較大——建議使用分層問題",
+    "spreadWide": "差距較大，建議使用分層問題",
     "spreadNarrow": "較小",
     "formatPref": "偏好形式",
     "format": {
@@ -202,7 +202,7 @@
       "pendingReview": "待覆核標籤"
     },
     "importTitle": "匯入資源（CSV）",
-    "importHint": "使用範本匯入 RightNow Media 系列或教會自己的資源。系統只儲存資料及連結——組員以教會的訂閱開啟 RightNow 內容。",
+    "importHint": "使用範本匯入 RightNow Media 系列或教會自己的資源。系統只儲存資料及連結；組員以教會的訂閱開啟 RightNow 內容。",
     "csvFile": "CSV 檔案",
     "csvPaste": "……或貼上 CSV",
     "source": "來源",
@@ -212,7 +212,7 @@
     "downloadTemplate": "下載範本",
     "imported": "{n, plural, =0 {沒有匯入任何資源} other {已匯入 # 項資源}}",
     "catalogTitle": "目錄",
-    "catalogHint": "只會推介已批准的資源。優先度（0–1）會稍為提高資源的排名。",
+    "catalogHint": "只會推介已批准的資源。優先度（0 至 1）會稍為提高資源的排名。",
     "search": "搜尋標題或簡介",
     "allSources": "所有來源",
     "statusLabel": "狀態",
@@ -241,9 +241,9 @@
     },
     "subscription": "需訂閱",
     "free": "免費",
-    "urlUnverified": "連結未經核實——請更新",
+    "urlUnverified": "連結未經核實，請更新。",
     "reviewTags": "覆核標籤",
-    "priority": "優先度（0–1）",
+    "priority": "優先度（0 至 1）",
     "notes": "備註",
     "update": "更新",
     "add": "加入",
@@ -318,13 +318,13 @@
   },
   "pilot": {
     "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。",
-    "surveyTitle": "組長試行問卷",
+    "surveyTitle": "組長近況問卷",
     "beforeTitle": "試行前",
     "afterTitle": "試行後",
     "scaleHint": "1 = 非常不同意，5 = 非常同意。",
     "surveyBeforeHint": "試行開始前的簡短檢視。在中期前你都可以更新答案。",
     "surveyAfterHint": "中期後的簡短檢視。謝謝你幫助我們學習。",
-    "surveyNotActive": "此教會尚未啟用組長試行問卷。",
+    "surveyNotActive": "此教會尚未啟用組長近況問卷。",
     "surveyLocked": "試行後問卷會在中期後開放。",
     "surveySubmit": "提交問卷",
     "surveySubmitting": "傳送中……",
@@ -345,7 +345,7 @@
     }
   },
   "scorecard": {
-    "title": "試行計分表",
+    "title": "關顧評分表",
     "subtitle": "教會的 48 小時提示跟進、每週組長及代禱活動，以及組長問卷結果。",
     "back": "返回關顧總覽",
     "periodStart": "開始日期",
@@ -401,7 +401,7 @@
     "notAvailable": "未有資料"
   },
   "ops": {
-    "title": "試行營運計分表",
+    "title": "營運評分表",
     "subtitle": "跨教會整體檢視。只顯示整體數字：沒有組員姓名、禱文內容或自由文字。",
     "periodStart": "開始日期",
     "periodEnd": "結束日期",
@@ -614,7 +614,7 @@
     "title": "關顧總覽",
     "subtitle": "全教會小組預警，並集中查看支援請求和與你分享的代禱。",
     "inviteCode": "組長邀請碼",
-    "scorecardLink": "試行計分表",
+    "scorecardLink": "關顧評分表",
     "stats": {
       "groupsAttention": "需要關注的小組",
       "crisisNow": "現時危機標記",
@@ -675,7 +675,7 @@
   "hub": {
     "back": "關顧總覽",
     "title": "關顧中心",
-    "subtitle": "把分散的教會資料和資源匯集一處。今日先匯入你已有的資料，日後可接入即時連接器。",
+    "subtitle": "把分散的教會資料和資源匯集一處。今日先匯入你已有的資料，日後可接入連接器。",
     "catalogLink": "查經資源目錄",
     "stats": {
       "linkedRecords": "連結紀錄",
