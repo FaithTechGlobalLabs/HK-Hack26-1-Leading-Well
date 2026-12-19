@@ -9,13 +9,18 @@
     "catalog": "資源目錄",
     "signOut": "登出",
     "careOverview": "關顧總覽",
-    "hub": "關顧中心"
+    "hub": "關顧中心",
+    "language": "語言",
+    "primaryNav": "主導覽"
   },
   "common": {
     "language": "語言",
     "save": "儲存",
     "copy": "複製",
-    "copied": "已複製"
+    "copied": "已複製",
+    "formError": "未能儲存，請檢查內容後再試一次。",
+    "formErrorUnavailable": "此服務暫時無法使用，請稍後再試。",
+    "invalidPeriod": "日期範圍無效，現顯示預設期間。"
   },
   "landing": {
     "title": "全週持續關顧每個小組",
@@ -25,7 +30,7 @@
     "f2Title": "代禱板",
     "f2Body": "組員和組長可以張貼代禱、彼此代禱及標記蒙應允，並清楚控制可見範圍。",
     "f3Title": "牧者預警",
-    "f3Body": "以固定規則標示危機、偏低趨勢、出席下跌及逾期跟進，同時不揭露隱藏內容。",
+    "f3Body": "清晰的關顧訊號幫助牧者留意危機、偏低趨勢、出席下跌及逾期跟進，同時保障私人記錄的私隱。",
     "f4Title": "教會關顧中心",
     "f4Body": "匯入關顧筆記、活動、出席率和跟進事項，並連結教學資源於同一時間線。",
     "welcomeBack": "歡迎回來",
@@ -47,7 +52,9 @@
     "resetDemo": "重設示範資料",
     "demoMemberCare": "開啟組員關顧連結",
     "goCare": "關顧總覽",
-    "goHub": "關顧中心"
+    "goHub": "關顧中心",
+    "authError": "登入連結未能使用，請重新要求新的連結。",
+    "signInError": "未能發送連結，請再試一次。"
   },
   "onboarding": {
     "title": "設定你的帳戶",
@@ -62,7 +69,9 @@
     "joinChurch": "加入教會",
     "pilotChurch": "你正在加入試行教會：{name}。",
     "alreadyInOtherChurch": "此電郵已屬於另一間教會。請聯絡營運者或使用其他電郵。",
-    "alreadyInChurch": "此電郵已完成設定，請登入繼續。"
+    "alreadyInChurch": "此電郵已完成設定，請登入繼續。",
+    "genericError": "操作未能完成，請檢查資料後再試一次。",
+    "signOut": "改用另一個電郵"
   },
   "leader": {
     "title": "我的關顧小組",
@@ -189,7 +198,8 @@
       "beginner": "初信",
       "growing": "成長中",
       "mature": "成熟"
-    }
+    },
+    "feedbackCommentLabel": "回饋意見"
   },
   "pastor": {
     "title": "查經資源目錄",
@@ -251,7 +261,18 @@
     "reviewHint": "剔選此資源真正涵蓋的題目，並設定其重要程度。批准後的標籤會標示為已覆核。",
     "relevance": "相關程度",
     "approveTags": "批准標籤",
-    "careLink": "關顧總覽"
+    "careLink": "關顧總覽",
+    "pagination": "分頁",
+    "prevPage": "上一頁",
+    "nextPage": "下一頁",
+    "csvErrors": {
+      "missingFields": "第 {row} 行：請填寫標題和連結。",
+      "invalidUrl": "第 {row} 行：連結必須以 http:// 或 https:// 開始。",
+      "tooLarge": "檔案過大（上限 512 KB）。",
+      "empty": "請貼上 CSV 文字或選擇檔案。",
+      "tooMany": "行數過多（上限 {max} 行）。",
+      "generic": "部分行未能匯入。"
+    }
   },
   "survey": {
     "notFoundTitle": "找不到問卷",
@@ -314,7 +335,8 @@
     "crisisTitle": "你不需要獨自面對",
     "crisisBody": "看來你現在可能正經歷很艱難的時候。請聯絡以下 24 小時熱線；如有即時危險，請致電 999。組長已收到匿名通知，知道小組中有人可能需要支援。你的名字不會被分享。",
     "failedHelpTitle": "現在需要找人傾談嗎？",
-    "tryAgain": "再試一次"
+    "tryAgain": "再試一次",
+    "errorTitle": "未能送出你的答案"
   },
   "pilot": {
     "memberConsentHint": "提交代禱事項或近況簽到前必須勾選。",
@@ -341,8 +363,10 @@
       "crisis_clarity": "出現危機提示後，我知道該怎樣做。",
       "church_support": "我在這關顧角色中感到教會的支持。",
       "prep_burden": "預備小組聚會的時間負擔是可接受的。",
-      "overall_satisfaction": "整體而言，我對關顧工具有信心和滿意。"
-    }
+      "overall_satisfaction": "整體而言，我對關顧工具感到滿意。"
+    },
+    "backToLeader": "返回我的小組",
+    "surveyErrorRetry": "請重新登入後再試。"
   },
   "scorecard": {
     "title": "關顧評分表",
@@ -371,7 +395,7 @@
     "noFlags": "此期間沒有提示。",
     "openFlagsTitle": "仍未聯絡的提示",
     "weeksTitle": "每週活動",
-    "weeksHint": "每週由教會曆法的星期一開始，只顯示整體數字。",
+    "weeksHint": "每週由教會時區的星期一開始，只顯示整體數字。",
     "colWeek": "該週",
     "colLeaders": "已簽到組長",
     "colCheckinRate": "簽到率",
@@ -395,7 +419,7 @@
       "crisis_clarity": "危機提示後的清楚方向",
       "church_support": "感到教會支持",
       "prep_burden": "預備時間負擔",
-      "overall_satisfaction": "對關顧工具的整體滿意度"
+      "overall_satisfaction": "整體而言，我對關顧工具感到滿意。"
     },
     "openBadge": "待跟進",
     "notAvailable": "未有資料"
@@ -425,12 +449,15 @@
     "colCheckinRate": "簽到率",
     "colMemberPrayers": "組員代禱",
     "colPrayed": "代禱次數",
-    "notAvailable": "未有資料"
+    "notAvailable": "未有資料",
+    "notFoundTitle": "只限營運人員",
+    "notFoundBody": "請以已加入名單的營運人員電郵登入，以查看試行評分表。",
+    "notFoundBack": "前往登入"
   },
   "care": {
-    "unavailableTitle": "關顧中心暫為示範模式",
-    "unavailableBody": "持續關顧功能在下一次資料庫遷移前只於離線示範模式提供。",
-    "unavailableShort": "關顧中心於下次遷移前只於示範模式提供。",
+    "unavailableTitle": "關顧中心暫未在此提供",
+    "unavailableBody": "持續關顧功能尚未在此工作區提供。請使用示範模式或聯絡教會管理員。",
+    "unavailableShort": "關顧中心暫未在此提供。",
     "openCareHub": "開啟關顧中心",
     "severity": {
       "ok": "穩定",
@@ -474,7 +501,7 @@
       "suggestionsTitle": "建議下一步",
       "themesTitle": "重複主題",
       "noThemes": "暫無重複主題。",
-      "note": "訊號以固定規則計算。AI 措辭只屬示範方便，失敗時會退回範本。"
+      "note": "關顧訊號以固定規則計算，措辭潤飾不會改變嚴重程度或訊號。"
     },
     "pulse": {
       "dimensions": {
@@ -552,7 +579,11 @@
     "addPrayerTitle": "分享代禱事項",
     "privacyNote": "預設匿名。自由文字中的姓名和聯絡資料會被自動移除。",
     "checkinTitle": "一分鐘簽到",
-    "checkinHint": "你近來真的好嗎？這能幫助組長好好關顧你。"
+    "checkinHint": "你近來真的好嗎？這能幫助組長好好關顧你。",
+    "prayerJump": "分享代禱事項",
+    "checkinJump": "一分鐘簽到",
+    "nameRequired": "請填寫姓名，或關閉分享姓名後再提交。",
+    "quickLinks": "快速行動"
   },
   "leaderHub": {
     "back": "我的關顧小組",

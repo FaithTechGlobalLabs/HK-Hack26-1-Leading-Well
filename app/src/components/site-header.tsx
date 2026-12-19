@@ -4,6 +4,7 @@ import { LogOut, Menu } from "lucide-react";
 import { getRepo } from "@/lib/data";
 import { signOut } from "@/app/auth/actions";
 import { LanguageToggle } from "./language-toggle";
+import { NavLink } from "./nav-link";
 import { Button } from "./ui/button";
 
 export async function SiteHeader() {
@@ -35,11 +36,9 @@ export async function SiteHeader() {
         </Link>
         {user && (
           <>
-            <nav className="hidden items-center gap-1 whitespace-nowrap text-body sm:flex" aria-label={t("appName")}>
+            <nav className="hidden items-center gap-1 whitespace-nowrap text-body sm:flex" aria-label={t("primaryNav")}>
               {navLinks.map((link) => (
-                <Link key={link.href} className="rounded-md px-2 py-1.5 hover:bg-muted" href={link.href}>
-                  {link.label}
-                </Link>
+                <NavLink key={link.href} className="rounded-md px-2 py-1.5 hover:bg-muted" href={link.href} label={link.label} />
               ))}
             </nav>
             <details className="relative shrink-0 sm:hidden">
@@ -52,9 +51,7 @@ export async function SiteHeader() {
                 aria-label={t("menu")}
               >
                 {navLinks.map((link) => (
-                  <Link key={link.href} className="rounded-md px-2 py-1.5 text-body whitespace-nowrap hover:bg-muted" href={link.href}>
-                    {link.label}
-                  </Link>
+                  <NavLink key={link.href} className="rounded-md px-2 py-1.5 text-body whitespace-nowrap hover:bg-muted" href={link.href} label={link.label} />
                 ))}
               </nav>
             </details>

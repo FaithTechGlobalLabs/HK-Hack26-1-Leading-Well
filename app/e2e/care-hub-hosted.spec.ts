@@ -52,7 +52,7 @@ test.describe("hosted care hub", () => {
     await page.goto(`/care/${process.env.E2E_CARE_TOKEN}`);
     await expect(page.getByTestId("member-care-page")).toBeVisible();
     await expect(page.getByTestId("member-prayer-form")).toBeVisible();
-    await expect(page.getByTestId("unavailable")).toHaveCount(0);
+    await expect(page.getByTestId("care-unavailable")).toHaveCount(0);
   });
 
   test("hosted member posts a prayer with the consent version stored", async ({ page, context }) => {

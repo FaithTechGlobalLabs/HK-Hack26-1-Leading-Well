@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { LeaderSurveyForm, type SurveySubmitInput } from "@/components/pilot/leader-survey-form";
@@ -26,8 +27,12 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
   const currentPhase = phaseFor(timing, now);
   if (!currentPhase || !church?.pilot_started_at) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10" data-testid="survey-not-active">
-        <p className="text-muted-foreground">{t("surveyNotActive")}</p>
+      <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-10" data-testid="survey-not-active">
+        <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
+        <p className="text-body text-muted-foreground">{t("surveyNotActive")}</p>
+        <Link href="/leader" className="text-body underline">
+          ← {t("backToLeader")}
+        </Link>
       </div>
     );
   }
@@ -35,8 +40,11 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
   if (!isPhaseOpen(requested, timing, now)) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10" data-testid="survey-locked">
-        <h1 className="text-2xl font-bold">{t("surveyTitle")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("surveyLocked")}</p>
+        <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
+        <p className="mt-2 text-body text-muted-foreground">{t("surveyLocked")}</p>
+        <Link href="/leader" className="text-body underline">
+          ← {t("backToLeader")}
+        </Link>
       </div>
     );
   }
@@ -44,8 +52,12 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
   const group = groups.find((g) => g.leader_id === user.id) ?? groups[0];
   if (!group) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10" data-testid="survey-not-active">
-        <p className="text-muted-foreground">{t("surveyNotActive")}</p>
+      <div className="mx-auto flex max-w-2xl flex-col gap-3 px-4 py-10" data-testid="survey-not-active">
+        <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
+        <p className="text-body text-muted-foreground">{t("surveyNotActive")}</p>
+        <Link href="/leader" className="text-body underline">
+          ← {t("backToLeader")}
+        </Link>
       </div>
     );
   }
@@ -81,8 +93,8 @@ export default async function PilotSurveyPage({ searchParams }: { searchParams?:
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-10">
       <div>
-        <h1 className="text-2xl font-bold">{t("surveyTitle")}</h1>
-        <p className="mt-1 text-muted-foreground">{t(requested === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</p>
+        <h1 className="text-heading font-bold">{t("surveyTitle")}</h1>
+        <p className="mt-1 text-body text-muted-foreground">{t(requested === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</p>
       </div>
       <LeaderSurveyForm
         phase={requested}

@@ -9,23 +9,28 @@
     "catalog": "Catalog",
     "signOut": "Sign out",
     "careOverview": "Care overview",
-    "hub": "Hub"
+    "hub": "Hub",
+    "language": "Language",
+    "primaryNav": "Primary"
   },
   "common": {
     "language": "Language",
     "save": "Save",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "formError": "That did not save. Please check the fields and try again.",
+    "formErrorUnavailable": "That service is unavailable right now. Please try again shortly.",
+    "invalidPeriod": "That date range was not valid, so the default period is shown."
   },
   "landing": {
     "title": "Care for every group, all week long",
-    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for scattering care notes, events, attendance and follow-ups.",
+    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for gathering care notes, events, attendance and follow-ups.",
     "f1Title": "Weekly check-ins",
     "f1Body": "A no-login care link lets members share how they are walking with God, in prayer, fellowship and peace, anonymous by default.",
     "f2Title": "Prayer board",
     "f2Body": "Members and leaders post prayers, pray for one another and mark answers, with clear visibility controls.",
     "f3Title": "Pastor early warning",
-    "f3Body": "Deterministic signals flag crises, low trends, attendance drops and overdue follow-ups without exposing hidden texts.",
+    "f3Body": "Clear care signals help pastors notice crises, low trends, attendance drops and overdue follow-ups while private notes stay private.",
     "f4Title": "Church care hub",
     "f4Body": "Import care notes, events, attendance and follow-ups, and link teaching resources in one timeline.",
     "welcomeBack": "Welcome back",
@@ -47,7 +52,9 @@
     "resetDemo": "Reset demo data",
     "demoMemberCare": "Open member care link",
     "goCare": "Care overview",
-    "goHub": "Care hub"
+    "goHub": "Care hub",
+    "authError": "That sign-in link did not work. Please request a new one.",
+    "signInError": "We could not send the link. Please try again."
   },
   "onboarding": {
     "title": "Set up your account",
@@ -62,7 +69,9 @@
     "joinChurch": "Join church",
     "pilotChurch": "You are joining the pilot church {name}.",
     "alreadyInOtherChurch": "This email already belongs to another church. Ask the operator to move it or use a different email.",
-    "alreadyInChurch": "This email is already set up. Sign in to continue."
+    "alreadyInChurch": "This email is already set up. Sign in to continue.",
+    "genericError": "That did not work. Please check the details and try again.",
+    "signOut": "Use a different email"
   },
   "leader": {
     "title": "My care groups",
@@ -189,7 +198,8 @@
       "beginner": "Beginner",
       "growing": "Growing",
       "mature": "Mature"
-    }
+    },
+    "feedbackCommentLabel": "Feedback comment"
   },
   "pastor": {
     "title": "Study catalog",
@@ -251,7 +261,18 @@
     "reviewHint": "Tick the topics this resource really covers and set how central each one is. Approved tags are marked as reviewed.",
     "relevance": "Relevance",
     "approveTags": "Approve tags",
-    "careLink": "Care overview"
+    "careLink": "Care overview",
+    "pagination": "Pagination",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "csvErrors": {
+      "missingFields": "Row {row}: add a title and URL.",
+      "invalidUrl": "Row {row}: URL must start with http:// or https://.",
+      "tooLarge": "File is too large (max 512 KB).",
+      "empty": "Paste CSV text or choose a file.",
+      "tooMany": "Too many rows (max {max}).",
+      "generic": "Some rows could not be imported."
+    }
   },
   "survey": {
     "notFoundTitle": "Survey not found",
@@ -314,7 +335,8 @@
     "crisisTitle": "You don't have to face this alone",
     "crisisBody": "It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support; your name has not been shared.",
     "failedHelpTitle": "Need someone to talk to right now?",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "errorTitle": "We could not send your answers"
   },
   "pilot": {
     "memberConsentHint": "Required before posting a prayer or check-in.",
@@ -342,7 +364,9 @@
       "church_support": "I feel supported by my church in this care role.",
       "prep_burden": "Preparing for group time takes a manageable amount of effort.",
       "overall_satisfaction": "Overall, I am satisfied with the care tools."
-    }
+    },
+    "backToLeader": "Back to my groups",
+    "surveyErrorRetry": "Please sign in again and retry."
   },
   "scorecard": {
     "title": "Care scorecard",
@@ -371,7 +395,7 @@
     "noFlags": "No flags in this period.",
     "openFlagsTitle": "Open flags with no contact",
     "weeksTitle": "Weekly activity",
-    "weeksHint": "Weeks start on Monday in the church locale. Aggregates only.",
+    "weeksHint": "Weeks start on Monday in the church's time zone. Aggregates only.",
     "colWeek": "Week of",
     "colLeaders": "Leaders checked in",
     "colCheckinRate": "Check-in rate",
@@ -425,12 +449,15 @@
     "colCheckinRate": "Check-in rate",
     "colMemberPrayers": "Member prayers",
     "colPrayed": "Prayed taps",
-    "notAvailable": "Not available"
+    "notAvailable": "Not available",
+    "notFoundTitle": "Operator access only",
+    "notFoundBody": "Sign in with an allowlisted operator email to view the pilot scorecard.",
+    "notFoundBack": "Go to sign in"
   },
   "care": {
-    "unavailableTitle": "Care hub is in demo mode",
-    "unavailableBody": "Ongoing care features are available in the offline demo until the next database migration.",
-    "unavailableShort": "Care hub is available in demo mode until the next migration.",
+    "unavailableTitle": "Care hub is not available here",
+    "unavailableBody": "Ongoing care features are not available in this workspace yet. Use the demo or contact your church administrator.",
+    "unavailableShort": "Care hub is not available here yet.",
     "openCareHub": "Open care hub",
     "severity": {
       "ok": "Steady",
@@ -474,7 +501,7 @@
       "suggestionsTitle": "Suggested next steps",
       "themesTitle": "Recurring themes",
       "noThemes": "No recurring themes yet.",
-      "note": "Signals are deterministic. AI wording is a demo convenience and falls back to these templates."
+      "note": "Care signals follow fixed rules. Wording polish never changes severity or signals."
     },
     "pulse": {
       "dimensions": {
@@ -552,7 +579,11 @@
     "addPrayerTitle": "Share a prayer request",
     "privacyNote": "Anonymous by default. Free text is scrubbed of names and contact details.",
     "checkinTitle": "One-minute check-in",
-    "checkinHint": "How are you really doing? This helps your leader care well."
+    "checkinHint": "How are you really doing? This helps your leader care well.",
+    "prayerJump": "Share a prayer",
+    "checkinJump": "One-minute check-in",
+    "nameRequired": "Add your name or turn off name sharing to submit.",
+    "quickLinks": "Quick actions"
   },
   "leaderHub": {
     "back": "My care groups",
@@ -630,7 +661,7 @@
     "supportHint": "Leaders asked for help caring for their group.",
     "supportEmpty": "No open support requests.",
     "resolve": "Mark resolved",
-    "prayersTitle": "Prayer shared with you",
+    "prayersTitle": "Prayers shared with you",
     "prayersHint": "Only prayers explicitly shared with the pastor appear here.",
     "prayersEmpty": "No prayers shared with you yet.",
     "hubTitle": "Care hub",
@@ -719,7 +750,7 @@
       },
       "whatsapp": {
         "label": "WhatsApp",
-        "hint": "Bring group check-ins from WhatsApp in later."
+        "hint": "Bring group check-ins from WhatsApp later."
       },
       "church_management": {
         "label": "Church management",

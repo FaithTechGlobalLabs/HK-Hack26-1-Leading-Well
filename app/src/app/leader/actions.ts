@@ -116,3 +116,47 @@ export async function rateRecommendationAction(seasonId: string, recommendationI
   );
   revalidatePath(`/leader/seasons/${seasonId}`);
 }
+
+
+export interface FormActionState {
+  ok?: boolean;
+  error?: string;
+  values?: Record<string, string>;
+}
+
+export async function createGroupStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = { name: String(form.get("name") ?? "") };
+  try {
+    const repo = getRepo();
+    const user = await requireUser(repo);
+    const name = v.name.trim().slice(0, 80);
+    if (!name) return { ok: false, error: "invalid", values: v };
+    await repo.createGroup(user, { name, locale: locale(form.get("locale")), has_rightnow_access: form.get("rightnow") === "on" });
+    revalidatePath("/leader");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values: v };
+  }
+}
+
+export async function updateGroupStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  try {
+    const repo = getRepo();
+    await requireGroup(groupId, repo);
+    await repo.updateGroup(groupId, { locale: locale(form.get("locale")), has_rightnow_access: form.get("rightnow") === "on" });
+    revalidatePath("/leader");
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function createSeasonStateAction(groupId: string, _prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = { name: String(form.get("name") ?? ""), weeks: String(form.get("weeks") ?? "6") };
+  if (!v.name.trim()) return { ok: false, error: "invalid", values: v };
+  const repo = getRepo();
+  await requireGroup(groupId, repo);
+  const weeks = Math.min(52, Math.max(1, parseInt(v.weeks, 10) || 6));
+  const season = await repo.createSeason({ group_id: groupId, name: v.name.trim().slice(0, 80), target_weeks: weeks });
+  redirect(`/leader/seasons/${season.id}`);
+}

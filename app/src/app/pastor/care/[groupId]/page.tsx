@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
 import { PulseTrend } from "@/components/care/pulse-trend";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
-import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,7 @@ import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { AccessError } from "@/lib/services";
 import { tagLabel } from "@/lib/taxonomy";
-import { createHubFollowUpAction, setHubFollowUpStatusFormAction } from "../actions";
+import { createHubFollowUpStateAction, setHubFollowUpStatusStateAction } from "../actions";
 
 export default async function PastorGroupCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
@@ -40,7 +40,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-group-care">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/pastor/care" className="text-body text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
           <h1 className="text-heading font-bold">{data.group.name}</h1>
@@ -79,7 +79,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                   const e = p.evidence;
                   if (p.redacted) {
                     return (
-                      <li key={e.id} className="my-2 rounded-md border border-destructive/40 bg-destructive/5 p-3" data-testid="safety-flag">
+                      <li key={e.id} className="my-2 border-l-4 border-l-destructive bg-destructive/5 p-3" data-testid="safety-flag">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="destructive">{t("safetyFlag")}</Badge>
                           <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
@@ -181,17 +181,24 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                           <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
                         </div>
                         <span className="text-compact text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                        <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
-                          <SubmitButton size="sm" variant="outline">
-                            {e.status === "open" ? t("markDone") : t("reopen")}
-                          </SubmitButton>
-                        </form>
+                        <ActionButton
+                          action={setHubFollowUpStatusStateAction.bind(null, e.id, e.status === "open" ? "done" : "open")}
+                          label={e.status === "open" ? t("markDone") : t("reopen")}
+                          variant="outline"
+                          size="sm"
+                        />
                       </li>
                     );
                   })}
                 </ul>
               )}
-              <form action={createHubFollowUpAction} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3" data-testid="pastor-follow-up-form">
+              <ActionForm
+                action={createHubFollowUpStateAction}
+                className="rounded-lg bg-muted/40 p-3"
+                testId="pastor-follow-up-form"
+                submitLabel={t("add")}
+                size="sm"
+              >
                 <input type="hidden" name="groupId" value={data.group.id} />
                 <p className="text-body font-medium">{t("addFollowUp")}</p>
                 <Label htmlFor="pastor-fu-title">{t("followUpTitle")}</Label>
@@ -204,10 +211,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                   <Checkbox name="share_with_pastor" defaultChecked />
                   {t("sharePastor")}
                 </label>
-                <div>
-                  <SubmitButton size="sm">{t("add")}</SubmitButton>
-                </div>
-              </form>
+              </ActionForm>
             </CardContent>
           </Card>
 

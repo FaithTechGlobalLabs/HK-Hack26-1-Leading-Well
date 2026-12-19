@@ -12,7 +12,7 @@ export async function PulseTrend({ weeks }: { weeks: PulseWeek[] }) {
             ? `${week.avg.toFixed(1)} / 5 · ${t("trend.checkins", { n: week.count })}`
             : t("trend.notEnough", { n: week.count });
         return (
-          <div key={week.start} className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-3">
+          <div key={week.start} className="flex flex-col gap-1 text-body sm:flex-row sm:items-center sm:gap-3">
             <span className="shrink-0 tabular-nums text-muted-foreground sm:w-24">{week.start.slice(0, 10)}</span>
             <div className="w-full min-w-0 flex-1">
               <Bar

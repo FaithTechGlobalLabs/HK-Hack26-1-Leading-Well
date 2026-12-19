@@ -27,28 +27,26 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
   return (
     <div
       role={prominent ? "alert" : undefined}
-      data-testid={prominent ? "crisis-resources" : undefined}
-      className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-4"}
+      data-testid={prominent ? "crisis-resources" : "support-resources"}
+      className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-3"}
     >
       {prominent ? (
-        <h1 tabIndex={-1} className="text-title font-semibold">
-          {title}
-        </h1>
+        <h2 className="text-title font-semibold">{title}</h2>
       ) : (
         <p className="text-body font-semibold">{title}</p>
       )}
-      <p className="mt-1 text-body">{body}</p>
-      <ul className="mt-3 flex flex-col gap-2">
+      <p className={prominent || failed ? "mt-1 text-body" : "mt-1 text-compact"}>{body}</p>
+      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-2 flex flex-col gap-1"}>
         {HELPLINES.map((h) => (
           <li key={h.phone}>
-            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-body hover:underline">
+            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className={`flex min-h-6 items-center gap-2 py-1 hover:underline ${prominent || failed ? "text-body" : "text-compact"}`}>
               <Phone className="size-4 shrink-0" aria-hidden />
               <span className="font-medium tabular-nums">{h.phone}</span>
               <span className="text-muted-foreground">{zh ? h.name_zh : h.name_en}</span>
             </a>
           </li>
         ))}
-        <li className="text-body">
+        <li className={prominent || failed ? "text-body" : "text-compact"}>
           <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="hover:underline">
             Open Up: openup.hk · WhatsApp 9101 2012
           </a>
@@ -83,7 +81,7 @@ export function SurveyOutcome({
         data-testid="survey-thanks"
       >
         {result.crisis && <CrisisResources prominent locale={locale} />}
-        <h1 className="text-heading font-semibold" data-testid="survey-thanks-title">
+        <h1 className="text-heading font-bold" data-testid="survey-thanks-title">
           {t("thanksTitle")}
         </h1>
         <p className="text-body text-muted-foreground">{t("thanksBody")}</p>
@@ -99,6 +97,7 @@ export function SurveyOutcome({
       className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
       data-testid="survey-error"
     >
+      <h1 className="sr-only">{t("errorTitle")}</h1>
       <CrisisResources prominent failed locale={locale} />
       <p role="alert" className="text-body text-destructive" data-testid="survey-error-message">
         {message}

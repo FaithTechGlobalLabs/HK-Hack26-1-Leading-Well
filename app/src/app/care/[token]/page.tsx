@@ -4,6 +4,7 @@ import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
 import { PulseForm } from "@/components/care/pulse-form";
 import { CrisisResources } from "@/components/survey/crisis-resources";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
@@ -32,44 +33,52 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8" data-testid="member-care-page">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-8" data-testid="member-care-page">
+      <div className="flex flex-col gap-3">
         <div>
           <h1 className="text-heading font-bold">{data.group.name}</h1>
           <p className="text-body text-muted-foreground">{t("intro")}</p>
         </div>
+        <nav aria-label={t("quickLinks")} className="flex flex-wrap gap-2" data-testid="member-quick-actions">
+          <a className={buttonVariants({ size: "sm" })} href="#prayer-form">
+            {t("prayerJump")}
+          </a>
+          <a className={buttonVariants({ size: "sm", variant: "outline" })} href="#checkin-form">
+            {t("checkinJump")}
+          </a>
+        </nav>
       </div>
 
       <CrisisResources prominent={false} locale={locale} />
 
       <Card data-testid="member-consent-notice">
-        <CardHeader>
+        <CardHeader className="p-4 pb-2">
           <CardTitle>{consent.title}</CardTitle>
           <CardDescription>{consent.intro}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-body">
+        <CardContent className="flex flex-col gap-1.5 p-4 pt-0 text-body">
           <p>{consent.data}</p>
           <p>{consent.visibility}</p>
           <p>{consent.scorecard}</p>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card id="prayer-form" className="scroll-mt-4">
+        <CardHeader className="p-4 pb-2">
           <CardTitle>{t("addPrayerTitle")}</CardTitle>
           <CardDescription>{t("privacyNote")}</CardDescription>
         </CardHeader>
-        <CardContent data-testid="member-prayer-form">
+        <CardContent className="p-4 pt-0" data-testid="member-prayer-form">
           <PrayerForm mode="member" submitAction={submitMemberPrayerAction.bind(null, token)} />
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card id="checkin-form" className="scroll-mt-4">
+        <CardHeader className="p-4 pb-2">
           <CardTitle>{t("checkinTitle")}</CardTitle>
           <CardDescription>{t("checkinHint")}</CardDescription>
         </CardHeader>
-        <CardContent data-testid="member-pulse-form">
+        <CardContent className="p-4 pt-0" data-testid="member-pulse-form">
           <PulseForm mode="member" submitAction={submitMemberCheckinAction.bind(null, token)} />
         </CardContent>
       </Card>

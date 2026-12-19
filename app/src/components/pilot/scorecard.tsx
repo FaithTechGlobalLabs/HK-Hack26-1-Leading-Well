@@ -11,7 +11,15 @@ function hours(value: number | null, empty: string): string {
   return value == null ? empty : `${value.toFixed(1)} h`;
 }
 
-export async function Scorecard({ scorecard, locale }: { scorecard: PilotScorecard; locale: string }) {
+export async function Scorecard({
+  scorecard,
+  locale,
+  groupNames = {},
+}: {
+  scorecard: PilotScorecard;
+  locale: string;
+  groupNames?: Record<string, string>;
+}) {
   const t = await getTranslations("scorecard");
   const zh = locale.startsWith("zh");
   const empty = t("notAvailable");
@@ -67,7 +75,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
               {scorecard.flags.map((f) => (
                 <tr key={f.flagId} className="border-b last:border-0">
                   <td className="py-2 pr-3">{t(`flagKind.${f.kind}`)}</td>
-                  <td className="py-2 pr-3">{f.groupId}</td>
+                  <td className="py-2 pr-3">{groupNames[f.groupId] ?? f.groupId}</td>
                   <td className="py-2 pr-3 tabular-nums">{f.createdAt.slice(0, 16).replace("T", " ")}</td>
                   <td className="py-2 pr-3 tabular-nums">{f.firstContactAt ? f.firstContactAt.slice(0, 16).replace("T", " ") : t("noContact")}</td>
                   <td className="py-2 pr-3 tabular-nums">{hours(f.hoursToFirstContact, empty)}</td>
@@ -93,7 +101,7 @@ export async function Scorecard({ scorecard, locale }: { scorecard: PilotScoreca
               <ul className="mt-1 list-disc pl-5 text-body">
                 {scorecard.openFlags.map((f) => (
                   <li key={f.flagId}>
-                    {t(`flagKind.${f.kind}`)} · {f.groupId} · {f.createdAt.slice(0, 10)}
+                    {t(`flagKind.${f.kind}`)} · {groupNames[f.groupId] ?? f.groupId} · {f.createdAt.slice(0, 10)}
                   </li>
                 ))}
               </ul>

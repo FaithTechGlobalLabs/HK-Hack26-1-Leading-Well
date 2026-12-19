@@ -223,9 +223,9 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           </div>
 
           {pages > 1 && (
-            <nav className="flex items-center justify-center gap-2 text-body" aria-label="Pagination">
+            <nav className="flex items-center justify-center gap-2 text-body" aria-label={t("pagination")}>
               {page > 1 && (
-                <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={pageHref(page - 1)}>
+                <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={pageHref(page - 1)} aria-label={t("prevPage")}>
                   ←
                 </Link>
               )}
@@ -233,7 +233,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                 {page} / {pages}
               </span>
               {page < pages && (
-                <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={pageHref(page + 1)}>
+                <Link className={buttonVariants({ variant: "outline", size: "sm" })} href={pageHref(page + 1)} aria-label={t("nextPage")}>
                   →
                 </Link>
               )}

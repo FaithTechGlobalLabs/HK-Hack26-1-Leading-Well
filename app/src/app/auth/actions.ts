@@ -25,7 +25,7 @@ export async function signInWithEmail(_prev: FormState, form: FormData): Promise
   if (!supabaseConfigured()) return { error: "not_configured" };
   const sb = await createSupabaseServerClient();
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${await origin()}/auth/callback` } });
-  if (error) return { error: error.message };
+  if (error) return { error: "send_failed" };
   return { ok: true, message: "check_email" };
 }
 
@@ -57,7 +57,7 @@ export async function createChurch(_prev: FormState, form: FormData): Promise<Fo
   if (!name) return { error: "required" };
   const sb = await createSupabaseServerClient();
   const { error } = await sb.rpc("create_church", { church_name: name, church_locale: locale });
-  if (error) return { error: error.message.includes("profile exists") ? "alreadyInChurch" : error.message };
+  if (error) return { error: error.message.includes("profile exists") ? "alreadyInChurch" : "create_failed" };
   redirect("/pastor/care");
 }
 
@@ -67,6 +67,6 @@ export async function joinChurch(_prev: FormState, form: FormData): Promise<Form
   if (!code) return { error: "required" };
   const sb = await createSupabaseServerClient();
   const { error } = await sb.rpc("join_church", { code, user_locale: locale });
-  if (error) return { error: error.message.includes("another church") ? "alreadyInOtherChurch" : error.message };
+  if (error) return { error: error.message.includes("another church") ? "alreadyInOtherChurch" : "join_failed" };
   redirect("/leader");
 }

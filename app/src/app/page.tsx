@@ -6,8 +6,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { getRepo } from "@/lib/data";
 import { DEMO_TOKEN } from "@/lib/data/demo";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams?: Promise<{ error?: string }> }) {
   const t = await getTranslations("landing");
+  const params = await searchParams;
+  const authError = params?.error === "auth";
   const repo = getRepo();
   const user = await repo.getCurrentUser();
 
@@ -16,6 +18,11 @@ export default async function Home() {
       <section className="flex flex-col gap-3">
         <h1 className="text-display font-bold tracking-tight">{t("title")}</h1>
         <p className="text-prose text-muted-foreground">{t("subtitle")}</p>
+        {authError && (
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-body text-destructive">
+            {t("authError")}
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="start-heading" className="flex flex-col gap-3">

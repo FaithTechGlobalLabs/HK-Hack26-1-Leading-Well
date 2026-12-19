@@ -801,6 +801,9 @@ export class DemoRepo implements Repo, CareRepo {
   async listLeaderSurveys(churchId: string) {
     return load().leaderSurveys.filter((s) => s.churchId === churchId);
   }
+  async listGroupNames(churchId: string) {
+    return Object.fromEntries(load().groups.filter((g) => g.church_id === churchId).map((g) => [g.id, g.name]));
+  }
   async listPilotChurches() {
     return load()
       .churches.filter((c) => c.pilot_active)

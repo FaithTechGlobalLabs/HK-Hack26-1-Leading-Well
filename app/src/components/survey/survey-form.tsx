@@ -277,9 +277,10 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
 
       <Card>
         <CardContent className="flex flex-col gap-6 pt-6">
+          {step !== "intro" && <h1 className="sr-only">{t("introTitle")}</h1>}
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 ref={headingRef} tabIndex={-1} className="text-heading font-semibold focus:outline-none">
+              <h1 ref={headingRef} tabIndex={-1} className="text-heading font-bold focus:outline-none">
                 {t("introTitle")}
               </h1>
               <p className="text-prose">{t("introBody")}</p>
@@ -299,7 +300,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
               </div>
               {questions.map(renderQuestion)}
               {step === "F" && (
-                <div className="flex flex-col gap-3 rounded-lg border p-4">
+                <div className="flex flex-col gap-3 rounded-lg bg-muted/40 p-4">
                   <label className="flex min-h-11 items-center gap-2 text-body">
                     <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
                     <span>{t("shareName")}</span>

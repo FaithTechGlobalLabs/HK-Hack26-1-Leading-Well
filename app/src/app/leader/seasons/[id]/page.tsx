@@ -64,7 +64,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/leader" className="text-body text-muted-foreground hover:underline">
+          <Link href="/leader" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
             ← {group.name}
           </Link>
           <h1 className="text-heading font-bold">{season.name}</h1>
@@ -149,7 +149,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
 
       {/* Leader observations */}
       <details className="rounded-lg border bg-card p-5">
-        <summary className="cursor-pointer text-body font-semibold">{t("observationsTitle")}</summary>
+        <summary className="inline-flex min-h-6 cursor-pointer items-center py-1 text-body font-semibold">{t("observationsTitle")}</summary>
         <p className="mt-2 text-body text-muted-foreground">{t("observationsHint")}</p>
         <form action={saveObservationsAction.bind(null, id)} className="mt-4 flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -347,7 +347,7 @@ function RecommendationCard({
   ];
   const fb = rec.feedback;
   return (
-    <Card data-testid="recommendation-card" className={fb?.action === "dismissed" ? "opacity-60" : undefined}>
+    <Card data-testid="recommendation-card" className={fb?.action === "dismissed" ? "bg-muted/30" : undefined}>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-compact text-muted-foreground">
           <span>{resource.source === "bibleproject" ? "BibleProject" : resource.source === "rightnow" ? "RightNow Media" : t("custom")}</span>
@@ -378,7 +378,7 @@ function RecommendationCard({
           </p>
         )}
         <details className="text-body">
-          <summary className="cursor-pointer text-muted-foreground">{t("whyScore")}</summary>
+          <summary className="inline-flex min-h-6 cursor-pointer items-center py-1 text-muted-foreground">{t("whyScore")}</summary>
           <ul className="mt-2 flex flex-col gap-1.5">
             {parts.map(([label, v, w]) => (
               <li key={label} className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-2">
@@ -418,7 +418,14 @@ function RecommendationCard({
                 </option>
               ))}
             </Select>
-            <Textarea name="comment" defaultValue={fb.comment ?? ""} placeholder={t("commentPlaceholder")} className="min-h-9 flex-1 py-1" rows={1} />
+            <Textarea
+              name="comment"
+              defaultValue={fb.comment ?? ""}
+              placeholder={t("commentPlaceholder")}
+              aria-label={t("feedbackCommentLabel")}
+              className="min-h-9 flex-1 py-1"
+              rows={1}
+            />
             <SubmitButton size="sm" variant="outline">
               {t("sendFeedback")}
             </SubmitButton>

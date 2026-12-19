@@ -33,6 +33,7 @@ const banned: Array<[string, RegExp]> = [
   ["filler word", /\b(seamless(ly)?|cutting[- ]edge|revolutionary|world[- ]class|game[- ]chang(er|ing)|supercharge|effortless(ly)?|unlock|elevate|leverage)\b/i],
   ["fake live cue", /\bLIVE\b/],
   ["fake scroll cue", /\bSCROLL\b/],
+  ["engineering demo wording", /AI wording is a demo convenience|hidden texts/i],
 ];
 
 describe("copy hygiene", () => {
@@ -52,6 +53,7 @@ describe("copy hygiene", () => {
       ...walk(path.join(root, "src"), (name) => name.endsWith(".tsx")),
       path.join(root, "src/lib/pilot/consent.ts"),
       path.join(root, "src/lib/survey/questions.ts"),
+      path.join(root, "src/lib/catalog/parse.ts"),
     ];
     for (const file of files) {
       const text = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");

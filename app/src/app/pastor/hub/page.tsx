@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
+import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { HubImportForm } from "@/components/hub/import-form";
-import { SubmitButton } from "@/components/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
-import { createHubManualAction, setHubFollowUpStatusFormAction } from "../care/actions";
+import { createHubManualStateAction, setHubFollowUpStatusStateAction } from "../care/actions";
 
 export default async function HubPage() {
   const repo = getRepo();
@@ -37,7 +37,7 @@ export default async function HubPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="hub-page">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/pastor/care" className="text-body text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
           <h1 className="text-heading font-bold">{t("title")}</h1>
@@ -111,7 +111,7 @@ export default async function HubPage() {
           </Card>
 
           {PLANNED_CONNECTORS.map((c) => (
-            <Card key={c.id} data-testid={`connector-${c.id}`} className="opacity-70">
+            <Card key={c.id} data-testid={`connector-${c.id}`} className="bg-muted/30">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle>{t(`connectors.${c.id}.label`)}</CardTitle>
@@ -130,7 +130,7 @@ export default async function HubPage() {
           <CardDescription>{t("manualHint")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={createHubManualAction} className="grid gap-3 md:grid-cols-2" data-testid="hub-manual-form">
+          <ActionForm action={createHubManualStateAction} className="grid gap-3 md:grid-cols-2" testId="hub-manual-form" submitLabel={t("manualSubmit")}>
             <div className="flex flex-col gap-1">
               <Label htmlFor="manual-group">{t("manualGroup")}</Label>
               <Select id="manual-group" name="groupId" defaultValue="">
@@ -166,10 +166,7 @@ export default async function HubPage() {
               <Label htmlFor="manual-body">{t("manualBody")}</Label>
               <Textarea id="manual-body" name="body" maxLength={2000} />
             </div>
-            <div className="md:col-span-2">
-              <SubmitButton>{t("manualSubmit")}</SubmitButton>
-            </div>
-          </form>
+          </ActionForm>
         </CardContent>
       </Card>
 
@@ -188,7 +185,7 @@ export default async function HubPage() {
                 const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
                 if (p.redacted) {
                   return (
-                    <li key={e.id} className="my-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
+                    <li key={e.id} className="my-2 border-l-4 border-l-destructive bg-destructive/5 p-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="destructive">{t("safetyFlag")}</Badge>
                         <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
@@ -221,11 +218,12 @@ export default async function HubPage() {
                       <>
                         <p className="font-medium">{e.title}</p>
                         <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                        <form action={setHubFollowUpStatusFormAction.bind(null, e.id, e.status === "open" ? "done" : "open")}>
-                          <SubmitButton size="sm" variant="outline">
-                            {e.status === "open" ? t("markDone") : t("reopen")}
-                          </SubmitButton>
-                        </form>
+                        <ActionButton
+                          action={setHubFollowUpStatusStateAction.bind(null, e.id, e.status === "open" ? "done" : "open")}
+                          label={e.status === "open" ? t("markDone") : t("reopen")}
+                          variant="outline"
+                          size="sm"
+                        />
                       </>
                     )}
                     {e.kind === "event" && (
@@ -258,7 +256,7 @@ export default async function HubPage() {
         <CardHeader>
           <CardTitle>{t("runsTitle")}</CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("runsTitle")}>
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("runsTitle")} data-testid="hub-runs">
           {data.connectorRuns.length === 0 ? (
             <p className="text-body text-muted-foreground">{t("runsEmpty")}</p>
           ) : (

@@ -27,7 +27,7 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8">
-      <Link href="/pastor" className="text-body underline">
+      <Link href="/pastor" className="inline-flex min-h-6 items-center text-body underline">
         ← {t("backToCatalog")}
       </Link>
       <Card>
@@ -49,7 +49,7 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
                 <legend className="mb-2 text-title font-semibold">{tl(fam)}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {keys.map((k) => (
-                    <div key={k} className="flex items-center gap-2 rounded-md border p-2 text-body">
+                    <div key={k} className="flex items-center gap-2 rounded-md bg-muted/30 p-2 text-body">
                       <label htmlFor={`tag_${k}`} className="mr-auto flex min-h-11 items-center gap-2">
                         <Checkbox id={`tag_${k}`} name={`tag_${k}`} defaultChecked={current.has(k)} />
                         <span>
@@ -65,7 +65,7 @@ export default async function ResourceTagsPage({ params }: { params: Promise<{ i
                         step={0.1}
                         defaultValue={current.get(k) ?? 0.7}
                         aria-label={`${t("relevance")}: ${tagLabel(k, locale)}`}
-                        className="w-24"
+                        className="h-6 w-24"
                       />
                     </div>
                   ))}

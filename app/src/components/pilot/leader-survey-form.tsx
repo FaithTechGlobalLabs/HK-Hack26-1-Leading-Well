@@ -98,6 +98,8 @@ export function LeaderSurveyForm({
                 ? t("surveyErrorLocked")
                 : result.error === "range"
                   ? t("surveyErrorRange")
+                  : result.error === "unauthorized"
+                  ? t("surveyErrorRetry")
                   : t("surveyErrorRequired")}
             </p>
           )}

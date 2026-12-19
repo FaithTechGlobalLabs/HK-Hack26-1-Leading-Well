@@ -114,3 +114,64 @@ export async function createHubManualAction(form: FormData): Promise<void> {
   );
   revalidateAll(groupId);
 }
+
+
+export interface FormActionState {
+  ok?: boolean;
+  error?: string;
+  values?: Record<string, string>;
+}
+
+function formValues(form: FormData, keys: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of keys) out[key] = String(form.get(key) ?? "");
+  return out;
+}
+
+export async function createHubFollowUpStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = formValues(form, ["title", "subject", "due_at"]);
+  try {
+    const { repo, user } = await requirePastor();
+    const groupId = String(form.get("groupId") ?? "");
+    const result = await createFollowUp(
+      groupId,
+      user,
+      { title: v.title, subject: v.subject, dueAt: v.due_at, shareWithPastor: form.get("share_with_pastor") === "on" },
+      "pastor",
+      repo,
+    );
+    if (!result?.ok) return { ok: false, error: "invalid", values: v };
+    revalidateAll(groupId);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values: v };
+  }
+}
+
+export async function setHubFollowUpStatusStateAction(id: string, status: "open" | "done", _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await setHubFollowUpStatusAction(id, status);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function resolveSupportStateAction(groupId: string, supportRequestId: string, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+  try {
+    await resolveSupportRequestAction(groupId, supportRequestId);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid" };
+  }
+}
+
+export async function createHubManualStateAction(_prev: FormActionState, form: FormData): Promise<FormActionState> {
+  const v = formValues(form, ["groupId", "kind", "title", "subject", "due_at", "body"]);
+  try {
+    await createHubManualAction(form);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "invalid", values: v };
+  }
+}

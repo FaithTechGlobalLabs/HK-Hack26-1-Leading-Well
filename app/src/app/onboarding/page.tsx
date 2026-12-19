@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { signOut } from "@/app/auth/actions";
+import { Button } from "@/components/ui/button";
 import { getTranslations } from "next-intl/server";
 import { OnboardingForms } from "@/components/onboarding-forms";
 import { getRepo } from "@/lib/data";
@@ -21,10 +23,15 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10">
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
+        <h1 className="text-heading font-bold">{t("title")}</h1>
+        <p className="text-body text-muted-foreground">{t("subtitle")}</p>
       </div>
       <OnboardingForms pilotChurch={pilotChurch} />
+      <form action={signOut}>
+        <Button type="submit" variant="ghost" size="sm">
+          {t("signOut")}
+        </Button>
+      </form>
     </div>
   );
 }

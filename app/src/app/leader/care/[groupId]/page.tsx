@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
@@ -9,7 +10,6 @@ import { PulseForm } from "@/components/care/pulse-form";
 import { PulseTrend } from "@/components/care/pulse-trend";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { CopyButton } from "@/components/copy-button";
-import { SubmitButton } from "@/components/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -22,13 +22,13 @@ import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { AccessError } from "@/lib/services";
 import { isZh } from "@/lib/taxonomy";
 import {
-  createCareNoteFormAction,
-  createFollowUpFormAction,
+  createCareNoteStateAction,
+  createFollowUpStateAction,
   prayForGroupRequestAction,
-  requestSupportFormAction,
-  resolveSupportRequestFormAction,
-  setFollowUpStatusFormAction,
-  setPrayerStatusFormAction,
+  requestSupportStateAction,
+  resolveSupportStateAction,
+  setFollowUpStatusStateAction,
+  setPrayerStatusStateAction,
   submitLeaderCheckinAction,
   submitLeaderPrayerAction,
 } from "../actions";
@@ -60,14 +60,14 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/leader" className="text-body text-muted-foreground hover:underline">
+          <Link href="/leader" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
             ← {t("back")}
           </Link>
           <h1 className="text-heading font-bold">{data.group.name}</h1>
           <p className="text-body text-muted-foreground">{data.leaderName ?? t("leaderFallback")}</p>
         </div>
         {data.latestSeason && (
-          <Link className="text-body underline" href={`/leader/seasons/${data.latestSeason.id}`}>
+          <Link className="inline-flex min-h-6 items-center text-body underline" href={`/leader/seasons/${data.latestSeason.id}`}>
             {t("planStudies")}
           </Link>
         )}
@@ -140,13 +140,10 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
             <CardDescription>{t("supportHint")}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <form action={requestSupportFormAction.bind(null, groupId)} className="flex flex-col gap-2" data-testid="support-request-form">
+            <ActionForm action={requestSupportStateAction.bind(null, groupId)} submitLabel={t("supportSubmit")} variant="secondary" testId="support-request-form">
               <Label htmlFor="support-message">{t("supportMessageLabel")}</Label>
               <Textarea id="support-message" name="message" maxLength={1000} placeholder={t("supportMessagePlaceholder")} />
-              <div>
-                <SubmitButton variant="secondary">{t("supportSubmit")}</SubmitButton>
-              </div>
-            </form>
+            </ActionForm>
             <div className="flex flex-col gap-2" data-testid="support-request-status">
               {openSupport.length === 0 ? (
                 <p className="text-body text-muted-foreground">{t("supportEmpty")}</p>
@@ -159,11 +156,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                         <span className="text-compact text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
                       </div>
                       {p.body && <p>{p.body}</p>}
-                      <form action={resolveSupportRequestFormAction.bind(null, groupId, p.evidence.id)}>
-                        <SubmitButton size="sm" variant="outline">
-                          {t("supportResolve")}
-                        </SubmitButton>
-                      </form>
+                      <ActionButton action={resolveSupportStateAction.bind(null, groupId, p.evidence.id)} label={t("supportResolve")} variant="outline" size="sm" />
                     </li>
                   ))}
                 </ul>
@@ -205,18 +198,12 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                           count={p.evidence.prayedCount}
                           action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
                         />
-                        <form
-                          action={setPrayerStatusFormAction.bind(
-                            null,
-                            groupId,
-                            p.evidence.id,
-                            p.evidence.status === "open" ? "answered" : "open",
-                          )}
-                        >
-                          <SubmitButton size="sm" variant="ghost">
-                            {p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
-                          </SubmitButton>
-                        </form>
+                        <ActionButton
+                          action={setPrayerStatusStateAction.bind(null, groupId, p.evidence.id, p.evidence.status === "open" ? "answered" : "open")}
+                          label={p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
+                          variant="ghost"
+                          size="sm"
+                        />
                       </div>
                     </li>
                   );
@@ -296,11 +283,12 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <>
                         <p className="font-medium">{e.title}</p>
                         <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
-                        <form action={setFollowUpStatusFormAction.bind(null, groupId, e.id, e.status === "open" ? "done" : "open")}>
-                          <SubmitButton size="sm" variant="outline">
-                            {e.status === "open" ? t("markDone") : t("reopen")}
-                          </SubmitButton>
-                        </form>
+                        <ActionButton
+                          action={setFollowUpStatusStateAction.bind(null, groupId, e.id, e.status === "open" ? "done" : "open")}
+                          label={e.status === "open" ? t("markDone") : t("reopen")}
+                          variant="outline"
+                          size="sm"
+                        />
                       </>
                     )}
                     {e.kind === "event" && (
@@ -334,7 +322,13 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <form action={createFollowUpFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+            <ActionForm
+              action={createFollowUpStateAction.bind(null, groupId)}
+              className="rounded-lg bg-muted/40 p-3"
+              testId="leader-follow-up-form"
+              submitLabel={t("add")}
+              size="sm"
+            >
               <p className="text-body font-medium">{t("addFollowUp")}</p>
               <Label htmlFor="fu-title">{t("followUpTitle")}</Label>
               <Input id="fu-title" name="title" required maxLength={120} />
@@ -346,12 +340,16 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                 <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
-              <div>
-                <SubmitButton size="sm">{t("add")}</SubmitButton>
-              </div>
-            </form>
+            </ActionForm>
 
-            <form action={createCareNoteFormAction.bind(null, groupId)} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+            <ActionForm
+              action={createCareNoteStateAction.bind(null, groupId)}
+              className="rounded-lg bg-muted/40 p-3"
+              testId="leader-care-note-form"
+              submitLabel={t("add")}
+              variant="secondary"
+              size="sm"
+            >
               <p className="text-body font-medium">{t("addCareNote")}</p>
               <Label htmlFor="note-title">{t("noteTitle")}</Label>
               <Input id="note-title" name="title" required maxLength={120} />
@@ -363,12 +361,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                 <Checkbox name="share_with_pastor" />
                 {t("sharePastor")}
               </label>
-              <div>
-                <SubmitButton size="sm" variant="secondary">
-                  {t("add")}
-                </SubmitButton>
-              </div>
-            </form>
+            </ActionForm>
           </div>
         </CardContent>
       </Card>
