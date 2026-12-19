@@ -169,4 +169,7 @@ export interface Repo {
 
   listSessionPlans(seasonId: string): Promise<SessionPlanRow[]>;
   saveSessionPlan(input: Omit<SessionPlanRow, "id" | "created_at">): Promise<SessionPlanRow>;
+
+  getStaffConsent?(user: AppUser, version: string): Promise<boolean>;
+  acceptStaffConsent?(user: AppUser, version: string): Promise<void>;
 }

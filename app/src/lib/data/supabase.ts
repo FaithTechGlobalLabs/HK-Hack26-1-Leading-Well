@@ -55,7 +55,7 @@ function toRecommendation(row: any): RecommendationRow {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 function carePayload(e: NewEvidence): Record<string, unknown> {
-  const { dedupeKey: _d, churchId: _c, kind: _k, occurredAt: _o, source: _s, groupId: _g, ...payload } = e as any;
+  const { dedupeKey: _d, churchId: _c, kind: _k, occurredAt: _o, source: _s, groupId: _g, consentVersion: _cv, ...payload } = e as any;
   return payload;
 }
 
@@ -82,6 +82,7 @@ function toCareRow(e: NewEvidence) {
     completed_at: e.kind === "follow_up" ? e.completedAt : null,
     resolved_at: e.kind === "support_request" ? e.resolvedAt : null,
     prayed_count: e.kind === "prayer" ? e.prayedCount : 0,
+    consent_version: e.consentVersion ?? null,
   };
 }
 
@@ -97,6 +98,7 @@ function toEvidence(row: any): Evidence {
     occurredAt: row.occurred_at,
     createdAt: row.created_at,
     source: row.source,
+    consentVersion: row.consent_version ?? null,
   };
   if (row.kind === "prayer") {
     evidence.prayedCount = Number(row.prayed_count ?? evidence.prayedCount ?? 0);
@@ -526,5 +528,21 @@ export class SupabaseRepo implements Repo {
   async saveSessionPlan(input: Omit<SessionPlanRow, "id" | "created_at">) {
     const sb = await this.db();
     return check(await sb.from("session_plans").insert(input).select().single());
+  }
+
+  async getStaffConsent(user: AppUser, version: string): Promise<boolean> {
+    const sb = await this.db();
+    const row = check(await sb.from("pilot_consents").select("id").eq("user_id", user.id).eq("consent_version", version).maybeSingle());
+    return !!row;
+  }
+
+  async acceptStaffConsent(user: AppUser, version: string): Promise<void> {
+    const sb = await this.db();
+    check(
+      await sb.from("pilot_consents").upsert(
+        { user_id: user.id, church_id: user.church_id, role: user.role, consent_version: version, accepted_at: new Date().toISOString() },
+        { onConflict: "user_id,consent_version" },
+      ),
+    );
   }
 }

@@ -17,6 +17,8 @@ import { getLeaderGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
 import { siteOrigin } from "@/lib/page-auth";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { AccessError } from "@/lib/services";
 import { isZh } from "@/lib/taxonomy";
 import {
@@ -35,6 +37,8 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
   const { groupId } = await params;
   const repo = getRepo();
   const user = await requireRole("leader", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   await requireGroupAccess(user, groupId, repo, "leader");
   if (!repo.care) return <CareUnavailable />;
   const data = await getLeaderGroupCare(user, groupId, repo).catch((e) => {

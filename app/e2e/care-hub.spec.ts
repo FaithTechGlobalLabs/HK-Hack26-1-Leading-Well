@@ -15,6 +15,7 @@ test("care hub: member care link, leader care, pastor warning and hub import", a
 
   // 2. Member adds a prayer request.
   const prayerForm = page.getByTestId("member-prayer-form");
+  await prayerForm.getByTestId("prayer-consent").check();
   await prayerForm.getByTestId("prayer-text").fill("Please pray for my exam stress.");
   await prayerForm.getByTestId("prayer-visibility").selectOption("group");
   await prayerForm.getByTestId("prayer-submit").click();
@@ -23,6 +24,7 @@ test("care hub: member care link, leader care, pastor warning and hub import", a
 
   // 3. Member submits a check-in.
   const pulseForm = page.getByTestId("member-pulse-form");
+  await pulseForm.getByTestId("pulse-consent").check();
   await pulseForm.getByTestId("pulse-walk-2").click();
   await pulseForm.getByTestId("pulse-prayer-2").click();
   await pulseForm.getByTestId("pulse-fellowship-3").click();
@@ -40,6 +42,10 @@ test("care hub: member care link, leader care, pastor warning and hub import", a
   await page.goto("/");
   await page.getByTestId("demo-leader").click();
   await page.waitForURL(/\/leader$/);
+  if (await page.getByTestId("consent-accept").count()) {
+    await page.getByTestId("consent-accept").click();
+    await page.getByTestId("group-card").first().waitFor();
+  }
   const groupCard = page.getByTestId("group-card").filter({ hasText: "Tuesday Night Care Group" });
   await expect(groupCard.getByTestId("severity-badge")).toContainText("Crisis");
   await groupCard.getByTestId("open-care-hub").click();
@@ -74,6 +80,9 @@ test("care hub: member care link, leader care, pastor warning and hub import", a
   await page.waitForURL(/\/$/);
   await page.getByTestId("demo-pastor").click();
   await page.waitForURL(/\/pastor\/care$/);
+  if (await page.getByTestId("consent-accept").count()) {
+    await page.getByTestId("consent-accept").click();
+  }
   await expect(page.getByTestId("pastor-care-page")).toBeVisible();
   const pastorCard = page.getByTestId("group-brief").filter({ hasText: "Tuesday Night Care Group" });
   await expect(pastorCard.getByTestId("severity-group-demo")).toContainText("Crisis");

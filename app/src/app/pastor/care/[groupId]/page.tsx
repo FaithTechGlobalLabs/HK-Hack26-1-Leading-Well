@@ -13,6 +13,8 @@ import { Input, Label } from "@/components/ui/input";
 import { getPastorGroupCare } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
+import { ConsentGate } from "@/components/pilot/consent-gate";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { AccessError } from "@/lib/services";
 import { tagLabel } from "@/lib/taxonomy";
 import { createHubFollowUpAction, setHubFollowUpStatusFormAction } from "../actions";
@@ -21,6 +23,8 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
   const { groupId } = await params;
   const repo = getRepo();
   const user = await requireRole("pastor", repo);
+  const staffConsent = repo.getStaffConsent ? await repo.getStaffConsent(user, PILOT_CONSENT_VERSION) : true;
+  if (!staffConsent) return <ConsentGate />;
   await requireGroupAccess(user, groupId, repo, "pastor");
   if (!repo.care) return <CareUnavailable />;
   const data = await getPastorGroupCare(user, groupId, repo).catch((e) => {

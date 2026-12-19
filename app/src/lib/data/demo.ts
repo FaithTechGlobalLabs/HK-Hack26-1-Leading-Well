@@ -63,9 +63,10 @@ interface DemoDb {
   evidence: Evidence[];
   connectorRuns: ConnectorRun[];
   careLinks: CareLink[];
+  pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
 }
 
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -431,6 +432,7 @@ export function buildDemoDb(): DemoDb {
     evidence,
     connectorRuns,
     careLinks,
+    pilotConsents: [],
   };
 }
 
@@ -695,7 +697,7 @@ export class DemoRepo implements Repo, CareRepo {
     const db = load();
     const { next, inserted, skipped } = mergeEvidence(db.evidence, items);
     const createdAt = now();
-    for (const item of next) db.evidence.push({ ...item, id: randomUUID(), createdAt } as Evidence);
+    for (const item of next) db.evidence.push({ ...item, consentVersion: item.consentVersion ?? null, id: randomUUID(), createdAt } as Evidence);
     if (next.length) save();
     return { inserted, skipped };
   }
@@ -733,6 +735,16 @@ export class DemoRepo implements Repo, CareRepo {
   }
   async recordConnectorRun(run: ConnectorRun) {
     load().connectorRuns.push(run);
+    save();
+  }
+  async getStaffConsent(user: AppUser, version: string) {
+    return load().pilotConsents.some((c) => c.user_id === user.id && c.consent_version === version);
+  }
+  async acceptStaffConsent(user: AppUser, version: string) {
+    const db = load();
+    const existing = db.pilotConsents.find((c) => c.user_id === user.id && c.consent_version === version);
+    if (existing) existing.accepted_at = now();
+    else db.pilotConsents.push({ user_id: user.id, church_id: user.church_id, role: user.role, consent_version: version, accepted_at: now() });
     save();
   }
 }
