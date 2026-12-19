@@ -7,7 +7,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
-import { CrisisResources } from "@/components/survey/crisis-resources";
+import { SurveyOutcome, type SurveyResult } from "@/components/survey/crisis-resources";
 import {
   INTENSITY_LABELS,
   QUESTIONS,
@@ -57,8 +57,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const [freeText, setFreeText] = useState("");
   const [share, setShare] = useState(false);
   const [displayName, setDisplayName] = useState("");
-  const [result, setResult] = useState<{ crisis: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<SurveyResult | null>(null);
   const [pending, start] = useTransition();
 
   const step = STEPS[stepIdx];
@@ -217,19 +216,21 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   }
 
   function submit() {
-    setError(null);
     start(async () => {
-      const res = await submitSurveyAction(token, {
-        locale: zh ? "zh-Hant" : "en",
-        answers,
-        freeText,
-        shareWithLeader: share,
-        displayName: share ? displayName : "",
-      });
-      if (res.ok) {
-        setResult({ crisis: res.crisis });
-        window.scrollTo({ top: 0 });
-      } else setError(res.error === "closed" ? t("errorClosed") : t("errorInvalid"));
+      try {
+        const res = await submitSurveyAction(token, {
+          locale: zh ? "zh-Hant" : "en",
+          answers,
+          freeText,
+          shareWithLeader: share,
+          displayName: share ? displayName : "",
+        });
+        if (res.ok) setResult({ ok: true, crisis: res.crisis, reason: null });
+        else setResult({ ok: false, crisis: false, reason: res.error === "closed" ? "closed" : "invalid" });
+      } catch {
+        setResult({ ok: false, crisis: false, reason: "error" });
+      }
+      window.scrollTo({ top: 0 });
     });
   }
 
@@ -238,15 +239,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
     window.scrollTo({ top: 0 });
   };
 
-  if (result) {
-    return (
-      <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10" data-testid="survey-thanks">
-        <h1 className="text-2xl font-semibold">{t("thanksTitle")}</h1>
-        <p className="text-muted-foreground">{t("thanksBody")}</p>
-        <CrisisResources prominent={result.crisis} locale={locale} />
-      </div>
-    );
-  }
+  if (result) return <SurveyOutcome result={result} locale={locale} />;
 
   const isLast = stepIdx === STEPS.length - 1;
   const questions = step === "intro" ? [] : QUESTIONS.filter((q) => q.section === step);
@@ -310,12 +303,6 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           )}
         </CardContent>
       </Card>
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
 
       <div className="flex justify-between gap-2 pb-8">
         <Button type="button" variant="outline" onClick={() => go(-1)} disabled={stepIdx === 0 || pending}>
