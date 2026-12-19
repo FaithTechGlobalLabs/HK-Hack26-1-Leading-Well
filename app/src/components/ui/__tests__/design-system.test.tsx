@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Bar } from "../bar";
 import { CardDescription, CardTitle } from "../card";
+import { Checkbox } from "../checkbox";
 import { ChoiceGroup } from "../choice-group";
 import { buttonVariants } from "../button";
 
@@ -60,12 +61,22 @@ describe("design tokens", () => {
 
   it("defines three body steps, reduced motion, and no text-xs in UI primitives", () => {
     const source = css();
-    expect(source).toContain("--text-compact: 0.8125rem");
-    expect(source).toContain("--text-body: 0.875rem");
-    expect(source).toContain("--text-prose: 1rem");
+    const theme = source.match(/@theme\s*\{([\s\S]*?)\}/)?.[1] ?? "";
+    for (const [step, value] of [
+      ["compact", "0.8125rem"],
+      ["body", "0.875rem"],
+      ["prose", "1rem"],
+      ["title", "1.125rem"],
+      ["heading", "1.5rem"],
+      ["display", "2rem"],
+    ]) {
+      expect(theme).toContain(`--text-${step}: ${value}`);
+      expect(source.match(new RegExp(`--text-${step}:`, "g")) ?? []).toHaveLength(1);
+    }
     expect(source).toContain("@media (prefers-reduced-motion: reduce)");
     expect(source).toContain("transition: none !important");
-    for (const file of ["card.tsx", "button.tsx", "badge.tsx", "input.tsx", "choice-group.tsx"]) {
+    expect(source).toContain(":where(a, button, summary, input, select, textarea):focus-visible");
+    for (const file of ["card.tsx", "button.tsx", "badge.tsx", "input.tsx", "checkbox.tsx", "choice-group.tsx"]) {
       const ui = fs.readFileSync(path.join(root, "src/components/ui", file), "utf8");
       expect(ui).not.toMatch(/\btext-xs\b/);
       expect(ui).not.toMatch(/\buppercase\b/);
@@ -144,5 +155,13 @@ describe("primitives", () => {
     expect(html).toContain('role="meter"');
     expect(html).toContain("bg-warning");
     expect(html).toContain('aria-valuenow="50"');
+  });
+
+  it("keeps a visible focus treatment on interactive primitives", () => {
+    expect(renderToStaticMarkup(<Checkbox />)).toContain("focus-visible:ring-2");
+    for (const file of ["button.tsx", "input.tsx", "checkbox.tsx", "choice-group.tsx"]) {
+      const ui = fs.readFileSync(path.join(root, "src/components/ui", file), "utf8");
+      expect(ui).toContain("focus-visible");
+    }
   });
 });
