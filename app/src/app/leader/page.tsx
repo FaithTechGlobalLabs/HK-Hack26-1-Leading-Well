@@ -9,12 +9,12 @@ import { SubmitButton } from "@/components/submit-button";
 import { getLeaderGroupSnapshots } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
-import { pageUser } from "@/lib/page-auth";
+import { requireRole } from "@/lib/supabase/guards";
 import { createGroupAction, createSeasonAction, updateGroupAction } from "./actions";
 
 export default async function LeaderPage() {
   const repo = getRepo();
-  const user = await pageUser(repo);
+  const user = await requireRole("leader", repo);
   const t = await getTranslations("leader");
   const tc = await getTranslations("common");
   const tCare = await getTranslations("care");
