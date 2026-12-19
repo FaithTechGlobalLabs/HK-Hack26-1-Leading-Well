@@ -801,6 +801,11 @@ export class DemoRepo implements Repo, CareRepo {
   async listLeaderSurveys(churchId: string) {
     return load().leaderSurveys.filter((s) => s.churchId === churchId);
   }
+  async listPilotChurches() {
+    return load()
+      .churches.filter((c) => c.pilot_active)
+      .map((c) => ({ id: c.id, name: c.name, pilotKey: c.pilot_key ?? null }));
+  }
   async getPilotScorecard(churchId: string, period: { start: string; end: string }) {
     const db = load();
     return buildPilotScorecard({

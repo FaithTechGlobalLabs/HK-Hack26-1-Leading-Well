@@ -395,6 +395,27 @@
       "overall_satisfaction": "對關顧工具的整體滿意度"
     }
   },
+  "ops": {
+    "title": "試行營運計分表",
+    "subtitle": "跨教會整體檢視。只顯示整體數字：沒有組員姓名、禱文內容或自由文字。",
+    "periodStart": "開始日期",
+    "periodEnd": "結束日期",
+    "apply": "套用",
+    "exportCsv": "匯出 CSV",
+    "tabsLabel": "試行教會",
+    "aggregateTitle": "教會及整體數字",
+    "aggregateRow": "所有試行教會",
+    "colChurch": "教會",
+    "colFlags": "提示",
+    "colMet": "48 小時達標",
+    "colRate": "48 小時比率",
+    "colOpen": "未聯絡",
+    "colMatched": "配對問卷",
+    "openFlagsTitle": "跨教會未聯絡的 48 小時提示",
+    "flagCrisis": "危機簽到",
+    "flagSupport": "支援請求",
+    "weeklyAggregateTitle": "每週趨勢（所有教會）"
+  },
   "care": {
     "unavailableTitle": "關顧中心暫為示範模式",
     "unavailableBody": "持續關顧功能在下一次資料庫遷移前只於離線示範模式提供。",
