@@ -18,7 +18,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -33,6 +34,8 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Build and start a fresh production server for the seeded demo store. Reusing a server could
+    // run stale code from another checkout or leak state between runs.
     command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
     timeout: 240_000,

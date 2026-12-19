@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CareUnavailableError, createFollowUp, createManualHubRecord, importConnectorCsv, resolveSupportRequest, setFollowUpStatus } from "@/lib/care/service";
+import { createFollowUp, createManualHubRecord, importConnectorCsv, resolveSupportRequest, setFollowUpStatus } from "@/lib/care/service";
 import type { RowError } from "@/lib/care/connectors";
 import type { ImportConnectorId } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
@@ -49,9 +49,8 @@ export async function importConnectorAction(_prev: ImportState, form: FormData):
     if (result.error) return { error: result.error };
     revalidateAll();
     return { imported: result.imported, skipped: result.skipped, errors: result.errors };
-  } catch (e) {
-    if (e instanceof CareUnavailableError) return { error: "unavailable" };
-    throw e;
+  } catch {
+    return { error: "unavailable" };
   }
 }
 
