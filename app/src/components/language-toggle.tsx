@@ -16,7 +16,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       router.refresh();
     });
   return (
-    <div className={cn("inline-flex rounded-lg border bg-card p-0.5 text-sm", className)} role="group" aria-label="Language">
+    <div className={cn("inline-flex shrink-0 rounded-lg border bg-card p-0.5 text-compact", className)} role="group" aria-label="Language">
       {[
         ["en", "EN"],
         ["zh-Hant", "繁中"],
@@ -27,7 +27,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           disabled={pending}
           onClick={() => choose(l)}
           aria-pressed={locale === l}
-          className={cn("rounded-md px-2.5 py-1", locale === l ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+          className={cn("rounded-md px-2 py-1 whitespace-nowrap", locale === l ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
         >
           {label}
         </button>
