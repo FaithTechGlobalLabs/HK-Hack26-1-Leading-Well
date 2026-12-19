@@ -244,8 +244,8 @@ export const QUESTIONS: SurveyQuestion[] = [
   // F — free text
   {
     id: "f_text", section: "F", type: "text", optional: true,
-    text_en: "Anything else you'd like your leader to know or pray about? (optional — please don't include names or contact details)",
-    text_zh: "還有甚麼想讓組長知道或為你代禱嗎？（可選——請不要寫上姓名或聯絡資料）",
+    text_en: "Anything else you'd like your leader to know or pray about? (optional; please don't include names or contact details)",
+    text_zh: "還有甚麼想讓組長知道或為你代禱嗎？（可選；請不要寫上姓名或聯絡資料）",
   },
 ];
 

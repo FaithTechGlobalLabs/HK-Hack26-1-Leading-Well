@@ -31,26 +31,26 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
       className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-4"}
     >
       {prominent ? (
-        <h1 tabIndex={-1} className="font-semibold">
+        <h1 tabIndex={-1} className="text-title font-semibold">
           {title}
         </h1>
       ) : (
-        <p className="font-semibold">{title}</p>
+        <p className="text-body font-semibold">{title}</p>
       )}
-      <p className="mt-1 text-sm">{body}</p>
+      <p className="mt-1 text-body">{body}</p>
       <ul className="mt-3 flex flex-col gap-2">
         {HELPLINES.map((h) => (
           <li key={h.phone}>
-            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-sm hover:underline">
+            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-body hover:underline">
               <Phone className="size-4 shrink-0" aria-hidden />
               <span className="font-medium tabular-nums">{h.phone}</span>
               <span className="text-muted-foreground">{zh ? h.name_zh : h.name_en}</span>
             </a>
           </li>
         ))}
-        <li className="text-sm">
+        <li className="text-body">
           <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="hover:underline">
-            Open Up — openup.hk · WhatsApp 9101 2012
+            Open Up: openup.hk · WhatsApp 9101 2012
           </a>
         </li>
       </ul>
@@ -83,10 +83,10 @@ export function SurveyOutcome({
         data-testid="survey-thanks"
       >
         {result.crisis && <CrisisResources prominent locale={locale} />}
-        <h1 className="text-2xl font-semibold" data-testid="survey-thanks-title">
+        <h1 className="text-heading font-semibold" data-testid="survey-thanks-title">
           {t("thanksTitle")}
         </h1>
-        <p className="text-muted-foreground">{t("thanksBody")}</p>
+        <p className="text-body text-muted-foreground">{t("thanksBody")}</p>
         {!result.crisis && <CrisisResources prominent={false} locale={locale} />}
       </div>
     );
@@ -100,7 +100,7 @@ export function SurveyOutcome({
       data-testid="survey-error"
     >
       <CrisisResources prominent failed locale={locale} />
-      <p role="alert" className="text-sm text-destructive" data-testid="survey-error-message">
+      <p role="alert" className="text-body text-destructive" data-testid="survey-error-message">
         {message}
       </p>
       {onRetry && (

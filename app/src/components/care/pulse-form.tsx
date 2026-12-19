@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ChoiceGroup } from "@/components/ui/choice-group";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import type { Rating } from "@/lib/care/types";
-import { cn } from "@/lib/utils";
 import { PILOT_CONSENT_VERSION, copyFor } from "@/lib/pilot/consent";
 
 export interface PulseInput {
@@ -89,35 +89,26 @@ export function PulseForm({
       {dimensions.map((dim) => {
         const dimLabel = t(`pulse.dimensions.${dim}`);
         return (
-          <fieldset key={dim} className="flex flex-col gap-1.5">
-            <legend className="text-sm font-medium">{dimLabel}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {RATINGS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={answers[dim] === n}
-                  aria-label={`${dimLabel}: ${n}`}
-                  data-testid={`pulse-${dim}-${n}`}
-                  onClick={() => setAnswers((a) => ({ ...a, [dim]: n }))}
-                  className={cn(
-                    "size-9 rounded-lg border text-sm font-medium transition-colors",
-                    answers[dim] === n ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>1 – {t("pulse.scaleLow")}</span>
-              <span>5 – {t("pulse.scaleHigh")}</span>
-            </div>
-          </fieldset>
+          <ChoiceGroup
+            key={dim}
+            name={`pulse-${dim}`}
+            label={dimLabel}
+            value={String(answers[dim])}
+            onChange={(value) => setAnswers((a) => ({ ...a, [dim]: Number(value) as Rating }))}
+            columns={5}
+            lowLabel={`1 = ${t("pulse.scaleLow")}`}
+            highLabel={`5 = ${t("pulse.scaleHigh")}`}
+            options={RATINGS.map((n) => ({
+              value: String(n),
+              label: n,
+              ariaLabel: `${dimLabel}: ${n}`,
+              testId: `pulse-${dim}-${n}`,
+            }))}
+          />
         );
       })}
 
-      {mode === "member" && <p className="text-xs text-muted-foreground">{t("pulse.privacyNote")}</p>}
+      {mode === "member" && <p className="text-compact text-muted-foreground">{t("pulse.privacyNote")}</p>}
 
       <div className="flex flex-col gap-1">
         <Label htmlFor="pulse-note">{t("pulse.noteLabel")}</Label>
@@ -133,7 +124,7 @@ export function PulseForm({
 
       {mode === "member" ? (
         <div className="flex flex-col gap-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox data-testid="pulse-share-name" checked={shareName} onChange={(e) => setShareName(e.target.checked)} />
             {t("pulse.shareName")}
           </label>
@@ -149,7 +140,7 @@ export function PulseForm({
               />
             </div>
           )}
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-share-pastor"
               checked={sharePastor}
@@ -157,7 +148,7 @@ export function PulseForm({
             />
             {t("pulse.sharePastor")}
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-wants-contact"
               checked={wantsContact}
@@ -167,7 +158,7 @@ export function PulseForm({
           </label>
         </div>
       ) : (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <label className="flex min-h-11 items-center gap-2 text-body">
           <Checkbox
             data-testid="pulse-share-pastor"
             checked={sharePastor}
@@ -179,7 +170,7 @@ export function PulseForm({
 
       {mode === "member" && (
         <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-consent"
               checked={consent}
@@ -187,7 +178,7 @@ export function PulseForm({
             />
             <span>{copyFor(locale).member}</span>
           </label>
-          <p className="text-xs text-muted-foreground">{tPilot("memberConsentHint")}</p>
+          <p className="text-compact text-muted-foreground">{tPilot("memberConsentHint")}</p>
         </div>
       )}
 
@@ -204,7 +195,7 @@ export function PulseForm({
           data-testid="pulse-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}
-          <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
+          <p className={result.ok ? "text-body text-success" : "text-body text-destructive"}>
             {result.error === "unavailable"
               ? t("pulse.errorUnavailable")
               : result.error

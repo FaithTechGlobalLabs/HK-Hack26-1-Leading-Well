@@ -89,7 +89,7 @@ export function PrayerForm({
         </Select>
       </div>
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-body">
         <Checkbox
           data-testid="prayer-share-pastor"
           checked={sharePastor}
@@ -100,7 +100,7 @@ export function PrayerForm({
 
       {mode === "member" && (
         <>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-anonymous"
               checked={anonymous}
@@ -125,7 +125,7 @@ export function PrayerForm({
 
       {mode === "member" && (
         <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-consent"
               checked={consent}
@@ -133,7 +133,7 @@ export function PrayerForm({
             />
             <span>{copyFor(locale).member}</span>
           </label>
-          <p className="text-xs text-muted-foreground">{tPilot("memberConsentHint")}</p>
+          <p className="text-compact text-muted-foreground">{tPilot("memberConsentHint")}</p>
         </div>
       )}
 
@@ -155,7 +155,7 @@ export function PrayerForm({
           data-testid="prayer-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}
-          <p className={result.ok ? "text-sm text-success" : "text-sm text-destructive"}>
+          <p className={result.ok ? "text-body text-success" : "text-body text-destructive"}>
             {result.error === "unavailable"
               ? t("prayer.errorUnavailable")
               : result.error

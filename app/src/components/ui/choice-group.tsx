@@ -13,7 +13,6 @@ type CommonProps = {
   name: string;
   label: string;
   options: ChoiceOption[];
-  mode?: "single" | "multi";
   variant?: "segmented" | "list";
   columns?: number;
   lowLabel?: React.ReactNode;
@@ -26,6 +25,7 @@ type CommonProps = {
 };
 
 type SingleProps = CommonProps & {
+  mode?: "single";
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;

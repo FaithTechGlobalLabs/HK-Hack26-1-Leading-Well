@@ -4,7 +4,6 @@ import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
 import { PulseForm } from "@/components/care/pulse-form";
 import { CrisisResources } from "@/components/survey/crisis-resources";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
@@ -26,8 +25,8 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   if (!data) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="text-xl font-semibold">{t("notFoundTitle")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("notFoundBody")}</p>
+        <h1 className="text-heading font-semibold">{t("notFoundTitle")}</h1>
+        <p className="mt-2 text-body text-muted-foreground">{t("notFoundBody")}</p>
       </div>
     );
   }
@@ -36,8 +35,8 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8" data-testid="member-care-page">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{data.group.name}</h1>
-          <p className="text-muted-foreground">{t("intro")}</p>
+          <h1 className="text-heading font-bold">{data.group.name}</h1>
+          <p className="text-body text-muted-foreground">{t("intro")}</p>
         </div>
       </div>
 
@@ -48,7 +47,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           <CardTitle>{consent.title}</CardTitle>
           <CardDescription>{consent.intro}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
+        <CardContent className="flex flex-col gap-2 text-body">
           <p>{consent.data}</p>
           <p>{consent.visibility}</p>
           <p>{consent.scorecard}</p>
@@ -82,18 +81,20 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
         </CardHeader>
         <CardContent className="flex flex-col gap-3" data-testid="member-prayer-list">
           {data.prayers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("prayerEmpty")}</p>
+            <p className="text-body text-muted-foreground">{t("prayerEmpty")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col divide-y">
               {data.prayers.map((p) => {
                 if (p.evidence.kind !== "prayer") return null;
                 return (
-                  <li key={p.evidence.id} className="flex flex-col gap-2 rounded-lg border p-3">
+                  <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{p.displayName ?? t("anonymous")}</span>
-                      {p.evidence.status === "answered" && <Badge variant="success">{tc("prayer.answered")}</Badge>}
+                      <span className="text-body font-medium">{p.displayName ?? t("anonymous")}</span>
+                      {p.evidence.status === "answered" && (
+                        <span className="text-compact font-medium text-success">{tc("prayer.answered")}</span>
+                      )}
                     </div>
-                    <p className="text-sm">{p.body}</p>
+                    <p className="text-body">{p.body}</p>
                     <div className="flex items-center gap-2">
                       <PrayButton
                         count={p.evidence.prayedCount}
