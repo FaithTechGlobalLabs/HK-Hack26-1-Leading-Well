@@ -52,14 +52,19 @@ export default async function PastorCarePage() {
           <h1 className="text-2xl font-bold">{t("title")}</h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
-        {data.church && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/pastor/scorecard" className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="scorecard-link">
+            {t("scorecardLink")}
+          </Link>
+          {data.church && (
           <div className="rounded-lg border bg-card px-4 py-2 text-sm">
             <p className="text-muted-foreground">{data.church.name}</p>
             <p>
               {t("inviteCode")}: <code className="font-mono font-semibold">{data.church.invite_code}</code>
             </p>
           </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">

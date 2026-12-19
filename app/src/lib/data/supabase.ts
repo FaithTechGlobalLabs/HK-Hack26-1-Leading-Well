@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CareRepo } from "../care/repo";
 import type { CareLink, ConnectorRun, Evidence, FollowUpStatus, NewEvidence } from "../care/types";
 import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
+import { buildPilotScorecard, type PilotScorecard } from "../pilot/scorecard";
 import type { CatalogEntry, ResourceTag } from "../engine/recommend";
 import type { GroupNeedProfile } from "../engine/needs";
 import { embed } from "../ai";
@@ -605,5 +606,29 @@ export class SupabaseRepo implements Repo {
       await sb.from("pilot_leader_surveys").select("*").eq("church_id", churchId).order("submitted_at"),
     ) as any[];
     return (rows ?? []).map(toLeaderSurvey);
+  }
+
+  async getPilotScorecard(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard> {
+    const user = await this.getCurrentUser();
+    if (!user || user.role !== "pastor" || user.church_id !== churchId) throw new Error("Access denied");
+    const svc = createSupabaseServiceClient();
+    const [evidenceRes, profilesRes, groupsRes, surveysRes] = await Promise.all([
+      svc.from("care_evidence").select("*").eq("church_id", churchId),
+      svc.from("profiles").select("user_id, role").eq("church_id", churchId),
+      svc.from("groups").select("id").eq("church_id", churchId),
+      svc.from("pilot_leader_surveys").select("*").eq("church_id", churchId).order("submitted_at"),
+    ]);
+    for (const res of [evidenceRes, profilesRes, groupsRes, surveysRes]) {
+      if (res.error) throw new Error(res.error.message ?? String(res.error));
+    }
+    return buildPilotScorecard({
+      churchId,
+      periodStart: period.start,
+      periodEnd: period.end,
+      evidence: ((evidenceRes.data ?? []) as any[]).map(toEvidence),
+      leaders: ((profilesRes.data ?? []) as any[]).map((p) => ({ userId: p.user_id, role: p.role })),
+      groups: ((groupsRes.data ?? []) as any[]).map((g) => ({ id: g.id })),
+      surveys: ((surveysRes.data ?? []) as any[]).map(toLeaderSurvey),
+    });
   }
 }

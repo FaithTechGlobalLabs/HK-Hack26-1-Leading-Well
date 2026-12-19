@@ -4,6 +4,7 @@ import type { CatalogEntry, Resource, ResourceTag, ScoreBreakdown } from "../eng
 import type { SessionPlan } from "../ai/mock";
 import type { CareRepo } from "../care/repo";
 import type { LeaderSurveyDraft, LeaderSurveyResponse, SurveyPhase } from "../pilot/survey";
+import type { PilotScorecard } from "../pilot/scorecard";
 
 export type Role = "pastor" | "leader";
 export type Locale = "en" | "zh-Hant";
@@ -181,4 +182,5 @@ export interface Repo {
   getLeaderSurvey?(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null>;
   upsertLeaderSurvey?(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse>;
   listLeaderSurveys?(churchId: string): Promise<LeaderSurveyResponse[]>;
+  getPilotScorecard?(churchId: string, period: { start: string; end: string }): Promise<PilotScorecard>;
 }
