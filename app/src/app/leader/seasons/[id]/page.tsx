@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { getRepo, type CatalogResource, type RecommendationRow, type SessionPlanRow } from "@/lib/data";
 import { canShowBreakdown, formatShare, MIN_RESPONSES, type GroupNeedProfile, type TagNeed } from "@/lib/engine/needs";
+import { projectSeasonResults } from "@/lib/engine/results";
 import { SCORE_WEIGHTS } from "@/lib/engine/recommend";
 import { pageUser, siteOrigin } from "@/lib/page-auth";
 import { AccessError, recomputeNeeds, requireSeason } from "@/lib/services";
@@ -47,19 +48,18 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
     profileRow = { season_id: id, profile, computed_at: new Date().toISOString() };
   }
   const profile = profileRow.profile;
-  const n = profile.n;
-  const showBreakdown = canShowBreakdown(n);
   const [observations, recs, plans] = await Promise.all([repo.getObservations(id), repo.listRecommendations(id), repo.listSessionPlans(id)]);
-  const resourceIds = [...new Set([...recs.map((r) => r.resource_id), ...plans.map((p) => p.resource_id)])];
+  const results = projectSeasonResults(responses, profile, recs);
+  const n = results.counts.responses;
+  const showBreakdown = canShowBreakdown(n);
+  const crisisCount = results.counts.crisis;
+  const resourceIds = [...new Set([...results.recommendations.map((r) => r.resource_id), ...plans.map((p) => p.resource_id)])];
   const resources = new Map(
     (await Promise.all(resourceIds.map((rid) => repo.getResource(rid)))).filter((r): r is CatalogResource => !!r).map((r) => [r.id, r]),
   );
 
   const surveyUrl = `${await siteOrigin()}/s/${season.survey_token}`;
   const qr = await QRCode.toDataURL(surveyUrl, { margin: 1, width: 220 });
-  const crisisCount = responses.filter((r) => r.crisis_flag).length;
-  const sharedNames = responses.filter((r) => r.share_with_leader && r.display_name).map((r) => r.display_name!);
-  const comments = showBreakdown ? responses.map((r) => r.free_text_scrubbed).filter((x): x is string => !!x).sort() : [];
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
@@ -128,12 +128,6 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
               </form>
             </div>
             {season.status === "draft" && <p className="text-sm text-muted-foreground">{t("draftHint")}</p>}
-            {sharedNames.length > 0 && (
-              <p className="text-sm">
-                <span className="text-muted-foreground">{t("sharedNames")}: </span>
-                {sharedNames.join(", ")}
-              </p>
-            )}
           </div>
         </CardContent>
       </Card>
@@ -149,23 +143,11 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
             <p className="text-muted-foreground">{t("kGuard", { min: MIN_RESPONSES, n })}</p>
           </div>
         ) : (
-          <NeedsDashboard profile={profile} locale={locale} t={t} />
+          <NeedsDashboard profile={results.needs} locale={locale} t={t} />
         )}
-        {comments.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t("commentsTitle")}</CardTitle>
-              <CardDescription>{t("commentsHint")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-                {comments.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        )}
+        <p className="text-sm text-muted-foreground" data-testid="aggregate-note">
+          {t("aggregateNote")}
+        </p>
       </section>
 
       {/* Leader observations */}
@@ -214,7 +196,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
         {!showBreakdown && <p className="text-sm text-muted-foreground">{t("recsNeedResponses", { min: MIN_RESPONSES })}</p>}
         {showBreakdown && recs.length === 0 && <p className="text-sm text-muted-foreground">{t("recsEmpty")}</p>}
         <div className="grid gap-4 lg:grid-cols-2">
-          {recs.map((rec) => (
+          {results.recommendations.map((rec) => (
             <RecommendationCard key={rec.id} rec={rec} resource={resources.get(rec.resource_id)} n={n} locale={locale} seasonId={id} t={t} />
           ))}
         </div>
