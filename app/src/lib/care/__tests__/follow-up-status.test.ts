@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DemoRepo, resetDemoDb } from "../../data/demo";
 import type { AppUser } from "../../data/types";
 import { AccessError } from "../../services";
+import type { FollowUpStatusUpdate } from "../repo";
 import { createFollowUp, getLeaderGroupCare, setFollowUpStatus } from "../service";
-import type { FollowUpEvidence, FollowUpStatus, NewEvidence } from "../types";
+import type { Evidence, FollowUpEvidence, FollowUpStatus, NewEvidence } from "../types";
 import { followUp } from "./fixtures";
 
 const tempFile = path.join(os.tmpdir(), `care-lifecycle-${process.pid}.json`);
@@ -34,6 +35,13 @@ async function followUpById(demo: DemoRepo, id: string): Promise<FollowUpEvidenc
   const item = evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === id);
   if (!item) throw new Error(`follow-up ${id} not found`);
   return { ...item, statusHistory: (item.statusHistory ?? []).map((entry) => ({ ...entry })) };
+}
+
+async function evidenceSnapshot(demo: DemoRepo, id: string): Promise<Evidence> {
+  const evidence = await demo.listChurchEvidence("church-demo");
+  const item = evidence.find((e) => e.id === id);
+  if (!item) throw new Error(`evidence ${id} not found`);
+  return JSON.parse(JSON.stringify(item)) as Evidence;
 }
 
 describe("setFollowUpStatus", () => {
@@ -220,5 +228,85 @@ describe("setFollowUpStatus", () => {
     expect(entry.evidence.status).toBe("contacted");
     expect(entry.evidence.contactedAt).toBe(stored.contactedAt);
     expect(entry.evidence.statusHistory).toEqual(stored.statusHistory);
+  });
+
+  it("rejects a missing follow-up id and a non-follow-up evidence id before any write", async () => {
+    await expect(setFollowUpStatus("missing-id", "contacted", leader, demo)).rejects.toThrow(AccessError);
+
+    const noteBefore = await evidenceSnapshot(demo, "ev-note-1");
+    expect(noteBefore.kind).toBe("care_note");
+    await expect(setFollowUpStatus("ev-note-1", "contacted", leader, demo)).rejects.toThrow(AccessError);
+    expect(await evidenceSnapshot(demo, "ev-note-1")).toEqual(noteBefore);
+
+    const seeded = await followUpById(demo, "ev-followup-1");
+    expect(seeded.status).toBe("open");
+    expect(seeded.contactedAt).toBeNull();
+    expect(seeded.completedAt).toBeNull();
+    expect(seeded.statusHistory).toEqual([]);
+  });
+
+  it("rejects empty and unknown status strings without mutating the stored follow-up", async () => {
+    const before = await followUpById(demo, "ev-followup-1");
+    await expect(setFollowUpStatus("ev-followup-1", "" as FollowUpStatus, leader, demo)).rejects.toThrow(AccessError);
+    const afterEmpty = await followUpById(demo, "ev-followup-1");
+    expect(afterEmpty.status).toBe(before.status);
+    expect(afterEmpty.contactedAt).toBeNull();
+    expect(afterEmpty.completedAt).toBeNull();
+    expect(afterEmpty.statusHistory).toHaveLength(0);
+
+    const unknownStatus = "waiting" as unknown as FollowUpStatus;
+    await expect(setFollowUpStatus("ev-followup-1", unknownStatus, leader, demo)).rejects.toThrow(AccessError);
+    const afterUnknown = await followUpById(demo, "ev-followup-1");
+    expect(afterUnknown.status).toBe(before.status);
+    expect(afterUnknown.contactedAt).toBeNull();
+    expect(afterUnknown.completedAt).toBeNull();
+    expect(afterUnknown.statusHistory).toHaveLength(0);
+    expect(afterUnknown).toEqual(before);
+  });
+
+  it("rejects a same-status target after a transition without appending history", async () => {
+    await setFollowUpStatus("ev-followup-1", "contacted", leader, demo);
+    const contacted = await followUpById(demo, "ev-followup-1");
+    expect(contacted.statusHistory).toHaveLength(1);
+
+    await expect(setFollowUpStatus("ev-followup-1", "contacted", leader, demo)).rejects.toThrow(
+      "Invalid follow-up transition",
+    );
+
+    const after = await followUpById(demo, "ev-followup-1");
+    expect(after).toEqual(contacted);
+    expect(after.statusHistory).toHaveLength(1);
+  });
+
+  it("treats repeated updateFollowUp calls with the same FollowUpStatusUpdate idempotently", async () => {
+    await setFollowUpStatus("ev-followup-1", "contacted", leader, demo);
+    const contacted = await followUpById(demo, "ev-followup-1");
+    expect(contacted.status).toBe("contacted");
+    expect(contacted.statusHistory).toHaveLength(1);
+
+    const update: FollowUpStatusUpdate = {
+      status: contacted.status,
+      contactedAt: contacted.contactedAt,
+      completedAt: contacted.completedAt,
+      statusHistory: contacted.statusHistory,
+    };
+
+    await demo.updateFollowUp("ev-followup-1", update);
+    const afterFirst = await followUpById(demo, "ev-followup-1");
+    expect(afterFirst.status).toBe(contacted.status);
+    expect(afterFirst.contactedAt).toBe(contacted.contactedAt);
+    expect(afterFirst.completedAt).toBe(contacted.completedAt);
+    expect(afterFirst.statusHistory).toHaveLength(1);
+    expect(afterFirst.statusHistory).toEqual(contacted.statusHistory);
+    expect(afterFirst).toEqual(contacted);
+
+    await demo.updateFollowUp("ev-followup-1", update);
+    const afterSecond = await followUpById(demo, "ev-followup-1");
+    expect(afterSecond.status).toBe(contacted.status);
+    expect(afterSecond.contactedAt).toBe(contacted.contactedAt);
+    expect(afterSecond.completedAt).toBe(contacted.completedAt);
+    expect(afterSecond.statusHistory).toHaveLength(1);
+    expect(afterSecond.statusHistory).toEqual(contacted.statusHistory);
+    expect(afterSecond).toEqual(contacted);
   });
 });
