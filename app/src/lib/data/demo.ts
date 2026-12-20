@@ -15,7 +15,7 @@ import type { GroupNeedProfile } from "../engine/needs";
 import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard } from "../pilot/scorecard";
-import type { CareRepo } from "../care/repo";
+import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
 import type {
   AttendanceEvidence,
   CareLink,
@@ -25,6 +25,7 @@ import type {
   EventEvidence,
   Evidence,
   FollowUpEvidence,
+  FollowUpStatus,
   NewEvidence,
   PrayerEvidence,
   Rating,
@@ -69,7 +70,7 @@ interface DemoDb {
   leaderSurveys: LeaderSurveyResponse[];
 }
 
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -353,7 +354,7 @@ export function buildDemoDb(): DemoDb {
     title: string,
     subject: string | null,
     dueDays: number,
-    status: "open" | "done",
+    status: FollowUpStatus,
     shareWithPastor: boolean,
   ): FollowUpEvidence => ({
     ...hubBase(id, groupId, days, { ...native, channel: "follow_up" }),
@@ -363,8 +364,10 @@ export function buildDemoDb(): DemoDb {
     subject,
     dueAt: ago(dueDays),
     status,
+    contactedAt: null,
     completedAt: status === "done" ? ago(dueDays - 1) : null,
     shareWithPastor,
+    statusHistory: [],
   });
 
   const event = (id: string, groupId: string | null, days: number, title: string, eventKind: EventEvidence["eventKind"], location: string | null): EventEvidence => ({
@@ -742,11 +745,13 @@ export class DemoRepo implements Repo, CareRepo {
     if (next.length) save();
     return { inserted, skipped };
   }
-  async updateFollowUp(id: string, status: FollowUpEvidence["status"], completedAt: string | null) {
+  async updateFollowUp(id: string, update: FollowUpStatusUpdate) {
     const item = load().evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === id);
     if (!item) return;
-    item.status = status;
-    item.completedAt = completedAt;
+    item.status = update.status;
+    item.contactedAt = update.contactedAt;
+    item.completedAt = update.completedAt;
+    item.statusHistory = [...update.statusHistory];
     save();
   }
   async updatePrayerStatus(id: string, status: PrayerEvidence["status"], answeredAt: string | null) {

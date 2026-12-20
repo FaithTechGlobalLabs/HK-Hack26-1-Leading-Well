@@ -1,7 +1,7 @@
 import { parseCsv } from "../csv";
 import { scrubPII } from "../engine/pii";
 import { dedupeKeyFor } from "./ingest";
-import type { EventKind, ImportConnectorId, NewEvidence, PlannedConnectorId } from "./types";
+import type { EventKind, FollowUpStatus, ImportConnectorId, NewEvidence, PlannedConnectorId } from "./types";
 
 export interface ColumnSpec {
   name: string;
@@ -317,9 +317,11 @@ function parseFollowUps(csv: string, ctx: ImportContext): ParsedImport {
       title,
       subject: values.subject?.trim() || null,
       dueAt: dueAt!,
-      status: status as "open" | "done",
+      status: status as FollowUpStatus,
+      contactedAt: null,
       completedAt: null,
       shareWithPastor: !!shareWithPastor,
+      statusHistory: [],
       ...sourceFor("follow_ups", ctx, externalId, normalized),
     });
   }

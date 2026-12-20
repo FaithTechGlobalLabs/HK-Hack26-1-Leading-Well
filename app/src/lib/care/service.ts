@@ -10,6 +10,7 @@ import type { CareRepo } from "./repo";
 import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
 import { analyzeCare, weeklyPulse } from "./engine";
 import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
+import { FOLLOW_UP_STATUSES } from "./types";
 import type {
   CareAnalysis,
   CareLink,
@@ -17,6 +18,7 @@ import type {
   ConnectorRun,
   Evidence,
   FollowUpEvidence,
+  FollowUpStatus,
   ImportConnectorId,
   NewEvidence,
   PrayerEvidence,
@@ -180,6 +182,14 @@ const followUpSchema = z.object({
   dueAt: z.string().trim().min(1),
   shareWithPastor: z.boolean().optional().default(false),
 });
+
+const followUpStatusSchema = z.enum(FOLLOW_UP_STATUSES);
+
+const ALLOWED_NEXT: Record<FollowUpStatus, readonly FollowUpStatus[]> = {
+  open: ["contacted", "done"],
+  contacted: ["done", "open"],
+  done: ["open"],
+};
 
 const manualHubSchema = z.object({
   groupId: z.string().optional().default(""),
@@ -488,8 +498,10 @@ export async function createFollowUp(
     subject: input.subject.trim() || null,
     dueAt,
     status: "open",
+    contactedAt: null,
     completedAt: null,
     shareWithPastor: role === "pastor" ? true : input.shareWithPastor,
+    statusHistory: [],
   };
   await care.appendEvidence([item]);
   return { ok: true };
@@ -497,21 +509,41 @@ export async function createFollowUp(
 
 export async function setFollowUpStatus(
   followUpId: string,
-  status: "open" | "done",
+  status: FollowUpStatus,
   user: AppUser,
   repo: Repo = getRepo(),
-): Promise<void> {
+): Promise<{ groupId: string }> {
+  const parsed = followUpStatusSchema.safeParse(status);
+  if (!parsed.success) throw new AccessError("Invalid status");
   const care = requireCareRepo(repo);
   const evidence = await care.listChurchEvidence(user.church_id);
   const item = evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === followUpId);
   if (!item) throw new AccessError("Follow-up not found");
   if (user.role === "pastor") {
     if (item.churchId !== user.church_id || !item.shareWithPastor) throw new AccessError("Follow-up not found");
-  } else {
+  } else if (user.role === "leader") {
     const group = await repo.getGroup(item.groupId);
     if (!group || group.leader_id !== user.id) throw new AccessError("Follow-up not found");
+  } else {
+    throw new AccessError("Follow-up not found");
   }
-  await care.updateFollowUp(followUpId, status, status === "done" ? nowIso() : null);
+  if (!ALLOWED_NEXT[item.status]?.includes(parsed.data)) throw new Error("Invalid follow-up transition");
+  const at = nowIso();
+  const next = parsed.data;
+  let contactedAt = item.contactedAt ?? null;
+  let completedAt = item.completedAt ?? null;
+  if (next === "contacted") contactedAt = at;
+  if (next === "done") completedAt = at;
+  if (next === "open") {
+    contactedAt = null;
+    completedAt = null;
+  }
+  const statusHistory = [
+    ...(item.statusHistory ?? []),
+    { status: next, byId: user.id, byName: user.display_name?.trim() || null, byRole: user.role, at },
+  ];
+  await care.updateFollowUp(followUpId, { status: next, contactedAt, completedAt, statusHistory });
+  return { groupId: item.groupId };
 }
 
 export async function setPrayerStatus(

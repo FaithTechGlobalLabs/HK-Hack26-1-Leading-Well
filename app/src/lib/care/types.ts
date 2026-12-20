@@ -5,7 +5,8 @@ export type CareLocale = Locale;
 export type PulseDimension = "walk" | "prayer" | "fellowship" | "peace" | "capacity";
 export type PulseAnswers = { walk: Rating; prayer: Rating; fellowship: Rating; peace: Rating; capacity?: Rating };
 export type EventKind = "service" | "workshop" | "class" | "group_meeting" | "care_event";
-export type FollowUpStatus = "open" | "done";
+export const FOLLOW_UP_STATUSES = ["open", "contacted", "done"] as const;
+export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export type LocalizedText = { en: string; zh: string };
 
 export type ImportConnectorId = "care_notes" | "events" | "attendance" | "follow_ups" | "teaching_resources";
@@ -109,8 +110,18 @@ export interface FollowUpEvidence extends EvidenceBase, GroupScoped {
   subject: string | null;
   dueAt: string;
   status: FollowUpStatus;
+  contactedAt: string | null;
   completedAt: string | null;
   shareWithPastor: boolean;
+  statusHistory: FollowUpStatusChange[];
+}
+
+export interface FollowUpStatusChange {
+  status: FollowUpStatus;
+  byId: string;
+  byName: string | null;
+  byRole?: "leader" | "pastor";
+  at: string;
 }
 
 export type Evidence =

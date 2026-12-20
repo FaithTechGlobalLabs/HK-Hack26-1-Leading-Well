@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CareRepo } from "../care/repo";
-import type { CareLink, ConnectorRun, Evidence, FollowUpStatus, NewEvidence } from "../care/types";
+import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
+import type { CareLink, ConnectorRun, Evidence, NewEvidence } from "../care/types";
 import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard, type PilotScorecard } from "../pilot/scorecard";
 import type { CatalogEntry, ResourceTag } from "../engine/recommend";
@@ -109,6 +109,8 @@ function toEvidence(row: any): Evidence {
   if (row.kind === "follow_up") {
     evidence.status = row.status ?? evidence.status ?? "open";
     evidence.completedAt = row.completed_at ?? evidence.completedAt ?? null;
+    evidence.contactedAt = payload.contactedAt ?? null;
+    evidence.statusHistory = Array.isArray(payload.statusHistory) ? payload.statusHistory : [];
   }
   if (row.kind === "support_request") {
     evidence.status = row.status ?? evidence.status ?? "open";
@@ -258,8 +260,17 @@ export class SupabaseCareRepo implements CareRepo {
     check(await svc.from("care_evidence").update({ ...patchRow, payload: { ...(row.payload ?? {}), ...patchPayload } }).eq("id", id));
   }
 
-  async updateFollowUp(id: string, status: FollowUpStatus, completedAt: string | null): Promise<void> {
-    await this.mutatePayload(id, { status, completed_at: completedAt }, { status, completedAt });
+  async updateFollowUp(id: string, update: FollowUpStatusUpdate): Promise<void> {
+    await this.mutatePayload(
+      id,
+      { status: update.status, completed_at: update.completedAt },
+      {
+        status: update.status,
+        contactedAt: update.contactedAt,
+        completedAt: update.completedAt,
+        statusHistory: update.statusHistory,
+      },
+    );
   }
 
   async updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void> {

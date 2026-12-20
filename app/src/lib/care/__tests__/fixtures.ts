@@ -5,6 +5,8 @@ import type {
   CheckinEvidence,
   EventEvidence,
   FollowUpEvidence,
+  FollowUpStatus,
+  FollowUpStatusChange,
   PrayerEvidence,
   PulseAnswers,
   Rating,
@@ -154,7 +156,14 @@ export function careNote(
 export function followUp(
   id: string,
   days: number,
-  opts: { status?: "open" | "done"; dueDaysAgo?: number; shareWithPastor?: boolean; groupId?: string } = {},
+  opts: {
+    status?: FollowUpStatus;
+    dueDaysAgo?: number;
+    shareWithPastor?: boolean;
+    groupId?: string;
+    contactedAt?: string | null;
+    statusHistory?: FollowUpStatusChange[];
+  } = {},
 ): FollowUpEvidence {
   return {
     ...base(id, days),
@@ -165,8 +174,10 @@ export function followUp(
     subject: "Ben",
     dueAt: daysAgo(opts.dueDaysAgo ?? 1),
     status: opts.status ?? "open",
+    contactedAt: opts.contactedAt ?? null,
     completedAt: opts.status === "done" ? daysAgo(0) : null,
     shareWithPastor: opts.shareWithPastor ?? false,
+    statusHistory: opts.statusHistory ?? [],
   };
 }
 

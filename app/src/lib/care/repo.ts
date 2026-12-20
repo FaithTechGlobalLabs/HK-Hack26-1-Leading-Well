@@ -3,8 +3,16 @@ import type {
   ConnectorRun,
   Evidence,
   FollowUpStatus,
+  FollowUpStatusChange,
   NewEvidence,
 } from "./types";
+
+export interface FollowUpStatusUpdate {
+  status: FollowUpStatus;
+  contactedAt: string | null;
+  completedAt: string | null;
+  statusHistory: FollowUpStatusChange[];
+}
 
 export interface CareRepo {
   getCareLink(token: string): Promise<CareLink | null>;
@@ -13,7 +21,7 @@ export interface CareRepo {
   listMemberPrayers?(token: string): Promise<Evidence[]>;
   listChurchEvidence(churchId: string): Promise<Evidence[]>;
   appendEvidence(items: NewEvidence[], opts?: { token?: string }): Promise<{ inserted: number; skipped: number }>;
-  updateFollowUp(id: string, status: FollowUpStatus, completedAt: string | null): Promise<void>;
+  updateFollowUp(id: string, update: FollowUpStatusUpdate): Promise<void>;
   updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void>;
   incrementPrayed(id: string, opts?: { token?: string }): Promise<void>;
   resolveSupportRequest(id: string, resolvedAt: string): Promise<void>;
