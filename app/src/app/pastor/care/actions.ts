@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createFollowUp, createManualHubRecord, importConnectorCsv, resolveSupportRequest, setFollowUpStatus } from "@/lib/care/service";
 import type { RowError } from "@/lib/care/connectors";
-import type { ImportConnectorId } from "@/lib/care/types";
+import type { FollowUpStatus, ImportConnectorId } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { AccessError, requireUser } from "@/lib/services";
 
@@ -72,13 +72,13 @@ export async function createHubFollowUpAction(form: FormData): Promise<void> {
   revalidateAll(groupId);
 }
 
-export async function setHubFollowUpStatusAction(id: string, status: "open" | "done"): Promise<void> {
+export async function setHubFollowUpStatusAction(id: string, status: FollowUpStatus): Promise<void> {
   const { repo, user } = await requirePastor();
-  await setFollowUpStatus(id, status, user, repo);
-  revalidateAll();
+  const result = await setFollowUpStatus(id, status, user, repo);
+  revalidateAll(result.groupId);
 }
 
-export async function setHubFollowUpStatusFormAction(id: string, status: "open" | "done", _form: FormData): Promise<void> {
+export async function setHubFollowUpStatusFormAction(id: string, status: FollowUpStatus, _form: FormData): Promise<void> {
   await setHubFollowUpStatusAction(id, status);
 }
 
@@ -149,7 +149,7 @@ export async function createHubFollowUpStateAction(_prev: FormActionState, form:
   }
 }
 
-export async function setHubFollowUpStatusStateAction(id: string, status: "open" | "done", _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+export async function setHubFollowUpStatusStateAction(id: string, status: FollowUpStatus, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
   try {
     await setHubFollowUpStatusAction(id, status);
     return { ok: true };
