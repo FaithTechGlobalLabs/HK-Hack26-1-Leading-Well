@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-12-20T08:46:35.787Z"
+stopped_at: Completed 01-06-PLAN.md
+last_updated: "2026-12-20T10:26:09.418Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: d8863790a2e114f9a3b48550eb2118faf523e8ee
+state_head: 6adbf204a51a3fe77f05aa43e31dca3b660bf9ff
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P05 | 0 min | 2 tasks | 6 files |
 | Phase 01 P02 | 0 min | 2 tasks | 5 files |
 | Phase 01 P03 | 4 min | 2 tasks | 2 files |
+| Phase 01 P06 | 0 min | 1 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Supabase write parity mocks ../../supabase/admin with a stateful fake; production code and the admin env guard stay unchanged
 - [Phase 01]: Legacy follow-up read parity normalizes only id/createdAt/consentVersion and requires contactedAt null, statusHistory [] and full projection match with DemoRepo defaults
 - [Phase 01]: Shared-ID gate keeps FOLLOW-03 and FOLLOW-04 blocked until sibling plans complete; only FOLLOW-08 marked complete by plan 01-03
+- [Phase 01]: Product owner selected approve-apply for FOLLOW-07 migration 20261220000000: apply to hosted Supabase on staging first, out-of-band, after the pre-apply pg_constraint check confirms care_evidence_status_check
+- [Phase 01]: FOLLOW-07 migration remains unapplied: no SQL, supabase db push or psql was executed and no applied-state claim recorded; credentialed operator must complete the manual apply sequence (pg_constraint check, supabase db push on staging, psql -f supabase/tests/care_hub.sql, npm run pilot:preflight)
 
 ### Pending Todos
 
@@ -99,6 +102,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 | *(none)* | | | | |
 ## Session Continuity
 
-Last session: 2026-12-20T08:46:35.772Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-12-20T10:26:09.403Z
+Stopped at: Completed 01-06-PLAN.md
 Resume file: None
