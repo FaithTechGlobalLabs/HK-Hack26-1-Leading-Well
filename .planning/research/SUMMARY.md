@@ -17,7 +17,7 @@ No new libraries or infrastructure are needed. The existing Next.js server compo
 
 ### Recommended Stack
 
-Use the existing stack unchanged. No cron/queue (digest is computed per request), no email/WhatsApp SDKs (copyable text only), no chart or state libraries, no date library (HK Monday-week helpers already exist in `src/lib/pilot/scorecard.ts`). The only new client code is a small copy-to-clipboard island using the browser Clipboard API with a textarea/`execCommand` fallback for non-secure contexts.
+Use the existing stack unchanged. No cron/queue (digest is computed per request), no email/WhatsApp SDKs (copyable text only), no chart or state libraries, no date library (HK Monday-week helpers already exist in `app/src/lib/pilot/scorecard.ts`). The only new client code is a small copy-to-clipboard island using the browser Clipboard API with a textarea/`execCommand` fallback for non-secure contexts.
 
 **Core technologies:** Next.js 16.4.6 App Router, React 19.3, TypeScript strict, Tailwind v4, next-intl 4.15, Supabase Postgres/RLS/RPCs, DemoRepo JSON store, Zod 4, Vitest 5, Playwright 1.65.
 **Not adding:** job queues/cron, notification providers, LLM ranking, digest persistence tables, date/chart/state libs.
@@ -37,7 +37,7 @@ Use the existing stack unchanged. No cron/queue (digest is computed per request)
 
 ### Architecture Approach
 
-Keep the existing layering: pages → `service.ts` → `CareRepo` with `privacy.ts` and `engine.ts` as boundaries. Add two pure, unit-tested modules — `src/lib/care/triage.ts` (deterministic ranking + reason codes) and `src/lib/care/digest.ts` (weekly item selection + plain-text formatter) — and one small client island for copying. Extend `FollowUpEvidence` with `statusHistory`/`contactedAt` (stored in the existing JSON payload via `mutatePayload`, keeping the `status` column authoritative) and update `DemoRepo`/`SupabaseRepo` in parity. Refactor `getPastorCareOverview` to load church evidence once and group by `groupId` instead of calling `listGroupEvidence` per group (O(groups × rows) today). Do not add tables, cron, or AI calls for ranking.
+Keep the existing layering: pages → `app/src/lib/care/service.ts` → `CareRepo` with `privacy.ts` and `engine.ts` as boundaries. Phase 2–3 will add two pure, unit-tested modules under `app/src/lib/care/` (triage ranking + reason codes, and weekly digest selection + plain-text formatter) and one small client island for copying. Extend `FollowUpEvidence` with `statusHistory`/`contactedAt` (stored in the existing JSON payload via `mutatePayload`, keeping the `status` column authoritative) and update `DemoRepo`/`SupabaseRepo` in parity. Refactor `getPastorCareOverview` to load church evidence once and group by `groupId` instead of calling `listGroupEvidence` per group (O(groups × rows) today). Do not add tables, cron, or AI calls for ranking.
 
 **Major components:** types/repo/demo/supabase status history mapping; `service.setFollowUpStatus` transition + access checks; pure `digest.ts`/`triage.ts`; `/leader` digest card + copy island; `/pastor/care` ranked queue; leader/pastor action + UI updates; en/zh-Hant message keys; one approved migration widening the status check.
 
