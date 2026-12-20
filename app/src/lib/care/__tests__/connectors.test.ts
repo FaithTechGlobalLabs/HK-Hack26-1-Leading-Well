@@ -97,6 +97,21 @@ describe("connector registry", () => {
     expect(parsed.errors).toEqual([]);
     expect(parsed.items[0]).toMatchObject({ kind: "follow_up", status: "done", dedupeKey: "follow_ups:fu-1" });
 
+    const contacted = parseConnectorCsv(
+      "follow_ups",
+      "title,group,subject,due_at,status,external_id\nCall Ben,Tuesday Night Care Group,Ben,2026-12-20,contacted,fu-2",
+      ctx,
+    );
+    expect(contacted.errors).toEqual([]);
+    expect(contacted.items[0]).toMatchObject({
+      kind: "follow_up",
+      status: "contacted",
+      contactedAt: null,
+      completedAt: null,
+      statusHistory: [],
+      dedupeKey: "follow_ups:fu-2",
+    });
+
     const invalid = parseConnectorCsv(
       "follow_ups",
       "title,group,due_at,status\nCall Ben,Tuesday Night Care Group,2026-12-20,waiting",

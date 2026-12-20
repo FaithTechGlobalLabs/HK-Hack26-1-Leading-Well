@@ -1,6 +1,7 @@
 import { parseCsv } from "../csv";
 import { scrubPII } from "../engine/pii";
 import { dedupeKeyFor } from "./ingest";
+import { FOLLOW_UP_STATUSES } from "./types";
 import type { EventKind, FollowUpStatus, ImportConnectorId, NewEvidence, PlannedConnectorId } from "./types";
 
 export interface ColumnSpec {
@@ -291,7 +292,7 @@ function parseFollowUps(csv: string, ctx: ImportContext): ParsedImport {
       else occurredAt = parsed;
     }
     const status = values.status?.trim() || "open";
-    if (status !== "open" && status !== "done") {
+    if (!FOLLOW_UP_STATUSES.includes(status as FollowUpStatus)) {
       rowErrors.push({ row: row.row, column: "status", code: "invalid_enum" });
     }
     const shareWithPastor = parseBool(values.share_with_pastor ?? values.shared_with_pastor, true);
