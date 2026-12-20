@@ -23,7 +23,7 @@ The check prints one pass/fail line per required variable without printing any v
 
 ## 3. Apply migrations to staging only
 
-Use `supabase db reset` against the linked staging project, or push migrations to the staging project only. Every migration through `20261218050000_pilot_leader_surveys.sql` must apply cleanly.
+Use `supabase db reset` against the linked staging project, or push migrations to the staging project only. Every migration through `20261220000000_care_hub_contacted_status.sql` must apply cleanly after product-owner approval for the contacted-status widening. Do not apply `20261220000000_care_hub_contacted_status.sql` before that approval; confirm the existing status constraint name with the `pg_constraint` query first.
 
 ## 4. SQL assertions
 
@@ -65,7 +65,7 @@ Run the hosted Playwright spec with `E2E_HOSTED=1`, `E2E_CARE_TOKEN=<staging car
 - Pastor scorecard and CSV export render for the pastor's own church only.
 - Operator allowlist denial (`/ops/pilot` returns not found for signed-out and non-allowlisted users) and cross-church denial.
 - `npm run verify:rls` prints all assertions passing.
-- The migration ledger contains all eight migrations (initial two plus `20261218010000`, `20261218010100`, `20261218030000`, `20261218040000`, `20261218041000`, `20261218050000`).
+- The migration ledger contains all nine migrations (initial two plus `20261218010000`, `20261218010100`, `20261218030000`, `20261218040000`, `20261218041000`, `20261218050000`, `20261220000000`).
 
 Then run `web-agent-testers` against the staging URL with personas `nadia`, `tom`, `arjun` and (after `wat setup` fixes Firefox) `ines`, and save the reports.
 

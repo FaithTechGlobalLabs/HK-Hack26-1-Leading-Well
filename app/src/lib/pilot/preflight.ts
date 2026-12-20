@@ -13,6 +13,7 @@ export const REQUIRED_MIGRATIONS = [
   { version: "20261218040000", file: "20261218040000_pilot_consent.sql" },
   { version: "20261218041000", file: "20261218041000_pilot_provisioning.sql" },
   { version: "20261218050000", file: "20261218050000_pilot_leader_surveys.sql" },
+  { version: "20261220000000", file: "20261220000000_care_hub_contacted_status.sql" },
 ] as const;
 
 export interface PreflightChurch {

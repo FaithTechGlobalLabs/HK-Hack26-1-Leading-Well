@@ -22,6 +22,7 @@ const REQUIRED_MIGRATIONS = [
   "20261218040000",
   "20261218041000",
   "20261218050000",
+  "20261220000000",
 ];
 
 function adminClient() {
@@ -82,7 +83,7 @@ test.describe("hosted care hub", () => {
     ).toBe(true);
   });
 
-  test("migration ledger includes all eight migrations", async () => {
+  test("migration ledger includes all nine migrations", async () => {
     const { data, error } = await adminClient().schema("supabase_migrations").from("schema_migrations").select("version");
     expect(error).toBeNull();
     const versions = new Set((data ?? []).map((row) => String((row as { version?: string }).version)));
