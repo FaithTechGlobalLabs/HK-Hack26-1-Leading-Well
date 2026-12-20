@@ -6,7 +6,7 @@
     {
       "number": "1",
       "name": "Follow-up Status Lifecycle",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "2",
@@ -34,5 +34,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 1 of 5 · 0% · executing"
   },
-  "updated_at": "2026-12-20T08:15:28.410Z"
+  "updated_at": "2026-12-20T08:32:47.338Z"
 }

@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-12-20T08:15:28.396Z"
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-12-20T08:32:47.722Z"
 last_activity: 2026-12-20
-last_activity_desc: Roadmap created; Phase 1 ready to plan
-state_head: 6bfd06e73620ee16e97f519528a08209a9758df5
+last_activity_desc: Phase 01 execution started
+state_head: 65f284b2e85d4212f95c53f049d13bac23fe88ac
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-20)
 
 **Core value:** Leaders and pastors act on flagged care needs within 48 hours — turning scattered signals into a clear next action for the right person.
-**Current focus:** Phase 1 of 5 — Follow-up Status Lifecycle
+**Current focus:** Phase 01 — Follow-up Status Lifecycle
 
 ## Current Position
 
-Phase: 01 (Follow-up Status Lifecycle) — READY TO EXECUTE
-Plan: 0 of 0 in current phase
+Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
+Plan: 2 of 8
 Status: Ready to execute
-Last activity: 2026-12-20 — Roadmap created; Phase 1 ready to plan
+Last activity: 2026-12-20 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -52,6 +52,11 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: Stable
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 6 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -62,6 +67,8 @@ Recent decisions affecting current work:
 
 - [Roadmap]: Follow-up status lifecycle ships first (Phase 1) because the weekly digest and pastor triage read `contacted` status and actor trail.
 - [Phase 1]: Widening `care_evidence.status` for `contacted` (FOLLOW-07) requires explicit product-owner approval before the migration is applied.
+- [Phase 01]: Follow-up statusHistory captures byId=user.id, byName=user.display_name?.trim() || null (never email), byRole=user.role and server at timestamp; reopen clears contactedAt/completedAt while keeping trail.
+- [Phase 01]: SupabaseCareRepo persists contactedAt/statusHistory only in the care_evidence payload JSON; row columns stay status and completed_at (no contacted_at column), with toEvidence defaulting legacy rows to null/[].
 
 ### Pending Todos
 
@@ -82,6 +89,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-20T04:12:45.067Z
-Stopped at: Phase 1 UI-SPEC approved
-Resume file: .planning/phases/01-follow-up-status-lifecycle/01-UI-SPEC.md
+Last session: 2026-12-20T08:32:47.707Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None
