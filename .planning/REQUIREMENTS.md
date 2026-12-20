@@ -113,41 +113,41 @@ Explicitly excluded from this milestone. Documented to prevent scope creep.
 
 ## Traceability
 
-Filled during roadmap creation.
+Every v1 requirement maps to exactly one phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOLLOW-01 | TBD | Pending |
-| FOLLOW-02 | TBD | Pending |
-| FOLLOW-03 | TBD | Pending |
-| FOLLOW-04 | TBD | Pending |
-| FOLLOW-05 | TBD | Pending |
-| FOLLOW-06 | TBD | Pending |
-| FOLLOW-07 | TBD | Pending |
-| FOLLOW-08 | TBD | Pending |
-| DIGEST-01 | TBD | Pending |
-| DIGEST-02 | TBD | Pending |
-| DIGEST-03 | TBD | Pending |
-| DIGEST-04 | TBD | Pending |
-| DIGEST-05 | TBD | Pending |
-| DIGEST-06 | TBD | Pending |
-| TRIAGE-01 | TBD | Pending |
-| TRIAGE-02 | TBD | Pending |
-| TRIAGE-03 | TBD | Pending |
-| TRIAGE-04 | TBD | Pending |
-| TRIAGE-05 | TBD | Pending |
-| QUAL-01 | TBD | Pending |
-| QUAL-02 | TBD | Pending |
-| QUAL-03 | TBD | Pending |
-| QUAL-04 | TBD | Pending |
-| QUAL-05 | TBD | Pending |
-| QUAL-06 | TBD | Pending |
+| FOLLOW-01 | Phase 1 | Pending |
+| FOLLOW-02 | Phase 1 | Pending |
+| FOLLOW-03 | Phase 1 | Pending |
+| FOLLOW-04 | Phase 1 | Pending |
+| FOLLOW-05 | Phase 1 | Pending |
+| FOLLOW-06 | Phase 1 | Pending |
+| FOLLOW-07 | Phase 1 | Pending |
+| FOLLOW-08 | Phase 1 | Pending |
+| DIGEST-01 | Phase 2 | Pending |
+| DIGEST-02 | Phase 2 | Pending |
+| DIGEST-03 | Phase 2 | Pending |
+| DIGEST-04 | Phase 3 | Pending |
+| DIGEST-05 | Phase 3 | Pending |
+| DIGEST-06 | Phase 2 | Pending |
+| TRIAGE-01 | Phase 4 | Pending |
+| TRIAGE-02 | Phase 4 | Pending |
+| TRIAGE-03 | Phase 4 | Pending |
+| TRIAGE-04 | Phase 4 | Pending |
+| TRIAGE-05 | Phase 4 | Pending |
+| QUAL-01 | Phase 5 | Pending |
+| QUAL-02 | Phase 5 | Pending |
+| QUAL-03 | Phase 5 | Pending |
+| QUAL-04 | Phase 5 | Pending |
+| QUAL-05 | Phase 5 | Pending |
+| QUAL-06 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 25 total
-- Mapped to phases: 0 (to be filled during roadmap creation)
-- Unmapped: 25 ⚠️
+- Mapped to phases: 25
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-20*
-*Last updated: 2026-12-20 after initial definition*
+*Last updated: 2026-12-20 after roadmap creation*
