@@ -468,6 +468,10 @@
     "unavailableBody": "持續關顧功能暫未在此提供。請向教會管理員查詢。",
     "unavailableShort": "關顧中心暫未在此提供。",
     "openCareHub": "開啟關顧中心",
+    "staffRole": {
+      "leader": "Leader",
+      "pastor": "Pastor"
+    },
     "severity": {
       "ok": "穩定",
       "watch": "留意",
@@ -637,6 +641,9 @@
     "open": "待處理",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "addFollowUp": "新增跟進",
     "followUpTitle": "標題",
     "followUpSubject": "對象（可選）",
@@ -700,6 +707,9 @@
     "followUpsEmpty": "暫無已分享的跟進。",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "addFollowUp": "新增跟進",
     "followUpTitle": "標題",
     "followUpSubject": "對象（可選）",
@@ -814,6 +824,9 @@
     "open": "待處理",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "runsTitle": "最近匯入",
     "runsEmpty": "暫無匯入紀錄。",
     "runsCol": {

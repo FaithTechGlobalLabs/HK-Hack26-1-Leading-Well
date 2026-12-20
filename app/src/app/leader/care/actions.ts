@@ -15,6 +15,7 @@ import {
 } from "@/lib/care/service";
 import { keywordCrisis } from "@/lib/engine/pii";
 import { requireUser } from "@/lib/services";
+import type { FollowUpStatus } from "@/lib/care/types";
 
 function revalidateGroup(groupId: string) {
   revalidatePath(`/leader/care/${groupId}`);
@@ -85,7 +86,7 @@ export async function createFollowUpAction(groupId: string, input: unknown) {
   }
 }
 
-export async function setFollowUpStatusAction(groupId: string, followUpId: string, status: "open" | "done"): Promise<void> {
+export async function setFollowUpStatusAction(groupId: string, followUpId: string, status: FollowUpStatus): Promise<void> {
   const repo = getRepo();
   const user = await requireUser(repo);
   await setFollowUpStatus(followUpId, status, user, repo);
@@ -148,7 +149,7 @@ export async function requestSupportFormAction(groupId: string, form: FormData):
 export async function setFollowUpStatusFormAction(
   groupId: string,
   followUpId: string,
-  status: "open" | "done",
+  status: FollowUpStatus,
   _form: FormData,
 ): Promise<void> {
   await setFollowUpStatusAction(groupId, followUpId, status);
@@ -224,7 +225,7 @@ export async function resolveSupportStateAction(groupId: string, supportRequestI
   }
 }
 
-export async function setFollowUpStatusStateAction(groupId: string, followUpId: string, status: "open" | "done", _prev: FormActionState, _form: FormData): Promise<FormActionState> {
+export async function setFollowUpStatusStateAction(groupId: string, followUpId: string, status: FollowUpStatus, _prev: FormActionState, _form: FormData): Promise<FormActionState> {
   try {
     await setFollowUpStatusAction(groupId, followUpId, status);
     return { ok: true };

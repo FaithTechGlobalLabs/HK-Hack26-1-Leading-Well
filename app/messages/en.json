@@ -468,6 +468,10 @@
     "unavailableBody": "Ongoing care features are not available here yet. Ask your church administrator for access.",
     "unavailableShort": "Care hub is not available here yet.",
     "openCareHub": "Open care hub",
+    "staffRole": {
+      "leader": "Leader",
+      "pastor": "Pastor"
+    },
     "severity": {
       "ok": "Steady",
       "watch": "Watch",
@@ -637,6 +641,9 @@
     "open": "Open",
     "markDone": "Mark done",
     "reopen": "Reopen",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "addFollowUp": "Add follow-up",
     "followUpTitle": "Title",
     "followUpSubject": "Person (optional)",
@@ -700,6 +707,9 @@
     "followUpsEmpty": "No shared follow-ups yet.",
     "markDone": "Mark done",
     "reopen": "Reopen",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "addFollowUp": "Add follow-up",
     "followUpTitle": "Title",
     "followUpSubject": "Person (optional)",
@@ -814,6 +824,9 @@
     "open": "Open",
     "markDone": "Mark done",
     "reopen": "Reopen",
+    "contacted": "Contacted",
+    "markContacted": "Mark contacted",
+    "statusHistory": "Status history",
     "runsTitle": "Recent imports",
     "runsEmpty": "No imports yet.",
     "runsCol": {
