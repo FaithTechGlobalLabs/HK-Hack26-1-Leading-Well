@@ -551,37 +551,43 @@ alter table care_evidence
 | A7 | `byRole` is optional on the stored trail entry type for backward/legacy compatibility while the service always writes it on new entries | Data model | Older entries without role render name-only per UI-SPEC; low risk |
 | A8 | Demo seed shape change may bump `DB_VERSION` from 5 to 6; legacy row tolerance remains in service/UI/Supabase mapping | Data / Demo | If not bumped, local demo JSON keeps old rows (still tolerated); if bumped, local demo data resets (acceptable) |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Constraint name / migration approval owner**
    - What we know: FOLLOW-07 needs product-owner approval before applying; no Supabase CLI/staging credentials are present locally; the constraint was created inline and is assumed named `care_evidence_status_check`.
    - What's unclear: exact constraint name on the deployed DB, and who/when applies the migration.
    - Recommendation: draft migration with `if exists`; include an explicit approval checkpoint in the plan and a pre-apply check query (`select conname, pg_get_constraintdef(oid) from pg_constraint where conrelid = 'care_evidence'::regclass and contype = 'c';`); do not run SQL in this phase. If approval stalls, keep code/tests/demo working and document hosted `contacted` writes as blocked.
+   - RESOLVED: The plan 01-05 draft migration uses `drop constraint if exists care_evidence_status_check` / `add constraint care_evidence_status_check` and documents the pre-apply `pg_constraint` name query; plan 01-06 is the blocking product-owner approval checkpoint and no SQL runs in this phase.
 
 2. **Should `getHubPageData`'s "Open follow-ups" tile include `contacted`?**
    - What we know: FOLLOW-06 explicitly scopes engine `openFollowUps`; the hub tile is separately computed at `service.ts:839` using `status === "open"`.
    - What's unclear: whether "Open follow-ups" tile means strictly `open` or "not done" like the care brief.
    - Recommendation: include `open` + `contacted` (not done) for consistency with engine semantics and UI copy; low risk, no existing test pins the old count.
+   - RESOLVED: Yes. Plan 01-02 Task 1 updates `getHubPageData.stats.openFollowUps` to count `open` + `contacted` (not done), matching engine not-done semantics.
 
 3. **Should the pilot 48-hour scorecard use `contactedAt` as first contact?**
    - What we know: `contactTime` currently uses follow-up `createdAt`/`completedAt` (`[VERIFIED: app/src/lib/pilot/scorecard.ts:152-160]`); reopening clears `completedAt`; new `contactedAt` exists but is cleared on reopen.
    - What's unclear: whether product wants contacted status to count as contact in pilot metrics.
    - Recommendation: no change in Phase 1 (not in FOLLOW-01..08); note for product owner/Phase 5.
+   - RESOLVED: No. `app/src/lib/pilot/scorecard.ts` stays unchanged in Phase 1 (out of FOLLOW-01..08 scope); the question is noted for the product owner/Phase 5.
 
 4. **Trail time display exact string**
    - What we know: UI-SPEC prescribes `getFormatter().dateTime` with `dateStyle: "medium", timeStyle: "short"` and HK timezone; it says "e.g." because ICU output varies.
    - What's unclear: whether e2e should pin exact punctuation; node Intl for `en` gave `Dec 20, 2026, 11:47 AM` vs example `20 Dec 2026, 11:47 am`.
    - Recommendation: implement exactly the API/options; e2e asserts status, actor string, and that the entry has a formatted time (e.g., regex containing `:\d{2}` plus AM/PM or localized equivalent), not an exact locale string.
+   - RESOLVED: Render with `getFormatter().dateTime(new Date(at), { dateStyle: "medium", timeStyle: "short" })` in `Asia/Hong_Kong`; e2e asserts status, actor text and a formatted time pattern (`/\d{1,2}:\d{2}/`), never an exact locale string.
 
 5. **Playwright e2e state isolation**
    - What we know: one production server and one `DEMO_DATA_FILE` per run; tests share state; CI retries can repeat a test after mutations.
    - What's unclear: whether to mutate the seeded follow-up `ev-followup-1` or create a unique follow-up via the leader form.
    - Recommendation: create a unique follow-up title via `leader-follow-up-form` (with share-with-pastor checked) or scope by row text/state; assert trail persistence via reload; cover leader `/leader/care/[groupId]`, pastor `/pastor/care/[groupId]` follow-ups card (and read-only timeline label), and `/pastor/hub`.
+   - RESOLVED: Each e2e test creates a unique follow-up title via the leader or pastor form and scopes locators by row/testid; leader, pastor group care and hub lifecycle tests live in `app/e2e/follow-up-lifecycle.spec.ts` with reload persistence, and the approved `frontend-quality.spec.ts` assertion excludes only the `[data-testid^="follow-up-trail-"]` bordered well.
 
 6. **Per-kind vs shared status check constraint**
    - What we know: current DB check is table-wide across all kinds; "Other kinds keep their existing statuses" in SPEC §9.1 (`[VERIFIED: .planning/SPEC.md:219]`) could read as only follow-ups allowing `contacted`.
    - What's unclear: whether to add a kind-conditional DB check (e.g., `kind = 'follow_up' or status <> 'contacted'`).
    - Recommendation: keep existing shared-enum pattern and widen the list only; app-level unions for prayers/support stay unchanged; avoids new migration complexity and matches current schema design.
+   - RESOLVED: Keep the existing table-wide shared status enum and widen its allowed values to include `contacted`; app-level unions for prayers/support requests stay unchanged.
 
 ## Environment Availability
 
