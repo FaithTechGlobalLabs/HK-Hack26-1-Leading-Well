@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { HubImportForm } from "@/components/hub/import-form";
@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { IMPORT_CONNECTORS, PLANNED_CONNECTORS } from "@/lib/care/connectors";
 import { getHubPageData } from "@/lib/care/service";
+import type { FollowUpStatus } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -24,6 +25,12 @@ export default async function HubPage() {
   const data = await getHubPageData(user, repo);
   const t = await getTranslations("hub");
   const tc = await getTranslations("care");
+  const format = await getFormatter();
+  const statusLabel = (status: FollowUpStatus) => {
+    if (status === "done") return t("done");
+    if (status === "contacted") return t("contacted");
+    return t("open");
+  };
   const groupNames = new Map(data.groups.map((g) => [g.id, g.name]));
 
   const tiles: [string, number][] = [
@@ -198,7 +205,11 @@ export default async function HubPage() {
                   );
                 }
                 return (
-                  <li key={e.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={e.id}
+                    className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
+                    data-testid={e.kind === "follow_up" ? `follow-up-row-${e.id}` : undefined}
+                  >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="text-compact text-muted-foreground">{tc(`kinds.${e.kind}`)}</span>
                       <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
@@ -207,7 +218,9 @@ export default async function HubPage() {
                         {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
                       </span>
                       {e.kind === "follow_up" && (
-                        <span className="text-compact font-medium">{e.status === "done" ? t("done") : t("open")}</span>
+                        <span className="text-compact font-medium" data-testid={`follow-up-status-${e.id}`}>
+                          {statusLabel(e.status)}
+                        </span>
                       )}
                     </div>
                     {p.displayName && <p className="font-medium">{p.displayName}</p>}
@@ -221,12 +234,65 @@ export default async function HubPage() {
                       <>
                         <p className="font-medium">{e.title}</p>
                         <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                        <ActionButton
-                          action={setHubFollowUpStatusStateAction.bind(null, e.id, e.status === "open" ? "done" : "open")}
-                          label={e.status === "open" ? t("markDone") : t("reopen")}
-                          variant="outline"
-                          size="sm"
-                        />
+                        <div className="flex flex-wrap items-start gap-2" data-testid={`follow-up-actions-${e.id}`}>
+                          {e.status === "open" && (
+                            <ActionButton
+                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "contacted")}
+                              label={t("markContacted")}
+                              variant="outline"
+                              size="sm"
+                              testId={`follow-up-mark-contacted-${e.id}`}
+                            />
+                          )}
+                          {e.status !== "done" && (
+                            <ActionButton
+                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "done")}
+                              label={t("markDone")}
+                              variant="outline"
+                              size="sm"
+                              testId={`follow-up-mark-done-${e.id}`}
+                            />
+                          )}
+                          {e.status !== "open" && (
+                            <ActionButton
+                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "open")}
+                              label={t("reopen")}
+                              variant="outline"
+                              size="sm"
+                              testId={`follow-up-reopen-${e.id}`}
+                            />
+                          )}
+                        </div>
+                        {e.statusHistory.length > 0 && (
+                          <div
+                            data-testid={`follow-up-trail-${e.id}`}
+                            className="mt-1 rounded-md border bg-muted/30 px-4 py-2"
+                          >
+                            <p className="text-compact font-medium">{t("statusHistory")}</p>
+                            <ol className="mt-1 flex flex-col gap-1 text-compact text-muted-foreground">
+                              {e.statusHistory.map((entry) => {
+                                const name = entry.byName?.trim() || null;
+                                let roleLabel: string | null = null;
+                                if (entry.byRole === "leader") roleLabel = tc("staffRole.leader");
+                                else if (entry.byRole === "pastor") roleLabel = tc("staffRole.pastor");
+                                const actor = name && roleLabel ? `${name} (${roleLabel})` : name || roleLabel;
+                                return (
+                                  <li key={`${entry.status}-${entry.at}`} className="break-words">
+                                    <span className="font-medium text-foreground">{statusLabel(entry.status)}</span>
+                                    {" · "}
+                                    {actor && (
+                                      <>
+                                        {actor}
+                                        {" · "}
+                                      </>
+                                    )}
+                                    {format.dateTime(new Date(entry.at), { dateStyle: "medium", timeStyle: "short" })}
+                                  </li>
+                                );
+                              })}
+                            </ol>
+                          </div>
+                        )}
                       </>
                     )}
                     {e.kind === "event" && (
