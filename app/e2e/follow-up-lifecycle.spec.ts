@@ -129,3 +129,57 @@ test("pastor group care follow-up lifecycle: open -> contacted -> done -> open w
   await expect(reopenedTrail.locator("li")).toHaveCount(3);
   await expect(reopenedTrail.locator("li").nth(2)).toContainText("Open");
 });
+
+test("pastor hub follow-up lifecycle: open -> contacted -> done with persisted trail", async ({ page, context }) => {
+  await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.getByTestId("demo-pastor").click();
+  await page.waitForURL(/\/pastor\/care$/);
+  if (await page.getByTestId("consent-accept").count()) {
+    await page.getByTestId("consent-accept").click();
+  }
+  await expect(page.getByTestId("pastor-care-page")).toBeVisible();
+
+  await page.goto("/pastor/care/group-demo");
+  await expect(page.getByTestId("pastor-group-care")).toBeVisible();
+  const followUpsCard = page.getByTestId("pastor-follow-ups");
+  const title = `Hub lifecycle ${Date.now()}`;
+  const form = followUpsCard.getByTestId("pastor-follow-up-form");
+  await form.locator('input[name="title"]').fill(title);
+  await form.locator('input[name="due_at"]').fill("2026-12-31");
+  await form.getByRole("button", { name: "Add" }).click();
+
+  const row = followUpsCard.locator('[data-testid^="follow-up-row-"]').filter({ hasText: title });
+  await expect(row).toHaveCount(1);
+  const rowTestId = await row.getAttribute("data-testid");
+  expect(rowTestId).toContain("follow-up-row-");
+  const id = rowTestId!.replace("follow-up-row-", "");
+
+  await page.goto("/pastor/hub");
+  await expect(page.getByTestId("hub-page")).toBeVisible();
+  const hubTimeline = page.getByTestId("hub-timeline");
+  await expect(hubTimeline).toBeVisible();
+
+  const hubRow = hubTimeline.locator(`[data-testid="follow-up-row-${id}"]`);
+  await expect(hubRow).toBeVisible();
+  await expect(hubRow).toContainText(title);
+  await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Open");
+  await expect(hubTimeline.getByTestId(`follow-up-actions-${id}`)).toBeVisible();
+
+  await hubTimeline.getByTestId(`follow-up-mark-contacted-${id}`).click();
+  await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Contacted");
+  const trail = hubTimeline.getByTestId(`follow-up-trail-${id}`);
+  await expect(trail.locator("li")).toHaveCount(1);
+  await expect(trail.locator("li").nth(0)).toContainText("Contacted");
+  await expect(trail.locator("li").nth(0)).toContainText("Pastor Demo (Pastor)");
+  await expect(trail.locator("li").nth(0)).toContainText(/\d{1,2}:\d{2}/);
+
+  await hubTimeline.getByTestId(`follow-up-mark-done-${id}`).click();
+  await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Done");
+  await expect(hubTimeline.getByTestId(`follow-up-trail-${id}`).locator("li")).toHaveCount(2);
+
+  await page.reload();
+  await expect(page.getByTestId("hub-timeline").getByTestId(`follow-up-status-${id}`)).toHaveText("Done");
+  await expect(page.getByTestId("hub-timeline").getByTestId(`follow-up-trail-${id}`).locator("li")).toHaveCount(2);
+});
