@@ -144,4 +144,41 @@ begin
     'leader A must not read group B via RPC';
 end $$;
 
+-- contacted follow-ups accepted after the widening migration; unknown statuses rejected.
+reset role;
+insert into care_evidence (
+  dedupe_key, church_id, group_id, kind, occurred_at, payload, status, share_with_pastor
+) values (
+  'contacted-followup',
+  '00000000-0000-0000-0000-0000000000a1',
+  '00000000-0000-0000-0000-000000000101',
+  'follow_up',
+  now(),
+  '{}'::jsonb,
+  'contacted',
+  true
+);
+
+do $$
+begin
+  assert (select count(*) from care_evidence where dedupe_key = 'contacted-followup') = 1,
+    'contacted follow-ups must be accepted after the migration';
+  begin
+    insert into care_evidence (
+      dedupe_key, church_id, group_id, kind, occurred_at, payload, status, share_with_pastor
+    ) values (
+      'unknown-status-followup',
+      '00000000-0000-0000-0000-0000000000a1',
+      '00000000-0000-0000-0000-000000000101',
+      'follow_up',
+      now(),
+      '{}'::jsonb,
+      'waiting',
+      true
+    );
+    raise exception 'unknown follow-up status must violate the check constraint';
+  exception when check_violation then null;
+  end;
+end $$;
+
 rollback;
