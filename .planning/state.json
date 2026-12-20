@@ -1,0 +1,38 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Follow-up Status Lifecycle",
+      "status": "pending"
+    },
+    {
+      "number": "2",
+      "name": "Weekly Leader Action List",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Copyable Weekly Digest Summary",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Pastor Ranked Attention Queue",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Quality Gate & Cross-Runtime Verification",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 5 · 0% · executing"
+  },
+  "updated_at": "2026-12-20T08:15:28.410Z"
+}

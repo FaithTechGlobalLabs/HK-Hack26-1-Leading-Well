@@ -35,14 +35,22 @@ Decimal phases appear between their surrounding integers in numeric order.
   5. A Supabase migration widens the `care_evidence.status` check constraint to allow `contacted`; it is applied only after explicit product-owner approval, and no timestamps are fabricated for legacy rows.
 **Plans**: 8 plans
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — Status contract, transition/trail service, Demo/Supabase mapping, connector/fixture updates and service tests
+- [ ] 01-05-PLAN.md — Draft FOLLOW-07 migration, ledger sync, SQL assertions (not applied)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Engine not-done semantics for contacted + follow-up CSV status validation
 - [ ] 01-03-PLAN.md — Demo/Supabase parity tests, legacy rows, rejection and idempotency edge tests
-- [ ] 01-04-PLAN.md — Pastor group care card + read-only timeline label + pastor hub lifecycle controls and trail
-- [ ] 01-05-PLAN.md — Draft FOLLOW-07 migration, ledger sync, SQL assertions (not applied)
 - [ ] 01-06-PLAN.md — Product-owner approval gate for applying the FOLLOW-07 migration
-- [ ] 01-07-PLAN.md — Pastor group care and hub Playwright e2e lifecycle/trail coverage
 - [ ] 01-08-PLAN.md — Leader lifecycle UI, mirrored messages, leader e2e and frontend-quality trail-border assertion
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 01-04-PLAN.md — Pastor group care card + read-only timeline label + pastor hub lifecycle controls and trail
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 01-07-PLAN.md — Pastor group care and hub Playwright e2e lifecycle/trail coverage
+
 **UI hint**: yes
 
 ### Phase 2: Weekly Leader Action List
