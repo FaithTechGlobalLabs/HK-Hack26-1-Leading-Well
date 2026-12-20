@@ -122,7 +122,8 @@ test.describe("frontend quality", () => {
       return {
         careBriefBorders: document.querySelectorAll(`[data-testid="care-brief"] ${surfaces}`).length,
         shareBorders: document.querySelectorAll(`[data-testid="member-share-link"] ${surfaces}`).length,
-        timelineBorders: document.querySelectorAll(`[data-testid="leader-care-timeline"] ${surfaces}`).length,
+        // Exclude only the approved follow-up-trail-* bordered well from the calm-surface border check.
+        timelineBorders: Array.from(document.querySelectorAll(`[data-testid="leader-care-timeline"] ${surfaces}`)).filter((el) => !el.closest('[data-testid^="follow-up-trail-"]')).length,
         careBriefBadges: document.querySelectorAll('[data-testid="care-brief"] span.rounded-full').length,
         prayerBadges: document.querySelectorAll('[data-testid="leader-prayer-list"] span.rounded-full').length,
       };
