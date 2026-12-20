@@ -1,6 +1,6 @@
 ---
 phase: 01-follow-up-status-lifecycle
-reviewed: 2026-12-20T12:10:22Z
+reviewed: 2026-12-20T12:10:52Z
 depth: standard
 files_reviewed: 27
 files_reviewed_list:
@@ -33,85 +33,131 @@ files_reviewed_list:
   - app/supabase/tests/care_hub.sql
 findings:
   critical: 0
-  warning: 5
-  info: 2
-  total: 7
+  warning: 7
+  info: 4
+  total: 11
   necessity: 0
 status: issues_found
 ---
 
-# Phase 01: Code Review Report
+# Phase 1: Code Review Report
 
-**Reviewed:** 2026-12-20T12:10:22Z
+**Reviewed:** 2026-12-20T12:10:52Z
 **Depth:** standard
 **Files Reviewed:** 27
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the 27 files for the follow-up status lifecycle phase (contacted state, append-only status trail, contextual controls, engine/connector semantics, migration/ledger sync, and tests). `npm test` (143 tests), `npm run typecheck`, and `npm run lint` pass.
+Reviewed all 27 scoped files for the follow-up status lifecycle: service/engine/connector changes, demo and Supabase persistence, three staff surfaces, server actions, message catalogs, migration, SQL assertions, docs, and tests. Core transition logic (`ALLOWED_NEXT`, access checks, reopen timestamp clearing, legacy-row normalization, CSV validation, engine contacted semantics, and the approval-gated migration ledger) matches the phase contract; no critical authorization, injection, or secret-handling defects were found. Local `npm run typecheck`, `npm run lint`, and targeted Vitest (6 files / 42 tests) pass.
 
-The data-layer contract is consistent across `DemoRepo` and `SupabaseCareRepo`, legacy rows are normalized on read, `contacted` is counted as not-done in the engine and hub tile, CSV validation reuses `FOLLOW_UP_STATUSES`, and authorization checks reject non-owner leaders, unshared/other-church pastor actions, and non-staff roles. No critical (security/crash/data-destruction) issues were found.
-
-The main weaknesses are user-facing: the new zh-Hant copy is still English, the conditional status buttons can retain a stale error alert, all status-action failures collapse to field-oriented "check the fields" copy, keyboard focus/announcements are lost after a transition, and the Supabase status update is a non-atomic read-modify-write that can drop a concurrent trail entry. Two smaller quality items cover duplicated trail markup and migration hardening.
+The main risks are demo/hosted parity and privacy-projection bypasses in follow-up counts, non-atomic trail updates, and several UI/error/i18n quality defects. Playwright e2e and hosted/Supabase SQL lanes were not run (no staging credentials); the migration remains unapplied pending product-owner approval. Necessity review was performed; no necessity findings were identified.
 
 ## Narrative Findings (AI reviewer)
 
-### Warnings
+No structural pre-pass findings were supplied. All findings below come from direct source review.
 
-#### WR-01: New follow-up controls and trail labels are left in English in zh-Hant
+## Warnings
 
-**File:** `app/messages/zh-Hant.json:471-474`, `app/messages/zh-Hant.json:644-646`, `app/messages/zh-Hant.json:710-712`, `app/messages/zh-Hant.json:827-829`
-**Issue:** The new keys `care.staffRole.leader/pastor`, and `contacted`, `markContacted`, `statusHistory` under `leaderHub`, `pastorCare`, and `hub` exist in both catalogs (key parity passes), but the zh-Hant values are copied verbatim from English. A zh-Hant follow-up row therefore renders `Contacted` / `Mark contacted` next to translated `待處理` / `標記為完成` / `重新開啟`, and the trail renders `Status history` and `Leader Demo (Leader)`. This violates the project i18n convention that new UI strings are localized in both catalogs; `src/__tests__/messages.test.ts` only checks key parity so it does not catch this. The phase UI-SPEC/QUAL-01 currently says to mirror English into zh-Hant, so this needs either a translation or an explicit, recorded exception.
-**Fix:** Translate the 11 new zh-Hant values using existing terminology, for example:
-```json
-"staffRole": { "leader": "組長", "pastor": "牧者" },
-"contacted": "已聯絡",
-"markContacted": "標記為已聯絡",
-"statusHistory": "狀態紀錄"
+### WR-01: Pastor hub open-follow-up tile counts private follow-ups in demo mode
+
+**File:** `app/src/lib/care/service.ts:871-873`
+**Severity:** Warning
+**Issue:** `getHubPageData` projects `timeline` through `projectForViewer` (lines 859-862), but computes `stats.openFollowUps` from raw `evidence`. `DemoRepo.listChurchEvidence` returns every row in the church, including leader follow-ups with `shareWithPastor: false`, while hosted `evidence_for_pastor` only returns shared follow-ups (`app/supabase/migrations/20261218010100_care_hub_rls.sql:211-219`). The pastor hub tile therefore leaks the existence of private follow-ups in demo mode and disagrees with hosted mode, bypassing the privacy projection invariant.
+**Fix:** Derive the stat from the already-projected `timeline`:
+```ts
+openFollowUps: timeline.filter(
+  (p) =>
+    p.evidence.kind === "follow_up" &&
+    (p.evidence.status === "open" || p.evidence.status === "contacted"),
+).length,
 ```
-and update QUAL-01/UI-SPEC wording if translation (rather than mirroring) is approved.
 
-#### WR-02: Unkeyed conditional status buttons retain stale error state after a sibling transition
+### WR-02: Pastor-scope analysis counts unshared follow-ups in demo mode
 
-**File:** `app/src/app/leader/care/[groupId]/page.tsx:300-326`, `app/src/app/pastor/care/[groupId]/page.tsx:192-218`, `app/src/app/pastor/hub/page.tsx:238-264`, `app/src/components/care/action-form.tsx:88-99`
-**Issue:** `ActionButton` owns its own `useActionState` state, while the three conditional buttons are rendered in fixed, unkeyed JSX slots (slot 0: contacted, slot 1: done, slot 2: open). React reconciles surviving slots by position, so state leaks across statuses. Example: on an Open row, "Mark done" fails and renders an inline `role="alert"`; the user then clicks "Mark contacted", which succeeds. The row is now Contacted, but slot 1 is still the same `ActionButton` instance for "Mark done" with its old `state.error`, so the stale failure alert stays visible under a button that was never clicked in the new state. The same happens on Contacted → Done for a failed Reopen alert in slot 2.
-**Fix:** Key each transition button by follow-up and target status (or render the button list from an array keyed by target status), and/or add a reset when the bound `action` changes in `ActionButton`. Add a test that fails "Mark done", then succeeds "Mark contacted", and asserts no stale alert remains.
+**File:** `app/src/lib/care/engine.ts:183-188` (also lines 222-224)
+**Severity:** Warning
+**Issue:** `analyzeCare` computes overdue signals and `openFollowUps` over every `follow_up` in `evidence` regardless of `shareWithPastor`. `getPastorCareOverview` and `getPastorGroupCare` (`app/src/lib/care/service.ts:796,825`) pass raw DemoRepo group evidence, which includes leader-private follow-ups, whereas hosted `listGroupEvidence` for a pastor uses `evidence_for_pastor` and excludes unshared follow-ups. A private overdue/contacted follow-up can therefore raise the pastor's demo severity/summary while hosted mode ignores it, breaking the demo/hosted parity constraint and the privacy projection.
+**Fix:** Restrict follow-up counting to shared rows when `scope === "pastor"` (or pass projected evidence from the callers):
+```ts
+const followUps = evidence.filter(
+  (e): e is FollowUpEvidence =>
+    e.kind === "follow_up" && (scope !== "pastor" || e.shareWithPastor),
+);
+```
+Then use `followUps` for the `overdue` filter and `openFollowUps` count.
 
-#### WR-03: Status-action failures all collapse to `invalid` and show field-oriented error copy
+### WR-03: Follow-up status updates are a non-atomic read-modify-write and can lose trail entries
 
-**File:** `app/src/lib/care/service.ts:530`, `app/src/app/leader/care/actions.ts:228-235`, `app/src/app/pastor/care/actions.ts:152-159`, `app/src/components/care/action-form.tsx:95-99`, `app/messages/en.json:25-26`
-**Issue:** `setFollowUpStatus` throws a bare `Error("Invalid follow-up transition")` for invalid transitions while all other rejections throw `AccessError`. Both `setFollowUpStatusStateAction` and `setHubFollowUpStatusStateAction` catch every error and return `{ ok: false, error: "invalid" }`, so DB outages, auth failures, and stale-transition conflicts all render `common.formError` ("That did not save. Please check the fields and try again.") on a fieldless button, and `common.formErrorUnavailable` is unreachable. The exported non-state form actions (`setFollowUpStatusFormAction` at `app/src/app/leader/care/actions.ts:149-156`, `setHubFollowUpStatusFormAction` at `app/src/app/pastor/care/actions.ts:81-83`) also do not catch, so an invalid transition propagates as an unhandled server error if those wrappers are ever used.
-**Fix:** Use a typed error (e.g., `AccessError` or a dedicated `InvalidTransitionError`) for transition rejection, map unexpected failures to `error: "unavailable"` in the state actions, and give `ActionButton` a neutral fieldless error string (or dedicated code) instead of the "check the fields" copy. Add tests for both the invalid-transition and unexpected-failure paths.
+**File:** `app/src/lib/care/service.ts:519-545` (also `app/src/lib/data/supabase.ts:256-274`)
+**Severity:** Warning
+**Issue:** `setFollowUpStatus` reads the whole evidence list, builds `[...statusHistory, newEntry]`, then overwrites `status`, `contactedAt`, `completedAt`, and the entire `statusHistory` array. Two actors (for example leader and pastor on a shared follow-up, or two tabs) can both read the same base history and the second write discards the first actor's entry and transition; in Supabase, `mutatePayload` adds another read-modify-write gap. For an audit trail this is a lost-update/data-loss path.
+**Fix:** Add an optimistic concurrency guard to `updateFollowUp` (e.g., pass the expected current status and update with `.eq("status", expectedStatus)` / verify the selected row's status before assigning in `DemoRepo`, rejecting or retrying on mismatch), or append history atomically in a SQL RPC with row locking.
 
-#### WR-04: Keyboard focus is dropped and the transition is not announced after a status change
+### WR-04: Stale action error survives sibling status transitions
 
-**File:** `app/src/app/leader/care/[groupId]/page.tsx:283-326`, `app/src/app/pastor/care/[groupId]/page.tsx:186-218`, `app/src/app/pastor/hub/page.tsx:221-264`
-**Issue:** The clicked `ActionButton` is conditionally mounted only for its source status. After revalidation the button unmounts, dropping keyboard focus to `<body>`, and neither the status span nor the new trail entry is an `aria-live` region or focus target. Keyboard and screen-reader users lose their place and get no confirmation that the phase's core action succeeded, and the new trail has no focusable/announced summary. This conflicts with the project's accessibility conventions (`role="alert"`/`role="status"` announcements, visible focus behavior).
-**Fix:** Add a polite live announcement for the row status/trail (e.g., `aria-live="polite"` on the status label or a visually hidden status announcer populated after the action), and/or move focus to the row's status label (`tabIndex={-1}`) after a successful transition via a small client wrapper. Add a keyboard-driven Playwright assertion.
+**File:** `app/src/app/leader/care/[groupId]/page.tsx:299-327` (same pattern at `app/src/app/pastor/care/[groupId]/page.tsx:191-219` and `app/src/app/pastor/hub/page.tsx:237-265`)
+**Severity:** Warning
+**Issue:** The three conditional `ActionButton`s are unkeyed siblings reconciled by slot, and `ActionButton` owns its `useActionState` error state (`app/src/components/care/action-form.tsx:88-99`). If "Mark done" fails, then "Mark contacted" succeeds, the reused "Mark done" button keeps the old error alert under the now-Contacted row. Keying only by target status would still preserve the reused "done" button across the transition.
+**Fix:** Remount the action group when the row status changes, e.g. key each `ActionButton` with the current status plus target (`key={`${e.status}-done`}`), or reset `ActionButton` state when its bound action/target changes.
 
-#### WR-05: Follow-up status updates use a non-atomic read-modify-write and can lose concurrent trail entries
+### WR-05: Status transitions drop keyboard focus and are not announced
 
-**File:** `app/src/lib/care/service.ts:519-545`, `app/src/lib/data/supabase.ts:256-274`
-**Issue:** `setFollowUpStatus` reads a snapshot via `listChurchEvidence`, validates `ALLOWED_NEXT` and builds the next `statusHistory` array in memory, then writes the whole array. `SupabaseCareRepo.updateFollowUp` → `mutatePayload` re-reads the current payload but overwrites `payload.statusHistory` wholesale with the caller's stale array, and the update is conditioned only on `id`. If a leader and a pastor (or two tabs) act on the same follow-up concurrently from the same snapshot, both pass `ALLOWED_NEXT`; whichever writes last drops the other's status entry and can leave the final status inconsistent (for example, `done` followed by a stale `contacted` write ends as `contacted`). This breaks the append-only audit-trail guarantee for shared follow-ups.
-**Fix:** Make the update optimistic/atomic: condition the write on the expected current status (e.g., `.update(...).eq("id", id).eq("status", oldStatus).select("id")` and treat zero rows as a conflict) or add a transactional RPC that appends one history entry and updates timestamps server-side. Return a conflict/error and re-read on mismatch, and add a test that simulates a stale snapshot.
+**File:** `app/src/app/leader/care/[groupId]/page.tsx:299-327` (same pattern at `app/src/app/pastor/care/[groupId]/page.tsx:191-219` and `app/src/app/pastor/hub/page.tsx:237-265`)
+**Severity:** Warning
+**Issue:** The clicked status button unmounts after revalidation/status change, moving keyboard focus to `<body>`. The status label and trail are not live regions, so keyboard and screen-reader users receive no confirmation that the phase's core action succeeded.
+**Fix:** Announce the updated status/trail via a visually hidden `role="status" aria-live="polite"` region (or move focus to the row status label with `tabIndex={-1}` after success), and add a keyboard-driven e2e assertion.
 
-### Info
+### WR-06: All status action failures collapse to the misleading "check the fields" error
 
-#### IN-01: Status label and trail markup are duplicated across three pages
+**File:** `app/src/app/leader/care/actions.ts:228-235` (also `app/src/app/pastor/care/actions.ts:152-159`)
+**Severity:** Warning
+**Issue:** Both state actions catch every error and return `{ ok: false, error: "invalid" }`. `ActionButton` renders `common.formError` ("That did not save. Please check the fields and try again.") for anything other than `"unavailable"` (`app/src/components/care/action-form.tsx:95-99`). Access denials, invalid transitions, and database outages on fieldless status buttons therefore all tell users to check non-existent fields; `common.formErrorUnavailable` is unreachable. Also, `setFollowUpStatus` throws a generic `Error` for invalid transitions while validation failures throw `AccessError`, so direct `*Action` calls (without state wrapper) surface a server error.
+**Fix:** Distinguish validation/access errors from unexpected failures: return `"unavailable"` for unexpected/infrastructure errors (or add a transition-specific error key), and use a typed transition error so actions can map it to `"invalid"`.
 
-**File:** `app/src/app/leader/care/[groupId]/page.tsx:54-58` and `:328-357`; `app/src/app/pastor/care/[groupId]/page.tsx:38-42` and `:220-249`; `app/src/app/pastor/hub/page.tsx:29-33` and `:266-295`
-**Issue:** The `statusLabel` helper, actor/role string construction, and the ~30-line trail block are copy-pasted across the leader group care page, the pastor group care page, and the hub timeline. Any fix to the trail (accessibility, keys, copy, formatting) must be applied three times and has already produced three near-identical blocks.
-**Fix:** Extract a shared server component such as `FollowUpTrail` (taking `statusHistory`, using `getTranslations("care")`/`getFormatter()` internally) and a shared `followUpStatusLabel` helper, then render both from all three pages.
+### WR-07: zh-Hant follow-up controls and staff roles render English text
 
-#### IN-02: Migration silently succeeds if the status constraint has an unexpected name
+**File:** `app/messages/zh-Hant.json:644-646` (also lines 710-712, 827-829, 471-474)
+**Severity:** Warning
+**Issue:** New keys `contacted`, `markContacted`, `statusHistory`, and `care.staffRole.{leader,pastor}` mirror English values in zh-Hant, so Chinese rows render `Contacted` beside `待處理`/`已完成`/`標記為完成` and trails render `Status history` / `(Leader)` in English. This matches decision D-01's "English text mirrored", but it is a user-facing localization defect for the supported `zh-Hant` locale.
+**Fix:** Translate the keys consistently with existing zh-Hant terminology (e.g., `已聯絡` / `標記為已聯絡` / `狀態紀錄`, and existing `組長` / `牧者` terms), or record an explicit contract exception if English mirroring is intentional.
+
+## Info
+
+### IN-01: Follow-up trail markup and status label are duplicated across three pages
+
+**File:** `app/src/app/leader/care/[groupId]/page.tsx:328-357` (also `app/src/app/pastor/care/[groupId]/page.tsx:220-249`, `app/src/app/pastor/hub/page.tsx:266-295`)
+**Severity:** Info
+**Issue:** The ~30-line trail block and `statusLabel` helper are copy-pasted on all three surfaces; fixes for actor formatting, accessibility, or keys must be applied three times and can drift.
+**Fix:** Extract a shared `FollowUpTrail` server component and shared status-label helper; pass the surface translator/namespace label function.
+
+### IN-02: Leader status action revalidates caller-supplied groupId instead of service result
+
+**File:** `app/src/app/leader/care/actions.ts:89-94`
+**Severity:** Info
+**Issue:** `setFollowUpStatus` now returns the follow-up's real `{ groupId }`, but the leader action ignores it and calls `revalidateGroup(groupId)` with the client-supplied group id. The pastor action uses `result.groupId` (`app/src/app/pastor/care/actions.ts:75-79`). Normal UI always passes the correct id, but a stale/tampered argument revalidates the wrong path.
+**Fix:** Destructure the result and revalidate the server-derived id:
+```ts
+const { groupId: targetGroupId } = await setFollowUpStatus(followUpId, status, user, repo);
+revalidateGroup(targetGroupId);
+```
+
+### IN-03: Trail entry key can collide for same-status transitions in the same millisecond
+
+**File:** `app/src/app/leader/care/[groupId]/page.tsx:342` (also `app/src/app/pastor/care/[groupId]/page.tsx:234`, `app/src/app/pastor/hub/page.tsx:280`)
+**Severity:** Info
+**Issue:** `key={`${entry.status}-${entry.at}`}` is not guaranteed unique if two transitions with the same status land on the same `nowIso()` timestamp (e.g., open → contacted → open → contacted within a millisecond in tests or batched actions), causing duplicate React keys.
+**Fix:** Include the index or a generated entry id in the key, e.g. `key={`${entry.at}-${entry.status}-${index}`}`.
+
+### IN-04: Migration constraint drop fails open if the constraint name differs
 
 **File:** `app/supabase/migrations/20261220000000_care_hub_contacted_status.sql:3-8`
-**Issue:** The migration uses `drop constraint if exists care_evidence_status_check` followed by `add constraint care_evidence_status_check`. If the existing check constraint has a different name, the drop silently no-ops, the add creates a second check constraint, and the old constraint still rejects `status = 'contacted'` while the migration reports success. The docs require the operator to confirm the constraint name with a `pg_constraint` query before applying, and the PostgreSQL default name for this inline column check is indeed `care_evidence_status_check`, but the migration itself does not enforce the assumption.
-**Fix:** Make the migration self-verifying: either drop the constraint without `if exists` after the manual verification, or wrap the change in a `DO` block that looks up the check constraint(s) on `care_evidence.status` in `pg_constraint`, raises if the expected constraint is absent, and then recreates it.
+**Severity:** Info
+**Issue:** `drop constraint if exists care_evidence_status_check` silently no-ops if the existing check has a different name, then adds the new constraint; the migration records as applied while the old constraint still rejects `contacted` writes. The name is deterministic for databases built from `20261218010000_care_hub.sql:28` (inline check auto-named `care_evidence_status_check`), and the approval docs require a pre-apply `pg_constraint` check, so the risk is low, but the fail-open `if exists` masks a mismatch.
+**Fix:** Drop without `if exists` (so a name mismatch fails the migration) or add a `do $$ ... assert exists (select 1 from pg_constraint where conname = 'care_evidence_status_check') $$;` guard before dropping/re-adding.
 
 ---
 
-_Reviewed: 2026-12-20T12:10:22Z_
+_Reviewed: 2026-12-20T12:10:52Z_
 _Reviewer: the agent (gsd-code-reviewer)_
 _Depth: standard_
