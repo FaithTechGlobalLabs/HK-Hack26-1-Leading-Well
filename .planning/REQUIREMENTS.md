@@ -16,7 +16,7 @@ Requirements for this milestone. Each maps to a roadmap phase (populated during 
 - [x] **FOLLOW-05**: Follow-up CSV import accepts and validates `open`, `contacted`, and `done` statuses, keeping all-or-nothing validation and idempotent dedupe
 - [x] **FOLLOW-06**: The deterministic engine counts `contacted` as not-done: `openFollowUps` includes `open` + `contacted`, and any not-done follow-up past due counts toward `overdue_follow_ups`; all other thresholds and signals stay unchanged
 - [ ] **FOLLOW-07**: A Supabase migration widens the `care_evidence.status` check constraint to include `contacted` (database change requires explicit human approval before applying; no fabricated timestamps for legacy rows)
-- [ ] **FOLLOW-08**: `setFollowUpStatus` enforces existing access rules (leader owns the group; pastor is in the same church and follow-up is `shareWithPastor`) and valid status transitions server-side, rejecting invalid requests
+- [x] **FOLLOW-08**: `setFollowUpStatus` enforces existing access rules (leader owns the group; pastor is in the same church and follow-up is `shareWithPastor`) and valid status transitions server-side, rejecting invalid requests
 
 ### Weekly Leader Digest
 
@@ -124,7 +124,7 @@ Every v1 requirement maps to exactly one phase.
 | FOLLOW-05 | Phase 1 | Complete |
 | FOLLOW-06 | Phase 1 | Complete |
 | FOLLOW-07 | Phase 1 | Pending |
-| FOLLOW-08 | Phase 1 | Pending |
+| FOLLOW-08 | Phase 1 | Complete |
 | DIGEST-01 | Phase 2 | Pending |
 | DIGEST-02 | Phase 2 | Pending |
 | DIGEST-03 | Phase 2 | Pending |

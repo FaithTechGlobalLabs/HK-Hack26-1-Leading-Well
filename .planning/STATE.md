@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-12-20T08:38:41.543Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-12-20T08:46:35.787Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: 51e1d1c0cfaa89ab4f9645395903522f95c52a44
+state_head: d8863790a2e114f9a3b48550eb2118faf523e8ee
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 4 of 8
+Plan: 5 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P01 | 6 min | 2 tasks | 8 files |
 | Phase 01 P05 | 0 min | 2 tasks | 6 files |
 | Phase 01 P02 | 0 min | 2 tasks | 5 files |
+| Phase 01 P03 | 4 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,10 @@ Recent decisions affecting current work:
 - [Phase 01]: getHubPageData stats.openFollowUps uses same open-or-contacted predicate as the engine
 - [Phase 01]: CSV parseFollowUps trims status, defaults blank to open, validates against FOLLOW_UP_STATUSES and rejects unknown values with invalid_enum
 - [Phase 01]: CSV imported contacted rows set contactedAt null, completedAt null and statusHistory [] with unchanged dedupe keys
+- [Phase 01]: Idempotency test calls demo.updateFollowUp twice with the identical FollowUpStatusUpdate built from the post-transition snapshot; repository appends nothing to statusHistory
+- [Phase 01]: Supabase write parity mocks ../../supabase/admin with a stateful fake; production code and the admin env guard stay unchanged
+- [Phase 01]: Legacy follow-up read parity normalizes only id/createdAt/consentVersion and requires contactedAt null, statusHistory [] and full projection match with DemoRepo defaults
+- [Phase 01]: Shared-ID gate keeps FOLLOW-03 and FOLLOW-04 blocked until sibling plans complete; only FOLLOW-08 marked complete by plan 01-03
 
 ### Pending Todos
 
@@ -94,6 +99,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 | *(none)* | | | | |
 ## Session Continuity
 
-Last session: 2026-12-20T08:38:41.529Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-12-20T08:46:35.772Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
