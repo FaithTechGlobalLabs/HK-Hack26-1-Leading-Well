@@ -181,7 +181,10 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
   }
 
   const overdue = evidence.filter(
-    (e) => e.kind === "follow_up" && e.status === "open" && Date.parse(e.dueAt) < nowMs,
+    (e) =>
+      e.kind === "follow_up" &&
+      (e.status === "open" || e.status === "contacted") &&
+      Date.parse(e.dueAt) < nowMs,
   );
   if (overdue.length) {
     const oldestDays = Math.floor(Math.max(...overdue.map((f) => (nowMs - Date.parse((f as { dueAt: string }).dueAt)) / DAY)));
@@ -216,7 +219,9 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
   const lowCheckins = windowCheckins.filter((c) => composite(c.answers) <= LOW_COMPOSITE).length;
   const suppressed = windowCheckins.length > 0 && recentCount < MIN_COHORT;
   const avgComposite = suppressed || !windowCheckins.length ? null : mean(windowCheckins.map((c) => composite(c.answers)));
-  const openFollowUps = evidence.filter((e) => e.kind === "follow_up" && e.status === "open").length;
+  const openFollowUps = evidence.filter(
+    (e) => e.kind === "follow_up" && (e.status === "open" || e.status === "contacted"),
+  ).length;
   const overdueFollowUps = overdue.length;
   const prayers = evidence.filter((e) => e.kind === "prayer");
   const openPrayers = prayers.filter((p) => p.status === "open").length;

@@ -868,7 +868,9 @@ export async function getHubPageData(user: AppUser, repo: Repo = getRepo()): Pro
     stats: {
       linkedRecords: timeline.length,
       connectorRuns: runs.length,
-      openFollowUps: evidence.filter((e) => e.kind === "follow_up" && e.status === "open").length,
+      openFollowUps: evidence.filter(
+        (e) => e.kind === "follow_up" && (e.status === "open" || e.status === "contacted"),
+      ).length,
       teachingResources: catalog.filter((c) => c.status === "allowed").length,
     },
   };

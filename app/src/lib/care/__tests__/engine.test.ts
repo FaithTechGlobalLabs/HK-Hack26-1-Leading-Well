@@ -140,6 +140,36 @@ describe("care early-warning engine", () => {
     expect(analyzeCare([followUp("f3", 20, { dueDaysAgo: 20, status: "done" })], opts()).severity).toBe("ok");
   });
 
+  it("treats contacted follow-ups as not done for overdue signals and stats", () => {
+    const future = analyzeCare([followUp("fc-future", 9, { dueDaysAgo: -2, status: "contacted" })], opts());
+    expect(future.severity).toBe("ok");
+    expect(future.signals.some((s) => s.code === "overdue_follow_ups")).toBe(false);
+
+    expect(analyzeCare([followUp("fc-watch", 9, { dueDaysAgo: 8, status: "contacted" })], opts()).severity).toBe("watch");
+    expect(analyzeCare([followUp("fc-concern", 9, { dueDaysAgo: 15, status: "contacted" })], opts()).severity).toBe(
+      "concern",
+    );
+
+    const two = analyzeCare(
+      [
+        followUp("fc-1", 9, { dueDaysAgo: 3, status: "contacted" }),
+        followUp("fc-2", 9, { dueDaysAgo: 4, status: "contacted" }),
+      ],
+      opts(),
+    );
+    const signal = two.signals.find((s) => s.code === "overdue_follow_ups");
+    expect(signal).toMatchObject({ level: "concern", count: 2 });
+
+    const mixed = analyzeCare(
+      [followUp("f-open", 9), followUp("f-contacted", 9, { status: "contacted" }), followUp("f-done", 9, { status: "done" })],
+      opts(),
+    );
+    expect(mixed.stats.openFollowUps).toBe(2);
+
+    const overdueContacted = analyzeCare([followUp("fc-overdue", 9, { dueDaysAgo: 8, status: "contacted" })], opts());
+    expect(overdueContacted.stats.overdueFollowUps).toBe(1);
+  });
+
   it("aggregates themes only when they repeat", () => {
     const a = analyzeCare(
       [
