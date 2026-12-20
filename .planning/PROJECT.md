@@ -49,6 +49,7 @@ Leaders and pastors act on flagged care needs within 48 hours — turning scatte
   - PII scrubber misses Chinese-name constructions and single English given names; care note/follow-up `subject` and feedback `comment` bypass scrubbing (privacy debt, out of scope this milestone).
   - Planned connectors are UI-only; CSV import requires exact group names and caps at 512 KB / 1000 rows.
 - Pilot docs in `app/docs/pilot/` (onboarding, runbook, scorecard, care-hub-schema, staging-verification, quality-benchmark); the 48-hour contact metric already exists in `app/src/lib/pilot/scorecard.ts` (leader/pastor care notes or follow-ups in the same group).
+- The product owner asked for a `SPEC.md` aligned with Addy Osmani's "How to write a good spec for AI agents" (https://addyosmani.com/blog/good-spec/): objective, stack, commands, testing, project structure, code style, git workflow, three-tier boundaries (always / ask first / never), and a step-by-step plan.
 
 ## Constraints
 
@@ -71,6 +72,7 @@ Leaders and pastors act on flagged care needs within 48 hours — turning scatte
 | Weekly digest is in-app plus a copyable/shareable summary, not email or WhatsApp | No notification infrastructure; fits how Hong Kong leaders already share via WhatsApp | — Pending |
 | Pastor triage v1 is a ranked attention queue with a one-line reason | Chosen as the triage gap; action stays on the group page for now | — Pending |
 | Success is leaders acting on flagged needs within 48 hours | Matches the existing pilot 48-hour contact metric in `app/src/lib/pilot/scorecard.ts` | — Pending |
+| PR bodies include PRD-style sections; a `SPEC.md` follows Addy Osmani's good-spec guide | Requested by the product owner during workflow preferences | — Pending |
 
 ## Evolution
 
