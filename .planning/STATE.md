@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-05-PLAN.md
-last_updated: "2026-12-20T08:35:06.001Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-12-20T08:38:41.543Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: 58d62edf2ade588e64beeaed14ae275dd9840e1b
+state_head: 51e1d1c0cfaa89ab4f9645395903522f95c52a44
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -28,12 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
-
 ## Performance Metrics
 
 **Velocity:**
@@ -58,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 |------|----------|-------|-------|
 | Phase 01 P01 | 6 min | 2 tasks | 8 files |
 | Phase 01 P05 | 0 min | 2 tasks | 6 files |
+| Phase 01 P02 | 0 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -65,7 +65,6 @@ Progress: [░░░░░░░░░░] 0%
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
-
 - [Roadmap]: Follow-up status lifecycle ships first (Phase 1) because the weekly digest and pastor triage read `contacted` status and actor trail.
 - [Phase 1]: Widening `care_evidence.status` for `contacted` (FOLLOW-07) requires explicit product-owner approval before the migration is applied.
 - [Phase 01]: Follow-up statusHistory captures byId=user.id, byName=user.display_name?.trim() || null (never email), byRole=user.role and server at timestamp; reopen clears contactedAt/completedAt while keeping trail.
@@ -73,11 +72,14 @@ Recent decisions affecting current work:
 - [Phase 01]: FOLLOW-07 migration kept draft-only; nothing applied, product-owner approval gate is plan 01-06; hosted contacted writes remain rejected until applied
 - [Phase 01]: Constraint name care_evidence_status_check remains a flagged assumption to confirm via pg_constraint before any apply; no row backfill
 - [Phase 01]: SQL assertions in care_hub.sql are static-only here and run with psql on staging after approval and apply; reset role added before service-role seed insert
+- [Phase 01]: Engine treats contacted as not-done only in overdue filter and openFollowUps count; thresholds, signal ordering and level logic unchanged
+- [Phase 01]: getHubPageData stats.openFollowUps uses same open-or-contacted predicate as the engine
+- [Phase 01]: CSV parseFollowUps trims status, defaults blank to open, validates against FOLLOW_UP_STATUSES and rejects unknown values with invalid_enum
+- [Phase 01]: CSV imported contacted rows set contactedAt null, completedAt null and statusHistory [] with unchanged dedupe keys
 
 ### Pending Todos
 
 None yet.
-
 ### Blockers/Concerns
 
 - Phase 1: `care_evidence.status` migration approval is a human gate; do not apply the SQL without explicit product-owner approval — escalate if approval stalls.
@@ -90,9 +92,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
 | *(none)* | | | | |
-
 ## Session Continuity
 
-Last session: 2026-12-20T08:35:05.987Z
-Stopped at: Completed 01-05-PLAN.md
+Last session: 2026-12-20T08:38:41.529Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
