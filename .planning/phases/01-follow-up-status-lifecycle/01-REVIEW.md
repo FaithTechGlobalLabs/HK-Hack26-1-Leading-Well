@@ -63,7 +63,7 @@ No structural pre-pass findings were supplied. All findings below come from dire
 
 **File:** `app/src/lib/care/service.ts:871-873`
 **Severity:** Warning
-**Issue:** `getHubPageData` projects `timeline` through `projectForViewer` (lines 859-862), but computes `stats.openFollowUps` from raw `evidence`. `DemoRepo.listChurchEvidence` returns every row in the church, including leader follow-ups with `shareWithPastor: false`, while hosted `evidence_for_pastor` only returns shared follow-ups (`app/supabase/migrations/20261218010100_care_hub_rls.sql:211-219`). The pastor hub tile therefore leaks the existence of private follow-ups in demo mode and disagrees with hosted mode, bypassing the privacy projection invariant.
+**Issue:** `getHubPageData` projects `timeline` through `projectForViewer` (lines 859-862), but computes `stats.openFollowUps` from raw `evidence`. `DemoRepo.listChurchEvidence` returns every row in the church, including leader follow-ups with `shareWithPastor: false`, while hosted `evidence_for_pastor` only returns shared follow-ups (`app/supabase/migrations/20261218010100_care_hub_rls.sql:211`). The pastor hub tile therefore leaks the existence of private follow-ups in demo mode and disagrees with hosted mode, bypassing the privacy projection invariant.
 **Fix:** Derive the stat from the already-projected `timeline`:
 ```ts
 openFollowUps: timeline.filter(
@@ -91,7 +91,7 @@ Then use `followUps` for the `overdue` filter and `openFollowUps` count.
 
 **File:** `app/src/lib/care/service.ts:519-545` (also `app/src/lib/data/supabase.ts:256-274`)
 **Severity:** Warning
-**Issue:** `setFollowUpStatus` reads the whole evidence list, builds `[...statusHistory, newEntry]`, then overwrites `status`, `contactedAt`, `completedAt`, and the entire `statusHistory` array. Two actors (for example leader and pastor on a shared follow-up, or two tabs) can both read the same base history and the second write discards the first actor's entry and transition; in Supabase, `mutatePayload` adds another read-modify-write gap. For an audit trail this is a lost-update/data-loss path.
+**Issue:** `setFollowUpStatus` reads the whole evidence list, builds `[...statusHistory, newEntry]`, then overwrites `status`, `contactedAt`, `completedAt`, and the entire `statusHistory` array. Two actors (for example leader and pastor on a shared follow-up, or two tabs) can both read the same base history and the second write discards the first actor's entry and transition; in Supabase, `mutatePayload` adds another read-modify-write gap. A stale write can also revert status (for example `done` followed by a stale `contacted` write ends as `contacted`). For an audit trail this is a lost-update/data-loss path.
 **Fix:** Add an optimistic concurrency guard to `updateFollowUp` (e.g., pass the expected current status and update with `.eq("status", expectedStatus)` / verify the selected row's status before assigning in `DemoRepo`, rejecting or retrying on mismatch), or append history atomically in a SQL RPC with row locking.
 
 ### WR-04: Stale action error survives sibling status transitions
@@ -112,7 +112,7 @@ Then use `followUps` for the `overdue` filter and `openFollowUps` count.
 
 **File:** `app/src/app/leader/care/actions.ts:228-235` (also `app/src/app/pastor/care/actions.ts:152-159`)
 **Severity:** Warning
-**Issue:** Both state actions catch every error and return `{ ok: false, error: "invalid" }`. `ActionButton` renders `common.formError` ("That did not save. Please check the fields and try again.") for anything other than `"unavailable"` (`app/src/components/care/action-form.tsx:95-99`). Access denials, invalid transitions, and database outages on fieldless status buttons therefore all tell users to check non-existent fields; `common.formErrorUnavailable` is unreachable. Also, `setFollowUpStatus` throws a generic `Error` for invalid transitions while validation failures throw `AccessError`, so direct `*Action` calls (without state wrapper) surface a server error.
+**Issue:** Both state actions catch every error and return `{ ok: false, error: "invalid" }`. `ActionButton` renders `common.formError` ("That did not save. Please check the fields and try again.") for anything other than `"unavailable"` (`app/src/components/care/action-form.tsx:95-99`). Access denials, invalid transitions, and database outages on fieldless status buttons therefore all tell users to check non-existent fields; `common.formErrorUnavailable` is unreachable. Also, `setFollowUpStatus` throws a generic `Error` for invalid transitions while validation failures throw `AccessError`, so the exported non-state form actions (`setFollowUpStatusFormAction` at `app/src/app/leader/care/actions.ts:149-156`, `setHubFollowUpStatusFormAction` at `app/src/app/pastor/care/actions.ts:81-83`) propagate invalid transitions as unhandled server errors if used.
 **Fix:** Distinguish validation/access errors from unexpected failures: return `"unavailable"` for unexpected/infrastructure errors (or add a transition-specific error key), and use a typed transition error so actions can map it to `"invalid"`.
 
 ### WR-07: zh-Hant follow-up controls and staff roles render English text
