@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-08-PLAN.md
-last_updated: "2026-12-20T10:31:46.222Z"
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-12-20T10:36:50.430Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: 46864db6751cb9b6b5cfb2e410ca3e6de880cd9d
+state_head: 379f1aa815ba6a9a38000c951050de197416c31f
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 7 of 8
+Plan: 8 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P03 | 4 min | 2 tasks | 2 files |
 | Phase 01 P06 | 0 min | 1 tasks | 0 files |
 | Phase 01 P08 | 2 min | 2 tasks | 6 files |
+| Phase 01 P04 | 1 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Trail time uses getFormatter().dateTime(dateStyle medium, timeStyle short) in Asia/Hong_Kong; empty statusHistory renders no trail block
 - [Phase 01]: New leaderHub/pastorCare/hub keys (contacted, markContacted, statusHistory) and care.staffRole.{leader,pastor} mirror English in zh-Hant; existing open/done/markDone/reopen keys unchanged
 - [Phase 01]: frontend-quality timelineBorders excludes only [data-testid^="follow-up-trail-"] per user-approved SPEC §8 exception; lifecycle e2e leaves trail present and assertion stays 0
+- [Phase 01]: Pastor status actions use FollowUpStatus and setHubFollowUpStatusAction revalidates revalidateAll(result.groupId) from setFollowUpStatus so group pages refresh
+- [Phase 01]: Read-only pastor-timeline only maps follow-up status labels to Open/Contacted/Done; per-follow-up testids, buttons and trail live only in pastor-follow-ups and hub-timeline
+- [Phase 01]: Pastor trail markup/classes, actor role fallback and Hong Kong getFormatter time match the leader surface; empty statusHistory renders no trail block
 
 ### Pending Todos
 
@@ -108,6 +112,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 | *(none)* | | | | |
 ## Session Continuity
 
-Last session: 2026-12-20T10:31:46.206Z
-Stopped at: Completed 01-08-PLAN.md
+Last session: 2026-12-20T10:36:50.414Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None
