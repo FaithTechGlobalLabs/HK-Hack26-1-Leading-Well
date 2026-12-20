@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-06-PLAN.md
-last_updated: "2026-12-20T10:26:09.418Z"
+stopped_at: Completed 01-08-PLAN.md
+last_updated: "2026-12-20T10:31:46.222Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: 6adbf204a51a3fe77f05aa43e31dca3b660bf9ff
+state_head: 46864db6751cb9b6b5cfb2e410ca3e6de880cd9d
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 6 of 8
+Plan: 7 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P02 | 0 min | 2 tasks | 5 files |
 | Phase 01 P03 | 4 min | 2 tasks | 2 files |
 | Phase 01 P06 | 0 min | 1 tasks | 0 files |
+| Phase 01 P08 | 2 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,11 @@ Recent decisions affecting current work:
 - [Phase 01]: Shared-ID gate keeps FOLLOW-03 and FOLLOW-04 blocked until sibling plans complete; only FOLLOW-08 marked complete by plan 01-03
 - [Phase 01]: Product owner selected approve-apply for FOLLOW-07 migration 20261220000000: apply to hosted Supabase on staging first, out-of-band, after the pre-apply pg_constraint check confirms care_evidence_status_check
 - [Phase 01]: FOLLOW-07 migration remains unapplied: no SQL, supabase db push or psql was executed and no applied-state claim recorded; credentialed operator must complete the manual apply sequence (pg_constraint check, supabase db push on staging, psql -f supabase/tests/care_hub.sql, npm run pilot:preflight)
+- [Phase 01]: Leader follow-up rows render only valid next steps in fixed order (Open: Mark contacted, Mark done; Contacted: Mark done, Reopen; Done: Reopen) via ActionButton outline/sm, with no optimistic update or confirmation dialog
+- [Phase 01]: Trail actor renders trimmed byName (role) using care.staffRole labels; blank/missing byName renders role label alone, missing byRole renders name without suffix, neither omits actor; email and raw actor ids never render
+- [Phase 01]: Trail time uses getFormatter().dateTime(dateStyle medium, timeStyle short) in Asia/Hong_Kong; empty statusHistory renders no trail block
+- [Phase 01]: New leaderHub/pastorCare/hub keys (contacted, markContacted, statusHistory) and care.staffRole.{leader,pastor} mirror English in zh-Hant; existing open/done/markDone/reopen keys unchanged
+- [Phase 01]: frontend-quality timelineBorders excludes only [data-testid^="follow-up-trail-"] per user-approved SPEC §8 exception; lifecycle e2e leaves trail present and assertion stays 0
 
 ### Pending Todos
 
@@ -102,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 | *(none)* | | | | |
 ## Session Continuity
 
-Last session: 2026-12-20T10:26:09.403Z
-Stopped at: Completed 01-06-PLAN.md
+Last session: 2026-12-20T10:31:46.206Z
+Stopped at: Completed 01-08-PLAN.md
 Resume file: None
