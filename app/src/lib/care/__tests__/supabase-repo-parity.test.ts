@@ -1,12 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DemoRepo, resetDemoDb } from "../../data/demo";
 import { SupabaseCareRepo } from "../../data/supabase";
 import { projectForViewer, type CareViewer } from "../privacy";
+import type { FollowUpStatusUpdate } from "../repo";
 import type { AppUser } from "../../data/types";
-import type { Evidence, NewEvidence } from "../types";
+import type { Evidence, FollowUpEvidence, FollowUpStatus, FollowUpStatusChange, NewEvidence } from "../types";
 import {
   attendance,
   careNote,
@@ -23,6 +24,39 @@ process.env.DEMO_DATA_FILE = tempFile;
 
 const leader: AppUser = { id: "user-leader", email: "leader@example.org", role: "leader", church_id: "church-demo", display_name: "Leader Demo", locale: "en" };
 const pastor: AppUser = { id: "user-pastor", email: "pastor@example.org", role: "pastor", church_id: "church-demo", display_name: "Pastor Demo", locale: "en" };
+
+const adminState = vi.hoisted(() => ({
+  id: "sb-shared-followup",
+  row: { payload: { title: "Existing payload title" } as Record<string, unknown> },
+  patches: [] as Record<string, unknown>[],
+}));
+
+vi.mock("../../supabase/admin", () => ({
+  createSupabaseServiceClient: () => ({
+    from: (table: string) => {
+      if (table !== "care_evidence") throw new Error(`unexpected table: ${table}`);
+      return {
+        select: () => ({
+          eq: (column: string, id: string) => ({
+            maybeSingle: async () => ({
+              data: column === "id" && adminState.id === id ? { payload: { ...adminState.row.payload } } : null,
+              error: null,
+            }),
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => ({
+          eq: async (column: string, id: string) => {
+            adminState.patches.push(patch);
+            if (column === "id" && adminState.id === id && patch.payload && typeof patch.payload === "object") {
+              adminState.row.payload = { ...(patch.payload as Record<string, unknown>) };
+            }
+            return { data: null, error: null };
+          },
+        }),
+      };
+    },
+  }),
+}));
 
 function fixtures(): Evidence[] {
   return [
@@ -190,5 +224,112 @@ describe("SupabaseCareRepo parity with DemoRepo", () => {
     const viewer: CareViewer = { role: "pastor", userId: pastor.id, groupId: "group-demo" };
     expect(normalize(viewer, supabaseEvidence, wanted)).toEqual(normalize(viewer, demoEvidence, wanted));
     expect(normalize(viewer, supabaseEvidence, wanted).find((p) => p.evidence.dedupeKey === "test:crisis-prayer")?.redacted).toBe(true);
+  });
+
+  it("normalizes legacy follow-up rows missing contactedAt and statusHistory", async () => {
+    const legacy = followUp("legacy-followup", 4, { shareWithPastor: true });
+    const row = sqlRow(legacy, { role: "leader", userId: leader.id, groupId: "group-demo" }, false, false);
+    delete row.payload.contactedAt;
+    delete row.payload.statusHistory;
+
+    const supabase = new SupabaseCareRepo(async () => mockClient([row]) as any, async () => leader);
+    const evidence = await supabase.listGroupEvidence("group-demo");
+    const returned = evidence.find((e): e is FollowUpEvidence => e.kind === "follow_up");
+    expect(returned).toBeDefined();
+    if (!returned) return;
+    expect(returned.contactedAt).toBeNull();
+    expect(returned.statusHistory).toEqual([]);
+
+    const viewer: CareViewer = { role: "leader", userId: leader.id, groupId: "group-demo" };
+    const demoDefault = followUp("legacy-followup", 4, { shareWithPastor: true });
+    const normalizeProjection = (p: ReturnType<typeof projectForViewer>) => {
+      if (!p) return p;
+      const e = p.evidence as any;
+      return {
+        ...p,
+        evidence: { ...e, id: "normalized", createdAt: "normalized", consentVersion: e.consentVersion ?? null },
+      };
+    };
+    const projected = normalizeProjection(projectForViewer(viewer, returned));
+    expect(projected).toEqual(normalizeProjection(projectForViewer(viewer, demoDefault)));
+    expect(projected?.evidence).toMatchObject({
+      dedupeKey: "test:legacy-followup",
+      title: legacy.title,
+      status: legacy.status,
+      dueAt: legacy.dueAt,
+    });
+  });
+
+  it("patches narrow row columns and payload fields and matches DemoRepo", async () => {
+    adminState.patches.length = 0;
+    adminState.row.payload = { title: "Existing payload title" };
+
+    const t1 = "2026-12-20T01:00:00.000Z";
+    const t2 = "2026-12-20T02:00:00.000Z";
+    const t3 = "2026-12-20T03:00:00.000Z";
+    const entry = (status: FollowUpStatus, at: string): FollowUpStatusChange => ({
+      status,
+      byId: leader.id,
+      byName: "Leader Demo",
+      byRole: "leader",
+      at,
+    });
+    const history1 = [entry("contacted", t1)];
+    const history2 = [...history1, entry("done", t2)];
+    const history3 = [...history2, entry("open", t3)];
+    const updates: FollowUpStatusUpdate[] = [
+      { status: "contacted", contactedAt: t1, completedAt: null, statusHistory: history1 },
+      { status: "done", contactedAt: t1, completedAt: t2, statusHistory: history2 },
+      { status: "open", contactedAt: null, completedAt: null, statusHistory: history3 },
+    ];
+
+    const supabase = new SupabaseCareRepo(async () => mockClient([]) as any, async () => leader);
+    for (const update of updates) await supabase.updateFollowUp(adminState.id, update);
+
+    expect(adminState.patches).toHaveLength(3);
+    for (const patch of adminState.patches) {
+      expect(patch).toHaveProperty("status");
+      expect(patch).toHaveProperty("completed_at");
+      expect(patch).not.toHaveProperty("contacted_at");
+      expect(Object.keys(patch).sort()).toEqual(["completed_at", "payload", "status"]);
+    }
+    expect(adminState.patches[0]).toMatchObject({ status: "contacted", completed_at: null });
+    expect(adminState.patches[1]).toMatchObject({ status: "done", completed_at: t2 });
+    expect(adminState.patches[2]).toMatchObject({ status: "open", completed_at: null });
+
+    const finalPayload = adminState.patches[2].payload as Record<string, unknown>;
+    expect(finalPayload).toEqual({
+      title: "Existing payload title",
+      status: "open",
+      contactedAt: null,
+      completedAt: null,
+      statusHistory: history3,
+    });
+    expect(adminState.row.payload).toEqual(finalPayload);
+
+    const demo = new DemoRepo();
+    await demo.appendEvidence([followUp("write-parity-followup", 2, { shareWithPastor: true })]);
+    const appended = (await demo.listChurchEvidence("church-demo")).find(
+      (e): e is FollowUpEvidence => e.kind === "follow_up" && e.dedupeKey === "test:write-parity-followup",
+    );
+    expect(appended).toBeDefined();
+    if (!appended) return;
+    for (const update of updates) await demo.updateFollowUp(appended.id, update);
+    const stored = (await demo.listChurchEvidence("church-demo")).find(
+      (e): e is FollowUpEvidence => e.kind === "follow_up" && e.id === appended.id,
+    );
+    expect(stored).toBeDefined();
+    if (!stored) return;
+    expect({
+      status: stored.status,
+      contactedAt: stored.contactedAt,
+      completedAt: stored.completedAt,
+      statusHistory: stored.statusHistory,
+    }).toEqual({
+      status: finalPayload.status,
+      contactedAt: finalPayload.contactedAt,
+      completedAt: finalPayload.completedAt,
+      statusHistory: finalPayload.statusHistory,
+    });
   });
 });
