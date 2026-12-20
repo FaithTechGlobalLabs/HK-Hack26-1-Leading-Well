@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Follow-up Status Lifecycle
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-20T08:32:47.722Z"
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-12-20T08:35:06.001Z"
 last_activity: 2026-12-20
 last_activity_desc: Phase 01 execution started
-state_head: 65f284b2e85d4212f95c53f049d13bac23fe88ac
+state_head: 58d62edf2ade588e64beeaed14ae275dd9840e1b
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 01 (Follow-up Status Lifecycle) — EXECUTING
-Plan: 2 of 8
+Plan: 3 of 8
 Status: Ready to execute
 Last activity: 2026-12-20 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 6 min | 2 tasks | 8 files |
+| Phase 01 P05 | 0 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - [Phase 1]: Widening `care_evidence.status` for `contacted` (FOLLOW-07) requires explicit product-owner approval before the migration is applied.
 - [Phase 01]: Follow-up statusHistory captures byId=user.id, byName=user.display_name?.trim() || null (never email), byRole=user.role and server at timestamp; reopen clears contactedAt/completedAt while keeping trail.
 - [Phase 01]: SupabaseCareRepo persists contactedAt/statusHistory only in the care_evidence payload JSON; row columns stay status and completed_at (no contacted_at column), with toEvidence defaulting legacy rows to null/[].
+- [Phase 01]: FOLLOW-07 migration kept draft-only; nothing applied, product-owner approval gate is plan 01-06; hosted contacted writes remain rejected until applied
+- [Phase 01]: Constraint name care_evidence_status_check remains a flagged assumption to confirm via pg_constraint before any apply; no row backfill
+- [Phase 01]: SQL assertions in care_hub.sql are static-only here and run with psql on staging after approval and apply; reset role added before service-role seed insert
 
 ### Pending Todos
 
@@ -89,6 +93,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-20T08:32:47.707Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-12-20T08:35:05.987Z
+Stopped at: Completed 01-05-PLAN.md
 Resume file: None
