@@ -33,7 +33,15 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. `DemoRepo` and `SupabaseRepo` persist status, actor/timestamp trail, and `contactedAt`/`completedAt` identically under the `CareRepo` contract with parity tests; invalid roles, unauthorized groups and invalid transitions are rejected server-side.
   4. The deterministic engine counts `contacted` as not done (`openFollowUps` includes `open` + `contacted`; any not-done past-due follow-up counts toward `overdue_follow_ups`) with all other thresholds and signals unchanged, and follow-up CSV import accepts and validates `open`, `contacted`, `done` with all-or-nothing validation and idempotent dedupe.
   5. A Supabase migration widens the `care_evidence.status` check constraint to allow `contacted`; it is applied only after explicit product-owner approval, and no timestamps are fabricated for legacy rows.
-**Plans**: TBD
+**Plans**: 7 plans
+Plans:
+- [ ] 01-01-PLAN.md — Leader lifecycle tracer: status contract, transition/trail service, Demo/Supabase mapping, leader UI, messages and leader e2e
+- [ ] 01-02-PLAN.md — Engine not-done semantics for contacted + follow-up CSV status validation
+- [ ] 01-03-PLAN.md — Demo/Supabase parity tests, legacy rows, rejection and idempotency edge tests
+- [ ] 01-04-PLAN.md — Pastor group care card + read-only timeline label + pastor hub lifecycle controls and trail
+- [ ] 01-05-PLAN.md — Draft FOLLOW-07 migration, ledger sync, SQL assertions (not applied)
+- [ ] 01-06-PLAN.md — Product-owner approval gate for applying the FOLLOW-07 migration
+- [ ] 01-07-PLAN.md — Pastor group care and hub Playwright e2e lifecycle/trail coverage
 **UI hint**: yes
 
 ### Phase 2: Weekly Leader Action List
@@ -95,7 +103,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5. Phase 4 depends only
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Follow-up Status Lifecycle | 0/0 | Not started | - |
+| 1. Follow-up Status Lifecycle | 0/7 | Not started | - |
 | 2. Weekly Leader Action List | 0/0 | Not started | - |
 | 3. Copyable Weekly Digest Summary | 0/0 | Not started | - |
 | 4. Pastor Ranked Attention Queue | 0/0 | Not started | - |
