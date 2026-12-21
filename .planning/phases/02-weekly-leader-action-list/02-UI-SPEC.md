@@ -1,7 +1,8 @@
 ---
 phase: "2"
 slug: "weekly-leader-action-list"
-status: draft
+status: approved
+reviewed_at: "2026-12-21T05:03:49Z"
 shadcn_initialized: false
 preset: none
 created: "2026-12-21"
@@ -222,20 +223,22 @@ Preserve every existing test id on `/leader` (`group-card`, `care-snapshot`, `op
 
 ## UI Considerations
 
-Applicable state considerations resolved: 10 covered, 0 backstop, 0 unresolved (UI-consideration probe run 2026-12-21; 1 route surface (`/leader`), 8 categories).
+Applicable state considerations resolved: 12 covered, 0 backstop, 0 unresolved (UI-consideration probe run 2026-12-21; 2 elements: `E1` weekly action list, `E2` Open group care link; 8 categories).
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| empty | list-collection: weekly action list per group (`weekly-digest-{groupId}`) | ✅ covered | A group with no action items renders the `This week` heading and the muted one-line `No actions this week.` (`leader.weeklyEmpty`, `weekly-empty-{groupId}`); no week range line and no list; the section is never hidden (CONTEXT D-02). |
-| loading | list-collection: weekly action list per group | ✅ covered | Server-rendered with the `/leader` request (service read model); no client fetch, skeleton, spinner or pending state. |
-| loading | nav: `Open group care` item links | ✅ covered | Standard Next.js `<Link>` navigation to `/leader/care/[groupId]`; no client-side loading state or optimistic UI. |
-| error | list-collection: weekly action list per group | ✅ covered | No client fetch or mutation on `/leader`; when `repo.care` is unavailable the digest section is not rendered and the existing `Care hub is not available here yet.` (`care.unavailableShort`) line shows. No new error UI. |
-| populated | list-collection: weekly action list per group | ✅ covered | Items ordered follow-ups (oldest due first), then open support requests (oldest first), then active signals (crisis > concern > watch); each item has primary text, meta where applicable, and one `Open group care` link to `/leader/care/[groupId]`. |
-| partial | list-collection: item content | ✅ covered | Support request with null/blank message falls back to `Support request` (`care.kinds.support_request`) as primary text; follow-ups with missing/invalid `dueAt` are excluded (CONTEXT D-03); `done` follow-ups and resolved support requests are excluded; follow-up `subject` is never rendered. |
-| overflow | list-collection / static-content: item primary and meta text | ✅ covered | Long follow-up titles and support messages wrap inside the item (`break-words`, `min-w-0`); no truncation, ellipsis or horizontal scroll; the list renders all items with no max height. |
-| zero-one-many | list-collection: weekly action list per group | ✅ covered | Zero items: muted one-line empty state. One item: single `<li>`. Many items: plain vertical list (`gap-2`) in D-05 order; no count badge, cap, collapse or pagination. |
-| long-text | static-content / interactive-control: item primary, link, heading | ✅ covered | Item primary text wraps (`break-words`); link label and fixed i18n labels do not truncate; the heading row wraps via `flex-wrap` (`gap-y-1`) so the week range drops below the heading on narrow viewports; the 13px minimum text size holds. |
-| long-text | static-content: week range | ✅ covered | The formatted `{start} to {end}` string is a fixed-length localized value that wraps via `flex-wrap`; no truncation or `whitespace-nowrap`. |
+| empty | list-collection + static-content: `E1` weekly action list per group | ✅ covered | A group with no action items renders the 'This week' heading and muted one-line 'No actions this week.' (`leader.weeklyEmpty`, `weekly-empty-{groupId}`); the week range line and list are omitted and the section stays visible in every group card (CONTEXT D-02). |
+| loading | list-collection + static-content: `E1` weekly action list per group | ✅ covered | The digest is server-rendered from the /leader request's service read model; no client fetch, skeleton, spinner or pending state is shown. |
+| error | list-collection + static-content: `E1` weekly action list per group | ✅ covered | No client fetch or mutation exists on /leader; when repo.care is unavailable the digest section is not rendered and the existing 'Care hub is not available here yet.' (`care.unavailableShort`) line shows. No new error UI or retry affordance. |
+| populated | list-collection + static-content: `E1` weekly action list per group | ✅ covered | Items render in D-05 order: follow-ups (oldest due/overdue first, then due date ascending) with title, status word, due date and link; open support requests (oldest first) with projected body or 'Support request' fallback and date; active warning signals (crisis > concern > watch) with localized label; each row has one 'Open group care' link to /leader/care/[groupId]. |
+| partial | list-collection + static-content: `E1` weekly action list per group | ✅ covered | A support request with blank message falls back to 'Support request' (`care.kinds.support_request`); follow-ups with missing/invalid dueAt are excluded; done follow-ups, resolved support requests, and the overdue_follow_ups signal when overdue rows are listed are excluded/suppressed (D-04, D-06); follow-up subject is never rendered. |
+| overflow | list-collection + static-content: `E1` weekly action list per group | ✅ covered | Long titles, support messages and labels wrap inside the item (`break-words`, `min-w-0`) with no truncation, ellipsis or horizontal scroll; the list renders all items with no max height. |
+| zero-one-many | list-collection + static-content: `E1` weekly action list per group | ✅ covered | Zero items renders the muted one-line empty state; one item renders a single row; many items render a plain vertical list with `gap-2` in D-05 order, with no count badge, cap, collapse or pagination. |
+| long-text | list-collection + static-content: `E1` weekly action list per group | ✅ covered | The heading row wraps via `flex-wrap` (`gap-y-1`) so the week range drops below the heading on narrow viewports; week range, follow-up titles, support request messages and labels wrap rather than truncate; the minimum text size holds at 13px. |
+| loading | nav + interactive-control: `E2` Open group care link | ✅ covered | 'Open group care' is a standard Next.js Link to /leader/care/[groupId]; no client-side loading state, spinner or optimistic UI is shown. |
+| error | nav + interactive-control: `E2` Open group care link | ✅ covered | Link navigation failures are handled by the existing route error behavior; no new error UI is added for the link. |
+| overflow | nav + interactive-control: `E2` Open group care link | ✅ covered | The 'Open group care' label does not truncate; it wraps to a new line inside its row/container if needed, with each item using `flex-wrap` (`gap-x-4 gap-y-1`). |
+| long-text | nav + interactive-control: `E2` Open group care link | ✅ covered | The fixed i18n link label 'Open group care' (`leader.weeklyOpen`) is not truncated and wraps if needed; minimum target height is 24px (`min-h-6`) and the link keeps one focus stop per item with the global `:focus-visible` outline. |
 
 ---
 
@@ -250,12 +253,12 @@ Applicable state considerations resolved: 10 covered, 0 backstop, 0 unresolved (
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-12-21
