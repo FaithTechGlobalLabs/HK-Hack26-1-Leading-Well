@@ -63,7 +63,14 @@ Plans:
   2. Each group's list includes visible open/contacted follow-ups that are due or overdue, open support requests, and active group warning signals from projected evidence and analysis.
   3. Each item states what needs action (follow-up title/status/due date, support request, or localized signal) and links to `/leader/care/[groupId]`; redacted/anonymous member details never appear.
   4. Status changes or new action items from leader or pastor flows appear in the `/leader` digest on next render.
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — Weekly action list builder, service read model, server component, /leader wiring, message keys, unit tests and seeded e2e
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-02-PLAN.md — Weekly digest rendering rules and leader/pastor revalidation Playwright e2e
+
 **UI hint**: yes
 
 ### Phase 3: Copyable Weekly Digest Summary
