@@ -20,20 +20,20 @@ Requirements for this milestone. Each maps to a roadmap phase (populated during 
 
 ### Weekly Leader Digest
 
-- [ ] **DIGEST-01**: `/leader` shows a weekly action list for each of the leader's groups using the current Hong Kong Monday 00:00 → next Monday 00:00 window (aligned with `app/src/lib/pilot/scorecard.ts` helpers)
-- [ ] **DIGEST-02**: Each group's digest lists the action items visible to that leader from projected evidence and analysis: open/contacted follow-ups that are due or overdue, open support requests, and active group warning signals (e.g. crisis flag, contact request, low trend); an empty state appears when nothing needs action
-- [ ] **DIGEST-03**: Each digest item states what needs action (follow-up title/status/due date, support request, or localized signal) and links to `/leader/care/[groupId]`; redacted/anonymous member details never appear
-- [ ] **DIGEST-04**: The leader can copy the weekly digest as a plain-text summary with one button; copying uses the Clipboard API with a fallback, confirms success accessibly (`aria-live`), and exposes selectable text if copy fails
-- [ ] **DIGEST-05**: The copied plain-text summary is English, includes group name(s), week range, and action items consistent with the on-screen digest, and contains no hidden member note bodies, prayer text, or redacted details
-- [ ] **DIGEST-06**: Status changes or new action items from leader or pastor flows refresh the `/leader` digest on next render (route revalidation covers `/leader`)
+- [x] **DIGEST-01**: `/leader` shows a weekly action list for each of the leader's groups using the current Hong Kong Monday 00:00 → next Monday 00:00 window (aligned with `app/src/lib/pilot/scorecard.ts` helpers)
+- [x] **DIGEST-02**: Each group's digest lists the action items visible to that leader from projected evidence and analysis: open/contacted follow-ups that are due or overdue, open support requests, and active group warning signals (e.g. crisis flag, contact request, low trend); an empty state appears when nothing needs action
+- [x] **DIGEST-03**: Each digest item states what needs action (follow-up title/status/due date, support request, or localized signal) and links to `/leader/care/[groupId]`; redacted/anonymous member details never appear
+- [x] **DIGEST-04**: The leader can copy the weekly digest as a plain-text summary with one button; copying uses the Clipboard API with a fallback, confirms success accessibly (`aria-live`), and exposes selectable text if copy fails
+- [x] **DIGEST-05**: The copied plain-text summary is English, includes group name(s), week range, and action items consistent with the on-screen digest, and contains no hidden member note bodies, prayer text, or redacted details
+- [x] **DIGEST-06**: Status changes or new action items from leader or pastor flows refresh the `/leader` digest on next render (route revalidation covers `/leader`)
 
 ### Pastor Triage
 
-- [ ] **TRIAGE-01**: `/pastor/care` shows a ranked attention queue containing groups and open/contacted follow-ups across the pastor's church
-- [ ] **TRIAGE-02**: Each queue item displays a one-line deterministic reason derived from existing `CareAnalysis` signals/stats and follow-up state (e.g. crisis flag, open support request, overdue follow-up, low trend, attendance drop, contact request, leader capacity); no AI-generated ranking or reasons
-- [ ] **TRIAGE-03**: Queue ordering is deterministic: severity band first (crisis > concern > watch > ok), then tie-breakers (crisis flag count, open support requests, overdue follow-up count, oldest overdue days, group name A–Z); follow-up items inherit their group's severity and rank overdue urgency within it
-- [ ] **TRIAGE-04**: Each queue item links to `/pastor/care/[groupId]`, includes only shared follow-ups, and respects cohort suppression (`MIN_COHORT = 3`) and all privacy projection rules
-- [ ] **TRIAGE-05**: `getPastorCareOverview` loads church evidence once per request and groups it by `groupId` (no per-group church-wide RPC calls), while preserving existing overview tiles, group briefs, support requests, and prayers
+- [x] **TRIAGE-01**: `/pastor/care` shows a ranked attention queue containing groups and open/contacted follow-ups across the pastor's church
+- [x] **TRIAGE-02**: Each queue item displays a one-line deterministic reason derived from existing `CareAnalysis` signals/stats and follow-up state (e.g. crisis flag, open support request, overdue follow-up, low trend, attendance drop, contact request, leader capacity); no AI-generated ranking or reasons
+- [x] **TRIAGE-03**: Queue ordering is deterministic: severity band first (crisis > concern > watch > ok), then tie-breakers (crisis flag count, open support requests, overdue follow-up count, oldest overdue days, group name A–Z); follow-up items inherit their group's severity and rank overdue urgency within it
+- [x] **TRIAGE-04**: Each queue item links to `/pastor/care/[groupId]`, includes only shared follow-ups, and respects cohort suppression (`MIN_COHORT = 3`) and all privacy projection rules
+- [x] **TRIAGE-05**: `getPastorCareOverview` loads church evidence once per request and groups it by `groupId` (no per-group church-wide RPC calls), while preserving existing overview tiles, group briefs, support requests, and prayers
 
 ### Quality and Constraints
 
@@ -43,6 +43,23 @@ Requirements for this milestone. Each maps to a roadmap phase (populated during 
 - [ ] **QUAL-04**: Playwright e2e covers follow-up status transitions and actor/timestamp trail on leader and pastor views, the weekly digest with its copyable summary, and the ranked triage queue; existing `data-testid` attributes are preserved and `npm run e2e` passes
 - [ ] **QUAL-05**: No new runtime dependencies; offline demo mode (no Supabase/OpenAI env, `MOCK_AI=1`) works end-to-end for all three features
 - [ ] **QUAL-06**: All changed behavior is exercised in both the demo runtime and the Supabase repo contract (`supabase-repo-parity` tests pass); RLS/RPC invariants are unchanged
+
+### Demo Readiness and Onboarding Connectors (added 2026-12-25)
+
+- [x] **DEMO-01**: Runtime mode is resolved in one place. A production build without Supabase env and without `DEMO_MODE=1` fails loudly (`/api/health` 503, configuration error page) instead of silently using the demo store, and demo sign-in/operator cookies only work in demo mode.
+- [x] **DEMO-02**: `npm run demo` builds and serves the offline demo on a local port with a fresh throwaway data file; walkthrough at `app/docs/pilot/demo-walkthrough.md`.
+- [x] **CONN-01**: Demo-only connector adapters parse Google Forms/Sheets/Drive, Typeform and Rock RMS sample files into people, groups, memberships and sign-ups with preview counts, source-scoped dedupe keys and idempotent re-import.
+- [x] **CONN-02**: Demo `/onboarding` and `/pastor/hub` surface the three connector cards; actions require a pastor and return `demo_only` in Supabase mode. No Supabase migrations this round.
+- [x] **CONN-03**: `npm run mcp:serve` runs a dependency-free local stdio MCP server exposing the same connector module (`list_connectors`, `preview_import`, `run_sample_import`, `list_imported`) over sample data.
+
+### Leader Wellbeing and Growth Insights (added 2026-12-25)
+
+- [x] **WELL-01**: Small-group leaders can opt in through a separate consent to a monthly capacity and sustainability check-in using the six CBI Personal Burnout items verbatim (Always 100 to Never/almost never 0, average score, fewer than 3 answered is a non-responder, no cut-offs).
+- [x] **WELL-02**: Sharing a result with the pastor is off by default per submission; a personal trend appears only after three waves; leaders can withdraw consent; an "I'd like support" button creates an open support request that the pastor attention queue shows with name and time only.
+- [x] **WELL-03**: Pastors see only explicitly shared individual results and an anonymous church aggregate suppressed below 5 distinct leaders; never answers, private results or individual scores.
+- [x] **WELL-04**: Spiritual growth insights reuse projected member pulse dimensions and themes, suppressed below 3 shared member check-ins; no new growth measures yet.
+- [x] **WELL-05**: The founder view names churches to the founder only, shows floored aggregates with no leader identities, and exports a de-identified partner CSV with no church or leader identifiers.
+- [ ] **WELL-06**: Supabase persistence for wellbeing (demo-only this round).
 
 ## v2 Requirements
 

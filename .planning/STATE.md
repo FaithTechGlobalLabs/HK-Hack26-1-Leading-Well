@@ -118,3 +118,16 @@ Items acknowledged and deferred at milestone close, most recent first:
 Last session: 2026-12-21T05:04:06.472Z
 Stopped at: Phase 2 UI-SPEC approved
 Resume file: /Users/yellow-fever/Project Folders/Christian Explore and Development /HK-Hack26-1-Leading-Well/.planning/phases/02-weekly-leader-action-list/02-UI-SPEC.md
+
+## Session Status 2026-12-25
+
+Replanned and executed the production-ready English-church demo MVP on branch `New-Milestone`:
+
+- Phase 2a demo guard and one-command demo: `c87d9b7`, `af71da4`
+- Phase 2b connectors and local MCP server: `b86b41c`, `8118b5e`
+- Phase 3 weekly leader action list: `9a6fa2d`
+- Phase 4 copyable weekly digest summary: `e1f13ae`
+- Phase 5 pastor ranked attention queue: `d40a79a`
+- Phase 6 leader wellbeing and growth insights: `bfe91a6`, `2ece696`
+
+Verification at this head: `npm test` (37 files, 268 tests), `npm run typecheck`, `npm run lint`, `npx next build --webpack` pass. Playwright e2e specs are written but must run outside the port-binding sandbox. Hosted verification and the FOLLOW-07 migration gate remain open.

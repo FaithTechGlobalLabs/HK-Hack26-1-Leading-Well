@@ -6,6 +6,22 @@ This milestone deepens the existing Leading Well care hub in `app/` from a membe
 
 **Human gate:** Widening `care_evidence.status` to allow `contacted` (FOLLOW-07, Phase 1) is a database migration and requires explicit product-owner approval before it is applied.
 
+## Replan 2026-12-25: production-ready English-church demo MVP
+
+After grilling with the product owner the sequence was widened to seven phases. The original phase details below remain as the record for the Care Hub Depth milestone; the new numbering maps as shown.
+
+| New # | Phase | Status |
+|---|---|---|
+| 1 | Follow-up Status Lifecycle (original Phase 1) | Built; verification and hosted migration gate still open |
+| 2 | Demo Hardening + Onboarding Connectors (Connector/MCP) | Built: runtime guard, one-command demo, Google/Typeform/Rock RMS sample connectors, local stdio MCP server |
+| 3 | Weekly Leader Action List (original Phase 2) | Built |
+| 4 | Copyable Weekly Digest Summary (original Phase 3) | Built |
+| 5 | Leadership-care Attention Queue (original Phase 4 widened) | Built: ranked queue plus open leader support requests, single-fetch overview |
+| 6 | Leader Wellbeing & Growth Insights | Built: CBI-6 verbatim, opt-in consent, default-private sharing, 3-wave trend, floor-5 aggregates, growth pulse, founder view and de-identified partner CSV |
+| 7 | Demo-ready Quality Gate | Unit, typecheck, lint and webpack build pass; Playwright suite pending a run outside the sandbox |
+
+Out of scope until hosting with real data: hosted OAuth connectors, partner logins, CI, monitoring, backups, rate limiting, session-refresh middleware, security headers, PII scrubber expansion, CSV formula-injection fix, full zh-Hant translation, billing, giving.
+
 ## Phases
 
 **Phase Numbering:**
