@@ -24,6 +24,12 @@ To try it, use the buttons on the landing page or open a route directly:
 - Original member survey: `/s/demo`.
 - "Reset demo data" restores the seeded state.
 
+## Local demo
+
+`npm run demo` builds the production app and serves it at http://localhost:3200 with `DEMO_MODE=1`, `MOCK_AI=1` and a throwaway `DEMO_DATA_FILE`. Set `DEMO_PORT` to change the port and pass `-- --keep-data` to reuse existing demo data. See `docs/pilot/demo-walkthrough.md` for the full walkthrough.
+
+A production server without Supabase env and without `DEMO_MODE=1` refuses to serve data (`/api/health` returns 503) instead of falling back to the demo store or demo sign-in.
+
 ## Scripts
 
 | Command | Purpose |
@@ -31,6 +37,7 @@ To try it, use the buttons on the landing page or open a route directly:
 | `npm run typecheck` / `npm run lint` | TypeScript and ESLint |
 | `npm test` | Vitest: planning engine, care early-warning engine, privacy projection, connectors, PII scrub, CSV parsing, i18n key coverage |
 | `npm run build` | Production build |
+| `npm run demo` | Build and start the production app on http://localhost:3200 in offline demo mode (`DEMO_MODE=1`, mocked AI, throwaway demo store). `-- --keep-data` reuses the demo data file; `DEMO_PORT` changes the port. |
 | `npm run e2e` | Playwright end-to-end tests: care hub (member care link → leader group care → pastor early warning → hub CSV import) and the original planning smoke test. Builds and starts the app in offline demo mode with mocked AI and a throwaway demo store. Uses installed Google Chrome; set `E2E_BROWSER_CHANNEL=` to use bundled Chromium after `npx playwright install chromium`. |
 | `npm run seed:catalog` | Load `data/bibleproject.json` + `data/rightnow-sample.csv` → AI tag (offline keyword tagger without a key) → embed → upsert as global resources. Dry run (prints counts) without Supabase env or with `-- --dry-run`; `-- --limit N` for a subset. |
 | `npm run demo:responses -- --token <token> [--count 8] [--knowledge 0.4] [--themes anxiety,rest]` | Submit synthetic survey responses through the normal scrub/analyse pipeline. Uses Supabase with the service-role key when configured, otherwise the local demo store (token `demo`). |
