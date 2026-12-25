@@ -16,6 +16,14 @@ import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard } from "../pilot/scorecard";
 import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
+import {
+  scoreCbiPersonal,
+  WELLBEING_CONSENT_VERSION,
+  type WellbeingAssessment,
+  type WellbeingConsent,
+  type WellbeingConsentInput,
+  type WellbeingRepo,
+} from "../care/wellbeing";
 import { CONNECTOR_ADAPTERS, getConnectorAdapter } from "../connectors/adapters";
 import { countSnapshot } from "../connectors/canonical";
 import { diffSnapshot } from "../connectors/merge";
@@ -91,9 +99,11 @@ interface DemoDb {
   careLinks: CareLink[];
   pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
   leaderSurveys: LeaderSurveyResponse[];
+  wellbeingConsents: WellbeingConsent[];
+  wellbeingAssessments: WellbeingAssessment[];
 }
 
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 const PREVIEW_SAMPLE_LIMIT = 5;
 const now = () => new Date().toISOString();
 
@@ -483,6 +493,55 @@ export function buildDemoDb(): DemoDb {
       submittedAt: ago(6),
     },
   ];
+  const wellbeingConsents: WellbeingConsent[] = [
+    {
+      leaderId: "user-leader",
+      churchId: church.id,
+      consentVersion: WELLBEING_CONSENT_VERSION,
+      acceptedAt: ago(61),
+      withdrawnAt: null,
+    },
+  ];
+  const olderWellbeingAnswers = {
+    tired: 75,
+    physically_exhausted: 75,
+    emotionally_exhausted: 75,
+    cant_take_it: 50,
+    worn_out: 100,
+    weak_illness: 75,
+  } as const;
+  const newerWellbeingAnswers = {
+    tired: 50,
+    physically_exhausted: 50,
+    emotionally_exhausted: 75,
+    cant_take_it: 25,
+    worn_out: 50,
+    weak_illness: 50,
+  } as const;
+  const wellbeingAssessments: WellbeingAssessment[] = [
+    {
+      id: "wellbeing-demo-1",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      answers: { ...olderWellbeingAnswers },
+      score: scoreCbiPersonal(olderWellbeingAnswers)!.score,
+      submittedAt: ago(60),
+      shareWithPastor: false,
+      consentVersion: WELLBEING_CONSENT_VERSION,
+    },
+    {
+      id: "wellbeing-demo-2",
+      churchId: church.id,
+      groupId: group.id,
+      leaderId: "user-leader",
+      answers: { ...newerWellbeingAnswers },
+      score: scoreCbiPersonal(newerWellbeingAnswers)!.score,
+      submittedAt: ago(30),
+      shareWithPastor: true,
+      consentVersion: WELLBEING_CONSENT_VERSION,
+    },
+  ];
   return {
     version: DB_VERSION,
     churches: [church],
@@ -507,6 +566,8 @@ export function buildDemoDb(): DemoDb {
     careLinks,
     pilotConsents: [],
     leaderSurveys,
+    wellbeingConsents,
+    wellbeingAssessments,
   };
 }
 
@@ -552,10 +613,11 @@ function embeddingFor(r: Pick<CatalogResource, "id" | "title" | "description" | 
   return e;
 }
 
-export class DemoRepo implements Repo, CareRepo, ConnectorRepo {
+export class DemoRepo implements Repo, CareRepo, ConnectorRepo, WellbeingRepo {
   readonly kind = "demo" as const;
   readonly care = this;
   readonly connectors = this;
+  readonly wellbeing = this;
 
   async getCurrentUser(): Promise<AppUser | null> {
     const id = (await cookies()).get(DEMO_COOKIE)?.value;
@@ -952,5 +1014,75 @@ export class DemoRepo implements Repo, CareRepo, ConnectorRepo {
         skippedDuplicates: { ...r.skippedDuplicates },
       })),
     };
+  }
+
+  async getWellbeingConsent(leaderId: string) {
+    const rows = load()
+      .wellbeingConsents.filter((c) => c.leaderId === leaderId)
+      .sort((a, b) => b.acceptedAt.localeCompare(a.acceptedAt));
+    return rows[0] ? { ...rows[0] } : null;
+  }
+
+  async listWellbeingConsents(churchId: string) {
+    return load()
+      .wellbeingConsents.filter((c) => c.churchId === churchId)
+      .map((c) => ({ ...c }));
+  }
+
+  async acceptWellbeingConsent(input: WellbeingConsentInput) {
+    const db = load();
+    const existing = db.wellbeingConsents.find(
+      (c) => c.leaderId === input.leaderId && c.consentVersion === input.consentVersion,
+    );
+    if (existing) {
+      existing.churchId = input.churchId;
+      existing.acceptedAt = input.acceptedAt;
+      existing.withdrawnAt = null;
+      save();
+      return { ...existing };
+    }
+    const consent: WellbeingConsent = { ...input, withdrawnAt: null };
+    db.wellbeingConsents.push(consent);
+    save();
+    return { ...consent };
+  }
+
+  async withdrawWellbeingConsent(leaderId: string, withdrawnAt: string) {
+    const db = load();
+    const existing = db.wellbeingConsents
+      .filter((c) => c.leaderId === leaderId)
+      .sort((a, b) => b.acceptedAt.localeCompare(a.acceptedAt))[0];
+    if (existing && !existing.withdrawnAt) {
+      existing.withdrawnAt = withdrawnAt;
+      save();
+    }
+  }
+
+  private cloneAssessment(a: WellbeingAssessment): WellbeingAssessment {
+    return { ...a, answers: { ...a.answers } };
+  }
+
+  async listWellbeingAssessments(churchId: string) {
+    return load()
+      .wellbeingAssessments.filter((a) => a.churchId === churchId)
+      .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+      .map((a) => this.cloneAssessment(a));
+  }
+
+  async listLeaderWellbeingAssessments(leaderId: string) {
+    return load()
+      .wellbeingAssessments.filter((a) => a.leaderId === leaderId)
+      .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+      .map((a) => this.cloneAssessment(a));
+  }
+
+  async saveWellbeingAssessment(assessment: WellbeingAssessment) {
+    const db = load();
+    const row = this.cloneAssessment(assessment);
+    const index = db.wellbeingAssessments.findIndex((a) => a.id === assessment.id);
+    if (index >= 0) db.wellbeingAssessments[index] = row;
+    else db.wellbeingAssessments.push(row);
+    save();
+    return this.cloneAssessment(row);
   }
 }
