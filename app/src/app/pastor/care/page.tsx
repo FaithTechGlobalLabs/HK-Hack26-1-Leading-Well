@@ -7,12 +7,19 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
+import type { TriageItem } from "@/lib/care/triage";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { tagLabel } from "@/lib/taxonomy";
 import { resolveSupportStateAction } from "./actions";
+
+function itemKey(item: TriageItem): string {
+  if (item.kind === "group") return `group-${item.groupId}`;
+  if (item.kind === "follow_up") return `follow-up-${item.followUp.id}`;
+  return `support-${item.supportRequest.id}`;
+}
 
 export default async function PastorCarePage() {
   const repo = getRepo();
@@ -76,6 +83,60 @@ export default async function PastorCarePage() {
           </Card>
         ))}
       </div>
+
+      <section className="flex flex-col gap-3" data-testid="attention-queue">
+        <div>
+          <h2 className="text-title font-semibold">{t("queue.heading")}</h2>
+          <p className="text-body text-muted-foreground">{t("queue.hint")}</p>
+        </div>
+        {data.attentionQueue.length === 0 ? (
+          <p className="text-body text-muted-foreground" data-testid="attention-empty">
+            {t("queue.empty")}
+          </p>
+        ) : (
+          <Card className="overflow-hidden">
+            <CardContent className="p-0">
+              <ul className="flex flex-col divide-y">
+                {data.attentionQueue.map((item) => (
+                  <li
+                    key={item.id}
+                    data-testid={`attention-item-${itemKey(item)}`}
+                    className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-2 text-compact text-muted-foreground">
+                        <SeverityBadge severity={item.severity} />
+                        <span>
+                          {t(`queue.kinds.${item.kind}`)}
+                          {item.kind !== "group" && ` · ${item.groupName}`}
+                          {item.kind === "leader_support" && ` · ${item.supportRequest.occurredAt.slice(0, 10)}`}
+                        </span>
+                      </div>
+                      <p className="text-body font-medium break-words">
+                        {item.kind === "group"
+                          ? item.groupName
+                          : item.kind === "follow_up"
+                            ? item.followUp.title
+                            : t("queue.supportPrimary", { name: item.supportRequest.leaderName })}
+                      </p>
+                      <p className="text-compact break-words text-muted-foreground">
+                        {t(`queue.reason.${item.reasonCode}`, item.reasonParams)}
+                      </p>
+                    </div>
+                    <Link
+                      className="inline-flex min-h-6 shrink-0 items-center text-body font-medium text-primary underline underline-offset-4"
+                      href={`/pastor/care/${item.groupId}`}
+                      data-testid={`attention-link-${itemKey(item)}`}
+                    >
+                      {t("openGroup")}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
+      </section>
 
       <section className="flex flex-col gap-3">
         <div>

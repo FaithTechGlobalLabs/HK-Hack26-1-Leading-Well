@@ -738,7 +738,34 @@
     "openCatalog": "開啟目錄",
     "openPlanning": "開啟規劃頁",
     "privacyNote": "未分享的簽到和代禱會計入整體數據及預警訊號，但永遠不會個別顯示。",
-    "noGroups": "暫未有可檢視的小組。"
+    "noGroups": "暫未有可檢視的小組。",
+    "queue": {
+      "heading": "Attention queue",
+      "hint": "Ranked by urgency from early-warning signals and open follow-ups. Open a group for details and actions.",
+      "empty": "No groups to review yet.",
+      "kinds": {
+        "group": "Group",
+        "follow_up": "Follow-up",
+        "leader_support": "Support request"
+      },
+      "supportPrimary": "{name} requested support",
+      "reason": {
+        "crisis_flags": "Crisis flags: {count} in the last 14 days.",
+        "open_support": "Open leader support requests: {count}.",
+        "overdue_followups": "Overdue follow-ups: {count}, oldest {oldestDays} days.",
+        "low_trend": "Low pulse trend: average {average} over {count} recent check-ins.",
+        "attendance_drop": "Attendance dropped {percent}% over recent gatherings.",
+        "contact_request": "Member contact requested: {count}.",
+        "leader_capacity": "Leader capacity low on the last {count} check-ins.",
+        "steady": "No open warning signals.",
+        "follow_up_overdue": "Follow-up overdue by {days} days.",
+        "follow_up_due_today": "Follow-up due today.",
+        "follow_up_due_soon": "Follow-up due in {days} days.",
+        "follow_up_contacted": "Follow-up marked contacted.",
+        "follow_up_open": "Open follow-up.",
+        "leader_support_requested": "Leader requested support."
+      }
+    }
   },
   "hub": {
     "back": "關顧總覽",

@@ -10,6 +10,7 @@ import type { CareRepo } from "./repo";
 import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
 import { analyzeCare, weeklyPulse } from "./engine";
 import { buildWeeklyDigest, type WeeklyDigest } from "./digest";
+import { buildAttentionQueue, type TriageGroupInput, type TriageItem } from "./triage";
 import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
 import { FOLLOW_UP_STATUSES } from "./types";
 import type {
@@ -96,6 +97,7 @@ export interface PastorOverview {
   church: Church | null;
   groups: PastorGroupSummary[];
   hub: { linkedRecords: number; connectorRuns: number };
+  attentionQueue: TriageItem[];
 }
 
 export interface PastorGroupCareData {
@@ -785,20 +787,35 @@ export async function getLeaderGroupSnapshots(
   return out;
 }
 
+function evidenceByGroupId(evidence: readonly Evidence[]): Map<string, Evidence[]> {
+  const byGroup = new Map<string, Evidence[]>();
+  for (const item of evidence) {
+    // Church-wide events and attendance rows have no group to attach to; each group view excludes them.
+    if (item.groupId === null) continue;
+    const list = byGroup.get(item.groupId);
+    if (list) list.push(item);
+    else byGroup.set(item.groupId, [item]);
+  }
+  return byGroup;
+}
+
 export async function getPastorCareOverview(user: AppUser, repo: Repo = getRepo()): Promise<PastorOverview> {
   requirePastor(user);
   const care = requireCareRepo(repo);
+  const now = nowIso();
   const [church, groups, churchEvidence, runs] = await Promise.all([
     repo.getChurch(user.church_id),
     repo.listGroups(user),
     care.listChurchEvidence(user.church_id),
     care.listConnectorRuns(user.church_id),
   ]);
+  const evidenceGroups = evidenceByGroupId(churchEvidence);
   const rank = { crisis: 3, concern: 2, watch: 1, ok: 0 } as const;
   const summaries: PastorGroupSummary[] = [];
+  const triageGroups: TriageGroupInput[] = [];
   for (const group of groups) {
-    const evidence = await care.listGroupEvidence(group.id);
-    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "pastor" }));
+    const evidence = evidenceGroups.get(group.id) ?? [];
+    const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "pastor" }));
     const viewer: CareViewer = { role: "pastor", userId: user.id, groupId: group.id };
     const timeline = visibleTimeline(viewer, evidence);
     const prayers = timeline.filter((p) => p.evidence.kind === "prayer");
@@ -813,12 +830,37 @@ export async function getPastorCareOverview(user: AppUser, repo: Repo = getRepo(
       supportRequests,
       timelineCount: timeline.length,
     });
+    const followUps = timeline
+      .filter((p): p is ProjectedEvidence & { evidence: FollowUpEvidence } => p.evidence.kind === "follow_up")
+      .map((p) => ({
+        id: p.evidence.id,
+        title: p.evidence.title,
+        status: p.evidence.status,
+        dueAt: p.evidence.dueAt,
+      }));
+    const leaderSupportRequests = supportRequests
+      .filter(
+        (p): p is ProjectedEvidence & { evidence: SupportRequestEvidence } =>
+          p.evidence.kind === "support_request",
+      )
+      .map((p) => ({
+        id: p.evidence.id,
+        leaderName: p.evidence.leaderName,
+        occurredAt: p.evidence.occurredAt,
+      }));
+    triageGroups.push({
+      group: { id: group.id, name: group.name },
+      analysis,
+      followUps,
+      leaderSupportRequests,
+    });
   }
   summaries.sort((a, b) => rank[b.analysis.severity] - rank[a.analysis.severity] || a.group.name.localeCompare(b.group.name));
   return {
     church,
     groups: summaries,
     hub: { linkedRecords: churchEvidence.length, connectorRuns: runs.length },
+    attentionQueue: buildAttentionQueue({ groups: triageGroups, now }),
   };
 }
 
