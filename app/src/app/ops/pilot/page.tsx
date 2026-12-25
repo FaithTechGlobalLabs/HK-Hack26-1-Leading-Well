@@ -3,14 +3,20 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Scorecard } from "@/components/pilot/scorecard";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { GROWTH_MIN_COHORT, LEADER_WELLBEING_MIN_RESPONDENTS } from "@/lib/care/wellbeing";
+import { getFounderWellbeingReport, WellbeingUnavailableError, type FounderWellbeingReport } from "@/lib/care/wellbeing-service";
 import { getRepo } from "@/lib/data";
 import { dateInputValue, periodFromQuery } from "@/lib/pilot/scorecard";
 import { loadOperatorData, requireOperator } from "@/lib/pilot/operator";
 
 function pct(v: number | null, empty: string) {
   return v == null ? empty : `${Math.round(v * 100)}%`;
+}
+
+function formatScore(score: number): string {
+  return String(Math.round(score * 10) / 10);
 }
 
 export default async function OpsPilotPage({ searchParams }: { searchParams?: Promise<{ start?: string; end?: string; church?: string }> }) {
@@ -31,6 +37,14 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
   );
   const period = periodFromQuery(params?.start, params?.end);
   const data = await loadOperatorData(repo, period);
+  let wellbeing: FounderWellbeingReport | null = null;
+  if (repo.wellbeing) {
+    try {
+      wellbeing = await getFounderWellbeingReport(repo);
+    } catch (error) {
+      if (!(error instanceof WellbeingUnavailableError)) throw error;
+    }
+  }
   const selected = data.churches.find((c) => c.churchId === params?.church) ?? data.churches[0];
   const displayEnd = dateInputValue(new Date(Date.parse(period.end) - 1).toISOString());
   const startInput = dateInputValue(period.start);
@@ -131,6 +145,85 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
               </tr>
             </tbody>
           </table>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="ops-wellbeing-section">
+        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>{t("wellbeing.title")}</CardTitle>
+            <CardDescription>{t("wellbeing.hint")}</CardDescription>
+          </div>
+          {wellbeing && (
+            <Link
+              href="/api/ops/pilot/wellbeing-export"
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+              data-testid="ops-wellbeing-export"
+            >
+              {t("wellbeing.exportCsv")}
+            </Link>
+          )}
+        </CardHeader>
+        <CardContent>
+          {!wellbeing ? (
+            <p className="text-body text-muted-foreground">{t("wellbeing.demoOnly")}</p>
+          ) : wellbeing.churches.length === 0 ? (
+            <p className="text-body text-muted-foreground">{t("noChurches")}</p>
+          ) : (
+            <div
+              className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              tabIndex={0}
+              role="region"
+              aria-label={t("wellbeing.title")}
+            >
+              <table className="w-full min-w-[44rem] text-compact" data-testid="ops-wellbeing-table">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="py-2 pr-3 font-medium">{t("wellbeing.colChurch")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("wellbeing.colConsentingLeaders")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("wellbeing.colAssessments")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("wellbeing.colLeaderAggregate")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("wellbeing.colGrowthCheckins")}</th>
+                    <th className="py-2 font-medium">{t("wellbeing.colGrowthDimensions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {wellbeing.churches.map((church) => (
+                    <tr key={church.churchId} className="border-b last:border-0" data-testid="ops-wellbeing-church-row">
+                      <td className="py-2 pr-3">{church.churchName}</td>
+                      <td className="py-2 pr-3 tabular-nums">{church.consentingLeaders}</td>
+                      <td className="py-2 pr-3 tabular-nums">{church.assessments}</td>
+                      <td className="py-2 pr-3">
+                        {church.leaderAggregate.suppressed
+                          ? t("wellbeing.aggregateSuppressed", {
+                              min: LEADER_WELLBEING_MIN_RESPONDENTS,
+                              count: church.leaderAggregate.respondents,
+                            })
+                          : t("wellbeing.aggregateValue", {
+                              score: formatScore(church.leaderAggregate.averageScore),
+                              count: church.leaderAggregate.respondents,
+                            })}
+                      </td>
+                      <td className="py-2 pr-3 tabular-nums">{church.growth.checkins}</td>
+                      <td className="py-2">
+                        {church.growth.suppressed || !church.growth.dimensions
+                          ? t("wellbeing.growthSuppressed", {
+                              min: GROWTH_MIN_COHORT,
+                              count: church.growth.checkins,
+                            })
+                          : t("wellbeing.growthDimensions", {
+                              walk: formatScore(church.growth.dimensions.walk),
+                              prayer: formatScore(church.growth.dimensions.prayer),
+                              fellowship: formatScore(church.growth.dimensions.fellowship),
+                              peace: formatScore(church.growth.dimensions.peace),
+                            })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </CardContent>
       </Card>
 

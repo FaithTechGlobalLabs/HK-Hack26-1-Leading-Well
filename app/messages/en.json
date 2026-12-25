@@ -118,6 +118,50 @@
     "weeklyCopyFailed": "Could not copy automatically. Select the text below and copy it manually.",
     "weeklyCopyTextLabel": "This week's summary"
   },
+  "wellbeing": {
+    "title": "Capacity & sustainability check-in",
+    "description": "A private monthly reflection on your capacity and sustainability.",
+    "consentIntro": "This check-in is private by default and is not a diagnosis.",
+    "consentPrivate": "Private by default. Only you see your answers and score.",
+    "consentPastorShare": "Your pastor sees an individual result only if you tick share.",
+    "consentAggregate": "Anonymous averages are shown only when at least 5 leaders have checked in.",
+    "consentWithdraw": "You can withdraw your consent at any time.",
+    "consentNoEffect": "Taking part has no effect on your role or ministry.",
+    "consentAccept": "Agree and continue",
+    "consentAccepting": "Saving…",
+    "cadenceHint": "Once a month (every {days} days). Answer each question as honestly as you can.",
+    "shareWithPastor": "Share this result with my pastor",
+    "shareHint": "Leave this unticked to keep this result private.",
+    "submit": "Save check-in",
+    "submitting": "Saving…",
+    "resultTitle": "Check-in saved",
+    "resultBody": "Your reflection score is {score}. This is not a diagnosis; it is a private reflection to help you notice how you are doing.",
+    "lastCheckin": "Last check-in: {date}, score {score}.",
+    "nextDue": "Next check-in due {date}.",
+    "trendTitle": "Your personal trend",
+    "trendHint": "Your own scores over time. Only you can see this list.",
+    "trendPending": "Your trend appears after {min} check-ins ({count} of {min} so far).",
+    "trendAria": "Your check-in scores, oldest to newest",
+    "withdraw": "Withdraw consent",
+    "withdrawing": "Withdrawing…",
+    "withdrawNote": "Withdrawing stops future check-ins. Past results stay private to you.",
+    "supportTitle": "Ask for support",
+    "supportHint": "Ask your pastor for support without sharing your check-in answers.",
+    "supportGroupLabel": "Group",
+    "supportButton": "I'd like support",
+    "supportSending": "Sending…",
+    "supportThanks": "Thank you. Your pastor will see that you asked for support and will reach out.",
+    "demoOnly": "Wellbeing and growth insights are available in local demo mode only.",
+    "errors": {
+      "unavailable": "Wellbeing insights are unavailable right now. Please try again shortly.",
+      "validation": "Please answer all six questions before saving.",
+      "consent": "Please accept the consent notice before saving a check-in.",
+      "forbidden": "You are not allowed to do that.",
+      "invalid": "That could not be saved. Please try again.",
+      "unauthenticated": "Please sign in again.",
+      "generic": "That did not save. Please try again."
+    }
+  },
   "season": {
     "responsesCount": "{n, plural, =0 {No responses yet} one {# response} other {# responses}}",
     "weeks": "{n, plural, one {# week} other {# weeks}}",
@@ -477,7 +521,23 @@
     "notFoundTitle": "Staff sign-in required",
     "notFoundBody": "Sign in with your church staff email to view the scorecard.",
     "notFoundBack": "Go to sign in",
-    "noChurches": "No pilot churches are set up yet."
+    "noChurches": "No pilot churches are set up yet.",
+    "wellbeing": {
+      "title": "Leader wellbeing & growth",
+      "hint": "Named churches for the founder only. Counts and floored averages only; no individual leader results.",
+      "exportCsv": "Download partner CSV (de-identified)",
+      "colChurch": "Church",
+      "colConsentingLeaders": "Consenting leaders",
+      "colAssessments": "Assessments",
+      "colLeaderAggregate": "Leader aggregate",
+      "colGrowthCheckins": "Growth check-ins",
+      "colGrowthDimensions": "Growth dimensions",
+      "aggregateValue": "Average {score} ({count} leaders)",
+      "aggregateSuppressed": "Hidden until at least {min} leaders respond (currently {count})",
+      "growthDimensions": "Walk {walk} · Prayer {prayer} · Fellowship {fellowship} · Peace {peace}",
+      "growthSuppressed": "Hidden until at least {min} shared member check-ins exist (currently {count})",
+      "demoOnly": "Leader wellbeing and growth insights are available in local demo mode only."
+    }
   },
   "care": {
     "unavailableTitle": "Care hub is not available here",
@@ -765,6 +825,29 @@
         "follow_up_open": "Open follow-up.",
         "leader_support_requested": "Leader requested support."
       }
+    },
+    "wellbeing": {
+      "title": "Leader wellbeing",
+      "hint": "Shared results from this group's leader and anonymous church-wide averages.",
+      "sharedTitle": "Shared results",
+      "sharedEmpty": "No leader has shared a result yet.",
+      "sharedNote": "Only results a leader chose to share appear here. Item answers and private results stay hidden.",
+      "score": "Score {score}",
+      "sharedBy": "Shared by leader",
+      "aggregateTitle": "Church anonymous average",
+      "aggregateValue": "Average {score} across {count} leaders",
+      "aggregateSuppressed": "Anonymous averages appear once at least {min} leaders have checked in (currently {count}).",
+      "aggregateNote": "Counts the latest check-in from each consenting leader, de-identified and hidden below the floor of {min}.",
+      "demoOnly": "Wellbeing and growth insights are available in local demo mode only."
+    },
+    "growth": {
+      "title": "Spiritual growth",
+      "hint": "Member pulse averages and themes from shared member check-ins.",
+      "checkins": "Based on {count} shared member check-ins",
+      "suppressed": "Growth insights appear once at least {min} shared member check-ins exist (currently {count}).",
+      "dimensionsTitle": "Pulse averages",
+      "themesTitle": "Top themes",
+      "themesEmpty": "No themes yet."
     }
   },
   "hub": {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
 import { PulseTrend } from "@/components/care/pulse-trend";
@@ -12,6 +12,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/input";
 import { getPastorGroupCare } from "@/lib/care/service";
 import type { FollowUpStatus } from "@/lib/care/types";
+import {
+  GROWTH_MIN_COHORT,
+  LEADER_WELLBEING_MIN_RESPONDENTS,
+  type GrowthDimension,
+} from "@/lib/care/wellbeing";
+import { getPastorWellbeingView, WellbeingUnavailableError } from "@/lib/care/wellbeing-service";
 import { getRepo } from "@/lib/data";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -19,6 +25,12 @@ import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { AccessError } from "@/lib/services";
 import { tagLabel } from "@/lib/taxonomy";
 import { createHubFollowUpStateAction, setHubFollowUpStatusStateAction } from "../actions";
+
+const GROWTH_DIMENSIONS: readonly GrowthDimension[] = ["walk", "prayer", "fellowship", "peace"];
+
+function formatScore(score: number): string {
+  return String(Math.round(score * 10) / 10);
+}
 
 export default async function PastorGroupCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
@@ -32,9 +44,20 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
     if (e instanceof AccessError) notFound();
     throw e;
   });
+  let wellbeing: Awaited<ReturnType<typeof getPastorWellbeingView>> | null = null;
+  if (repo.wellbeing) {
+    try {
+      wellbeing = await getPastorWellbeingView(user, repo, groupId);
+    } catch (e) {
+      if (e instanceof WellbeingUnavailableError) wellbeing = null;
+      else if (e instanceof AccessError) notFound();
+      else throw e;
+    }
+  }
   const t = await getTranslations("pastorCare");
   const tc = await getTranslations("care");
   const format = await getFormatter();
+  const locale = await getLocale();
   const statusLabel = (status: FollowUpStatus) => {
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
@@ -68,6 +91,123 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
           <p className="text-compact text-muted-foreground">{t("aggregateNote")}</p>
         </CardContent>
       </Card>
+
+      {wellbeing ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card data-testid="pastor-wellbeing-card">
+            <CardHeader>
+              <CardTitle>{t("wellbeing.title")}</CardTitle>
+              <CardDescription>{t("wellbeing.hint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <section className="flex flex-col gap-2" data-testid="pastor-wellbeing-shared">
+                <h3 className="text-body font-medium">{t("wellbeing.sharedTitle")}</h3>
+                {wellbeing.sharedAssessments.length === 0 ? (
+                  <p className="text-body text-muted-foreground">{t("wellbeing.sharedEmpty")}</p>
+                ) : (
+                  <ul className="flex flex-col divide-y text-body">
+                    {wellbeing.sharedAssessments.map((assessment, index) => (
+                      <li
+                        key={`${assessment.submittedAt}-${index}`}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0"
+                      >
+                        <span className="font-medium">
+                          {t("wellbeing.score", { score: formatScore(assessment.score) })}
+                        </span>
+                        <span className="text-compact text-muted-foreground">
+                          {format.dateTime(new Date(assessment.submittedAt), { dateStyle: "medium" })}
+                        </span>
+                        <span className="text-compact text-muted-foreground">{t("wellbeing.sharedBy")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-compact text-muted-foreground">{t("wellbeing.sharedNote")}</p>
+              </section>
+
+              <section className="flex flex-col gap-2" data-testid="pastor-wellbeing-aggregate">
+                <h3 className="text-body font-medium">{t("wellbeing.aggregateTitle")}</h3>
+                {wellbeing.churchAggregate.suppressed ? (
+                  <p className="text-body text-muted-foreground">
+                    {t("wellbeing.aggregateSuppressed", {
+                      min: LEADER_WELLBEING_MIN_RESPONDENTS,
+                      count: wellbeing.churchAggregate.respondents,
+                    })}
+                  </p>
+                ) : (
+                  <p className="text-body font-medium">
+                    {t("wellbeing.aggregateValue", {
+                      score: formatScore(wellbeing.churchAggregate.averageScore),
+                      count: wellbeing.churchAggregate.respondents,
+                    })}
+                  </p>
+                )}
+                <p className="text-compact text-muted-foreground">
+                  {t("wellbeing.aggregateNote", { min: LEADER_WELLBEING_MIN_RESPONDENTS })}
+                </p>
+              </section>
+            </CardContent>
+          </Card>
+
+          <Card data-testid="pastor-growth-card">
+            <CardHeader>
+              <CardTitle>{t("growth.title")}</CardTitle>
+              <CardDescription>{t("growth.hint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {wellbeing.growth.suppressed ? (
+                <p className="text-body text-muted-foreground">
+                  {t("growth.suppressed", {
+                    min: GROWTH_MIN_COHORT,
+                    count: wellbeing.growth.checkins,
+                  })}
+                </p>
+              ) : (
+                <>
+                  <p className="text-compact text-muted-foreground">
+                    {t("growth.checkins", { count: wellbeing.growth.checkins })}
+                  </p>
+                  {wellbeing.growth.dimensions && (
+                    <div className="flex flex-col gap-1" data-testid="pastor-growth-dimensions">
+                      <h3 className="text-body font-medium">{t("growth.dimensionsTitle")}</h3>
+                      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-body">
+                        {GROWTH_DIMENSIONS.map((dimension) => (
+                          <div key={dimension} className="flex items-center justify-between gap-2">
+                            <dt>{tc(`pulse.dimensions.${dimension}`)}</dt>
+                            <dd className="tabular-nums">{formatScore(wellbeing.growth.dimensions![dimension])}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-1" data-testid="pastor-growth-themes">
+                    <h3 className="text-body font-medium">{t("growth.themesTitle")}</h3>
+                    {wellbeing.growth.themes.length === 0 ? (
+                      <p className="text-body text-muted-foreground">{t("growth.themesEmpty")}</p>
+                    ) : (
+                      <p className="text-body">
+                        {wellbeing.growth.themes
+                          .slice(0, 5)
+                          .map((theme) => `${tagLabel(theme.tag, locale)} ${theme.count}`)
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <Card data-testid="pastor-wellbeing-card">
+          <CardHeader>
+            <CardTitle>{t("wellbeing.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-body text-muted-foreground">{t("wellbeing.demoOnly")}</p>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card data-testid="pastor-timeline">

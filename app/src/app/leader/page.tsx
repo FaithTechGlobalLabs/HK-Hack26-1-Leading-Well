@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { WeeklyActionList } from "@/components/care/weekly-action-list";
+import { LeaderWellbeingCard } from "@/components/care/wellbeing-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,6 +10,7 @@ import { Input, Label, Select } from "@/components/ui/input";
 import { ActionForm } from "@/components/care/action-form";
 import { getLeaderGroupSnapshots } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
+import { getLeaderWellbeing, WellbeingUnavailableError } from "@/lib/care/wellbeing-service";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -25,11 +27,20 @@ export default async function LeaderPage() {
   const tc = await getTranslations("common");
   const tCare = await getTranslations("care");
   const tPilot = await getTranslations("pilot");
+  const tWellbeing = await getTranslations("wellbeing");
   const locale = await getLocale();
   const church = await repo.getChurch(user.church_id);
   const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
   const groups = await repo.listGroups(user);
   const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
+  let wellbeing: Awaited<ReturnType<typeof getLeaderWellbeing>> | null = null;
+  if (repo.wellbeing) {
+    try {
+      wellbeing = await getLeaderWellbeing(user, repo);
+    } catch (error) {
+      if (!(error instanceof WellbeingUnavailableError)) throw error;
+    }
+  }
   const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s]));
   const data = await Promise.all(
     groups.map(async (g) => {
@@ -56,6 +67,22 @@ export default async function LeaderPage() {
             <Link href="/leader/pilot-survey" className={buttonVariants({ size: "sm" })} data-testid="open-pilot-survey">
               {tPilot("openSurvey")}
             </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      {wellbeing ? (
+        <LeaderWellbeingCard
+          data={wellbeing}
+          groups={groups.map((group) => ({ id: group.id, name: group.name }))}
+        />
+      ) : (
+        <Card data-testid="wellbeing-card">
+          <CardHeader>
+            <CardTitle>{tWellbeing("title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-body text-muted-foreground">{tWellbeing("demoOnly")}</p>
           </CardContent>
         </Card>
       )}
