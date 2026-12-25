@@ -114,7 +114,7 @@ export default async function LeaderPage() {
                   </div>
                 </div>
               )}
-              {snapshot && <WeeklyActionList groupId={group.id} digest={snapshot.digest} />}
+              {snapshot && <WeeklyActionList groupId={group.id} groupName={group.name} digest={snapshot.digest} />}
               {seasons.length === 0 ? (
                 <p className="text-body text-muted-foreground">{t("noSeasons")}</p>
               ) : (

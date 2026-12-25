@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { CopyDigestButton } from "@/components/care/copy-digest-button";
 import type { WeeklyDigest, WeeklyDigestItem } from "@/lib/care/digest";
+import { formatWeeklyDigestText } from "@/lib/care/digest-text";
 
 function itemKey(item: WeeklyDigestItem): string {
   if (item.kind === "follow_up") return `follow-up-${item.id}`;
@@ -14,13 +16,22 @@ function itemTestId(item: WeeklyDigestItem): string {
   return `weekly-item-signal-${item.code}`;
 }
 
-export async function WeeklyActionList({ groupId, digest }: { groupId: string; digest: WeeklyDigest }) {
+export async function WeeklyActionList({
+  groupId,
+  groupName,
+  digest,
+}: {
+  groupId: string;
+  groupName: string;
+  digest: WeeklyDigest;
+}) {
   const t = await getTranslations("leader");
   const tHub = await getTranslations("leaderHub");
   const tCare = await getTranslations("care");
   const format = await getFormatter();
   const formatDate = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
   const hasItems = digest.items.length > 0;
+  const copyText = hasItems ? formatWeeklyDigestText({ groupName, digest }) : "";
 
   return (
     <section
@@ -33,12 +44,15 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
           {t("weeklyTitle")}
         </h3>
         {hasItems && (
-          <p data-testid={`weekly-range-${groupId}`} className="text-compact text-muted-foreground">
-            {t("weeklyRange", {
-              start: formatDate(digest.weekStart),
-              end: format.dateTime(new Date(Date.parse(digest.weekEnd) - 1), { dateStyle: "medium" }),
-            })}
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-2">
+            <p data-testid={`weekly-range-${groupId}`} className="text-compact text-muted-foreground">
+              {t("weeklyRange", {
+                start: formatDate(digest.weekStart),
+                end: format.dateTime(new Date(Date.parse(digest.weekEnd) - 1), { dateStyle: "medium" }),
+              })}
+            </p>
+            <CopyDigestButton groupId={groupId} text={copyText} />
+          </div>
         )}
       </div>
       {hasItems ? (

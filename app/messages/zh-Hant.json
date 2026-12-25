@@ -111,7 +111,12 @@
     "weeklyRange": "{start} to {end}",
     "weeklyEmpty": "No actions this week.",
     "weeklyDue": "Due {date}",
-    "weeklyOpen": "Open group care"
+    "weeklyOpen": "Open group care",
+    "weeklyCopy": "Copy summary",
+    "weeklyCopyAria": "Copy summary as plain text",
+    "weeklyCopied": "Copied to clipboard",
+    "weeklyCopyFailed": "Could not copy automatically. Select the text below and copy it manually.",
+    "weeklyCopyTextLabel": "This week's summary"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {仍未有回應} other {# 份回應}}",

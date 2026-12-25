@@ -80,6 +80,7 @@ test("weekly digest renders per-group empty state, ordered items and support fal
   await expect(emptySection.getByRole("heading", { name: "This week" })).toBeVisible();
   await expect(emptyCard.getByTestId(`weekly-empty-${emptyId}`)).toBeVisible();
   await expect(emptyCard.getByTestId(`weekly-empty-${emptyId}`)).toHaveText("No actions this week.");
+  await expect(emptyCard.getByTestId(`copy-digest-${emptyId}`)).toHaveCount(0);
   await expect(emptyCard.getByTestId(`weekly-range-${emptyId}`)).toHaveCount(0);
   await expect(emptyCard.getByTestId(`weekly-list-${emptyId}`)).toHaveCount(0);
   await expect(emptyCard.getByTestId("care-snapshot")).toBeVisible();
@@ -232,6 +233,7 @@ test("leader and pastor follow-up changes refresh the weekly digest on next rend
   await expect(digest.getByTestId(`weekly-empty-${groupId}`)).toHaveText("No actions this week.");
   await expect(digest.getByTestId(`weekly-list-${groupId}`)).toHaveCount(0);
   await expect(digest.getByTestId(`weekly-range-${groupId}`)).toHaveCount(0);
+  await expect(digest.getByTestId(`copy-digest-${groupId}`)).toHaveCount(0);
 
   // (e) Pastor creates a shared follow-up in the same group and marks it contacted.
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -289,4 +291,81 @@ test("leader and pastor follow-up changes refresh the weekly digest on next rend
   await expect(digest.getByTestId(`weekly-item-follow-up-${followUpB}`)).toHaveCount(0);
   await expect(digest.getByTestId(`weekly-empty-${groupId}`)).toBeVisible();
   await expect(digest.getByTestId(`weekly-empty-${groupId}`)).toHaveText("No actions this week.");
+  await expect(digest.getByTestId(`copy-digest-${groupId}`)).toHaveCount(0);
+});
+
+test("leader copies the weekly digest as an English plain-text summary", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await signInAsLeader(page, context);
+
+  const digest = page.getByTestId("weekly-digest-group-demo");
+  await expect(digest).toBeVisible();
+  const copyButton = page.getByTestId("copy-digest-group-demo");
+  await expect(copyButton).toBeVisible();
+  await expect(copyButton).toHaveText("Copy summary");
+  await expect(copyButton).toHaveAccessibleName("Copy summary as plain text");
+
+  await copyButton.click();
+  await expect(page.getByTestId("copy-digest-status-group-demo")).toHaveText("Copied to clipboard");
+  await expect(page.getByTestId("copy-digest-text-group-demo")).toHaveCount(0);
+
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("Tuesday Night Care Group");
+  expect(copied).toMatch(/This week \(\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}\)/);
+  expect(copied).toContain("Follow-up (Open), due ");
+  expect(copied).toContain("Check in with Ben after two missed meetings");
+  expect(copied).toContain("Support request (");
+  expect(copied).toContain("I feel under-equipped to support a member walking through grief.");
+  expect(copied).toContain("Signal: Safety concern");
+  expect(copied).toContain("Signal: Leader support request");
+  for (const hidden of [
+    "wrestling with doubt",
+    "Some days I feel hopeless",
+    "leader@example.org",
+    "ev-followup-1",
+    "ev-support-1",
+    "ev-checkin-anon-1",
+  ]) {
+    expect(copied).not.toContain(hidden);
+  }
+});
+
+test("weekly digest copy falls back to selectable text when clipboard access fails", async ({ page, context }) => {
+  await signInAsLeader(page, context);
+
+  await page.evaluate(() => {
+    if (navigator.clipboard) {
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: () => Promise.reject(new Error("clipboard blocked")),
+      });
+    }
+    document.execCommand = () => false;
+  });
+
+  await page.getByTestId("copy-digest-group-demo").click();
+
+  await expect(page.getByTestId("copy-digest-status-group-demo")).toHaveText(
+    "Could not copy automatically. Select the text below and copy it manually.",
+  );
+  const summary = page.getByTestId("copy-digest-text-group-demo");
+  await expect(summary).toBeVisible();
+  await expect(summary).toHaveAttribute("readonly", "");
+  const value = await summary.inputValue();
+  expect(value).toContain("Tuesday Night Care Group");
+  expect(value).toMatch(/This week \(\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}\)/);
+  expect(value).toContain("Check in with Ben after two missed meetings");
+  expect(value).toContain("I feel under-equipped to support a member walking through grief.");
+  expect(value).toContain("Signal: Safety concern");
+  expect(value).toContain("Signal: Leader support request");
+  expect(value).not.toContain("wrestling with doubt");
+  expect(value).not.toContain("Some days I feel hopeless");
+
+  await summary.focus();
+  const selection = await summary.evaluate((el) => {
+    const area = el as HTMLTextAreaElement;
+    return { start: area.selectionStart, end: area.selectionEnd, length: area.value.length };
+  });
+  expect(selection.start).toBe(0);
+  expect(selection.end).toBe(selection.length);
 });
