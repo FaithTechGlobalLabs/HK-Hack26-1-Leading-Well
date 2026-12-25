@@ -9,6 +9,7 @@ import { AccessError } from "../services";
 import type { CareRepo } from "./repo";
 import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
 import { analyzeCare, weeklyPulse } from "./engine";
+import { buildWeeklyDigest, type WeeklyDigest } from "./digest";
 import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
 import { FOLLOW_UP_STATUSES } from "./types";
 import type {
@@ -767,16 +768,19 @@ export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: R
 export async function getLeaderGroupSnapshots(
   user: AppUser,
   repo: Repo = getRepo(),
-): Promise<{ groupId: string; analysis: CareAnalysis }[]> {
+): Promise<{ groupId: string; analysis: CareAnalysis; digest: WeeklyDigest }[]> {
   if (!repo.care) return [];
   const care = repo.care;
   const groups = await repo.listGroups(user);
-  const out: { groupId: string; analysis: CareAnalysis }[] = [];
+  const out: { groupId: string; analysis: CareAnalysis; digest: WeeklyDigest }[] = [];
   for (const group of groups) {
     if (group.leader_id !== user.id) continue;
     const evidence = await care.listGroupEvidence(group.id);
-    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "leader" }));
-    out.push({ groupId: group.id, analysis });
+    const now = nowIso();
+    const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "leader" }));
+    const viewer: CareViewer = { role: "leader", userId: user.id, groupId: group.id };
+    const digest = buildWeeklyDigest({ viewer, evidence, analysis, now });
+    out.push({ groupId: group.id, analysis, digest });
   }
   return out;
 }

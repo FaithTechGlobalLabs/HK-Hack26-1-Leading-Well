@@ -106,7 +106,12 @@
     "createSeason": "Create season",
     "newGroup": "New group",
     "groupName": "Group name",
-    "createGroup": "Create group"
+    "createGroup": "Create group",
+    "weeklyTitle": "This week",
+    "weeklyRange": "{start} to {end}",
+    "weeklyEmpty": "No actions this week.",
+    "weeklyDue": "Due {date}",
+    "weeklyOpen": "Open group care"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {No responses yet} one {# response} other {# responses}}",

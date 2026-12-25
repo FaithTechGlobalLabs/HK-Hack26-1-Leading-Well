@@ -106,7 +106,12 @@
     "createSeason": "建立季度",
     "newGroup": "新小組",
     "groupName": "小組名稱",
-    "createGroup": "建立小組"
+    "createGroup": "建立小組",
+    "weeklyTitle": "This week",
+    "weeklyRange": "{start} to {end}",
+    "weeklyEmpty": "No actions this week.",
+    "weeklyDue": "Due {date}",
+    "weeklyOpen": "Open group care"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {仍未有回應} other {# 份回應}}",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
+import { WeeklyActionList } from "@/components/care/weekly-action-list";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +30,7 @@ export default async function LeaderPage() {
   const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
   const groups = await repo.listGroups(user);
   const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
-  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s.analysis]));
+  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s]));
   const data = await Promise.all(
     groups.map(async (g) => {
       const seasons = await repo.listSeasons(g.id);
@@ -94,25 +95,26 @@ export default async function LeaderPage() {
               {snapshot && (
                 <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3" data-testid="care-snapshot">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <SeverityBadge severity={snapshot.severity} />
+                    <SeverityBadge severity={snapshot.analysis.severity} />
                     <Link className={buttonVariants({ size: "sm" })} href={`/leader/care/${group.id}`} data-testid="open-care-hub">
                       {tCare("openCareHub")}
                     </Link>
                   </div>
-                  <p className="text-body">{localized(snapshot.summary, locale === "en" ? "en" : "zh-Hant")}</p>
+                  <p className="text-body">{localized(snapshot.analysis.summary, locale === "en" ? "en" : "zh-Hant")}</p>
                   <div className="flex flex-wrap gap-4 text-compact text-muted-foreground">
                     <span>
-                      {tCare("stats.checkins")}: {snapshot.stats.checkins}
+                      {tCare("stats.checkins")}: {snapshot.analysis.stats.checkins}
                     </span>
                     <span>
-                      {tCare("stats.openFollowUps")}: {snapshot.stats.openFollowUps}
+                      {tCare("stats.openFollowUps")}: {snapshot.analysis.stats.openFollowUps}
                     </span>
                     <span>
-                      {tCare("stats.overdueFollowUps")}: {snapshot.stats.overdueFollowUps}
+                      {tCare("stats.overdueFollowUps")}: {snapshot.analysis.stats.overdueFollowUps}
                     </span>
                   </div>
                 </div>
               )}
+              {snapshot && <WeeklyActionList groupId={group.id} digest={snapshot.digest} />}
               {seasons.length === 0 ? (
                 <p className="text-body text-muted-foreground">{t("noSeasons")}</p>
               ) : (
