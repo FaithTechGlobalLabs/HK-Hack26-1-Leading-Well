@@ -3,7 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO_COOKIE, resetDemoDb } from "@/lib/data/demo";
-import { OPERATOR_COOKIE } from "@/lib/pilot/operator";
+import { DEMO_OPERATOR_EMAIL, OPERATOR_COOKIE } from "@/lib/pilot/operator";
+import { RuntimeConfigError, runtimeMode } from "@/lib/runtime-mode";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
 
 export interface FormState {
@@ -30,20 +31,27 @@ export async function signInWithEmail(_prev: FormState, form: FormData): Promise
   return { ok: true, message: "check_email" };
 }
 
+function requireDemoMode(): void {
+  const mode = runtimeMode();
+  if (mode.kind === "demo") return;
+  if (mode.kind === "misconfigured") throw new RuntimeConfigError();
+  throw new Error("Demo actions are disabled when Supabase is configured");
+}
+
 export async function demoOperatorSignIn() {
-  if (supabaseConfigured()) throw new Error("Demo operator sign-in is disabled when Supabase is configured");
-  (await cookies()).set(OPERATOR_COOKIE, "operator@demo.local", { path: "/", sameSite: "lax", httpOnly: true });
+  requireDemoMode();
+  (await cookies()).set(OPERATOR_COOKIE, DEMO_OPERATOR_EMAIL, { path: "/", sameSite: "lax", httpOnly: true });
   redirect("/ops/pilot");
 }
 
 export async function demoSignIn(role: "pastor" | "leader") {
-  if (supabaseConfigured()) throw new Error("Demo sign-in is disabled when Supabase is configured");
+  requireDemoMode();
   (await cookies()).set(DEMO_COOKIE, role === "pastor" ? "user-pastor" : "user-leader", { path: "/", sameSite: "lax", httpOnly: true });
   redirect(role === "pastor" ? "/pastor/care" : "/leader");
 }
 
 export async function resetDemo() {
-  if (supabaseConfigured()) throw new Error("Not available");
+  requireDemoMode();
   resetDemoDb();
   redirect("/");
 }

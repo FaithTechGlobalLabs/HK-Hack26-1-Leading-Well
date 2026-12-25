@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Evidence } from "../care/types";
 import { getRepo, type Repo } from "../data";
+import { runtimeMode } from "../runtime-mode";
 import { createSupabaseServiceClient } from "../supabase/admin";
 import { createSupabaseServerClient } from "../supabase/server";
 import {
@@ -16,6 +17,7 @@ import {
 import type { LeaderSurveyAnswers, LeaderSurveyResponse, SurveyPhase } from "./survey";
 
 export const OPERATOR_COOKIE = "pilot_operator";
+export const DEMO_OPERATOR_EMAIL = "operator@demo.local";
 
 export function parseOperatorEmails(raw: string | undefined = process.env.PILOT_OPERATOR_EMAILS): string[] {
   if (!raw) return [];
@@ -34,12 +36,12 @@ export interface OperatorSession {
 export async function getOperatorSession(repo: Repo = getRepo()): Promise<OperatorSession | null> {
   const allowlist = parseOperatorEmails();
   if (repo.kind === "demo") {
+    if (runtimeMode().kind !== "demo") return null;
     const cookieEmail = (await cookies()).get(OPERATOR_COOKIE)?.value;
     if (!cookieEmail) return null;
-    if (!allowlist.length) {
-      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cookieEmail) ? { email: cookieEmail.trim().toLowerCase() } : null;
-    }
-    return isOperatorEmail(cookieEmail, allowlist) ? { email: cookieEmail.trim().toLowerCase() } : null;
+    const email = cookieEmail.trim().toLowerCase();
+    if (!allowlist.length) return email === DEMO_OPERATOR_EMAIL ? { email } : null;
+    return isOperatorEmail(email, allowlist) ? { email } : null;
   }
   if (!allowlist.length) return null;
   const { data } = await (await createSupabaseServerClient()).auth.getUser();

@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { runtimeMode } from "../runtime-mode";
 
 export function supabaseConfigured(): boolean {
-  return !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return runtimeMode().kind === "supabase";
 }
 
 export async function createSupabaseServerClient() {

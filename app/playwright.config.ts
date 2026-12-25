@@ -40,22 +40,24 @@ export default defineConfig({
     url: `http://localhost:${PORT}/api/health`,
     timeout: 240_000,
     reuseExistingServer: false,
-    env: process.env.E2E_HOSTED
-      ? {
-          DEMO_DATA_FILE,
-          MOCK_AI: "1",
-          OPENAI_API_KEY: "",
-          NEXT_PUBLIC_SUPABASE_URL: process.env.STAGING_SUPABASE_URL ?? "",
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.STAGING_SUPABASE_ANON_KEY ?? "",
-          SUPABASE_SERVICE_ROLE_KEY: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY ?? "",
-        }
-      : {
-          DEMO_DATA_FILE,
-          MOCK_AI: "1",
-          OPENAI_API_KEY: "",
-          NEXT_PUBLIC_SUPABASE_URL: "",
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
-          SUPABASE_SERVICE_ROLE_KEY: "",
-        },
+    // DEMO_MODE=1 keeps the production build on the throwaway demo store; when staging Supabase
+    // env is set for hosted lanes, both Supabase keys are present and Supabase takes precedence.
+    env: {
+      DEMO_DATA_FILE,
+      DEMO_MODE: "1",
+      MOCK_AI: "1",
+      OPENAI_API_KEY: "",
+      ...(process.env.E2E_HOSTED
+        ? {
+            NEXT_PUBLIC_SUPABASE_URL: process.env.STAGING_SUPABASE_URL ?? "",
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.STAGING_SUPABASE_ANON_KEY ?? "",
+            SUPABASE_SERVICE_ROLE_KEY: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY ?? "",
+          }
+        : {
+            NEXT_PUBLIC_SUPABASE_URL: "",
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
+            SUPABASE_SERVICE_ROLE_KEY: "",
+          }),
+    },
   },
 });

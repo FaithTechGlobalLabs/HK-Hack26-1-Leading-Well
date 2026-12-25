@@ -1,8 +1,13 @@
 import { aiEnabled } from "@/lib/ai";
-import { supabaseConfigured } from "@/lib/supabase/server";
+import { runtimeMode } from "@/lib/runtime-mode";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  return Response.json({ ok: true, storage: supabaseConfigured() ? "supabase" : "demo", ai: aiEnabled() ? "openai" : "mock" });
+  const mode = runtimeMode();
+  const ai = aiEnabled() ? "openai" : "mock";
+  if (mode.kind === "misconfigured") {
+    return Response.json({ ok: false, storage: "unconfigured", ai }, { status: 503 });
+  }
+  return Response.json({ ok: true, storage: mode.kind, ai });
 }

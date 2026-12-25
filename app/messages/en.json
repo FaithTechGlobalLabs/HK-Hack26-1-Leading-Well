@@ -839,5 +839,12 @@
   },
   "privacy": {
     "help": "If you have questions about your data, contact your church administrator."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "body": "The page could not load. Please try again.",
+    "configTitle": "Storage is not configured",
+    "configBody": "This production build has no storage configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, or set DEMO_MODE=1 to run the local demo.",
+    "retry": "Try again"
   }
 }

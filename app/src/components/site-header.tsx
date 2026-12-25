@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
 import { getRepo } from "@/lib/data";
 import { getOperatorSession, isOperatorEmail } from "@/lib/pilot/operator";
+import { runtimeMode } from "@/lib/runtime-mode";
 import { signOut } from "@/app/auth/actions";
 import { LanguageToggle } from "./language-toggle";
 import { MobileNav } from "./mobile-nav";
@@ -11,9 +12,10 @@ import { Button } from "./ui/button";
 
 export async function SiteHeader() {
   const t = await getTranslations("nav");
-  const repo = getRepo();
-  const user = await repo.getCurrentUser();
-  const operator = await getOperatorSession(repo);
+  // Render the header without a session in misconfigured mode so page errors reach app/error.tsx.
+  const repo = runtimeMode().kind === "misconfigured" ? null : getRepo();
+  const user = repo ? await repo.getCurrentUser() : null;
+  const operator = repo ? await getOperatorSession(repo) : null;
   const isOperator = Boolean(operator || (user?.email && isOperatorEmail(user.email)));
   const baseLinks =
     user?.role === "pastor"
@@ -34,7 +36,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-1 px-2 py-2 sm:gap-3 sm:px-4 sm:py-3">
         <Link href="/" className="mr-auto flex shrink-0 items-center gap-1.5 rounded-md text-compact font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-body">
           {t("appName")}
-          {repo.kind === "demo" && (
+          {repo?.kind === "demo" && (
             <span className="rounded bg-warning/30 px-1.5 py-0.5 text-compact leading-none font-medium" data-testid="demo-badge">
               <span className="sm:hidden">{t("demoShort")}</span>
               <span className="hidden sm:inline">{t("demoMode")}</span>
