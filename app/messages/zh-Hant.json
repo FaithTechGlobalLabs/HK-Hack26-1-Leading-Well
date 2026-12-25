@@ -776,6 +776,18 @@
       "church_management": {
         "label": "教會管理系統",
         "hint": "日後連接你的教會管理系統。"
+      },
+      "google": {
+        "label": "Google Forms 及 Sheets",
+        "hint": "Forms 的待處理報名，以及 Sheets 或 Drive 名冊中的人員、小組及組員。"
+      },
+      "typeform": {
+        "label": "Typeform",
+        "hint": "透過 Typeform 表格提交的待處理報名。"
+      },
+      "rock_rms": {
+        "label": "Rock RMS",
+        "hint": "Rock RMS 中的人員、小組及組員。"
       }
     },
     "fileLabel": "CSV 檔案",

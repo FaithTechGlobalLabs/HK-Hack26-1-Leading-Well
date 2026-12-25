@@ -3,6 +3,7 @@ import type { GroupNeedProfile } from "../engine/needs";
 import type { CatalogEntry, Resource, ResourceTag, ScoreBreakdown } from "../engine/recommend";
 import type { SessionPlan } from "../ai/mock";
 import type { CareRepo } from "../care/repo";
+import type { ConnectorRepo } from "../connectors/types";
 import type { LeaderSurveyDraft, LeaderSurveyResponse, SurveyPhase } from "../pilot/survey";
 import type { PilotScorecard } from "../pilot/scorecard";
 
@@ -125,6 +126,7 @@ export interface NewResource extends Omit<CatalogResource, "id" | "tags" | "embe
 export interface Repo {
   readonly kind: "supabase" | "demo";
   readonly care?: CareRepo;
+  readonly connectors?: ConnectorRepo;
 
   getCurrentUser(): Promise<AppUser | null>;
   getChurch(id: string): Promise<Church | null>;

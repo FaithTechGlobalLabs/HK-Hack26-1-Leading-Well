@@ -16,6 +16,23 @@ import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard } from "../pilot/scorecard";
 import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
+import { CONNECTOR_ADAPTERS, getConnectorAdapter } from "../connectors/adapters";
+import { countSnapshot } from "../connectors/canonical";
+import { diffSnapshot } from "../connectors/merge";
+import { loadSampleFiles } from "../connectors/samples";
+import type {
+  ConnectorImportResult,
+  ConnectorPreview,
+  ConnectorRepo,
+  ConnectorSourceState,
+  ConnectorSourceStatus,
+  ConnectorStoreSnapshot,
+  SourceGroup,
+  SourceId,
+  SourceMembership,
+  SourcePerson,
+  SourceSignup,
+} from "../connectors/types";
 import type {
   AttendanceEvidence,
   CareLink,
@@ -65,12 +82,19 @@ interface DemoDb {
   plans: SessionPlanRow[];
   evidence: Evidence[];
   connectorRuns: ConnectorRun[];
+  connectorPeople: SourcePerson[];
+  connectorGroups: SourceGroup[];
+  connectorMemberships: SourceMembership[];
+  connectorSignups: SourceSignup[];
+  connectorSourceStatus: ConnectorSourceState[];
+  connectorImportRuns: ConnectorImportResult[];
   careLinks: CareLink[];
   pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
   leaderSurveys: LeaderSurveyResponse[];
 }
 
-const DB_VERSION = 6;
+const DB_VERSION = 7;
+const PREVIEW_SAMPLE_LIMIT = 5;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -474,6 +498,12 @@ export function buildDemoDb(): DemoDb {
     plans: [],
     evidence,
     connectorRuns,
+    connectorPeople: [],
+    connectorGroups: [],
+    connectorMemberships: [],
+    connectorSignups: [],
+    connectorSourceStatus: [],
+    connectorImportRuns: [],
     careLinks,
     pilotConsents: [],
     leaderSurveys,
@@ -522,9 +552,10 @@ function embeddingFor(r: Pick<CatalogResource, "id" | "title" | "description" | 
   return e;
 }
 
-export class DemoRepo implements Repo, CareRepo {
+export class DemoRepo implements Repo, CareRepo, ConnectorRepo {
   readonly kind = "demo" as const;
   readonly care = this;
+  readonly connectors = this;
 
   async getCurrentUser(): Promise<AppUser | null> {
     const id = (await cookies()).get(DEMO_COOKIE)?.value;
@@ -825,5 +856,101 @@ export class DemoRepo implements Repo, CareRepo {
       groups: db.groups.filter((g) => g.church_id === churchId).map((g) => ({ id: g.id })),
       surveys: db.leaderSurveys.filter((s) => s.churchId === churchId),
     });
+  }
+
+  async listSources(): Promise<ConnectorSourceStatus[]> {
+    const db = load();
+    return CONNECTOR_ADAPTERS.map((adapter) => {
+      const state = db.connectorSourceStatus.find((s) => s.source === adapter.id);
+      const lastResult = db.connectorImportRuns.filter((r) => r.source === adapter.id).at(-1) ?? null;
+      return {
+        source: adapter.id,
+        connectedAt: state?.connectedAt ?? null,
+        lastRunAt: state?.lastRunAt ?? null,
+        lastResult,
+      };
+    });
+  }
+
+  async preview(source: SourceId): Promise<ConnectorPreview> {
+    const adapter = getConnectorAdapter(source);
+    const { snapshot, warnings } = adapter.parseWithWarnings(loadSampleFiles(source));
+    const db = load();
+    const diff = diffSnapshot(
+      {
+        people: db.connectorPeople,
+        groups: db.connectorGroups,
+        memberships: db.connectorMemberships,
+        signups: db.connectorSignups,
+      },
+      snapshot,
+    );
+    return {
+      source,
+      labelKey: adapter.labelKey,
+      counts: countSnapshot(snapshot),
+      newCounts: diff.newCounts,
+      duplicateCounts: diff.duplicateCounts,
+      sample: {
+        people: snapshot.people.slice(0, PREVIEW_SAMPLE_LIMIT),
+        groups: snapshot.groups.slice(0, PREVIEW_SAMPLE_LIMIT),
+        signups: snapshot.signups.slice(0, PREVIEW_SAMPLE_LIMIT),
+      },
+      warnings,
+    };
+  }
+
+  async importSample(source: SourceId): Promise<ConnectorImportResult> {
+    const adapter = getConnectorAdapter(source);
+    const { snapshot } = adapter.parseWithWarnings(loadSampleFiles(source));
+    const db = load();
+    const diff = diffSnapshot(
+      {
+        people: db.connectorPeople,
+        groups: db.connectorGroups,
+        memberships: db.connectorMemberships,
+        signups: db.connectorSignups,
+      },
+      snapshot,
+    );
+    db.connectorPeople.push(...diff.additions.people);
+    db.connectorGroups.push(...diff.additions.groups);
+    db.connectorMemberships.push(...diff.additions.memberships);
+    db.connectorSignups.push(...diff.additions.signups);
+
+    const at = now();
+    const result: ConnectorImportResult = {
+      source,
+      at,
+      runId: randomUUID(),
+      imported: diff.newCounts,
+      skippedDuplicates: diff.duplicateCounts,
+    };
+    db.connectorImportRuns.push(result);
+    const state = db.connectorSourceStatus.find((s) => s.source === source);
+    if (state) {
+      state.connectedAt ??= at;
+      state.lastRunAt = at;
+    } else {
+      db.connectorSourceStatus.push({ source, connectedAt: at, lastRunAt: at });
+    }
+    save();
+    return result;
+  }
+
+  async snapshot(): Promise<ConnectorStoreSnapshot> {
+    const db = load();
+    return {
+      sources: await this.listSources(),
+      people: db.connectorPeople.map((p) => ({ ...p })),
+      groups: db.connectorGroups.map((g) => ({ ...g })),
+      memberships: db.connectorMemberships.map((m) => ({ ...m })),
+      signups: db.connectorSignups.map((s) => ({ ...s })),
+      runs: db.connectorImportRuns.map((r) => ({
+        ...r,
+        imported: { ...r.imported },
+        skippedDuplicates: { ...r.skippedDuplicates },
+      })),
+    };
   }
 }

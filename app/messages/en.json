@@ -776,6 +776,18 @@
       "church_management": {
         "label": "Church management",
         "hint": "Connect your church management system later."
+      },
+      "google": {
+        "label": "Google Forms & Sheets",
+        "hint": "Pending sign-ups from Forms plus people, groups and members from Sheets or Drive rosters."
+      },
+      "typeform": {
+        "label": "Typeform",
+        "hint": "Pending sign-ups submitted through Typeform forms."
+      },
+      "rock_rms": {
+        "label": "Rock RMS",
+        "hint": "People, small groups and group members from Rock RMS."
       }
     },
     "fileLabel": "CSV file",
