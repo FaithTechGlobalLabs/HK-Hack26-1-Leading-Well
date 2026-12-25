@@ -59,7 +59,8 @@
     "goHub": "Care hub",
     "authError": "That sign-in link did not work. Please request a new one.",
     "signInError": "We could not send the link. Please try again.",
-    "demoOperator": "Open operator view"
+    "demoOperator": "Open operator view",
+    "demoConnectPlatforms": "Connect ministry platforms"
   },
   "onboarding": {
     "title": "Set up your account",
@@ -76,7 +77,12 @@
     "alreadyInOtherChurch": "This email already belongs to another church. Ask your church administrator to update it or use a different email.",
     "alreadyInChurch": "This email is already set up. Sign in to continue.",
     "genericError": "That did not work. Please check the details and try again.",
-    "signOut": "Use a different email"
+    "signOut": "Use a different email",
+    "connectorTitle": "Connect ministry platforms",
+    "connectorSubtitle": "Preview and import sample data from Google Forms & Sheets, Typeform and Rock RMS. The local demo never contacts those services.",
+    "connectorPastorHint": "Preview and import sample data as the demo pastor.",
+    "backHome": "Back to home",
+    "connectorPastorSignIn": "Continue as the demo pastor"
   },
   "leader": {
     "title": "My care groups",
@@ -765,17 +771,9 @@
         "label": "Teaching resources",
         "hint": "Study resources from the church catalog."
       },
-      "google_sheets": {
-        "label": "Google Sheets",
-        "hint": "Sync attendance or notes from a shared sheet."
-      },
       "whatsapp": {
         "label": "WhatsApp",
         "hint": "Planned: bring group check-ins from WhatsApp."
-      },
-      "church_management": {
-        "label": "Church management",
-        "hint": "Connect your church management system later."
       },
       "google": {
         "label": "Google Forms & Sheets",
@@ -847,7 +845,36 @@
       "inserted": "Inserted",
       "skipped": "Skipped",
       "errors": "Errors"
-    }
+    },
+    "connectorPreview": "Preview sample",
+    "connectorPreviewing": "Previewing…",
+    "connectorImportSample": "Import sample data",
+    "connectorImporting": "Importing…",
+    "connectorCountsPeople": "{count} people",
+    "connectorCountsGroups": "{count} groups",
+    "connectorCountsMemberships": "{count} memberships",
+    "connectorCountsSignups": "{count} sign-ups",
+    "connectorNewCounts": "New: {people} people, {groups} groups, {memberships} memberships, {signups} sign-ups",
+    "connectorDuplicateCounts": "Already imported: {people} people, {groups} groups, {memberships} memberships, {signups} sign-ups",
+    "connectorSampleTitle": "Sample records",
+    "connectorSamplePeople": "People",
+    "connectorSampleGroups": "Groups",
+    "connectorSampleSignups": "Sign-ups",
+    "connectorWarningsTitle": "Warnings",
+    "connectorStatusConnected": "Connected",
+    "connectorStatusDisconnected": "Not connected",
+    "connectorLastImport": "Last import: {date}",
+    "connectorNeverImported": "No imports yet",
+    "connectorImportResult": "Imported {people} people, {groups} groups, {memberships} memberships, {signups} sign-ups. Skipped duplicates: {skippedPeople} people, {skippedGroups} groups, {skippedMemberships} memberships, {skippedSignups} sign-ups.",
+    "connectorDemoOnly": "Sample connector imports are available in local demo mode only.",
+    "connectorErrors": {
+      "demo_only": "Sample connector imports are available in local demo mode only.",
+      "forbidden": "Only a pastor can preview and import sample data.",
+      "invalid_source": "Unknown data source.",
+      "unavailable": "Sample data is unavailable right now. Please try again shortly."
+    },
+    "connectorSetupTitle": "Platform connectors",
+    "connectorSetupHint": "Sample platform connections for onboarding. Preview or import sample records in local demo mode."
   },
   "privacy": {
     "help": "If you have questions about your data, contact your church administrator."

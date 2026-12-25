@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
+import { ConnectorSetup } from "@/components/hub/connector-setup";
 import { HubImportForm } from "@/components/hub/import-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,6 +24,7 @@ export default async function HubPage() {
   if (!staffConsent) return <ConsentGate />;
   if (!repo.care) return <CareUnavailable />;
   const data = await getHubPageData(user, repo);
+  const connectorSources = repo.connectors ? await repo.connectors.listSources() : [];
   const t = await getTranslations("hub");
   const tc = await getTranslations("care");
   const format = await getFormatter();
@@ -119,6 +121,12 @@ export default async function HubPage() {
               </div>
             </CardContent>
           </Card>
+
+          <div className="flex flex-col gap-1 lg:col-span-2">
+            <h3 className="text-title font-semibold">{t("connectorSetupTitle")}</h3>
+            <p className="text-body text-muted-foreground">{t("connectorSetupHint")}</p>
+          </div>
+          <ConnectorSetup sources={connectorSources} unavailable={!repo.connectors} />
 
           {PLANNED_CONNECTORS.map((c) => (
             <Card key={c.id} data-testid={`connector-${c.id}`} className="bg-muted/30">

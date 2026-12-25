@@ -59,7 +59,8 @@
     "goHub": "關顧中心",
     "authError": "登入連結未能使用，請重新要求新的連結。",
     "signInError": "未能發送連結，請再試一次。",
-    "demoOperator": "開啟營運檢視"
+    "demoOperator": "開啟營運檢視",
+    "demoConnectPlatforms": "連接事工平台"
   },
   "onboarding": {
     "title": "設定你的帳戶",
@@ -76,7 +77,12 @@
     "alreadyInOtherChurch": "此電郵已屬於另一間教會。請向教會管理員更新資料或改用另一個電郵。",
     "alreadyInChurch": "此電郵已完成設定，請登入繼續。",
     "genericError": "操作未能完成，請檢查資料後再試一次。",
-    "signOut": "改用另一個電郵"
+    "signOut": "改用另一個電郵",
+    "connectorTitle": "連接事工平台",
+    "connectorSubtitle": "預覽並匯入來自 Google Forms & Sheets、Typeform 及 Rock RMS 的示範資料。本機示範不會聯絡這些服務。",
+    "connectorPastorHint": "以示範牧者身份預覽及匯入示範資料。",
+    "backHome": "返回主頁",
+    "connectorPastorSignIn": "以示範牧者身份繼續"
   },
   "leader": {
     "title": "我的關顧小組",
@@ -765,17 +771,9 @@
         "label": "教學資源",
         "hint": "教會資源目錄中的查經資源。"
       },
-      "google_sheets": {
-        "label": "Google Sheets",
-        "hint": "日後從共用試算表同步出席或筆記。"
-      },
       "whatsapp": {
         "label": "WhatsApp",
         "hint": "計劃中：匯入 WhatsApp 小組簽到。"
-      },
-      "church_management": {
-        "label": "教會管理系統",
-        "hint": "日後連接你的教會管理系統。"
       },
       "google": {
         "label": "Google Forms 及 Sheets",
@@ -847,7 +845,36 @@
       "inserted": "已新增",
       "skipped": "已略過",
       "errors": "錯誤"
-    }
+    },
+    "connectorPreview": "預覽示範資料",
+    "connectorPreviewing": "正在預覽…",
+    "connectorImportSample": "匯入示範資料",
+    "connectorImporting": "正在匯入…",
+    "connectorCountsPeople": "{count} 人",
+    "connectorCountsGroups": "{count} 個小組",
+    "connectorCountsMemberships": "{count} 個組員關係",
+    "connectorCountsSignups": "{count} 份報名",
+    "connectorNewCounts": "新增：{people} 人、{groups} 個小組、{memberships} 個組員關係、{signups} 份報名",
+    "connectorDuplicateCounts": "已匯入：{people} 人、{groups} 個小組、{memberships} 個組員關係、{signups} 份報名",
+    "connectorSampleTitle": "樣本記錄",
+    "connectorSamplePeople": "人物",
+    "connectorSampleGroups": "小組",
+    "connectorSampleSignups": "報名",
+    "connectorWarningsTitle": "警告",
+    "connectorStatusConnected": "已連接",
+    "connectorStatusDisconnected": "未連接",
+    "connectorLastImport": "上次匯入：{date}",
+    "connectorNeverImported": "尚未匯入",
+    "connectorImportResult": "已匯入 {people} 人、{groups} 個小組、{memberships} 個組員關係、{signups} 份報名。略過重複：{skippedPeople} 人、{skippedGroups} 個小組、{skippedMemberships} 個組員關係、{skippedSignups} 份報名。",
+    "connectorDemoOnly": "示範連接器只可在本機示範模式中使用。",
+    "connectorErrors": {
+      "demo_only": "示範連接器只可在本機示範模式中使用。",
+      "forbidden": "只有牧者可以預覽及匯入示範資料。",
+      "invalid_source": "未知的資料來源。",
+      "unavailable": "示範資料暫時無法使用，請稍後再試。"
+    },
+    "connectorSetupTitle": "平台連接器",
+    "connectorSetupHint": "供導入使用的平台連接器示範。在本機示範模式中預覽或匯入示範記錄。"
   },
   "privacy": {
     "help": "如對你的資料有疑問，請聯絡教會管理員。"

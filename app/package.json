@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "demo": "tsx scripts/demo.ts",
+    "mcp:serve": "tsx scripts/mcp-serve.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

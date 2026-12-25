@@ -98,6 +98,13 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
             >
               {t("demoMemberCare")}
             </Link>
+            <Link
+              className="text-body font-medium text-primary underline underline-offset-4"
+              href="/onboarding"
+              data-testid="demo-onboarding-link"
+            >
+              {t("demoConnectPlatforms")}
+            </Link>
             <Link className="text-body font-medium text-primary underline underline-offset-4" href={`/s/${DEMO_TOKEN}`}>
               {t("openSurvey")}
             </Link>

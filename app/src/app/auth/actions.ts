@@ -50,6 +50,12 @@ export async function demoSignIn(role: "pastor" | "leader") {
   redirect(role === "pastor" ? "/pastor/care" : "/leader");
 }
 
+export async function demoPastorOnboardingSignIn() {
+  requireDemoMode();
+  (await cookies()).set(DEMO_COOKIE, "user-pastor", { path: "/", sameSite: "lax", httpOnly: true });
+  redirect("/onboarding");
+}
+
 export async function resetDemo() {
   requireDemoMode();
   resetDemoDb();

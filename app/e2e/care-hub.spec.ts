@@ -108,9 +108,10 @@ test("care hub: member care link, leader care, pastor warning and hub import", a
     "attendance",
     "follow_ups",
     "teaching_resources",
-    "google_sheets",
+    "google",
+    "typeform",
+    "rock_rms",
     "whatsapp",
-    "church_management",
   ]) {
     await expect(page.getByTestId(`connector-${id}`)).toBeVisible();
   }

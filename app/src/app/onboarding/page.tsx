@@ -1,12 +1,49 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/auth/actions";
+import { demoPastorOnboardingSignIn, signOut } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { getTranslations } from "next-intl/server";
+import { ConnectorSetup } from "@/components/hub/connector-setup";
 import { OnboardingForms } from "@/components/onboarding-forms";
 import { getRepo } from "@/lib/data";
+import { runtimeMode } from "@/lib/runtime-mode";
 import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/server";
 
 export default async function OnboardingPage({ searchParams }: { searchParams?: Promise<{ pilot_key?: string }> }) {
+  if (runtimeMode().kind === "demo") {
+    const t = await getTranslations("onboarding");
+    const repo = getRepo();
+    const user = await repo.getCurrentUser();
+    const sources = repo.connectors ? await repo.connectors.listSources() : [];
+    return (
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10" data-testid="demo-onboarding-page">
+        <div>
+          <h1 className="text-heading font-bold">{t("connectorTitle")}</h1>
+          <p className="text-body text-muted-foreground">{t("connectorSubtitle")}</p>
+        </div>
+        {user?.role !== "pastor" && (
+          <form
+            action={demoPastorOnboardingSignIn}
+            className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/30 p-3 text-body text-muted-foreground"
+            data-testid="demo-onboarding-hint"
+          >
+            <span>
+              {t("connectorPastorHint")}{" "}
+              <Link className="text-primary underline underline-offset-4" href="/">
+                {t("backHome")}
+              </Link>
+            </span>
+            <Button type="submit" size="sm" data-testid="demo-onboarding-pastor">
+              {t("connectorPastorSignIn")}
+            </Button>
+          </form>
+        )}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ConnectorSetup sources={sources} />
+        </div>
+      </div>
+    );
+  }
   if (!supabaseConfigured()) redirect("/");
   const sb = await createSupabaseServerClient();
   const { data } = await sb.auth.getUser();

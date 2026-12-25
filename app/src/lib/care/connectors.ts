@@ -417,15 +417,7 @@ export const IMPORT_CONNECTORS: readonly ImportConnector[] = [
 ];
 
 export const PLANNED_CONNECTORS: readonly PlannedConnector[] = [
-  { id: "google_sheets", labelKey: "connectors.google_sheets.label", hintKey: "connectors.google_sheets.hint", transport: "oauth", status: "planned" },
   { id: "whatsapp", labelKey: "connectors.whatsapp.label", hintKey: "connectors.whatsapp.hint", transport: "webhook", status: "planned" },
-  {
-    id: "church_management",
-    labelKey: "connectors.church_management.label",
-    hintKey: "connectors.church_management.hint",
-    transport: "csv_api",
-    status: "planned",
-  },
 ];
 
 export const TEACHING_RESOURCES = {

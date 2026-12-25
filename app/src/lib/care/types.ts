@@ -10,7 +10,7 @@ export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export type LocalizedText = { en: string; zh: string };
 
 export type ImportConnectorId = "care_notes" | "events" | "attendance" | "follow_ups" | "teaching_resources";
-export type PlannedConnectorId = "google_sheets" | "whatsapp" | "church_management";
+export type PlannedConnectorId = "whatsapp";
 
 export type EvidenceSource =
   | { kind: "native"; channel: "checkin" | "prayer" | "care_note" | "support_request" | "follow_up" | "event" | "attendance" }
