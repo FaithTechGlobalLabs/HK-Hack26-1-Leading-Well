@@ -1,0 +1,720 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-follow-up-lifecycle-phone",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "On a small phone, sign in as leader, create a follow-up and move it contacted, done and reopened, checking focus, trail, targets and contrast",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/072.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader"
+          }
+        }
+      ],
+      "intent": "Sign in as the demo leader on a small phone",
+      "evidence": {
+        "screen": "runs/tom/073.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/074.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/075.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/076.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/077.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/078.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/079.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/080.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/081.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/082.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/083.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/084.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/085.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/086.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/087.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/088.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/089.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/090.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/091.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/092.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/093.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/094.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/095.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "role": "textbox",
+          "name": "Title",
+          "nth": 0
+        },
+        "text": "Wat tom lifecycle probe"
+      },
+      "checkpoints": [],
+      "intent": "Create a follow-up to track on the phone",
+      "evidence": {
+        "screen": "runs/tom/096.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "label": "Due date"
+        },
+        "text": "2026-12-31"
+      },
+      "checkpoints": [],
+      "intent": "Give the follow-up a future due date",
+      "evidence": {
+        "screen": "runs/tom/097.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "check",
+        "target": {
+          "role": "checkbox",
+          "name": "Share with pastor",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "intent": "Share the follow-up with the pastor",
+      "evidence": {
+        "screen": "runs/tom/098.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Add",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "intent": "Add the follow-up",
+      "evidence": {
+        "screen": "runs/tom/099.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/100.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/101.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/102.png"
+      }
+    },
+    {
+      "id": "s32",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/103.png"
+      }
+    },
+    {
+      "id": "s33",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/104.png"
+      }
+    },
+    {
+      "id": "s34",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/105.png"
+      }
+    },
+    {
+      "id": "s35",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/106.png"
+      }
+    },
+    {
+      "id": "s36",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/107.png"
+      }
+    },
+    {
+      "id": "s37",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/108.png"
+      }
+    },
+    {
+      "id": "s38",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/109.png"
+      }
+    },
+    {
+      "id": "s39",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/110.png"
+      }
+    },
+    {
+      "id": "s40",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/111.png"
+      }
+    },
+    {
+      "id": "s41",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/112.png"
+      }
+    },
+    {
+      "id": "s42",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/113.png"
+      }
+    },
+    {
+      "id": "s43",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/114.png"
+      }
+    },
+    {
+      "id": "s44",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/116.png"
+      }
+    },
+    {
+      "id": "s45",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s45-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-mark-contacted-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s45-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-mark-contacted-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s45-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-mark-contacted-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        }
+      ],
+      "intent": "Reach the follow-up action buttons on the small screen",
+      "evidence": {
+        "screen": "runs/tom/117.png"
+      }
+    },
+    {
+      "id": "s46",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "follow-up-mark-contacted-ae443778-5f37-4269-b56a-70ef72c79fb4"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s46-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s46-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-status-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s46-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-mark-done-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s46-accessibleName-4",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-mark-done-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        }
+      ],
+      "intent": "Move the follow-up to contacted on the phone",
+      "evidence": {
+        "screen": "runs/tom/121.png"
+      }
+    },
+    {
+      "id": "s47",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "follow-up-mark-done-ae443778-5f37-4269-b56a-70ef72c79fb4"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s47-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s47-targetSize-2",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-reopen-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s47-accessibleName-3",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-reopen-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s47-textContrast-4",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-reopen-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        }
+      ],
+      "intent": "Mark the follow-up done on the phone",
+      "evidence": {
+        "screen": "runs/tom/125.png"
+      }
+    },
+    {
+      "id": "s48",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "follow-up-reopen-ae443778-5f37-4269-b56a-70ef72c79fb4"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s48-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-ae443778-5f37-4269-b56a-70ef72c79fb4"
+            }
+          }
+        },
+        {
+          "id": "s48-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Status history",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "intent": "Reopen the follow-up on the phone",
+      "evidence": {
+        "screen": "runs/tom/129.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T12:47:10.383Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

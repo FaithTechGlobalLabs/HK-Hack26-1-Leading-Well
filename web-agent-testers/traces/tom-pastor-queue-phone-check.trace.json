@@ -1,0 +1,190 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-pastor-queue-phone-check",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Find out what the site offers and how to get in touch, in under two minutes.",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/055.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/056.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open the pastor care overview",
+      "evidence": {
+        "screen": "runs/tom/057.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/058.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s5-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Attention queue"
+            }
+          }
+        },
+        {
+          "id": "s5-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Groups and shared follow-ups across your church, ranked by urgency with a deterministic reason for each item."
+            }
+          }
+        },
+        {
+          "id": "s5-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Safety concern",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Check in with Ben after two missed meetings"
+            }
+          }
+        },
+        {
+          "id": "s5-visible-5",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Overdue follow-up"
+            }
+          }
+        },
+        {
+          "id": "s5-visible-6",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No active warning signals",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-visible-7",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Friday Women's Group",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-accessibleName-8",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "attention-link-group-group-demo"
+            }
+          }
+        },
+        {
+          "id": "s5-targetSize-9",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "attention-link-group-group-demo"
+            }
+          }
+        },
+        {
+          "id": "s5-targetSize-10",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "attention-link-follow-up-ev-followup-1"
+            }
+          }
+        },
+        {
+          "id": "s5-targetSize-11",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "attention-link-group-group-demo-2"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/059.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-26T10:39:05.701Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

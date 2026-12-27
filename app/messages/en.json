@@ -22,6 +22,8 @@
     "save": "Save",
     "copy": "Copy",
     "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text below and copy it.",
+    "copyText": "Text to copy",
     "formError": "That did not save. Please check the fields and try again.",
     "formErrorUnavailable": "That service is unavailable right now. Please try again shortly.",
     "invalidPeriod": "That date range was not valid, so the default period is shown."
@@ -100,7 +102,14 @@
     "createSeason": "Create season",
     "newGroup": "New group",
     "groupName": "Group name",
-    "createGroup": "Create group"
+    "createGroup": "Create group",
+    "weeklyTitle": "This week",
+    "weeklyRange": "{start} to {end}",
+    "weeklyEmpty": "No actions this week.",
+    "weeklyDue": "Due {date}",
+    "weeklyOpen": "Open group care",
+    "weeklyCopy": "Copy weekly summary",
+    "weeklySummaryTitle": "Leading Well weekly care summary"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {No responses yet} one {# response} other {# responses}}",
@@ -669,6 +678,17 @@
       "openSupport": "Open support requests",
       "overdueFollowUps": "Overdue follow-ups",
       "sharedPrayers": "Prayers shared"
+    },
+    "queue": {
+      "title": "Attention queue",
+      "hint": "Groups and shared follow-ups across your church, ranked by urgency with a deterministic reason for each item.",
+      "empty": "No groups or shared follow-ups to review.",
+      "reasons": {
+        "steady": "No active warning signals",
+        "overdue_follow_up": "Overdue follow-up",
+        "open_follow_up": "Open follow-up",
+        "contacted_follow_up": "Contacted follow-up"
+      }
     },
     "earlyWarning": "Early warning",
     "earlyWarningHint": "Sorted by urgency. Unshared check-ins count in totals but never appear individually.",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionButton } from "@/components/care/action-form";
+import { AttentionQueue } from "@/components/care/attention-queue";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -76,6 +77,8 @@ export default async function PastorCarePage() {
           </Card>
         ))}
       </div>
+
+      <AttentionQueue items={data.queue} />
 
       <section className="flex flex-col gap-3">
         <div>

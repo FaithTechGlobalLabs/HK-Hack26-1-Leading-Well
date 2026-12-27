@@ -99,7 +99,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
               <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-body" data-testid="survey-url">
                 {surveyUrl}
               </code>
-              <CopyButton value={surveyUrl} label={tc("copy")} copiedLabel={tc("copied")} />
+              <CopyButton
+                value={surveyUrl}
+                label={tc("copy")}
+                copiedLabel={tc("copied")}
+                failedLabel={tc("copyFailed")}
+                textareaLabel={tc("copyText")}
+              />
             </div>
             <div className="flex flex-wrap gap-2">
               {season.status !== "open" && (

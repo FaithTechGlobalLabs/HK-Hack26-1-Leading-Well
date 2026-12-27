@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
+import { WeeklyActionList } from "@/components/care/weekly-action-list";
+import { WeeklyDigestCopy } from "@/components/care/weekly-digest-copy";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +31,7 @@ export default async function LeaderPage() {
   const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
   const groups = await repo.listGroups(user);
   const snapshots = repo.care ? await getLeaderGroupSnapshots(user, repo) : [];
-  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s.analysis]));
+  const snapshotByGroup = new Map(snapshots.map((s) => [s.groupId, s]));
   const data = await Promise.all(
     groups.map(async (g) => {
       const seasons = await repo.listSeasons(g.id);
@@ -37,12 +39,19 @@ export default async function LeaderPage() {
       return { group: g, seasons: seasons.map((s, i) => ({ ...s, responses: counts[i] })) };
     }),
   );
+  const digestGroups = data.flatMap(({ group }) => {
+    const digest = snapshotByGroup.get(group.id)?.digest;
+    return digest ? [{ groupName: group.name, digest }] : [];
+  });
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <div>
-        <h1 className="text-heading font-bold">{t("title")}</h1>
-        <p className="text-body text-muted-foreground">{t("subtitle")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-heading font-bold">{t("title")}</h1>
+          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        {digestGroups.length > 0 && <WeeklyDigestCopy groups={digestGroups} />}
       </div>
 
       {surveyPhase && (
@@ -63,7 +72,8 @@ export default async function LeaderPage() {
       {!repo.care && <p className="text-body text-muted-foreground">{tCare("unavailableShort")}</p>}
 
       {data.map(({ group, seasons }) => {
-        const snapshot = snapshotByGroup.get(group.id);
+        const snapshot = snapshotByGroup.get(group.id)?.analysis;
+        const digest = snapshotByGroup.get(group.id)?.digest;
         return (
           <Card key={group.id} data-testid="group-card">
             <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
@@ -113,6 +123,7 @@ export default async function LeaderPage() {
                   </div>
                 </div>
               )}
+              {digest && <WeeklyActionList groupId={group.id} digest={digest} />}
               {seasons.length === 0 ? (
                 <p className="text-body text-muted-foreground">{t("noSeasons")}</p>
               ) : (

@@ -9,12 +9,13 @@ import { PrayerForm } from "@/components/care/prayer-form";
 import { PulseForm } from "@/components/care/pulse-form";
 import { PulseTrend } from "@/components/care/pulse-trend";
 import { CareUnavailable } from "@/components/care/unavailable";
+import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { CopyButton } from "@/components/copy-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { getLeaderGroupCare } from "@/lib/care/service";
-import type { FollowUpStatus } from "@/lib/care/types";
+import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { siteOrigin } from "@/lib/page-auth";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
@@ -55,6 +56,13 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
     return t("open");
+  };
+  const actorLabel = (entry: FollowUpStatusChange) => {
+    const name = entry.byName?.trim() || null;
+    let roleLabel: string | null = null;
+    if (entry.byRole === "leader") roleLabel = tc("staffRole.leader");
+    else if (entry.byRole === "pastor") roleLabel = tc("staffRole.pastor");
+    return name && roleLabel ? `${name} (${roleLabel})` : name || roleLabel;
   };
   const shareUrl = data.link ? `${await siteOrigin()}/care/${data.link.token}` : null;
   const qr = shareUrl ? await QRCode.toDataURL(shareUrl, { margin: 1, width: 220 }) : null;
@@ -105,7 +113,13 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               <div className="flex flex-1 flex-col gap-2">
                 <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-body">{shareUrl}</code>
                 <div>
-                  <CopyButton value={shareUrl} label={tCommon("copy")} copiedLabel={tCommon("copied")} />
+                  <CopyButton
+                    value={shareUrl}
+                    label={tCommon("copy")}
+                    copiedLabel={tCommon("copied")}
+                    failedLabel={tCommon("copyFailed")}
+                    textareaLabel={tCommon("copyText")}
+                  />
                 </div>
               </div>
             </>
@@ -280,7 +294,12 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <span className="text-compact text-muted-foreground">{tc(`kinds.${e.kind}`)}</span>
                       <span className="text-compact text-muted-foreground">{e.occurredAt.slice(0, 10)}</span>
                       {e.kind === "follow_up" && (
-                        <span className="text-compact font-medium" data-testid={`follow-up-status-${e.id}`}>
+                        <span
+                          id={`follow-up-status-${e.id}`}
+                          tabIndex={-1}
+                          className="rounded-sm text-compact font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          data-testid={`follow-up-status-${e.id}`}
+                        >
                           {statusLabel(e.status)}
                         </span>
                       )}
@@ -296,35 +315,27 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <>
                         <p className="font-medium">{e.title}</p>
                         <p className="text-muted-foreground">{e.dueAt.slice(0, 10)}</p>
-                        <div className="flex flex-wrap items-start gap-2" data-testid={`follow-up-actions-${e.id}`}>
-                          {e.status === "open" && (
-                            <ActionButton
-                              action={setFollowUpStatusStateAction.bind(null, groupId, e.id, "contacted")}
-                              label={t("markContacted")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-mark-contacted-${e.id}`}
-                            />
-                          )}
-                          {e.status !== "done" && (
-                            <ActionButton
-                              action={setFollowUpStatusStateAction.bind(null, groupId, e.id, "done")}
-                              label={t("markDone")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-mark-done-${e.id}`}
-                            />
-                          )}
-                          {e.status !== "open" && (
-                            <ActionButton
-                              action={setFollowUpStatusStateAction.bind(null, groupId, e.id, "open")}
-                              label={t("reopen")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-reopen-${e.id}`}
-                            />
-                          )}
-                        </div>
+                        <FollowUpStatusControls
+                          followUpId={e.id}
+                          status={e.status}
+                          focusTargetId={`follow-up-status-${e.id}`}
+                          actor={e.statusHistory.length ? actorLabel(e.statusHistory[e.statusHistory.length - 1]) : null}
+                          labels={{
+                            status: {
+                              open: statusLabel("open"),
+                              contacted: statusLabel("contacted"),
+                              done: statusLabel("done"),
+                            },
+                            markContacted: t("markContacted"),
+                            markDone: t("markDone"),
+                            reopen: t("reopen"),
+                          }}
+                          actions={{
+                            contacted: setFollowUpStatusStateAction.bind(null, groupId, e.id, "contacted"),
+                            done: setFollowUpStatusStateAction.bind(null, groupId, e.id, "done"),
+                            open: setFollowUpStatusStateAction.bind(null, groupId, e.id, "open"),
+                          }}
+                        />
                         {e.statusHistory.length > 0 && (
                           <div
                             data-testid={`follow-up-trail-${e.id}`}
@@ -333,11 +344,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                             <p className="text-compact font-medium">{t("statusHistory")}</p>
                             <ol className="mt-1 flex flex-col gap-1 text-compact text-muted-foreground">
                               {e.statusHistory.map((entry) => {
-                                const name = entry.byName?.trim() || null;
-                                let roleLabel: string | null = null;
-                                if (entry.byRole === "leader") roleLabel = tc("staffRole.leader");
-                                else if (entry.byRole === "pastor") roleLabel = tc("staffRole.pastor");
-                                const actor = name && roleLabel ? `${name} (${roleLabel})` : name || roleLabel;
+                                const actor = actorLabel(entry);
                                 return (
                                   <li key={`${entry.status}-${entry.at}`} className="break-words">
                                     <span className="font-medium text-foreground">{statusLabel(entry.status)}</span>

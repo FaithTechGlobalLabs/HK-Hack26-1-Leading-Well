@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-26
+goal: A leader opening /leader sees a per-group weekly action list (visible
+  open/contacted follow-ups due or overdue, open support requests, active
+  warnings) with links and an empty state, never exposing redacted/anonymous
+  details, refreshed after leader or pastor mutations.

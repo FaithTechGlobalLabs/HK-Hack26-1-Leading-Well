@@ -34,7 +34,7 @@ export interface AnalyzeOptions {
 }
 
 const LEVEL_RANK: Record<Severity, number> = { ok: 0, watch: 1, concern: 2, crisis: 3 };
-const SIGNAL_ORDER: Record<Signal["code"], number> = {
+export const SIGNAL_ORDER: Record<Signal["code"], number> = {
   crisis: 0,
   support_request: 1,
   contact_request: 2,

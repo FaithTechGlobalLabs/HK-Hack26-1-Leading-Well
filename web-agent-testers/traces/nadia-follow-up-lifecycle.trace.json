@@ -1,0 +1,548 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-follow-up-lifecycle",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Sign in as leader, create a follow-up and move it contacted, done and reopened, checking focus, status trail and accessibility",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/110.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader"
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/111.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/112.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/113.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/114.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/115.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/116.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/117.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/118.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/119.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/120.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/121.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/122.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/123.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "role": "textbox",
+          "name": "Title",
+          "nth": 0
+        },
+        "text": "Wat nadia lifecycle probe"
+      },
+      "checkpoints": [],
+      "intent": "Create a unique follow-up to track through its lifecycle",
+      "evidence": {
+        "screen": "runs/nadia/124.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "label": "Due date"
+        },
+        "text": "2026-12-31"
+      },
+      "checkpoints": [],
+      "intent": "Give the follow-up a future due date",
+      "evidence": {
+        "screen": "runs/nadia/125.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "check",
+        "target": {
+          "role": "checkbox",
+          "name": "Share with pastor",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "intent": "Share the follow-up with the pastor",
+      "evidence": {
+        "screen": "runs/nadia/126.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Add",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "intent": "Add the follow-up",
+      "evidence": {
+        "screen": "runs/nadia/127.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/128.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/129.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/130.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/131.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/132.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/133.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/134.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s26-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-mark-contacted-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s26-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-mark-contacted-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s26-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-mark-contacted-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/135.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "follow-up-mark-contacted-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s27-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s27-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-status-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        }
+      ],
+      "intent": "Move the follow-up to contacted",
+      "evidence": {
+        "screen": "runs/nadia/139.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "intent": "Move keyboard focus to the next follow-up action",
+      "evidence": {
+        "screen": "runs/nadia/141.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [
+        {
+          "id": "s29-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s29-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-status-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        }
+      ],
+      "intent": "Activate Mark done with the keyboard",
+      "evidence": {
+        "screen": "runs/nadia/142.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [
+        {
+          "id": "s30-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-reopen-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s30-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-reopen-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s30-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-reopen-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        }
+      ],
+      "intent": "Move keyboard focus to Reopen",
+      "evidence": {
+        "screen": "runs/nadia/144.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [
+        {
+          "id": "s31-focused-1",
+          "check": {
+            "kind": "focused",
+            "target": {
+              "testId": "follow-up-status-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s31-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Status history",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s31-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "follow-up-mark-done-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s31-accessibleName-4",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "follow-up-mark-done-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        },
+        {
+          "id": "s31-textContrast-5",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "follow-up-mark-done-0c1ca1f6-4a3a-4ae5-bcbe-a2458ef6718a"
+            }
+          }
+        }
+      ],
+      "intent": "Reopen the follow-up with the keyboard",
+      "evidence": {
+        "screen": "runs/nadia/148.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T12:45:00.013Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

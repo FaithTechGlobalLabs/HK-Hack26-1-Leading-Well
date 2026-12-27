@@ -1,0 +1,132 @@
+schema: spec-driven
+
+context: |
+  # Leading Well
+
+  Leading Well is a care hub for Hong Kong churches. Small-group leaders and pastors use it to keep in
+  touch with members: members use a no-login care link to post check-ins and prayers, leaders see group
+  care snapshots and act on follow-ups, and pastors get a deterministic early-warning overview plus a
+  hub for CSV imports, manual care records, follow-ups and teaching resources. The original anonymous
+  Care Group Planner (survey -> needs -> recommendations -> session plan) remains available as a
+  secondary tool.
+
+  Core value: leaders and pastors act on flagged care needs within 48 hours, turning scattered signals
+  into a clear next action for the right person.
+
+  ## Codebase map
+
+  - The application lives in `app/` (Next.js 16 App Router, React 19, TypeScript strict, Tailwind CSS v4,
+    next-intl, Zod, Supabase + local JSON demo store, Vitest, Playwright). Always run npm scripts from
+    `app/`.
+  - `app/src/app/` holds locale-free routes, server actions (`actions.ts`) and route handlers (`api/`).
+  - `app/src/lib/care/` holds evidence types, `CareRepo`, privacy projection (`privacy.ts`), deterministic
+    early-warning engine (`engine.ts`), CSV connectors (`connectors.ts`), ingest helpers, localized text
+    and the care service layer (`service.ts`).
+  - `app/src/lib/data/` holds the `Repo` contract, `DemoRepo` (`demo.ts`, JSON store) and `SupabaseRepo`
+    (`supabase.ts`). `app/src/lib/data/index.ts#getRepo` selects the runtime.
+  - `app/src/lib/engine/` holds the planner engines (needs, recommend, PII/crisis, synthetic, results);
+    `app/src/lib/pilot/` holds consent, leader surveys, scorecard, operator, preflight and provisioning.
+  - `app/src/components/ui/` holds shared primitives; care and pilot components live beside them.
+  - `app/messages/en.json` and `app/messages/zh-Hant.json` are the only UI copy catalogs.
+  - `app/supabase/migrations/` is append-only. `20261220000000_care_hub_contacted_status.sql` is drafted
+    and approved by the product owner but NOT applied in any environment; `REQUIRED_MIGRATIONS` in
+    `app/src/lib/pilot/preflight.ts` tracks it.
+
+  ## Sources of truth
+
+  - OpenSpec (`openspec/specs/`, `openspec/changes/`) is the forward source of truth for behavior.
+  - `.planning/` (GSD milestones, requirements, roadmap, phase plans) is read-only historical input; it
+    records the v1 milestone requirements (FOLLOW, DIGEST, TRIAGE, QUAL IDs). Do not edit `.planning/`
+    when working on OpenSpec artifacts.
+  - Baseline capability specs under `openspec/specs/` describe shipped behavior. Completed changes should
+    be archived into them.
+
+  ## Non-negotiable invariants
+
+  - Privacy: all evidence visibility is decided by `projectForViewer` and the `visible*` helpers in
+    `app/src/lib/care/privacy.ts`. Pages and components never filter evidence by role, sharing flag or
+    crisis state. Hidden rows are omitted; unshared anonymous or crisis/contact rows appear only as
+    redacted placeholders/flags without name, note, body, themes, subject or member contact state.
+  - PII and crisis: free text is scrubbed with `scrubPII` before storage and before any LLM call;
+    `keywordCrisis` runs on the original text as a safety net, and server actions recompute crisis with
+    it when processing throws. Crisis support lines always render before thank-you or error copy.
+  - Determinism: `analyzeCare` thresholds, signals and severity in `app/src/lib/care/engine.ts` are fixed.
+    AI may only polish summary wording; it never changes severity, signals, ranking or reasons.
+  - Dual runtime: offline demo mode (`DemoRepo` + mock AI, `MOCK_AI=1`, no Supabase/OpenAI env) and
+    Supabase mode must both work. `supabase-repo-parity` tests must stay green and RLS/RPC boundaries
+    must not be weakened.
+  - i18n and copy: every new UI string goes into both `app/messages/en.json` and
+    `app/messages/zh-Hant.json` with identical key trees; this milestone authors English and mirrors the
+    English text into `zh-Hant.json` (full Traditional Chinese translations are deferred). No `[locale]`
+    route segment. Request timezone is `Asia/Hong_Kong`. Copy hygiene (`app/src/__tests__/copy.test.ts`)
+    bans em dashes, spaced en dashes, filler/marketing words and legacy headings.
+  - Consent: staff care pages are gated by acceptance of `PILOT_CONSENT_VERSION` (`2026-12-pilot-1`) via
+    `ConsentGate`; member check-ins and prayers must carry that same version.
+  - UI: server components by default, client islands only for interactive forms; use Tailwind type-scale
+    utilities only (`text-compact`, `text-body`, `text-prose`, `text-title`, `text-heading`,
+    `text-display`); no `text-xs`/`uppercase` in primitives; reuse `app/src/components/ui/*`; preserve
+    existing `data-testid` attributes and add new ones for new controls.
+  - Dependencies: no new runtime dependencies for the current milestone (no date, clipboard, state,
+    queue or messaging libraries).
+
+  ## Human approval gates (stop and ask before)
+
+  - Any database schema change or migration, including applying the drafted follow-up `contacted`
+    status-constraint migration.
+  - Authentication/authorization, RLS policies or new/changed RPCs.
+  - Secrets or environment configuration.
+  - Adding or upgrading dependencies.
+  - Relaxing engine thresholds, privacy projection rules or existing test assertions.
+
+  ## Verification (run from `app/`)
+
+  - `npm test` (Vitest unit, privacy, messages key parity, copy hygiene, repo parity)
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm run build`
+  - `npm run e2e` (Playwright production build on port 3100, offline demo mode)
+  - `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON verify/pii-scrub.ts` (PII leak checker)
+  - `openspec validate <change> --strict` from the repository root
+  - Web-agent-testers (https://github.com/pierridotite/web-agent-testers): AI coding agents MUST use this persona-driven desktop and phone browser testing tool against the running app before claiming UI work is complete. Review `web-agent-testers/REPORT.md`, inspect its screenshots/report, and replay the generated Playwright tests under `web-agent-testers/tests/` without a model. Keep its tooling and artifacts separate from `app/e2e/` and do not add its dependencies to `app/package.json` without human approval.
+
+rules:
+  proposal:
+    - Explain the problem and why it matters now; keep the Why section between 50 and 1000 characters.
+    - Trace the change to requirement IDs and a roadmap phase from `.planning/ROADMAP.md` or `.planning/REQUIREMENTS.md` where one exists.
+    - List new and modified capabilities using exact kebab-case spec paths; never declare a capability that has no delta spec, and do not use skip_specs for behavior changes.
+    - State what is out of scope and call out any human approval gate (migration, auth/RLS, secrets, dependencies) before implementation.
+    - Note demo and Supabase runtime impact plus i18n copy impact up front.
+  specs:
+    - Use SHALL or MUST in every requirement description, keep each description at or under 500 characters, and state one testable behavior per requirement.
+    - Give every requirement at least one `#### Scenario:` with an explicit WHEN or GIVEN trigger and a THEN outcome; avoid implementation details, file paths, function names and framework choices in requirement text.
+    - New capability deltas start with `## Purpose` (at least 50 characters); modified existing capabilities omit Purpose and use the exact existing spec path and full requirement blocks for MODIFIED entries.
+    - Privacy-sensitive behavior must state that redacted or anonymous rows never reveal names, notes, prayer bodies, themes, subjects or contact state, and that visibility comes from projection.
+    - Weekly windows use Hong Kong Monday 00:00 to next Monday 00:00 (reuse the existing week helper semantics); do not invent another week definition.
+    - 'Keep i18n requirements explicit: new keys exist in both catalogs with identical trees, English mirrored into zh-Hant for this milestone.'
+  design:
+    - 'Ground the design in the existing layers: service (`service.ts`), privacy (`privacy.ts`), engine (`engine.ts`), `CareRepo`/`Repo` and UI primitives; state which helpers are reused and where projection happens.'
+    - Confirm the design keeps privacy filtering out of pages/components, keeps AI out of severity/ranking, and works in both DemoRepo and Supabase runtimes.
+    - Record architecture decisions with rationale and alternatives; note any human approval gate, rollback or migration step.
+    - Resolve any question that would change specs, approach or tasks before writing tasks.md; list only genuinely deferrable open questions.
+  tasks:
+    - Order tasks by dependency and make each tracked checkbox a small, single-session task that names how to verify completion (command, test, or observable artifact).
+    - Land tests, i18n catalog updates and docs inside the group that needs them; do not collect all tests into a final group.
+    - Preserve existing data-testid attributes, add testids for new controls, and include build plus e2e verification for route/UI work.
+    - Include privacy tests for redacted rows, repo parity checks for persistence changes, and messages/copy test runs for new copy.
+    - Keep archive or post-merge steps as plain bullets under `## Workflow follow-up`, not as tracked checkboxes.
+
+operations:
+  apply:
+    guidance:
+      - Read the change's proposal, delta specs, design and tasks plus the relevant baseline specs before editing code; work from `app/` and do not edit `.planning/`.
+      - Run the verification named by each task before marking it complete; before claiming the change complete run `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npm run e2e` from `app/`.
+      - For UI work, also test the running app with web-agent-testers (https://github.com/pierridotite/web-agent-testers), review its report and replay its generated Playwright tests without a model; fix or report findings before claiming completion.
+      - Stop and ask before applying migrations, changing auth/RLS/RPC, editing secrets, adding dependencies, or relaxing engine/privacy rules.
+      - Keep privacy projection in the service/privacy layer, keep AI out of severity or ranking, scrub free text before storage and LLM calls, and keep both runtime paths in parity.
+      - Add every new message key to both catalogs with the same key tree, preserve existing data-testid attributes, and never log raw free text or member data.
+      - Re-run `openspec validate <change> --strict` after spec edits and report blockers instead of working around tests.
+  archive:
+    guidance:
+      - Run `openspec validate <change> --strict` and `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npm run e2e` from `app/` before archiving.
+      - Confirm every task is complete, message key parity and copy hygiene tests pass, privacy/redaction and repo parity tests pass, and no unapproved migration or dependency change is pending.
+      - Summarize what shipped, the spec deltas applied to main specs, verification results, and any deferred or manual hosted checks (such as an unapplied status-constraint migration).

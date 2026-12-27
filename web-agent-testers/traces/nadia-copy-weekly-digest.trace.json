@@ -1,0 +1,107 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-copy-weekly-digest",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Sign in as the demo leader, verify the weekly copy control and click it",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/032.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        }
+      ],
+      "intent": "Sign in as the demo leader",
+      "evidence": {
+        "screen": "runs/nadia/033.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-weekly-digest"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s3-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Copied",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "intent": "Copy the weekly summary",
+      "evidence": {
+        "screen": "runs/nadia/037.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T11:46:08.017Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

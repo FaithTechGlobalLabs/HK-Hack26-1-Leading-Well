@@ -35,16 +35,26 @@ test("leader follow-up lifecycle: open -> contacted -> done -> open with status 
   await expect(actions.getByRole("button")).toHaveText(["Mark contacted", "Mark done"]);
   await expect(trail).toHaveCount(0);
 
-  await page.getByTestId(`follow-up-mark-contacted-${id}`).click();
+  const announce = page.getByTestId(`follow-up-announce-${id}`);
+  await page.getByTestId(`follow-up-mark-contacted-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(status).toHaveText("Contacted");
+  await expect(status).toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+  await expect(announce).toContainText("Contacted");
+  await expect(announce).toContainText("Leader Demo (Leader)");
   await expect(actions.getByRole("button")).toHaveText(["Mark done", "Reopen"]);
   await expect(trail.locator("li")).toHaveCount(1);
   await expect(trail.locator("li").nth(0)).toContainText("Contacted");
   await expect(trail.locator("li").nth(0)).toContainText("Leader Demo (Leader)");
   await expect(trail.locator("li").nth(0)).toContainText(/\d{1,2}:\d{2}/);
 
-  await page.getByTestId(`follow-up-mark-done-${id}`).click();
+  await page.getByTestId(`follow-up-mark-done-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(status).toHaveText("Done");
+  await expect(status).toBeFocused();
+  await expect(announce).toContainText("Done");
+  await expect(announce).toContainText("Leader Demo (Leader)");
   await expect(actions.getByRole("button")).toHaveText(["Reopen"]);
   await expect(trail.locator("li")).toHaveCount(2);
   await expect(trail.locator("li").nth(1)).toContainText("Done");
@@ -54,8 +64,12 @@ test("leader follow-up lifecycle: open -> contacted -> done -> open with status 
   await expect(page.getByTestId(`follow-up-status-${id}`)).toHaveText("Done");
   await expect(page.getByTestId(`follow-up-trail-${id}`).locator("li")).toHaveCount(2);
 
-  await page.getByTestId(`follow-up-reopen-${id}`).click();
+  await page.getByTestId(`follow-up-reopen-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByTestId(`follow-up-status-${id}`)).toHaveText("Open");
+  await expect(page.getByTestId(`follow-up-status-${id}`)).toBeFocused();
+  await expect(announce).toContainText("Open");
+  await expect(announce).toContainText("Leader Demo (Leader)");
   const reopenedTrail = page.getByTestId(`follow-up-trail-${id}`);
   await expect(reopenedTrail.locator("li")).toHaveCount(3);
   await expect(reopenedTrail.locator("li").nth(2)).toContainText("Open");
@@ -98,8 +112,14 @@ test("pastor group care follow-up lifecycle: open -> contacted -> done -> open w
   await expect(actions.getByRole("button")).toHaveText(["Mark contacted", "Mark done"]);
   await expect(trail).toHaveCount(0);
 
-  await page.getByTestId(`follow-up-mark-contacted-${id}`).click();
+  const announce = page.getByTestId(`follow-up-announce-${id}`);
+  await page.getByTestId(`follow-up-mark-contacted-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(status).toHaveText("Contacted");
+  await expect(status).toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+  await expect(announce).toContainText("Contacted");
+  await expect(announce).toContainText("Pastor Demo (Pastor)");
   await expect(actions.getByRole("button")).toHaveText(["Mark done", "Reopen"]);
   await expect(trail.locator("li")).toHaveCount(1);
   await expect(trail.locator("li").nth(0)).toContainText("Contacted");
@@ -112,8 +132,12 @@ test("pastor group care follow-up lifecycle: open -> contacted -> done -> open w
   await expect(timelineItem).toContainText("Contacted");
   await expect(timeline.getByTestId(`follow-up-mark-contacted-${id}`)).toHaveCount(0);
 
-  await page.getByTestId(`follow-up-mark-done-${id}`).click();
+  await page.getByTestId(`follow-up-mark-done-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(status).toHaveText("Done");
+  await expect(status).toBeFocused();
+  await expect(announce).toContainText("Done");
+  await expect(announce).toContainText("Pastor Demo (Pastor)");
   await expect(actions.getByRole("button")).toHaveText(["Reopen"]);
   await expect(trail.locator("li")).toHaveCount(2);
   await expect(trail.locator("li").nth(1)).toContainText("Done");
@@ -123,8 +147,12 @@ test("pastor group care follow-up lifecycle: open -> contacted -> done -> open w
   await expect(page.getByTestId(`follow-up-status-${id}`)).toHaveText("Done");
   await expect(page.getByTestId(`follow-up-trail-${id}`).locator("li")).toHaveCount(2);
 
-  await page.getByTestId(`follow-up-reopen-${id}`).click();
+  await page.getByTestId(`follow-up-reopen-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(page.getByTestId(`follow-up-status-${id}`)).toHaveText("Open");
+  await expect(page.getByTestId(`follow-up-status-${id}`)).toBeFocused();
+  await expect(announce).toContainText("Open");
+  await expect(announce).toContainText("Pastor Demo (Pastor)");
   const reopenedTrail = page.getByTestId(`follow-up-trail-${id}`);
   await expect(reopenedTrail.locator("li")).toHaveCount(3);
   await expect(reopenedTrail.locator("li").nth(2)).toContainText("Open");
@@ -167,16 +195,26 @@ test("pastor hub follow-up lifecycle: open -> contacted -> done with persisted t
   await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Open");
   await expect(hubTimeline.getByTestId(`follow-up-actions-${id}`)).toBeVisible();
 
-  await hubTimeline.getByTestId(`follow-up-mark-contacted-${id}`).click();
+  const announce = hubTimeline.getByTestId(`follow-up-announce-${id}`);
+  await hubTimeline.getByTestId(`follow-up-mark-contacted-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Contacted");
+  await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+  await expect(announce).toContainText("Contacted");
+  await expect(announce).toContainText("Pastor Demo (Pastor)");
   const trail = hubTimeline.getByTestId(`follow-up-trail-${id}`);
   await expect(trail.locator("li")).toHaveCount(1);
   await expect(trail.locator("li").nth(0)).toContainText("Contacted");
   await expect(trail.locator("li").nth(0)).toContainText("Pastor Demo (Pastor)");
   await expect(trail.locator("li").nth(0)).toContainText(/\d{1,2}:\d{2}/);
 
-  await hubTimeline.getByTestId(`follow-up-mark-done-${id}`).click();
+  await hubTimeline.getByTestId(`follow-up-mark-done-${id}`).focus();
+  await page.keyboard.press("Enter");
   await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toHaveText("Done");
+  await expect(hubTimeline.getByTestId(`follow-up-status-${id}`)).toBeFocused();
+  await expect(announce).toContainText("Done");
+  await expect(announce).toContainText("Pastor Demo (Pastor)");
   await expect(hubTimeline.getByTestId(`follow-up-trail-${id}`).locator("li")).toHaveCount(2);
 
   await page.reload();

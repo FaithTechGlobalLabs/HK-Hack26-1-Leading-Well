@@ -1,0 +1,226 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-weekly-action-list-phone",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Review the weekly action list on a 320 px phone, including rows, links, empty state and wrap",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/131.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        }
+      ],
+      "intent": "Sign in as the demo leader on the small phone",
+      "evidence": {
+        "screen": "runs/tom/132.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-weekly-digest"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Re-check the weekly copy control on the small phone",
+      "evidence": {
+        "screen": "runs/tom/136.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/137.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s5-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s5-textContrast-4",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "text": "Check in with Ben after two missed meetings"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/138.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "View the remaining weekly actions on the phone",
+      "evidence": {
+        "screen": "runs/tom/143.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/144.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/145.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s9-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No actions this week.",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s9-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "weekly-empty-f6c242c5-b478-4cd3-abf1-fb79e75ea5bd"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/146.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T12:47:45.438Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

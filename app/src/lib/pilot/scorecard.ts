@@ -145,19 +145,25 @@ function inRange(iso: string, startMs: number, endMs: number): boolean {
 }
 
 function contactTime(flagTime: number, e: Evidence): number | null {
-  if (e.kind === "care_note") {
-    const t = Date.parse(e.createdAt);
+  const atOrAfterFlag = (value: string | null | undefined): number | null => {
+    if (!value) return null;
+    const t = Date.parse(value);
     return !Number.isNaN(t) && t >= flagTime ? t : null;
+  };
+  if (e.kind === "care_note") {
+    return atOrAfterFlag(e.createdAt);
   }
   if (e.kind === "follow_up") {
-    const out: number[] = [];
-    const created = Date.parse(e.createdAt);
-    if (!Number.isNaN(created) && created >= flagTime) out.push(created);
-    if (e.completedAt) {
-      const completed = Date.parse(e.completedAt);
-      if (!Number.isNaN(completed) && completed >= flagTime) out.push(completed);
-    }
-    return out.length ? Math.min(...out) : null;
+    const out: (number | null)[] = [
+      atOrAfterFlag(e.createdAt),
+      atOrAfterFlag(e.contactedAt),
+      atOrAfterFlag(e.completedAt),
+      ...(e.statusHistory ?? [])
+        .filter((entry) => entry.status === "contacted" || entry.status === "done")
+        .map((entry) => atOrAfterFlag(entry.at)),
+    ];
+    const valid = out.filter((t): t is number => t !== null);
+    return valid.length ? Math.min(...valid) : null;
   }
   return null;
 }

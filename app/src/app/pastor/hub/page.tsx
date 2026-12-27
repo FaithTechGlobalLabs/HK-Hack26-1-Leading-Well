@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
-import { ActionButton, ActionForm } from "@/components/care/action-form";
+import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
+import { ActionForm } from "@/components/care/action-form";
 import { HubImportForm } from "@/components/hub/import-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { IMPORT_CONNECTORS, PLANNED_CONNECTORS } from "@/lib/care/connectors";
 import { getHubPageData } from "@/lib/care/service";
-import type { FollowUpStatus } from "@/lib/care/types";
+import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -30,6 +31,13 @@ export default async function HubPage() {
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
     return t("open");
+  };
+  const actorLabel = (entry: FollowUpStatusChange) => {
+    const name = entry.byName?.trim() || null;
+    let roleLabel: string | null = null;
+    if (entry.byRole === "leader") roleLabel = tc("staffRole.leader");
+    else if (entry.byRole === "pastor") roleLabel = tc("staffRole.pastor");
+    return name && roleLabel ? `${name} (${roleLabel})` : name || roleLabel;
   };
   const groupNames = new Map(data.groups.map((g) => [g.id, g.name]));
 
@@ -218,7 +226,12 @@ export default async function HubPage() {
                         {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
                       </span>
                       {e.kind === "follow_up" && (
-                        <span className="text-compact font-medium" data-testid={`follow-up-status-${e.id}`}>
+                        <span
+                          id={`follow-up-status-${e.id}`}
+                          tabIndex={-1}
+                          className="rounded-sm text-compact font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          data-testid={`follow-up-status-${e.id}`}
+                        >
                           {statusLabel(e.status)}
                         </span>
                       )}
@@ -234,35 +247,27 @@ export default async function HubPage() {
                       <>
                         <p className="font-medium">{e.title}</p>
                         <span className="text-muted-foreground">{e.dueAt.slice(0, 10)}</span>
-                        <div className="flex flex-wrap items-start gap-2" data-testid={`follow-up-actions-${e.id}`}>
-                          {e.status === "open" && (
-                            <ActionButton
-                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "contacted")}
-                              label={t("markContacted")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-mark-contacted-${e.id}`}
-                            />
-                          )}
-                          {e.status !== "done" && (
-                            <ActionButton
-                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "done")}
-                              label={t("markDone")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-mark-done-${e.id}`}
-                            />
-                          )}
-                          {e.status !== "open" && (
-                            <ActionButton
-                              action={setHubFollowUpStatusStateAction.bind(null, e.id, "open")}
-                              label={t("reopen")}
-                              variant="outline"
-                              size="sm"
-                              testId={`follow-up-reopen-${e.id}`}
-                            />
-                          )}
-                        </div>
+                        <FollowUpStatusControls
+                          followUpId={e.id}
+                          status={e.status}
+                          focusTargetId={`follow-up-status-${e.id}`}
+                          actor={e.statusHistory.length ? actorLabel(e.statusHistory[e.statusHistory.length - 1]) : null}
+                          labels={{
+                            status: {
+                              open: statusLabel("open"),
+                              contacted: statusLabel("contacted"),
+                              done: statusLabel("done"),
+                            },
+                            markContacted: t("markContacted"),
+                            markDone: t("markDone"),
+                            reopen: t("reopen"),
+                          }}
+                          actions={{
+                            contacted: setHubFollowUpStatusStateAction.bind(null, e.id, "contacted"),
+                            done: setHubFollowUpStatusStateAction.bind(null, e.id, "done"),
+                            open: setHubFollowUpStatusStateAction.bind(null, e.id, "open"),
+                          }}
+                        />
                         {e.statusHistory.length > 0 && (
                           <div
                             data-testid={`follow-up-trail-${e.id}`}
@@ -271,11 +276,7 @@ export default async function HubPage() {
                             <p className="text-compact font-medium">{t("statusHistory")}</p>
                             <ol className="mt-1 flex flex-col gap-1 text-compact text-muted-foreground">
                               {e.statusHistory.map((entry) => {
-                                const name = entry.byName?.trim() || null;
-                                let roleLabel: string | null = null;
-                                if (entry.byRole === "leader") roleLabel = tc("staffRole.leader");
-                                else if (entry.byRole === "pastor") roleLabel = tc("staffRole.pastor");
-                                const actor = name && roleLabel ? `${name} (${roleLabel})` : name || roleLabel;
+                                const actor = actorLabel(entry);
                                 return (
                                   <li key={`${entry.status}-${entry.at}`} className="break-words">
                                     <span className="font-medium text-foreground">{statusLabel(entry.status)}</span>

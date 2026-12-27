@@ -22,6 +22,8 @@
     "save": "儲存",
     "copy": "複製",
     "copied": "已複製",
+    "copyFailed": "Could not copy. Select the text below and copy it.",
+    "copyText": "Text to copy",
     "formError": "未能儲存，請檢查內容後再試一次。",
     "formErrorUnavailable": "此服務暫時無法使用，請稍後再試。",
     "invalidPeriod": "日期範圍無效，現顯示預設期間。"
@@ -100,7 +102,14 @@
     "createSeason": "建立季度",
     "newGroup": "新小組",
     "groupName": "小組名稱",
-    "createGroup": "建立小組"
+    "createGroup": "建立小組",
+    "weeklyTitle": "This week",
+    "weeklyRange": "{start} to {end}",
+    "weeklyEmpty": "No actions this week.",
+    "weeklyDue": "Due {date}",
+    "weeklyOpen": "Open group care",
+    "weeklyCopy": "Copy weekly summary",
+    "weeklySummaryTitle": "Leading Well weekly care summary"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {仍未有回應} other {# 份回應}}",
@@ -669,6 +678,17 @@
       "openSupport": "待處理支援請求",
       "overdueFollowUps": "逾期跟進",
       "sharedPrayers": "已分享代禱"
+    },
+    "queue": {
+      "title": "Attention queue",
+      "hint": "Groups and shared follow-ups across your church, ranked by urgency with a deterministic reason for each item.",
+      "empty": "No groups or shared follow-ups to review.",
+      "reasons": {
+        "steady": "No active warning signals",
+        "overdue_follow_up": "Overdue follow-up",
+        "open_follow_up": "Open follow-up",
+        "contacted_follow_up": "Contacted follow-up"
+      }
     },
     "earlyWarning": "預警",
     "earlyWarningHint": "按緊急程度排序。未分享的簽到只計入總數，不會個別顯示。",

@@ -1,0 +1,147 @@
+# Leader Care Specification
+
+## Purpose
+
+Defines the leader workspace and group care dashboard: role and consent gates, owned-group access, care snapshots, check-ins, prayers, care notes, follow-ups and support requests.
+
+## Requirements
+
+### Requirement: Leader routes require role and staff consent
+
+Leader routes SHALL require a signed-in leader; unauthenticated visitors are sent to the landing page, users with another role are redirected to their own home, and a leader without acceptance of the current pilot consent version MUST see the consent gate instead of workspace content.
+
+#### Scenario: Leader without consent sees gate
+- **WHEN** a signed-in leader has not accepted the current pilot consent version
+- **THEN** the workspace and group care routes render the consent gate
+
+#### Scenario: Pastor cannot open leader workspace
+- **WHEN** a signed-in pastor requests `/leader`
+- **THEN** the response redirects to the pastor care overview
+
+#### Scenario: Consented leader sees workspace
+- **WHEN** a signed-in leader has accepted the current consent version
+- **THEN** the workspace content renders
+
+### Requirement: Workspace lists only owned groups with seasons
+
+The leader workspace SHALL list only groups where the signed-in user is the leader, showing each group name, language, RightNow access state and its seasons with response counts and status links; it MUST offer forms to create a group and to create seasons for owned groups, rejecting access to any other group.
+
+#### Scenario: Groups owned by other leaders are hidden
+- **WHEN** the church has groups led by another leader
+- **THEN** they do not appear on this leader's workspace
+
+#### Scenario: Seasons show response counts
+- **WHEN** an owned group has a season with three responses
+- **THEN** the group card shows the season with its status and response count
+
+#### Scenario: Leader creates an owned group or season
+- **WHEN** a leader submits a valid new group or season
+- **THEN** the record is created for that leader and the workspace lists it after refresh
+
+### Requirement: Group cards show deterministic care snapshot
+
+When the active runtime provides care storage and a leader's group has evidence, the workspace group card SHALL show a care snapshot with severity badge, localized deterministic summary and counts of check-ins, open follow-ups and overdue follow-ups; AI may only change summary wording, and severity, signals and stats MUST come from the fixed engine.
+
+#### Scenario: Snapshot shows engine severity and stats
+- **WHEN** a group has evidence analysed in leader scope
+- **THEN** its card shows the same severity and counts as deterministic analysis and a localized summary
+
+#### Scenario: Workspace notes missing care storage
+- **WHEN** the runtime has no care capability
+- **THEN** the workspace shows the care unavailable notice and renders no snapshot
+
+### Requirement: Group care dashboard requires ownership
+
+The leader group care route SHALL render only for a group the signed-in user leads; other or unknown group identifiers MUST return not found, and when care storage is unavailable the route MUST render the care unavailable notice rather than failing.
+
+#### Scenario: Owning leader opens group care
+- **WHEN** a leader opens the care route for a group they lead
+- **THEN** the page renders the care brief, pulse trend, sharing link, prayer board, timeline and support forms
+
+#### Scenario: Leader cannot open another group's care
+- **WHEN** a leader opens the care route for a group led by someone else or an unknown group
+- **THEN** the response is not found
+
+### Requirement: Leader views use projected evidence and redact unshared records
+
+Every timeline, prayer board, member list and dashboard read for a leader SHALL include only viewer-visible evidence; an unshared member check-in flagged as crisis or requesting contact and an unshared crisis prayer MUST appear only as redacted flags with no member name, note, prayer body, themes, contact flag or subject exposed in output or serialized props.
+
+#### Scenario: Unshared crisis check-in renders redacted
+- **WHEN** a group has an unshared member check-in with a crisis flag
+- **THEN** the leader sees a safety flag only and no name, note or themes
+
+#### Scenario: Shared member check-in keeps its content
+- **WHEN** a member shared a check-in with a display name
+- **THEN** the shared section shows the name and scrubbed note
+
+#### Scenario: Timeline order is newest first
+- **WHEN** the group has visible records at different times
+- **THEN** the timeline lists the newest visible record first
+
+### Requirement: Leader check-in submission validates and stores scrubbed note
+
+A leader check-in SHALL require four 1-5 ratings, optional capacity 1-5 and an optional note up to 1000 characters for a group the caller leads; it MUST be stored as a leader-authored check-in in that group with share-with-pastor state, a scrubbed note, themes and crisis state, and invalid or unowned submissions MUST be rejected while keeping any keyword crisis flag.
+
+#### Scenario: Valid leader check-in is stored
+- **WHEN** a leader submits valid pulse ratings and a note for an owned group
+- **THEN** the check-in is stored with the leader as author and appears in leader check-ins
+
+#### Scenario: Invalid ratings are rejected
+- **WHEN** a leader submits a rating outside 1-5
+- **THEN** the result is not ok and the note's keyword crisis flag is preserved
+
+#### Scenario: Unowned group is rejected
+- **WHEN** a leader submits a check-in for a group they do not lead
+- **THEN** the result is not ok and nothing is stored
+
+### Requirement: Leader prayers can be submitted, prayed for and marked answered
+
+A leader SHALL be able to submit a prayer of 1-1000 characters with group or leaders visibility for an owned group, receiving scrub and crisis analysis; praying for a prayer and marking a prayer answered or open MUST succeed only for an owned group and a non-crisis prayer, and MUST fail without mutation otherwise.
+
+#### Scenario: Leader submits and prays for a prayer
+- **WHEN** a leader submits a prayer for an owned group and prays for it
+- **THEN** the prayer is stored with one prayed count and then marked answered on request
+
+#### Scenario: Unowned prayer actions fail
+- **WHEN** a leader tries to pray for or change a prayer in a group they do not lead
+- **THEN** the action fails and the prayer is unchanged
+
+### Requirement: Leaders create care notes and follow-ups only in owned groups
+
+A leader SHALL create care notes with title 1-120 characters, body 1-2000 characters, optional subject up to 60 characters and share-with-pastor state, and follow-ups with title 1-120 characters and a parseable due date starting open with an empty trail; titles, bodies and notes MUST be scrubbed and unowned or invalid submissions rejected.
+
+#### Scenario: Care note is scrubbed and stored
+- **WHEN** a leader creates a care note containing personal contact details
+- **THEN** it is stored in the owned group with those details removed
+
+#### Scenario: Follow-up needs a valid due date
+- **WHEN** a leader submits a follow-up without a parseable due date
+- **THEN** it is rejected and no follow-up is stored
+
+#### Scenario: Other group cannot receive records
+- **WHEN** a leader creates a care note or follow-up for another leader's group
+- **THEN** it is rejected
+
+### Requirement: Leaders request and resolve support for owned groups
+
+A leader SHALL be able to send a support request with a message scrubbed and truncated to 1000 characters, stored open in an owned group, and resolve an open support request for an owned group with a resolution timestamp; resolving another group's request MUST fail, and resolved requests MUST stop counting as open.
+
+#### Scenario: Support request opens and resolves
+- **WHEN** a leader sends a support request and later resolves it for their group
+- **THEN** it is stored open and then becomes resolved with a timestamp
+
+#### Scenario: Resolving another group fails
+- **WHEN** a leader attempts to resolve a support request from a group they do not lead
+- **THEN** the request remains open
+
+### Requirement: Leader mutations refresh care views and keep crisis fallback
+
+After a successful leader mutation, the workspace, group care page, pastor overview, pastor group care and hub SHALL reflect the change on the next render; when a leader action fails after receiving free text, the action response MUST still carry the original text's keyword crisis flag.
+
+#### Scenario: Marking contacted updates workspace counts
+- **WHEN** a leader marks an open follow-up contacted and reloads the workspace
+- **THEN** the group snapshot reflects the updated follow-up state
+
+#### Scenario: Failed action returns keyword crisis
+- **WHEN** a leader check-in or prayer action throws for text containing crisis keywords
+- **THEN** the response reports failure with crisis true

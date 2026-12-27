@@ -1,0 +1,271 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-weekly-action-list",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Review the weekly action list on the leader dashboard, including rows, links, empty state and copy control",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/153.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        }
+      ],
+      "intent": "Sign in as the demo leader",
+      "evidence": {
+        "screen": "runs/nadia/154.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-weekly-digest"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Re-check the weekly copy control after the copy fallback change",
+      "evidence": {
+        "screen": "runs/nadia/158.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s4-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s4-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s4-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "role": "link",
+              "name": "Open group care",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s4-textContrast-4",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "text": "Check in with Ben after two missed meetings"
+            }
+          }
+        }
+      ],
+      "intent": "View the weekly action rows below the group card summary",
+      "evidence": {
+        "screen": "runs/nadia/159.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Open group care",
+          "nth": 0
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s5-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader/care/group-demo"
+          }
+        }
+      ],
+      "intent": "Open the group care page from the weekly action list",
+      "evidence": {
+        "screen": "runs/nadia/164.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "goto",
+        "path": "/leader"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/165.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/166.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/167.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "role": "textbox",
+          "name": "Group name"
+        },
+        "text": "Wat empty weekly group"
+      },
+      "checkpoints": [],
+      "intent": "Create a new group with no weekly actions to check the empty state",
+      "evidence": {
+        "screen": "runs/nadia/168.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Create group"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Create the empty group",
+      "evidence": {
+        "screen": "runs/nadia/169.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s11-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No actions this week.",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s11-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "weekly-empty-f6c242c5-b478-4cd3-abf1-fb79e75ea5bd"
+            }
+          }
+        }
+      ],
+      "intent": "View the new group's weekly action list empty state",
+      "evidence": {
+        "screen": "runs/nadia/170.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T12:45:51.813Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

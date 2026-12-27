@@ -14,6 +14,26 @@ const fu = (id: string, createdHours: number, completedHours: number | null = nu
   occurredAt: at(createdHours),
   completedAt: completedHours == null ? null : at(completedHours),
 }) as Evidence;
+const fuCustom = (
+  id: string,
+  opts: {
+    createdHours: number;
+    contactedHours?: number | null;
+    completedHours?: number | null;
+    status?: "open" | "contacted" | "done";
+    statusHistory?: { status: "open" | "contacted" | "done"; byId: string; byName: string | null; at: string }[];
+  },
+) => ({
+  ...followUp(id, 0, {
+    groupId: "group-demo",
+    status: opts.status ?? (opts.completedHours != null ? "done" : opts.contactedHours != null ? "contacted" : "open"),
+  }),
+  createdAt: at(opts.createdHours),
+  occurredAt: at(opts.createdHours),
+  contactedAt: opts.contactedHours == null ? null : at(opts.contactedHours),
+  completedAt: opts.completedHours == null ? null : at(opts.completedHours),
+  statusHistory: opts.statusHistory ?? [],
+}) as Evidence;
 const ans = (n: number): LeaderSurveyAnswers => Object.fromEntries(SURVEY_ITEM_KEYS.map((k) => [k, n])) as LeaderSurveyAnswers;
 const survey = (leaderId: string, phase: "before" | "after", n: number, submittedAt = at(1)): LeaderSurveyResponse => ({
   id: `${leaderId}-${phase}`,
@@ -71,6 +91,69 @@ describe("pilot scorecard flags", () => {
     const out = buildPilotScorecard(input([flag(), fu("cross", -2, 3)])).flags[0];
     expect(out.firstContactAt).toBe(at(3));
     expect(out.met48h).toBe(true);
+  });
+
+  it("counts a contacted follow-up within 48 hours as first contact", () => {
+    const out = buildPilotScorecard(
+      input([flag(), fuCustom("contacted-3h", { createdHours: -1, contactedHours: 3, status: "contacted" })]),
+    ).flags[0];
+    expect(out.firstContactAt).toBe(at(3));
+    expect(out.hoursToFirstContact).toBe(3);
+    expect(out.met48h).toBe(true);
+    expect(out.open).toBe(false);
+  });
+
+  it("credits contacted then done at the earlier contacted time", () => {
+    const out = buildPilotScorecard(
+      input([
+        flag(),
+        fuCustom("contacted-then-done", { createdHours: -1, contactedHours: 3, completedHours: 72, status: "done" }),
+      ]),
+    ).flags[0];
+    expect(out.firstContactAt).toBe(at(3));
+    expect(out.hoursToFirstContact).toBe(3);
+    expect(out.met48h).toBe(true);
+    expect(out.open).toBe(false);
+  });
+
+  it("counts a contacted time after 48 hours as a miss but not open", () => {
+    const out = buildPilotScorecard(
+      input([flag(), fuCustom("contacted-50h", { createdHours: -1, contactedHours: 50, status: "contacted" })]),
+    ).flags[0];
+    expect(out.firstContactAt).toBe(at(50));
+    expect(out.hoursToFirstContact).toBe(50);
+    expect(out.met48h).toBe(false);
+    expect(out.open).toBe(false);
+  });
+
+  it("uses completion after the flag when earlier contact happened before the flag", () => {
+    const out = buildPilotScorecard(
+      input([
+        flag(),
+        fuCustom("pre-flag-contact", { createdHours: -2, contactedHours: -1, completedHours: 3, status: "done" }),
+      ]),
+    ).flags[0];
+    expect(out.firstContactAt).toBe(at(3));
+    expect(out.met48h).toBe(true);
+    expect(out.open).toBe(false);
+  });
+
+  it("uses a legacy status-history contacted entry when contactedAt is null", () => {
+    const out = buildPilotScorecard(
+      input([
+        flag(),
+        fuCustom("legacy-contact", {
+          createdHours: -1,
+          contactedHours: null,
+          status: "contacted",
+          statusHistory: [{ status: "contacted", byId: "user-leader", byName: "Leader Demo", at: at(4) }],
+        }),
+      ]),
+    ).flags[0];
+    expect(out.firstContactAt).toBe(at(4));
+    expect(out.hoursToFirstContact).toBe(4);
+    expect(out.met48h).toBe(true);
+    expect(out.open).toBe(false);
   });
 
   it("keeps an open support request in the open flags list with no contact", () => {

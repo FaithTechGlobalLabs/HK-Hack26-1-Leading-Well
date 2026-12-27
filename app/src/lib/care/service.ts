@@ -8,8 +8,10 @@ import { PILOT_CONSENT_VERSION } from "../pilot/consent";
 import { AccessError } from "../services";
 import type { CareRepo } from "./repo";
 import { getImportConnector, parseConnectorCsv, type RowError } from "./connectors";
+import { buildWeeklyDigest, type WeeklyDigest } from "./digest";
 import { analyzeCare, weeklyPulse } from "./engine";
 import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
+import { buildAttentionQueue, type AttentionQueueItem, type TriageGroupInput } from "./triage";
 import { FOLLOW_UP_STATUSES } from "./types";
 import type {
   CareAnalysis,
@@ -94,6 +96,7 @@ export interface PastorGroupSummary {
 export interface PastorOverview {
   church: Church | null;
   groups: PastorGroupSummary[];
+  queue: AttentionQueueItem[];
   hub: { linkedRecords: number; connectorRuns: number };
 }
 
@@ -714,9 +717,10 @@ export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: R
   if (!group || group.leader_id !== user.id) throw new AccessError("Group not found");
   const evidence = await care.listGroupEvidence(group.id);
   const now = nowIso();
-  const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "leader" }));
   const viewer: CareViewer = { role: "leader", userId: user.id, groupId: group.id };
   const timeline = visibleTimeline(viewer, evidence);
+  const projected = timeline.map((p) => p.evidence);
+  const analysis = await polishAnalysis(analyzeCare(projected, { now, scope: "leader" }));
   const prayerBoard = visiblePrayerBoard(viewer, evidence);
   const checkins = timeline.filter((p) => p.evidence.kind === "checkin");
   const ownCheckins = checkins.filter(
@@ -751,7 +755,7 @@ export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: R
     link,
     latestSeason: seasons[0] ?? null,
     analysis,
-    trend: weeklyPulse(evidence, { now }),
+    trend: weeklyPulse(projected, { now }),
     timeline,
     prayerBoard,
     ownCheckins,
@@ -759,7 +763,7 @@ export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: R
     followUps,
     supportRequests,
     hubRecords,
-    leaderName: deriveLeaderName(evidence) ?? user.display_name ?? null,
+    leaderName: deriveLeaderName(projected) ?? user.display_name ?? null,
     resources: allowedResources,
   };
 }
@@ -767,16 +771,20 @@ export async function getLeaderGroupCare(user: AppUser, groupId: string, repo: R
 export async function getLeaderGroupSnapshots(
   user: AppUser,
   repo: Repo = getRepo(),
-): Promise<{ groupId: string; analysis: CareAnalysis }[]> {
+): Promise<{ groupId: string; analysis: CareAnalysis; digest: WeeklyDigest }[]> {
   if (!repo.care) return [];
   const care = repo.care;
   const groups = await repo.listGroups(user);
-  const out: { groupId: string; analysis: CareAnalysis }[] = [];
+  const now = nowIso();
+  const out: { groupId: string; analysis: CareAnalysis; digest: WeeklyDigest }[] = [];
   for (const group of groups) {
     if (group.leader_id !== user.id) continue;
     const evidence = await care.listGroupEvidence(group.id);
-    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "leader" }));
-    out.push({ groupId: group.id, analysis });
+    const timeline = visibleTimeline({ role: "leader", userId: user.id, groupId: group.id }, evidence);
+    const projected = timeline.map((p) => p.evidence);
+    const analysis = await polishAnalysis(analyzeCare(projected, { now, scope: "leader" }));
+    const digest = buildWeeklyDigest(group.id, timeline, analysis, now);
+    out.push({ groupId: group.id, analysis, digest });
   }
   return out;
 }
@@ -791,30 +799,61 @@ export async function getPastorCareOverview(user: AppUser, repo: Repo = getRepo(
     care.listConnectorRuns(user.church_id),
   ]);
   const rank = { crisis: 3, concern: 2, watch: 1, ok: 0 } as const;
+  const evidenceByGroup = new Map<string, Evidence[]>();
+  for (const evidence of churchEvidence) {
+    if (!evidence.groupId) continue;
+    const rows = evidenceByGroup.get(evidence.groupId) ?? [];
+    rows.push(evidence);
+    evidenceByGroup.set(evidence.groupId, rows);
+  }
+  const now = nowIso();
   const summaries: PastorGroupSummary[] = [];
+  const queueInputs: TriageGroupInput[] = [];
+  const churchGroupIds = new Set(groups.filter((g) => g.church_id === user.church_id).map((g) => g.id));
+  let linkedRecords = 0;
   for (const group of groups) {
-    const evidence = await care.listGroupEvidence(group.id);
-    const analysis = await polishAnalysis(analyzeCare(evidence, { now: nowIso(), scope: "pastor" }));
+    if (group.church_id !== user.church_id) continue;
+    const evidence = evidenceByGroup.get(group.id) ?? [];
     const viewer: CareViewer = { role: "pastor", userId: user.id, groupId: group.id };
     const timeline = visibleTimeline(viewer, evidence);
+    const projected = timeline.map((p) => p.evidence);
+    linkedRecords += timeline.length;
+    const analysis = await polishAnalysis(analyzeCare(projected, { now, scope: "pastor" }));
     const prayers = timeline.filter((p) => p.evidence.kind === "prayer");
     const supportRequests = timeline.filter(
       (p) => p.evidence.kind === "support_request" && p.evidence.status === "open",
     );
+    const followUps = timeline.flatMap((p) =>
+      p.evidence.kind === "follow_up" && !p.redacted
+        ? [{ id: p.evidence.id, title: p.evidence.title, status: p.evidence.status, dueAt: p.evidence.dueAt }]
+        : [],
+    );
     summaries.push({
       group,
-      leaderName: deriveLeaderName(evidence),
+      leaderName: deriveLeaderName(projected),
       analysis,
       prayers,
       supportRequests,
       timelineCount: timeline.length,
     });
+    queueInputs.push({
+      groupId: group.id,
+      groupName: group.name,
+      analysis,
+      openSupportRequests: supportRequests.length,
+      followUps,
+    });
   }
+  const churchWideViewer: CareViewer = { role: "pastor", userId: user.id, groupId: "" };
+  linkedRecords += churchEvidence
+    .filter((e) => !e.groupId || !churchGroupIds.has(e.groupId))
+    .filter((e) => projectForViewer(churchWideViewer, e) !== null).length;
   summaries.sort((a, b) => rank[b.analysis.severity] - rank[a.analysis.severity] || a.group.name.localeCompare(b.group.name));
   return {
     church,
     groups: summaries,
-    hub: { linkedRecords: churchEvidence.length, connectorRuns: runs.length },
+    queue: buildAttentionQueue(queueInputs, now),
+    hub: { linkedRecords, connectorRuns: runs.length },
   };
 }
 
@@ -824,9 +863,10 @@ export async function getPastorGroupCare(user: AppUser, groupId: string, repo: R
   const group = await accessibleGroup(user, groupId, repo);
   const evidence = await care.listGroupEvidence(group.id);
   const now = nowIso();
-  const analysis = await polishAnalysis(analyzeCare(evidence, { now, scope: "pastor" }));
   const viewer: CareViewer = { role: "pastor", userId: user.id, groupId: group.id };
   const timeline = visibleTimeline(viewer, evidence);
+  const projected = timeline.map((p) => p.evidence);
+  const analysis = await polishAnalysis(analyzeCare(projected, { now, scope: "pastor" }));
   const [seasons, resources, catalog, church] = await Promise.all([
     repo.listSeasons(group.id),
     repo.listResources(group.church_id),
@@ -839,8 +879,8 @@ export async function getPastorGroupCare(user: AppUser, groupId: string, repo: R
     church,
     analysis,
     timeline,
-    trend: weeklyPulse(evidence, { now }),
-    leaderName: deriveLeaderName(evidence),
+    trend: weeklyPulse(projected, { now }),
+    leaderName: deriveLeaderName(projected),
     latestSeason: seasons[0] ?? null,
     resourceStats: { total: resources.length, allowed },
   };
@@ -868,8 +908,11 @@ export async function getHubPageData(user: AppUser, repo: Repo = getRepo()): Pro
     stats: {
       linkedRecords: timeline.length,
       connectorRuns: runs.length,
-      openFollowUps: evidence.filter(
-        (e) => e.kind === "follow_up" && (e.status === "open" || e.status === "contacted"),
+      openFollowUps: timeline.filter(
+        (p) =>
+          p.evidence.kind === "follow_up" &&
+          !p.redacted &&
+          (p.evidence.status === "open" || p.evidence.status === "contacted"),
       ).length,
       teachingResources: catalog.filter((c) => c.status === "allowed").length,
     },

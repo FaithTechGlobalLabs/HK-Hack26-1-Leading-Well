@@ -1,0 +1,96 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-copy-weekly-digest-phone",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Sign in as the demo leader on a small phone and copy the weekly summary",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/065.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-accessibleName-2",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        },
+        {
+          "id": "s2-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "copy-weekly-digest"
+            }
+          }
+        }
+      ],
+      "intent": "Sign in as the demo leader",
+      "evidence": {
+        "screen": "runs/tom/066.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-weekly-digest"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Copy the weekly summary on a small phone",
+      "evidence": {
+        "screen": "runs/tom/070.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3218"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-27T11:44:24.549Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}
