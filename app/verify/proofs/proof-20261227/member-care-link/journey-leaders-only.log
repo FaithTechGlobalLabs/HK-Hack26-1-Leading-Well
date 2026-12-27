@@ -1,0 +1,24 @@
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[3] check --testid prayer-consent
+    URL: http://127.0.0.1:3310/care/demo-care
+[4] fill --testid prayer-text --value "Leaders only secret request"
+    URL: http://127.0.0.1:3310/care/demo-care
+[5] select --testid prayer-visibility --value leaders
+    URL: http://127.0.0.1:3310/care/demo-care
+[6] click --testid prayer-submit
+    URL: http://127.0.0.1:3310/care/demo-care
+[7] wait --testid prayer-result
+    URL: http://127.0.0.1:3310/care/demo-care
+[8] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3310/care/demo-care
+[9] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[10] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[11] count --text "Leaders only secret request"
+0
+    URL: http://127.0.0.1:3310/care/demo-care

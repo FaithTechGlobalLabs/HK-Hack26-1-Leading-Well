@@ -1,0 +1,145 @@
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[3] text --testid member-prayer-list
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+I prayed · 4
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+I prayed · 5
+Anonymous
+
+Please pray for my family relationships.
+
+I prayed · 2
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+I prayed · 7
+    URL: http://127.0.0.1:3310/care/demo-care
+[4] count --text "wrestling with doubt"
+0
+    URL: http://127.0.0.1:3310/care/demo-care
+[5] check --testid prayer-consent
+    URL: http://127.0.0.1:3310/care/demo-care
+[6] fill --testid prayer-text --value "Please pray for my exam stress."
+    URL: http://127.0.0.1:3310/care/demo-care
+[7] select --testid prayer-visibility --value group
+    URL: http://127.0.0.1:3310/care/demo-care
+[8] click --testid prayer-submit
+    URL: http://127.0.0.1:3310/care/demo-care
+[9] wait --testid prayer-result
+    URL: http://127.0.0.1:3310/care/demo-care
+[10] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3310/care/demo-care
+[11] text --testid member-prayer-list
+Anonymous
+
+Please pray for my exam stress.
+
+I prayed · 0
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+I prayed · 4
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+I prayed · 5
+Anonymous
+
+Please pray for my family relationships.
+
+I prayed · 2
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+I prayed · 7
+    URL: http://127.0.0.1:3310/care/demo-care
+[12] check --testid pulse-consent
+    URL: http://127.0.0.1:3310/care/demo-care
+[13] click --testid pulse-walk-2
+    URL: http://127.0.0.1:3310/care/demo-care
+[14] click --testid pulse-prayer-2
+    URL: http://127.0.0.1:3310/care/demo-care
+[15] click --testid pulse-fellowship-3
+    URL: http://127.0.0.1:3310/care/demo-care
+[16] click --testid pulse-peace-2
+    URL: http://127.0.0.1:3310/care/demo-care
+[17] fill --testid pulse-note --value "I feel anxious about work."
+    URL: http://127.0.0.1:3310/care/demo-care
+[18] click --testid pulse-submit
+    URL: http://127.0.0.1:3310/care/demo-care
+[19] wait --testid pulse-result
+    URL: http://127.0.0.1:3310/care/demo-care
+[20] text --testid pulse-result
+Thank you. Your check-in has been sent.
+    URL: http://127.0.0.1:3310/care/demo-care
+[21] fill --testid pulse-note --value "I don't want to live"
+    URL: http://127.0.0.1:3310/care/demo-care
+[22] click --testid pulse-submit
+    URL: http://127.0.0.1:3310/care/demo-care
+[23] wait --testid crisis-resources
+    URL: http://127.0.0.1:3310/care/demo-care
+[24] text --testid pulse-result
+You don't have to face this alone
+
+It sounds like things may be really hard right now. Please reach out to one of these 24-hour lines, or call 999 if you are in immediate danger. Your leader has been notified anonymously that someone in the group may need support; your name has not been shared.
+
+2389 2222
+The Samaritan Befrienders Hong Kong (24h)
+2896 0000
+The Samaritans Hong Kong (24h, multilingual)
+2382 0000
+Suicide Prevention Services (24h)
+999
+Emergency services
+Open Up: openup.hk · WhatsApp 9101 2012
+
+Thank you. Your check-in has been sent.
+    URL: http://127.0.0.1:3310/care/demo-care
+[25] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[26] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[27] text --testid member-prayer-list
+Anonymous
+
+Please pray for my exam stress.
+
+I prayed · 0
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+I prayed · 4
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+I prayed · 5
+Anonymous
+
+Please pray for my family relationships.
+
+I prayed · 2
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+I prayed · 7
+    URL: http://127.0.0.1:3310/care/demo-care
