@@ -12,11 +12,7 @@ const VARIANTS = {
 export async function SeverityBadge({ severity, className }: { severity: Severity; className?: string }) {
   const t = await getTranslations("care");
   return (
-    <Badge
-      variant={VARIANTS[severity]}
-      className={`${severity === "concern" ? "bg-warning/40" : ""} ${className ?? ""}`}
-      data-testid="severity-badge"
-    >
+    <Badge variant={VARIANTS[severity]} className={className} data-testid="severity-badge">
       {t(`severity.${severity}`)}
     </Badge>
   );

@@ -1,0 +1,128 @@
+[1] goto /
+    URL: http://127.0.0.1:3311/
+[2] wait --testid demo-leader
+    URL: http://127.0.0.1:3311/
+[3] click --testid demo-leader
+    URL: http://127.0.0.1:3311/
+[4] wait --url /leader$
+    URL: http://127.0.0.1:3311/leader
+[5] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3311/leader
+[6] wait --testid group-card
+    URL: http://127.0.0.1:3311/leader
+[7] text --testid weekly-digest-group-demo
+This week
+
+Dec 28, 2026 to Jan 3, 2027
+
+Check in with Ben after two missed meetings
+
+Open · Due Dec 20, 2026
+
+Open group care
+
+I feel under-equipped to support a member walking through grief.
+
+Dec 27, 2026
+
+Open group care
+
+Safety concern
+
+Open group care
+
+Leader support request
+
+Open group care
+
+Leader capacity low
+
+Open group care
+
+Attendance dropped
+
+Open group care
+    URL: http://127.0.0.1:3311/leader
+[8] click --testid open-care-hub
+    URL: http://127.0.0.1:3311/leader
+[9] wait --url group-demo$
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[10] wait --testid care-brief
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[11] text --testid member-share-link
+Share the care link
+
+Send this link or QR code to your group. Members do not need an account.
+
+http://127.0.0.1:3311/care/demo-care
+Copy
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[12] text --testid follow-up-status-ev-followup-1
+Open
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[13] click --testid follow-up-mark-contacted-ev-followup-1
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[14] wait --count 1 --testid follow-up-trail-ev-followup-1
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[15] text --testid follow-up-trail-ev-followup-1
+Status history
+
+Contacted · Leader Demo (Leader) · Dec 28, 2026, 12:16 AM
+    URL: http://127.0.0.1:3311/leader/care/group-demo
+[16] goto /leader/seasons/season-demo
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[17] wait --testid needs-dashboard
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[18] text --testid response-count
+9 responses
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[19] click --testid generate-recs
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[20] wait --testid recommendation-card
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[21] count --testid recommendation-card
+4
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[22] click --testid pick-rec
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo
+[23] wait --testid session-plan
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo#plans
+[24] text --testid session-plan
+Equipping Care
+
+Equipping Care · English
+
+Opener
+
+Describe your week in one word. Where have you noticed grief & loss and suffering & hardship in your life recently?
+
+Scripture
+
+John 11:17–44: A passage on grief & loss
+Romans 8:18–28: A passage on suffering & hardship
+
+Application
+
+Choose one concrete step this week to respond to what you've learned about grief & loss and suffering & hardship, and share how it went next time.
+
+Prayer focus
+
+In pairs, pray for each other's needs around grief & loss and suffering & hardship.
+
+Discussion questions
+
+Beginner
+
+What stood out to you most from "Equipping Care"?
+In this passage, what does God do? What do people do?
+
+Growing
+
+How does this passage reshape the way you think about grief & loss and suffering & hardship?
+Where does this passage challenge how you live right now?
+
+Mature
+
+How does this passage fit into the Bible's big story?
+How would you explain this theme to a friend who doesn't follow Jesus?
+    URL: http://127.0.0.1:3311/leader/seasons/season-demo#plans

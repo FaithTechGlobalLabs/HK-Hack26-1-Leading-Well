@@ -11,9 +11,9 @@ export default async function SurveyPage({ params }: { params: Promise<{ token: 
 
   if (!info || info.status !== "open") {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="text-heading font-bold">{info ? t("closedTitle") : t("notFoundTitle")}</h1>
-        <p className="mt-2 text-body text-muted-foreground">{info ? t("closedBody") : t("notFoundBody")}</p>
+      <div className="mx-auto w-full max-w-[600px] px-4 py-16 text-center">
+        <h1 className="font-display text-heading font-semibold text-ink sm:text-display">{info ? t("closedTitle") : t("notFoundTitle")}</h1>
+        <p className="mt-2 text-body text-ink-soft">{info ? t("closedBody") : t("notFoundBody")}</p>
       </div>
     );
   }

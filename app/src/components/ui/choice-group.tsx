@@ -93,10 +93,10 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
 
   return (
     <fieldset className={cn("flex flex-col gap-1.5", className)}>
-      <legend className={cn(hideLabel ? "sr-only" : "text-body font-medium", labelClassName)}>{label}</legend>
+      <legend className={cn(hideLabel ? "sr-only" : "text-body font-medium text-ink", labelClassName)}>{label}</legend>
       <div
         className={cn(
-          variant === "list" ? "flex flex-col gap-2" : "grid gap-1.5",
+          variant === "list" ? "flex flex-col gap-2" : "grid overflow-hidden rounded-[10px] ring-1 ring-rule",
           variant === "segmented" && !columns && "flex flex-wrap",
           optionsClassName,
         )}
@@ -113,7 +113,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
                 data-testid={o.testId}
                 data-value={o.value}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-card px-3 py-2 text-body leading-snug hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-accent/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] bg-card px-3 py-2 text-body leading-snug text-ink ring-1 ring-rule/70 transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] hover:bg-paper-deep has-[:checked]:bg-steady-wash has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
                   o.disabled && "cursor-not-allowed opacity-50",
                   optionClassName,
                 )}
@@ -139,7 +139,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
               data-testid={o.testId}
               data-value={o.value}
               className={cn(
-                "relative inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg border bg-card px-2 py-2 text-body font-medium transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+                "relative inline-flex min-h-11 cursor-pointer items-center justify-center border-l border-rule/60 bg-card px-2 py-2 text-body font-medium text-ink transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] first:border-l-0 hover:bg-paper-deep has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:z-10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary",
                 o.disabled && "cursor-not-allowed opacity-50",
                 optionClassName,
               )}
@@ -161,7 +161,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
         })}
       </div>
       {(lowLabel || highLabel) && (
-        <div className="flex justify-between gap-2 text-compact text-muted-foreground">
+        <div className="flex justify-between gap-2 text-compact text-ink-soft">
           <span>{lowLabel}</span>
           <span>{highLabel}</span>
         </div>

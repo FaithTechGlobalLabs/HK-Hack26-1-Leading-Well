@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { PageMasthead } from "@/components/ui/page-masthead";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { getRepo } from "@/lib/data";
 import { pageUser } from "@/lib/page-auth";
 import { isZh, tagLabel } from "@/lib/taxonomy";
@@ -52,42 +54,37 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
   };
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-heading font-bold">{t("title")}</h1>
-          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
-          <Link className={buttonVariants({ size: "sm", variant: "outline", className: "mt-2" })} href="/pastor/care">
-            {t("careLink")}
-          </Link>
-        </div>
-        {church && (
-          <div className="rounded-lg bg-muted/40 px-4 py-2 text-body">
-            <p className="text-muted-foreground">{church.name}</p>
-            <p>
-              {t("inviteCode")}: <code className="font-mono font-semibold" data-testid="invite-code">{church.invite_code}</code>
-            </p>
-          </div>
-        )}
-      </div>
+    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8">
+      <PageMasthead
+        title={t("title")}
+        lede={t("subtitle")}
+        actions={
+          <>
+            <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor/care">
+              {t("careLink")}
+            </Link>
+            {church && (
+              <div className="rounded-[10px] bg-paper-deep px-3.5 py-2 text-body">
+                <p className="text-compact text-ink-soft">{church.name}</p>
+                <p className="whitespace-nowrap">
+                  {t("inviteCode")}: <code className="font-mono font-semibold tabular-nums text-ink" data-testid="invite-code">{church.invite_code}</code>
+                </p>
+              </div>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {(
+      <StatStrip
+        items={(
           [
             ["total", stats.total],
             ["allowed", stats.allowed],
             ["blocked", stats.blocked],
             ["pendingReview", stats.pendingReview],
           ] as const
-        ).map(([k, v]) => (
-          <Card key={k}>
-            <CardContent className="p-4">
-              <p className="text-compact text-muted-foreground">{t(`stats.${k}`)}</p>
-              <p className="text-heading font-semibold tabular-nums">{v}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+        ).map(([k, v]) => ({ label: t(`stats.${k}`), value: v }))}
+      />
 
       <Card>
         <CardHeader>
@@ -105,7 +102,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           <CardDescription>{t("catalogHint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <form className="flex flex-wrap items-center gap-2" method="get">
+          <form className="flex flex-wrap items-center gap-2 border-y border-rule py-3" method="get">
             <Input name="q" defaultValue={sp.q} placeholder={t("search")} className="w-56" aria-label={t("search")} />
             <Select name="source" defaultValue={sp.source ?? ""} className="w-auto" aria-label={t("source")}>
               <option value="">{t("allSources")}</option>
@@ -134,7 +131,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
           </form>
 
           {notInCatalog.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 border-t pt-3 text-body">
+            <div className="flex flex-wrap items-center gap-3 border-t border-rule pt-3 text-body">
               <span>{t("notInCatalog", { n: notInCatalog.length })}</span>
               <ActionButton action={bulkAllowStateAction} label={t("allowAll")} variant="outline" size="sm">
                 {notInCatalog.slice(0, 500).map((r) => (
@@ -144,27 +141,27 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
             </div>
           )}
 
-          <p className="text-body text-muted-foreground">{t("showing", { n: filtered.length })}</p>
+          <p className="text-body text-ink-soft tabular-nums">{t("showing", { n: filtered.length })}</p>
 
           <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
             <table className="w-full text-compact" data-testid="catalog-table">
-              <thead className="bg-muted/60 text-left">
+              <thead className="bg-paper-deep/50 text-left">
                 <tr>
-                  <th className="p-2 font-medium">{t("col.resource")}</th>
-                  <th className="p-2 font-medium">{t("col.tags")}</th>
-                  <th className="p-2 font-medium">{t("col.catalog")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("col.resource")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("col.tags")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("col.catalog")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-rule">
                 {rows.map((r) => {
                   const e = entries.get(r.id);
                   return (
-                    <tr key={r.id} className="align-top">
-                      <td className="max-w-sm p-2">
+                    <tr key={r.id} className="align-top transition-colors duration-150 hover:bg-paper-deep/30">
+                      <td className="max-w-sm px-3 py-3">
                         <a href={r.url} target="_blank" rel="noreferrer" className="font-medium hover:underline">
                           {zh && r.title_zh ? r.title_zh : r.title}
                         </a>
-                        <p className="text-compact text-muted-foreground">
+                        <p className="text-compact text-ink-soft">
                           {r.source === "bibleproject" ? "BibleProject" : r.source === "rightnow" ? "RightNow Media" : t("sourceCustom")} · {r.units}×
                           {r.minutes_per_unit}′ · {r.language.map((l) => (l === "en" ? "English" : l === "zh-Hant" || l === "zh" ? "繁體中文" : l)).join("/")} · {r.access === "subscription" ? t("subscription") : t("free")}
                         </p>
@@ -174,9 +171,9 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                           </p>
                         )}
                       </td>
-                      <td className="p-2">
+                      <td className="px-3 py-3">
                         {r.tags.length > 0 && (
-                          <p className="text-compact text-muted-foreground">
+                          <p className="text-compact text-ink-soft">
                             {r.tags
                               .slice(0, 5)
                               .map((tg) => tagLabel(tg.tag, locale))
@@ -190,9 +187,9 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                           </Link>
                         </div>
                       </td>
-                      <td className="p-2">
+                      <td className="px-3 py-3">
                         <ActionForm action={updateCatalogEntryStateAction.bind(null, r.id)} className="flex flex-row flex-wrap items-center gap-1.5" submitLabel={e ? t("update") : t("add")} variant="outline" size="sm">
-                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-9 w-auto" aria-label={t("statusLabel")}>
+                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-10 w-auto" aria-label={t("statusLabel")}>
                             <option value="allowed">{t("status.allowed")}</option>
                             <option value="blocked">{t("status.blocked")}</option>
                           </Select>
@@ -203,13 +200,13 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                             max={1}
                             step={0.1}
                             defaultValue={e?.priority ?? 0.5}
-                            className="h-9 w-20"
+                            className="h-10 w-20"
                             aria-label={t("priority")}
                             title={t("priority")}
                           />
-                          <Input name="notes" defaultValue={e?.notes ?? ""} placeholder={t("notes")} className="h-9 w-40" aria-label={t("notes")} />
+                          <Input name="notes" defaultValue={e?.notes ?? ""} placeholder={t("notes")} className="h-10 w-40" aria-label={t("notes")} />
                         </ActionForm>
-                        {!e && <p className="mt-1 text-compact text-muted-foreground">{t("status.none")}</p>}
+                        {!e && <p className="mt-1 text-compact text-ink-soft">{t("status.none")}</p>}
                       </td>
                     </tr>
                   );
@@ -218,7 +215,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
             </table>
           </div>
 
-          {rows.length === 0 && <p className="text-body text-muted-foreground">{t("emptyCatalog")}</p>}
+          {rows.length === 0 && <p className="text-body text-ink-soft">{t("emptyCatalog")}</p>}
 
           {pages > 1 && (
             <nav className="flex items-center justify-center gap-2 text-body" aria-label={t("pagination")}>

@@ -1,0 +1,431 @@
+[1] goto /
+    URL: http://127.0.0.1:3311/
+[2] wait --testid demo-pastor
+    URL: http://127.0.0.1:3311/
+[3] click --testid demo-pastor
+    URL: http://127.0.0.1:3311/
+[4] wait --url /pastor/care$
+    URL: http://127.0.0.1:3311/pastor/care
+[5] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3311/pastor/care
+[6] wait --testid pastor-care-page
+    URL: http://127.0.0.1:3311/pastor/care
+[7] wait --testid attention-queue
+    URL: http://127.0.0.1:3311/pastor/care
+[8] text --testid attention-item-group-group-demo
+Crisis
+
+Tuesday Night Care Group
+
+Safety concern
+
+Open group care
+    URL: http://127.0.0.1:3311/pastor/care
+[9] text --testid support-requests
+Leader support requests
+
+Leaders asked for help caring for their group.
+
+Leader Demo
+Tuesday Night Care Group
+2026-12-26
+
+I feel under-equipped to support a member walking through grief.
+
+Mark resolved
+    URL: http://127.0.0.1:3311/pastor/care
+[10] click --testid attention-link-group-group-demo
+    URL: http://127.0.0.1:3311/pastor/care
+[11] wait --url group-demo$
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[12] wait --testid pastor-care-brief
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[13] wait --testid pastor-timeline
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[14] count --testid safety-flag
+1
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[15] count --text "wrestling with doubt"
+0
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[16] text --testid pastor-timeline
+Shared with you
+
+Only items shared with the pastor or raised as safety flags are shown.
+
+Safety flag raised
+2026-12-26
+
+A member raised a safety concern. Their name and text are not shown.
+
+Support request
+2026-12-26
+Leader Demo
+
+Leader Demo
+
+I feel under-equipped to support a member walking through grief.
+
+Attendance
+2026-12-26
+
+Sunday Service
+
+8 / 20
+
+Check-in
+2026-12-25
+Leader Demo
+
+Carrying a lot and feeling under-equipped to shepherd through grief.
+
+Care note
+2026-12-25
+Ka Yan
+
+Hospital visit follow-up
+
+Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.
+
+Prayer
+2026-12-24
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+Check-in
+2026-12-23
+Ben
+
+Work has been stressful, but prayer is helping.
+
+Prayer
+2026-12-23
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+Check-in
+2026-12-22
+Ka Yan
+Attendance
+2026-12-22
+
+Alpha course - week 3
+
+3 / 5
+
+Check-in
+2026-12-21
+Leader Demo
+Event
+2026-12-20
+
+Sunday service
+
+Main hall
+
+Attendance
+2026-12-20
+
+Sunday Service
+
+9 / 20
+
+Follow-up
+2026-12-18
+Ben
+Open
+
+Check in with Ben after two missed meetings
+
+2026-12-19
+
+Check-in
+2026-12-15
+Leader Demo
+Attendance
+2026-12-13
+
+Sunday Service
+
+13 / 20
+
+Attendance
+2026-12-06
+
+Sunday Service
+
+14 / 20
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[17] text --testid follow-up-status-ev-followup-1
+Open
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[18] click --testid follow-up-mark-contacted-ev-followup-1
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[19] wait --count 1 --testid follow-up-trail-ev-followup-1
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[20] text --testid follow-up-trail-ev-followup-1
+Status history
+
+Contacted · Pastor Demo (Pastor) · Dec 28, 2026, 12:17 AM
+    URL: http://127.0.0.1:3311/pastor/care/group-demo
+[21] goto /pastor/hub
+    URL: http://127.0.0.1:3311/pastor/hub
+[22] wait --testid hub-page
+    URL: http://127.0.0.1:3311/pastor/hub
+[23] fill --selector '[data-testid="hub-import-care_notes"] textarea' --value "occurred_at,group,title,body,subject,share_with_pastor\n2026-12-10,Tuesday Night Care Group,Reimport check note,Follow up about this week meeting,Ben,true"
+    URL: http://127.0.0.1:3311/pastor/hub
+[24] click --testid hub-import-submit-care_notes
+    URL: http://127.0.0.1:3311/pastor/hub
+[25] wait --testid import-result
+    URL: http://127.0.0.1:3311/pastor/hub
+[26] text --testid import-result
+Imported 1, skipped 0
+    URL: http://127.0.0.1:3311/pastor/hub
+[27] text --testid hub-timeline
+Safety flag raised
+2026-12-26
+Tuesday Night Care Group
+2026-12-26
+Support request
+Tuesday Night Care Group
+Native
+
+Leader Demo
+
+I feel under-equipped to support a member walking through grief.
+
+2026-12-26
+Attendance
+Tuesday Night Care Group
+Native
+
+Sunday Service
+
+8 / 20
+2026-12-25
+Check-in
+Tuesday Night Care Group
+Native
+
+Leader Demo
+
+Carrying a lot and feeling under-equipped to shepherd through grief.
+
+2026-12-25
+Prayer
+Friday Women's Group
+Native
+
+Please pray for my studies.
+
+2026-12-25
+Care note
+Tuesday Night Care Group
+Native
+
+Ka Yan
+
+Hospital visit follow-up
+
+Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.
+
+2026-12-24
+Check-in
+Friday Women's Group
+Native
+2026-12-24
+Prayer
+Tuesday Night Care Group
+Native
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+2026-12-24
+Prayer
+Friday Women's Group
+Native
+
+May Chan
+
+Pray for our group to grow in trust.
+
+2026-12-24
+Event
+Church-wide
+Native
+
+Advent Prayer Workshop
+
+Church hall
+2026-12-24
+Care note
+Friday Women's Group
+Native
+
+Prayer walk follow-up
+
+Walked and prayed with two members after the workshop; both said they felt encouraged.
+
+2026-12-23
+Check-in
+Tuesday Night Care Group
+Native
+
+Ben
+
+Work has been stressful, but prayer is helping.
+
+2026-12-23
+Check-in
+Friday Women's Group
+Native
+
+Grace
+
+2026-12-23
+Prayer
+Tuesday Night Care Group
+Native
+
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+2026-12-22
+Check-in
+Tuesday Night Care Group
+Native
+
+Ka Yan
+
+2026-12-22
+Check-in
+Friday Women's Group
+Native
+
+May Chan
+
+2026-12-22
+Attendance
+Tuesday Night Care Group
+Native
+
+Alpha course - week 3
+
+3 / 5
+2026-12-21
+Check-in
+Tuesday Night Care Group
+Native
+
+Leader Demo
+
+2026-12-20
+Event
+Tuesday Night Care Group
+Native
+
+Sunday service
+
+Main hall
+2026-12-20
+Attendance
+Tuesday Night Care Group
+Native
+
+Sunday Service
+
+9 / 20
+2026-12-20
+Attendance
+Friday Women's Group
+Native
+
+Sunday Service
+
+6 / 6
+2026-12-18
+Follow-up
+Tuesday Night Care Group
+Native
+Contacted
+
+Ben
+
+Check in with Ben after two missed meetings
+
+2026-12-19
+Mark done
+Reopen
+
+Status history
+
+Contacted · Pastor Demo (Pastor) · Dec 28, 2026, 12:17 AM
+2026-12-16
+Follow-up
+Friday Women's Group
+Native
+Done
+
+Welcome call to new member
+
+2026-12-17
+Reopen
+2026-12-15
+Check-in
+Tuesday Night Care Group
+Native
+
+Leader Demo
+
+2026-12-15
+Check-in
+Friday Women's Group
+Native
+
+May Chan
+
+2026-12-13
+Attendance
+Tuesday Night Care Group
+Native
+
+Sunday Service
+
+13 / 20
+2026-12-13
+Attendance
+Friday Women's Group
+Native
+
+Sunday Service
+
+6 / 6
+2026-12-10
+Care note
+Tuesday Night Care Group
+Import
+
+Ben
+
+Reimport check note
+
+Follow up about this week meeting
+
+2026-12-06
+Attendance
+Tuesday Night Care Group
+Native
+
+Sunday Service
+
+14 / 20
+    URL: http://127.0.0.1:3311/pastor/hub
+[28] click --testid hub-import-submit-care_notes
+    URL: http://127.0.0.1:3311/pastor/hub
+[29] wait --text "skipped 1"
+    URL: http://127.0.0.1:3311/pastor/hub
+[30] text --testid import-result
+Imported 0, skipped 1
+    URL: http://127.0.0.1:3311/pastor/hub

@@ -257,34 +257,36 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const questions = step === "intro" ? [] : QUESTIONS.filter((q) => q.section === step);
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-body text-muted-foreground">{groupName}</p>
-          <p className="truncate text-body font-semibold">{seasonName}</p>
+    <div className="mx-auto flex w-full max-w-[600px] flex-col gap-4 px-4 py-6">
+      <header className="page-enter flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-body text-ink-soft">{groupName}</p>
+            <p className="truncate font-display text-title font-semibold text-ink">{seasonName}</p>
+          </div>
         </div>
-      </div>
 
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-        <div
-          className="h-full bg-primary transition-[width] duration-200"
-          style={{ width: `${(stepIdx / (STEPS.length - 1)) * 100}%` }}
-        />
-      </div>
-      <p role="status" aria-live="polite" className="text-compact text-muted-foreground">
-        {t("progress", { n: stepIdx + 1, total: STEPS.length })}
-      </p>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper-deep" aria-hidden>
+          <div
+            className="h-full rounded-full bg-brass transition-[width] duration-200"
+            style={{ width: `${(stepIdx / (STEPS.length - 1)) * 100}%` }}
+          />
+        </div>
+        <p role="status" aria-live="polite" className="text-compact text-ink-soft">
+          {t("progress", { n: stepIdx + 1, total: STEPS.length })}
+        </p>
+      </header>
 
       <Card>
-        <CardContent className="flex flex-col gap-6 pt-6">
+        <CardContent className={step === "intro" ? "flex flex-col gap-6 p-6 sm:p-8" : "flex flex-col gap-6 p-5 sm:p-7"}>
           {step !== "intro" && <h1 className="sr-only">{t("introTitle")}</h1>}
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 ref={headingRef} tabIndex={-1} className="text-heading font-bold focus:outline-none">
+              <h1 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-ink focus:outline-none sm:text-display">
                 {t("introTitle")}
               </h1>
-              <p className="text-prose">{t("introBody")}</p>
-              <ul className="list-disc space-y-1 pl-5 text-prose text-muted-foreground">
+              <p className="text-prose leading-relaxed text-ink">{t("introBody")}</p>
+              <ul className="list-disc space-y-1 pl-5 text-prose text-ink-soft marker:text-brass">
                 <li>{t("introNotTest")}</li>
                 <li>{t("introAnonymous")}</li>
                 <li>{t("introTime")}</li>
@@ -293,14 +295,14 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           ) : (
             <>
               <div>
-                <h2 ref={headingRef} tabIndex={-1} className="text-title font-semibold focus:outline-none">
+                <h2 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-ink focus:outline-none">
                   {t(`section.${step}.title`)}
                 </h2>
-                <p className="text-body text-muted-foreground">{t(`section.${step}.hint`)}</p>
+                <p className="mt-1 text-prose leading-relaxed text-ink-soft">{t(`section.${step}.hint`)}</p>
               </div>
               {questions.map(renderQuestion)}
               {step === "F" && (
-                <div className="flex flex-col gap-3 rounded-lg bg-muted/40 p-4">
+                <div className="flex flex-col gap-3 rounded-[10px] bg-paper-deep/60 p-4">
                   <label className="flex min-h-11 items-center gap-2 text-body">
                     <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
                     <span>{t("shareName")}</span>
@@ -323,7 +325,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                       )}
                     </div>
                   )}
-                  <p className="text-compact text-muted-foreground">{t("privacyNote")}</p>
+                  <p className="text-compact text-ink-soft">{t("privacyNote")}</p>
                 </div>
               )}
             </>
@@ -332,15 +334,15 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
       </Card>
 
       <div className="flex justify-between gap-2 pb-8">
-        <Button type="button" variant="outline" onClick={() => go(-1)} disabled={stepIdx === 0 || pending}>
+        <Button type="button" variant="outline" onClick={() => go(-1)} disabled={stepIdx === 0 || pending} className="min-h-11">
           {t("back")}
         </Button>
         {isLast ? (
-          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit">
+          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit" className="min-h-11">
             {pending ? t("submitting") : t("submit")}
           </Button>
         ) : (
-          <Button type="button" onClick={() => go(1)} data-testid="survey-next">
+          <Button type="button" onClick={() => go(1)} data-testid="survey-next" className="min-h-11">
             {stepIdx === 0 ? t("start") : t("next")}
           </Button>
         )}

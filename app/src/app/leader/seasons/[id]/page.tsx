@@ -1,13 +1,14 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, ExternalLink, EyeOff, Layers, Sparkles } from "lucide-react";
+import { AlertTriangle, ExternalLink, EyeOff, Sparkles } from "lucide-react";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { Bar } from "@/components/ui/bar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { PageMasthead } from "@/components/ui/page-masthead";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { getRepo, type CatalogResource, type RecommendationRow, type SessionPlanRow } from "@/lib/data";
 import { canShowBreakdown, formatShare, MIN_RESPONSES, type GroupNeedProfile, type TagNeed } from "@/lib/engine/needs";
 import { projectSeasonResults } from "@/lib/engine/results";
@@ -61,22 +62,19 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
   const qr = await QRCode.toDataURL(surveyUrl, { margin: 1, width: 220 });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Link href="/leader" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
-            ← {group.name}
-          </Link>
-          <h1 className="text-heading font-bold">{season.name}</h1>
-          <p className="text-body text-muted-foreground">
-            <span data-testid="response-count">{t("responsesCount", { n })}</span> · {t("weeks", { n: season.target_weeks })}
-          </p>
-        </div>
-        <span className="text-body text-muted-foreground">{t(`status.${season.status}`)}</span>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8">
+      <PageMasthead
+        back={{ href: "/leader", label: group.name }}
+        title={season.name}
+        lede={
+          <>
+            <span data-testid="response-count">{t("responsesCount", { n })}</span> · {t("weeks", { n: season.target_weeks })} · {t(`status.${season.status}`)}
+          </>
+        }
+      />
 
       {crisisCount > 0 && (
-        <div role="alert" className="flex gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4">
+        <div role="alert" className="flex gap-3 rounded-[12px] bg-crisis-wash p-4 ring-1 ring-crisis/40">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
           <div>
             <p className="text-body font-medium">{t("crisisTitle", { n: crisisCount })}</p>
@@ -92,11 +90,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
           <CardDescription>{t("shareHint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 md:flex-row">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-lg bg-white p-1" />
+          <div className="shrink-0 self-start rounded-[12px] bg-paper-deep/60 p-2 ring-1 ring-rule">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-[8px] bg-card" />
+          </div>
           <div className="flex flex-1 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <code className="max-w-full truncate rounded bg-muted px-2 py-1 text-body" data-testid="survey-url">
+              <code className="max-w-full truncate rounded-[8px] bg-paper-deep px-2 py-1 text-body text-ink" data-testid="survey-url">
                 {surveyUrl}
               </code>
               <CopyButton
@@ -118,36 +118,36 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
                 <Label htmlFor="weeks" className="text-body">
                   {t("targetWeeks")}
                 </Label>
-                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-9 w-20" />
+                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-10 w-20" />
               </ActionForm>
             </div>
-            {season.status === "draft" && <p className="text-body text-muted-foreground">{t("draftHint")}</p>}
+            {season.status === "draft" && <p className="text-body text-ink-soft">{t("draftHint")}</p>}
           </div>
         </CardContent>
       </Card>
 
       {/* Needs dashboard */}
       <section className="flex flex-col gap-4" aria-labelledby="needs-heading">
-        <h2 id="needs-heading" className="text-title font-semibold">
+        <h2 id="needs-heading" className="font-display text-heading font-semibold text-ink">
           {t("needsTitle")}
         </h2>
         {!showBreakdown ? (
-          <div className="flex gap-3 rounded-lg border border-dashed p-6" data-testid="k-guard">
-            <EyeOff className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="text-body text-muted-foreground">{t("kGuard", { min: MIN_RESPONSES, n })}</p>
+          <div className="flex gap-3 rounded-[12px] bg-paper-deep/50 p-6" data-testid="k-guard">
+            <EyeOff className="size-5 shrink-0 text-ink-soft" aria-hidden />
+            <p className="text-body text-ink-soft">{t("kGuard", { min: MIN_RESPONSES, n })}</p>
           </div>
         ) : (
           <NeedsDashboard profile={results.needs} locale={locale} t={t} />
         )}
-        <p className="text-compact text-muted-foreground" data-testid="aggregate-note">
+        <p className="text-compact text-ink-soft" data-testid="aggregate-note">
           {t("aggregateNote")}
         </p>
       </section>
 
       {/* Leader observations */}
-      <details className="rounded-lg border bg-card p-5">
-        <summary className="inline-flex min-h-6 cursor-pointer items-center py-1 text-body font-semibold">{t("observationsTitle")}</summary>
-        <p className="mt-2 text-body text-muted-foreground">{t("observationsHint")}</p>
+      <details className="rounded-[14px] border border-rule bg-card p-5 shadow-[0_1px_0_rgba(28,36,32,.05)]">
+        <summary className="inline-flex min-h-10 cursor-pointer items-center gap-2 py-1 font-display text-title font-semibold text-ink [&::-webkit-details-marker]:hidden">{t("observationsTitle")}<span aria-hidden className="text-compact text-ink-soft">⌄</span></summary>
+        <p className="mt-2 text-body text-ink-soft">{t("observationsHint")}</p>
         <ActionForm action={saveObservationsStateAction.bind(null, id)} className="mt-4" submitLabel={t("saveObservations")} variant="secondary">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {observationTags(profile, observations).map((tag) => (
@@ -156,7 +156,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
                 <Select
                   name={`obs_${tag}`}
                   defaultValue={observations[tag] != null ? String(Math.round(observations[tag] * 4)) : ""}
-                  className="h-9 w-36"
+                  className="h-10 w-36"
                 >
                   <option value="">{t("obsUnset")}</option>
                   {[0, 1, 2, 3, 4].map((v) => (
@@ -174,7 +174,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
       {/* Recommendations */}
       <section className="flex flex-col gap-4" aria-labelledby="recs-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="recs-heading" className="text-title font-semibold">
+          <h2 id="recs-heading" className="font-display text-heading font-semibold text-ink">
             {t("recsTitle")}
           </h2>
           <ActionButton
@@ -192,8 +192,8 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
             testId="generate-recs"
           />
         </div>
-        {!showBreakdown && <p className="text-body text-muted-foreground">{t("recsNeedResponses", { min: MIN_RESPONSES })}</p>}
-        {showBreakdown && recs.length === 0 && <p className="text-body text-muted-foreground">{t("recsEmpty")}</p>}
+        {!showBreakdown && <p className="text-body text-ink-soft">{t("recsNeedResponses", { min: MIN_RESPONSES })}</p>}
+        {showBreakdown && recs.length === 0 && <p className="text-body text-ink-soft">{t("recsEmpty")}</p>}
         <div className="grid gap-4 lg:grid-cols-2">
           {results.recommendations.map((rec) => (
             <RecommendationCard key={rec.id} rec={rec} resource={resources.get(rec.resource_id)} n={n} locale={locale} seasonId={id} t={t} />
@@ -203,11 +203,11 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
 
       {/* Session plans */}
       <section id="plans" className="flex flex-col gap-4" aria-labelledby="plans-heading">
-        <h2 id="plans-heading" className="text-title font-semibold">
+        <h2 id="plans-heading" className="font-display text-heading font-semibold text-ink">
           {t("plansTitle")}
         </h2>
         {plans.length === 0 ? (
-          <p className="text-body text-muted-foreground">{t("plansEmpty")}</p>
+          <p className="text-body text-ink-soft">{t("plansEmpty")}</p>
         ) : (
           plans.map((p) => <SessionPlanCard key={p.id} plan={p} resource={resources.get(p.resource_id)} tiered={profile.tieredQuestions} t={t} />)
         )}
@@ -223,15 +223,30 @@ function observationTags(profile: GroupNeedProfile, obs: Record<string, number>)
 
 function NeedRow({ need, n, locale, t }: { need: TagNeed; n: number; locale: string; t: T }) {
   return (
-    <li className="flex flex-col gap-1">
+    <li className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2 text-body">
-        <span className="font-medium">{tagLabel(need.tag, locale)}</span>
-        <span className="text-muted-foreground">
+        <span className="font-medium text-ink">{tagLabel(need.tag, locale)}</span>
+        <span className="text-compact tabular-nums text-ink-soft">
           {t("needCount", { share: formatShare(need.count, n, locale) })}
           {need.interestCount > 0 && ` · ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
         </span>
       </div>
-      <Bar label={`${tagLabel(need.tag, locale)} ${t("needCount", { share: formatShare(need.count, n, locale) })}`} value={need.need} tone={need.need >= 0.6 ? "warning" : "primary"} />
+      <div className="flex flex-col gap-1">
+        <Bar
+          label={`${tagLabel(need.tag, locale)} ${t("needCount", { share: formatShare(need.count, n, locale) })}`}
+          value={need.need}
+          tone="primary"
+          className="h-2"
+        />
+        {need.interestCount > 0 && (
+          <Bar
+            label={`${tagLabel(need.tag, locale)} ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
+            value={need.interestShare}
+            tone="warning"
+            className="h-1.5"
+          />
+        )}
+      </div>
     </li>
   );
 }
@@ -245,36 +260,33 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
     { title: t("familyLiving"), items: byFamily(LIVING, 8) },
   ];
   const formats = Object.entries(profile.formatShare).sort((a, b) => b[1] - a[1]);
+  const stripItems = [
+    { label: t("depthTarget"), value: t(`depth.${profile.depthTarget}`) },
+    { label: t("spread"), value: profile.tieredQuestions ? t("spreadWide") : t("spreadNarrow") },
+    {
+      label: t("formatPref"),
+      value: formats.length
+        ? formats.map(([f, s]) => `${t(`format.${f}`)} ${formatShare(Math.round(s * n), n, locale)}`).join(" · ")
+        : t("obsUnset"),
+    },
+    { label: t("prepTime"), value: profile.medianPrepMinutes != null ? t("minutes", { n: profile.medianPrepMinutes }) : t("obsUnset") },
+  ];
   return (
-    <div className="grid gap-4 lg:grid-cols-3" data-testid="needs-dashboard">
-      <Card className="lg:col-span-3">
-        <CardContent className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label={t("depthTarget")} value={t(`depth.${profile.depthTarget}`)} />
-          <Stat
-            label={t("spread")}
-            value={profile.tieredQuestions ? t("spreadWide") : t("spreadNarrow")}
-            icon={profile.tieredQuestions ? <Layers className="size-4 text-primary" aria-hidden /> : null}
-          />
-          <Stat
-            label={t("formatPref")}
-            value={
-              formats.length
-                ? formats.map(([f, s]) => `${t(`format.${f}`)} ${formatShare(Math.round(s * n), n, locale)}`).join(" · ")
-                : t("obsUnset")
-            }
-          />
-          <Stat label={t("prepTime")} value={profile.medianPrepMinutes != null ? t("minutes", { n: profile.medianPrepMinutes }) : t("obsUnset")} />
+    <div className="flex flex-col gap-4" data-testid="needs-dashboard">
+      <Card>
+        <CardContent className="p-5">
+          <StatStrip variant="wells" columns={4} items={stripItems} />
         </CardContent>
       </Card>
 
       {profile.hiddenNeeds.length > 0 && (
-        <Card className="border-warning/60 lg:col-span-3" data-testid="hidden-needs">
+        <Card className="bg-watch-wash/40 ring-1 ring-watch/20" data-testid="hidden-needs">
           <CardHeader>
             <CardTitle>{t("hiddenTitle")}</CardTitle>
             <CardDescription>{t("hiddenHint")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body text-ink">
               {profile.hiddenNeeds.map((h) => (
                 <li key={h.tag}>
                   {tagLabel(h.tag, locale)} · {t(`hiddenReason.${h.reason}`)}
@@ -285,32 +297,20 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
         </Card>
       )}
 
-      {families.map((f) => (
-        <Card key={f.title}>
-          <CardHeader>
-            <CardTitle>{f.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-3">
-              {f.items.map((need) => (
-                <NeedRow key={need.tag} need={need} n={n} locale={locale} t={t} />
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-function Stat({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-compact font-medium text-muted-foreground">{label}</p>
-      <p className="flex items-center gap-1.5 text-body font-medium">
-        {icon}
-        {value}
-      </p>
+      <Card className="overflow-hidden">
+        <div className="grid divide-y divide-rule lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {families.map((f) => (
+            <section key={f.title} className="flex flex-col gap-4 p-5">
+              <h3 className="font-display text-title font-semibold text-ink">{f.title}</h3>
+              <ul className="flex flex-col gap-3">
+                {f.items.map((need) => (
+                  <NeedRow key={need.tag} need={need} n={n} locale={locale} t={t} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }
@@ -349,15 +349,15 @@ function RecommendationCard({
   ];
   const fb = rec.feedback;
   return (
-    <Card data-testid="recommendation-card" className={fb?.action === "dismissed" ? "bg-muted/30" : undefined}>
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-compact text-muted-foreground">
+    <Card data-testid="recommendation-card" className={fb?.action === "dismissed" ? "bg-paper-deep/40" : undefined}>
+      <CardHeader className="p-5 pb-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-compact text-ink-soft">
           <span>{resource.source === "bibleproject" ? "BibleProject" : resource.source === "rightnow" ? "RightNow Media" : t("custom")}</span>
           {resource.access === "subscription" && <span>{t("subscription")}</span>}
           {fb && <span>{t(`feedback.${fb.action}`)}</span>}
-          <span className="ml-auto text-body font-semibold text-foreground" aria-label={t("matchScore", { score: Math.round(rec.score * 100) })}>
+          <span className="ml-auto font-display text-title font-semibold text-ink tabular-nums" aria-label={t("matchScore", { score: Math.round(rec.score * 100) })}>
             {Math.round(rec.score * 100)}
-            <span className="text-compact font-normal text-muted-foreground">/100</span>
+            <span className="font-sans text-compact font-normal text-ink-soft">/100</span>
           </span>
         </div>
         <CardTitle className="mt-1">
@@ -371,11 +371,11 @@ function RecommendationCard({
           {resource.has_guide && ` · ${t("hasGuide")}`}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <p className="text-body">{description}</p>
-        {rationale && <p className="rounded-md bg-accent/60 p-3 text-body">{rationale}</p>}
+      <CardContent className="flex flex-col gap-3 p-5 pt-0">
+        <p className="text-body text-ink">{description}</p>
+        {rationale && <p className="rounded-[10px] bg-steady-wash/70 p-3 text-body text-ink">{rationale}</p>}
         {b.coveredTags.length > 0 && (
-          <p className="text-compact text-muted-foreground">
+          <p className="text-compact text-ink-soft">
             {b.coveredTags
               .slice(0, 5)
               .map((c) => `${tagLabel(c.tag, locale)} ${formatShare(c.count, n, locale)}`)
@@ -383,13 +383,13 @@ function RecommendationCard({
           </p>
         )}
         <details className="text-body">
-          <summary className="inline-flex min-h-6 cursor-pointer items-center py-1 text-muted-foreground">{t("whyScore")}</summary>
+          <summary className="inline-flex min-h-10 cursor-pointer items-center gap-2 py-1 text-ink-soft [&::-webkit-details-marker]:hidden">{t("whyScore")}<span aria-hidden className="text-compact">⌄</span></summary>
           <ul className="mt-2 flex flex-col gap-1.5">
             {parts.map(([label, v, w]) => (
-              <li key={label} className="grid grid-cols-[8rem_1fr_3.5rem] items-center gap-2">
-                <span>{label}</span>
+              <li key={label} className="grid grid-cols-[7rem_1fr_3.5rem] items-center gap-2 rounded-[8px] bg-paper-deep/40 px-2 py-1">
+                <span className="text-compact">{label}</span>
                 <Bar label={`${label} ${Math.round(v * 100)}%`} value={v} tone={w < 0 ? "muted" : "primary"} />
-                <span className="text-right text-muted-foreground tabular-nums">
+                <span className="text-right text-compact text-ink-soft tabular-nums">
                   {w < 0 ? "−" : "×"}
                   {Math.abs(w).toFixed(2)}
                 </span>
@@ -397,7 +397,7 @@ function RecommendationCard({
             ))}
           </ul>
         </details>
-        {resource.attribution && <p className="text-compact text-muted-foreground">{resource.attribution}</p>}
+        {resource.attribution && <p className="text-compact text-ink-soft">{resource.attribution}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <ActionButton
             action={pickRecommendationStateAction.bind(null, seasonId, rec.id)}
@@ -413,8 +413,8 @@ function RecommendationCard({
           )}
         </div>
         {fb && (
-          <ActionForm action={rateRecommendationStateAction.bind(null, seasonId, rec.id)} className="flex flex-row flex-wrap items-end gap-2 border-t pt-3" submitLabel={t("sendFeedback")} variant="outline" size="sm">
-            <Select name="rating" defaultValue={fb.rating ? String(fb.rating) : ""} className="h-9 w-28" aria-label={t("rating")}>
+          <ActionForm action={rateRecommendationStateAction.bind(null, seasonId, rec.id)} className="flex flex-row flex-wrap items-end gap-2 border-t border-rule pt-3" submitLabel={t("sendFeedback")} variant="outline" size="sm">
+            <Select name="rating" defaultValue={fb.rating ? String(fb.rating) : ""} className="h-10 w-28" aria-label={t("rating")}>
               <option value="">{t("rating")}</option>
               {[5, 4, 3, 2, 1].map((r) => (
                 <option key={r} value={r}>
@@ -454,7 +454,7 @@ function SessionPlanCard({ plan, resource, tiered, t }: { plan: SessionPlanRow; 
           {plan.locale === "en" ? "English" : "繁體中文"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4 text-body md:grid-cols-2">
+      <CardContent className="grid gap-4 p-5 pt-0 text-body text-ink md:grid-cols-2">
         <div className="flex flex-col gap-3">
           <PlanBlock title={t("plan.opener")}>{c.opener}</PlanBlock>
           <PlanBlock title={t("plan.scripture")}>
@@ -470,9 +470,9 @@ function SessionPlanCard({ plan, resource, tiered, t }: { plan: SessionPlanRow; 
           <PlanBlock title={t("plan.prayer")}>{c.prayer_focus}</PlanBlock>
         </div>
         <div className="flex flex-col gap-3">
-          <p className="text-body font-semibold">
+          <p className="font-display text-title font-semibold text-ink">
             {t("plan.questions")}
-            {tiered && <span className="ml-2 text-compact font-normal text-muted-foreground">{t("plan.tieredHint")}</span>}
+            {tiered && <span className="ml-2 font-sans text-compact font-normal text-ink-soft">{t("plan.tieredHint")}</span>}
           </p>
           {tiers.map((tier) => (
             <PlanBlock key={tier} title={t(`plan.${tier}`)}>
@@ -492,7 +492,7 @@ function SessionPlanCard({ plan, resource, tiered, t }: { plan: SessionPlanRow; 
 function PlanBlock({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-body font-semibold">{title}</p>
+      <p className="mb-1 text-body font-semibold text-ink">{title}</p>
       <div>{children}</div>
     </div>
   );

@@ -30,12 +30,18 @@ export async function SiteHeader() {
   const showSignOut = Boolean(user || operator);
 
   return (
-    <header className="border-b bg-card/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-nowrap items-center gap-1 px-2 py-2 sm:gap-3 sm:px-4 sm:py-3">
-        <Link href="/" className="mr-auto flex shrink-0 items-center gap-1.5 rounded-md text-compact font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-body">
+    <header className="border-b border-rule bg-card">
+      <div className="mx-auto flex w-full max-w-[1140px] flex-nowrap items-center gap-1 px-2 py-1.5 sm:gap-3 sm:px-4 sm:py-2">
+        <Link
+          href="/"
+          className="mr-auto flex shrink-0 items-center gap-1.5 rounded-[8px] font-display text-body font-semibold whitespace-nowrap text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-title"
+        >
           {t("appName")}
           {repo.kind === "demo" && (
-            <span className="rounded bg-warning/30 px-1.5 py-0.5 text-compact leading-none font-medium" data-testid="demo-badge">
+            <span
+              className="rounded-[6px] bg-watch-wash px-1.5 py-0.5 font-sans text-compact leading-none font-medium text-ink"
+              data-testid="demo-badge"
+            >
               <span className="sm:hidden">{t("demoShort")}</span>
               <span className="hidden sm:inline">{t("demoMode")}</span>
             </span>
@@ -43,9 +49,9 @@ export async function SiteHeader() {
         </Link>
         {showNav && (
           <>
-            <nav className="hidden items-center gap-1 whitespace-nowrap text-body sm:flex" aria-label={t("primaryNav")}>
+            <nav className="hidden items-center gap-2 whitespace-nowrap text-body sm:flex" aria-label={t("primaryNav")}>
               {navLinks.map((link) => (
-                <NavLink key={link.href} className="rounded-md px-2 py-1.5 hover:bg-muted" href={link.href} label={link.label} />
+                <NavLink key={link.href} className="rounded-[6px] px-2 py-1.5 hover:bg-paper-deep" href={link.href} label={link.label} />
               ))}
             </nav>
             <MobileNav links={navLinks} label={t("menu")} />

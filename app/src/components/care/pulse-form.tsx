@@ -93,6 +93,10 @@ export function PulseForm({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex justify-between gap-2 text-compact text-ink-soft">
+        <span>1 = {t("pulse.scaleLow")}</span>
+        <span>5 = {t("pulse.scaleHigh")}</span>
+      </div>
       {dimensions.map((dim) => {
         const dimLabel = t(`pulse.dimensions.${dim}`);
         return (
@@ -103,8 +107,6 @@ export function PulseForm({
             value={String(answers[dim])}
             onChange={(value) => setAnswers((a) => ({ ...a, [dim]: Number(value) as Rating }))}
             columns={5}
-            lowLabel={`1 = ${t("pulse.scaleLow")}`}
-            highLabel={`5 = ${t("pulse.scaleHigh")}`}
             options={RATINGS.map((n) => ({
               value: String(n),
               label: n,
@@ -115,7 +117,7 @@ export function PulseForm({
         );
       })}
 
-      {mode === "member" && <p className="text-compact text-muted-foreground">{t("pulse.privacyNote")}</p>}
+      {mode === "member" && <p className="text-compact text-ink-soft">{t("pulse.privacyNote")}</p>}
 
       <div className="flex flex-col gap-1">
         <Label htmlFor="pulse-note">{t("pulse.noteLabel")}</Label>
@@ -183,7 +185,7 @@ export function PulseForm({
       )}
 
       {mode === "member" && (
-        <div className="flex flex-col gap-1 rounded-lg bg-muted/40 p-3">
+        <div className="flex flex-col gap-1 rounded-[10px] bg-paper-deep/60 p-3">
           <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-consent"
@@ -192,7 +194,7 @@ export function PulseForm({
             />
             <span>{copyFor(locale).member}</span>
           </label>
-          <p className="text-compact text-muted-foreground">{tPilot("memberConsentHint")}</p>
+          <p className="text-compact text-ink-soft">{tPilot("memberConsentHint")}</p>
         </div>
       )}
 
@@ -205,7 +207,7 @@ export function PulseForm({
       {result && (
         <div
           role={result.ok ? "status" : "alert"}
-          className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3"
+          className="flex flex-col gap-3 rounded-[10px] bg-paper-deep/60 p-3"
           data-testid="pulse-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}

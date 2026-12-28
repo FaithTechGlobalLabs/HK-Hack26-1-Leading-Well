@@ -2,14 +2,14 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex items-center rounded-full border px-2 py-0.5 text-compact leading-tight font-medium", {
+const badgeVariants = cva("inline-flex items-center rounded-[6px] border px-2 py-0.5 text-compact leading-tight font-medium", {
   variants: {
     variant: {
       default: "border-transparent bg-primary text-primary-foreground",
-      secondary: "border-transparent bg-accent text-foreground",
-      outline: "text-foreground",
-      warning: "border-transparent bg-warning/25 text-foreground",
-      success: "border-transparent bg-success/20 text-foreground",
+      secondary: "border-transparent bg-paper-deep text-ink",
+      outline: "border-rule bg-card text-ink",
+      warning: "border-transparent bg-watch-wash text-watch",
+      success: "border-transparent bg-steady-wash text-primary",
       destructive: "border-transparent bg-destructive text-white",
     },
   },

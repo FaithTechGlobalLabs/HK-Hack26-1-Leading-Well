@@ -6,7 +6,10 @@ export function Bar({ value, className, tone = "primary", label }: { value: numb
   const color = { primary: "bg-primary", warning: "bg-warning", success: "bg-success", muted: "bg-muted-foreground" }[tone];
   return (
     <div className={cn("h-2.5 w-full overflow-hidden rounded-full bg-muted", className)} role="meter" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn("h-full rounded-full", color)} style={{ width: `${pct}%` }} />
+      <div
+        className={cn("h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(.2,.7,.2,1)]", color)}
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }

@@ -24,6 +24,7 @@ export function ActionForm({
   submitClassName,
   testId,
   submitTestId,
+  inline = false,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   children: React.ReactNode;
@@ -35,6 +36,7 @@ export function ActionForm({
   submitClassName?: string;
   testId?: string;
   submitTestId?: string;
+  inline?: boolean;
 }) {
   const t = useTranslations("common");
   const [state, formAction, pending] = useActionState(action, {});
@@ -48,9 +50,9 @@ export function ActionForm({
     }
   }, [state]);
   return (
-    <form ref={formRef} action={formAction} className={cn("flex flex-col gap-2", className)} data-testid={testId}>
+    <form ref={formRef} action={formAction} className={cn(inline ? undefined : "flex flex-col gap-2", className)} data-testid={testId}>
       {children}
-      <div className="flex flex-wrap items-start gap-3">
+      <div className={cn(inline ? "contents" : "flex flex-wrap items-start gap-3")}>
         <Button type="submit" variant={variant} size={size} disabled={pending} aria-busy={pending} className={submitClassName} data-testid={submitTestId}>
           {pending ? (pendingLabel ?? submitLabel) : submitLabel}
         </Button>

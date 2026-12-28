@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Select } from "@/components/ui/input";
+import { PageMasthead } from "@/components/ui/page-masthead";
 import { ActionForm } from "@/components/care/action-form";
 import { getLeaderGroupSnapshots } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
@@ -45,118 +46,126 @@ export default async function LeaderPage() {
   });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-heading font-bold">{t("title")}</h1>
-          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        {digestGroups.length > 0 && <WeeklyDigestCopy groups={digestGroups} />}
-      </div>
+    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8">
+      <PageMasthead
+        title={t("title")}
+        lede={t("subtitle")}
+        actions={digestGroups.length > 0 ? <WeeklyDigestCopy groups={digestGroups} /> : undefined}
+      />
 
       {surveyPhase && (
-        <Card data-testid="pilot-survey-card">
-          <CardHeader>
-            <CardTitle>{tPilot("surveyTitle")}</CardTitle>
-            <CardDescription>{tPilot(surveyPhase === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/leader/pilot-survey" className={buttonVariants({ size: "sm" })} data-testid="open-pilot-survey">
+        <Card data-testid="pilot-survey-card" className="bg-paper-deep/50">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="min-w-0">
+              <CardTitle className="text-title">{tPilot("surveyTitle")}</CardTitle>
+              <CardDescription className="mt-0.5">{tPilot(surveyPhase === "before" ? "surveyBeforeHint" : "surveyAfterHint")}</CardDescription>
+            </div>
+            <Link href="/leader/pilot-survey" className={buttonVariants({ size: "sm", variant: "secondary" })} data-testid="open-pilot-survey">
               {tPilot("openSurvey")}
             </Link>
           </CardContent>
         </Card>
       )}
 
-      {data.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-body text-muted-foreground">{t("noGroups")}</p>}
-      {!repo.care && <p className="text-body text-muted-foreground">{tCare("unavailableShort")}</p>}
+      {data.length === 0 && <p className="rounded-[12px] bg-paper-deep/50 p-6 text-center text-body text-ink-soft">{t("noGroups")}</p>}
+      {!repo.care && <p className="text-body text-ink-soft">{tCare("unavailableShort")}</p>}
 
       {data.map(({ group, seasons }) => {
         const snapshot = snapshotByGroup.get(group.id)?.analysis;
         const digest = snapshotByGroup.get(group.id)?.digest;
         return (
           <Card key={group.id} data-testid="group-card">
-            <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+            <CardHeader className="p-5 pb-4 sm:p-6 sm:pb-4">
               <div>
-                <CardTitle>{group.name}</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-heading sm:text-display">{group.name}</CardTitle>
+                <CardDescription className="mt-1">
                   {group.locale === "en" ? "English" : "繁體中文"} · {group.has_rightnow_access ? t("rightnowYes") : t("rightnowNo")}
                 </CardDescription>
               </div>
-              <ActionForm
-                action={updateGroupStateAction.bind(null, group.id)}
-                className="flex flex-wrap items-center gap-2 text-body"
-                submitLabel={tc("save")}
-                variant="outline"
-                size="sm"
-              >
-                <Select name="locale" defaultValue={group.locale} className="h-9 w-auto" aria-label={tc("language")}>
-                  <option value="zh-Hant">繁體中文</option>
-                  <option value="en">English</option>
-                </Select>
-                <label className="flex min-h-11 items-center gap-1.5">
-                  <Checkbox name="rightnow" defaultChecked={group.has_rightnow_access} />
-                  {t("rightnowAccess")}
-                </label>
-              </ActionForm>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-6 p-5 pt-0 sm:p-6 sm:pt-0">
               {snapshot && (
-                <div className="flex flex-col gap-2 rounded-lg bg-muted/40 p-3" data-testid="care-snapshot">
+                <div className="flex flex-col gap-3 rounded-[12px] bg-paper-deep/60 p-4" data-testid="care-snapshot">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <SeverityBadge severity={snapshot.severity} />
                     <Link className={buttonVariants({ size: "sm" })} href={`/leader/care/${group.id}`} data-testid="open-care-hub">
                       {tCare("openCareHub")}
                     </Link>
                   </div>
-                  <p className="text-body">{localized(snapshot.summary, locale === "en" ? "en" : "zh-Hant")}</p>
-                  <div className="flex flex-wrap gap-4 text-compact text-muted-foreground">
-                    <span>
+                  <p className="text-body text-ink">{localized(snapshot.summary, locale === "en" ? "en" : "zh-Hant")}</p>
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-compact text-ink-soft">
+                    <span className="tabular-nums">
                       {tCare("stats.checkins")}: {snapshot.stats.checkins}
                     </span>
-                    <span>
+                    <span className="tabular-nums">
                       {tCare("stats.openFollowUps")}: {snapshot.stats.openFollowUps}
                     </span>
-                    <span>
+                    <span className="tabular-nums">
                       {tCare("stats.overdueFollowUps")}: {snapshot.stats.overdueFollowUps}
                     </span>
                   </div>
                 </div>
               )}
               {digest && <WeeklyActionList groupId={group.id} digest={digest} />}
-              {seasons.length === 0 ? (
-                <p className="text-body text-muted-foreground">{t("noSeasons")}</p>
-              ) : (
-                <ul className="flex flex-col divide-y">
-                  {seasons.map((s) => (
-                    <li key={s.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="mr-auto">
-                        <p className="text-body font-medium">{s.name}</p>
-                        <p className="text-compact text-muted-foreground">
-                          {t("weeks", { n: s.target_weeks })} · {t("responses", { n: s.responses })} · {t(`status.${s.status}`)}
-                        </p>
-                      </div>
-                      <Link className="inline-flex min-h-6 items-center text-body font-medium text-primary underline underline-offset-4" href={`/leader/seasons/${s.id}`}>
-                        {t("openDashboard")}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div className="flex flex-col gap-2">
+                {seasons.length === 0 ? (
+                  <p className="text-body text-ink-soft">{t("noSeasons")}</p>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-rule border-t border-rule">
+                    {seasons.map((s) => (
+                      <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
+                        <div className="mr-auto">
+                          <p className="text-body font-medium text-ink">{s.name}</p>
+                          <p className="text-compact text-ink-soft tabular-nums">
+                            {t("weeks", { n: s.target_weeks })} · {t("responses", { n: s.responses })} · {t(`status.${s.status}`)}
+                          </p>
+                        </div>
+                        <Link
+                          className="inline-flex min-h-10 items-center text-body font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          href={`/leader/seasons/${s.id}`}
+                        >
+                          {t("openDashboard")}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               <ActionForm
                 action={createSeasonStateAction.bind(null, group.id)}
-                className="flex flex-wrap items-end gap-2"
+                className="flex flex-wrap items-end gap-3 border-t border-rule pt-4"
                 submitLabel={t("createSeason")}
                 variant="secondary"
+                inline
               >
                 <div className="flex min-w-48 flex-1 flex-col gap-1">
                   <Label htmlFor={`season-${group.id}`}>{t("newSeason")}</Label>
                   <Input id={`season-${group.id}`} name="name" placeholder={t("seasonPlaceholder")} required />
                 </div>
-                <div className="flex w-28 flex-col gap-1">
+                <div className="flex w-24 flex-col gap-1">
                   <Label htmlFor={`weeks-${group.id}`}>{t("targetWeeks")}</Label>
                   <Input id={`weeks-${group.id}`} name="weeks" type="number" min={1} max={52} defaultValue={6} />
                 </div>
+              </ActionForm>
+              <ActionForm
+                action={updateGroupStateAction.bind(null, group.id)}
+                className="flex flex-wrap items-center gap-3 rounded-[10px] bg-paper-deep/50 p-3 text-body"
+                submitLabel={tc("save")}
+                variant="outline"
+                size="sm"
+                inline
+              >
+                <Label htmlFor={`locale-${group.id}`} className="sr-only">
+                  {tc("language")}
+                </Label>
+                <Select id={`locale-${group.id}`} name="locale" defaultValue={group.locale} className="h-10 w-auto" aria-label={tc("language")}>
+                  <option value="zh-Hant">繁體中文</option>
+                  <option value="en">English</option>
+                </Select>
+                <label className="flex min-h-11 items-center gap-2">
+                  <Checkbox name="rightnow" defaultChecked={group.has_rightnow_access} />
+                  {t("rightnowAccess")}
+                </label>
               </ActionForm>
             </CardContent>
           </Card>
@@ -168,16 +177,27 @@ export default async function LeaderPage() {
           <CardTitle>{t("newGroup")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <ActionForm action={createGroupStateAction} className="flex flex-wrap items-end gap-3" submitLabel={t("createGroup")}>
-            <div className="flex min-w-56 flex-1 flex-col gap-1">
+          <ActionForm
+            action={createGroupStateAction}
+            className="grid gap-3 sm:grid-cols-2 sm:items-end"
+            submitLabel={t("createGroup")}
+            submitClassName="sm:col-span-2 sm:justify-self-end"
+            inline
+          >
+            <div className="flex flex-col gap-1">
               <Label htmlFor="group-name">{t("groupName")}</Label>
               <Input id="group-name" name="name" required />
             </div>
-            <Select name="locale" defaultValue="zh-Hant" className="w-auto" aria-label={tc("language")}>
-              <option value="zh-Hant">繁體中文</option>
-              <option value="en">English</option>
-            </Select>
-            <label className="flex min-h-11 items-center gap-1.5 text-body">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="group-locale" className="sr-only">
+                {tc("language")}
+              </Label>
+              <Select id="group-locale" name="locale" defaultValue="zh-Hant" className="w-full" aria-label={tc("language")}>
+                <option value="zh-Hant">繁體中文</option>
+                <option value="en">English</option>
+              </Select>
+            </div>
+            <label className="flex min-h-11 items-center gap-2 text-body sm:col-span-2">
               <Checkbox name="rightnow" />
               {t("rightnowAccess")}
             </label>

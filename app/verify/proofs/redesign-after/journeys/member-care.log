@@ -1,0 +1,52 @@
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3311/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3311/care/demo-care
+[3] check --testid prayer-consent
+    URL: http://127.0.0.1:3311/care/demo-care
+[4] fill --testid prayer-text --value "Please pray for my exam stress."
+    URL: http://127.0.0.1:3311/care/demo-care
+[5] select --testid prayer-visibility --value group
+    URL: http://127.0.0.1:3311/care/demo-care
+[6] click --testid prayer-submit
+    URL: http://127.0.0.1:3311/care/demo-care
+[7] wait --testid prayer-result
+    URL: http://127.0.0.1:3311/care/demo-care
+[8] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3311/care/demo-care
+[9] count --text "wrestling with doubt"
+0
+    URL: http://127.0.0.1:3311/care/demo-care
+[10] goto /care/demo-care
+    URL: http://127.0.0.1:3311/care/demo-care
+[11] wait --testid member-care-page
+    URL: http://127.0.0.1:3311/care/demo-care
+[12] text --testid member-prayer-list
+Anonymous
+
+Please pray for my exam stress.
+
+I prayed · 0
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+I prayed · 4
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+I prayed · 5
+Anonymous
+
+Please pray for my family relationships.
+
+I prayed · 2
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+I prayed · 7
+    URL: http://127.0.0.1:3311/care/demo-care

@@ -6,6 +6,8 @@ import { CareUnavailable } from "@/components/care/unavailable";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageMasthead } from "@/components/ui/page-masthead";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
 import { getRepo } from "@/lib/data";
@@ -37,58 +39,53 @@ export default async function PastorCarePage() {
     g.prayers.filter((p) => p.evidence.kind === "prayer" && !p.redacted).map((p) => ({ group: g.group, p })),
   );
 
-  const tiles: [string, number][] = [
-    [t("stats.groupsAttention"), groupsAttention],
-    [t("stats.crisisNow"), crisisNow],
-    [t("stats.openSupport"), openSupport],
-    [t("stats.overdueFollowUps"), overdue],
-    [t("stats.sharedPrayers"), sharedPrayers],
+  const tiles: { label: string; value: number }[] = [
+    { label: t("stats.groupsAttention"), value: groupsAttention },
+    { label: t("stats.crisisNow"), value: crisisNow },
+    { label: t("stats.openSupport"), value: openSupport },
+    { label: t("stats.overdueFollowUps"), value: overdue },
+    { label: t("stats.sharedPrayers"), value: sharedPrayers },
   ];
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-care-page">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-heading font-bold">{t("title")}</h1>
-          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/pastor/scorecard" className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="scorecard-link">
-            {t("scorecardLink")}
-          </Link>
-          {data.church && (
-            <div className="rounded-lg bg-muted/40 px-4 py-2 text-body">
-              <p className="text-muted-foreground">{data.church.name}</p>
-              <p>
-                {t("inviteCode")}: <code className="font-mono font-semibold">{data.church.invite_code}</code>
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8" data-testid="pastor-care-page">
+      <PageMasthead
+        title={t("title")}
+        lede={t("subtitle")}
+        actions={
+          <>
+            <Link href="/pastor/scorecard" className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="scorecard-link">
+              {t("scorecardLink")}
+            </Link>
+            {data.church && (
+              <div className="rounded-[10px] bg-paper-deep px-3.5 py-2 text-body">
+                <p className="text-compact text-ink-soft">{data.church.name}</p>
+                <p className="whitespace-nowrap">
+                  {t("inviteCode")}: <code className="font-mono font-semibold tabular-nums text-ink">{data.church.invite_code}</code>
+                </p>
+              </div>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {tiles.map(([label, value]) => (
-          <Card key={label}>
-            <CardContent className="p-4">
-              <p className="text-compact text-muted-foreground">{label}</p>
-              <p className="text-heading font-semibold tabular-nums">{value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <StatStrip columns={5} items={tiles} />
 
       <AttentionQueue items={data.queue} />
 
       <section className="flex flex-col gap-3">
         <div>
-          <h2 className="text-title font-semibold">{t("earlyWarning")}</h2>
-          <p className="text-body text-muted-foreground">{t("earlyWarningHint")}</p>
+          <h2 className="font-display text-heading font-semibold text-ink">{t("earlyWarning")}</h2>
+          <p className="mt-1 text-body text-ink-soft">{t("earlyWarningHint")}</p>
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
-          {data.groups.length === 0 && <p className="text-body text-muted-foreground">{t("noGroups")}</p>}
+          {data.groups.length === 0 && <p className="text-body text-ink-soft">{t("noGroups")}</p>}
           {data.groups.map((item) => (
-            <Card key={item.group.id} data-testid="group-brief">
+            <Card
+              key={item.group.id}
+              data-testid="group-brief"
+              className={item.analysis.severity === "crisis" ? "bg-crisis-wash/25 ring-1 ring-crisis/30" : undefined}
+            >
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -101,38 +98,34 @@ export default async function PastorCarePage() {
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
-                <p className="text-body">{localized(item.analysis.summary, loc)}</p>
+                <p className="text-body text-ink">{localized(item.analysis.summary, loc)}</p>
                 {!!item.analysis.signals.length && (
-                  <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
+                  <ul className="flex flex-col divide-y divide-rule border-y border-rule text-body">
                     {item.analysis.signals.map((s) => (
-                      <li key={s.code} className={s.level === "crisis" ? "font-medium text-destructive" : undefined}>
+                      <li key={s.code} className={`py-1.5 ${s.level === "crisis" ? "font-medium text-destructive" : "text-ink"}`}>
                         {tc(`signals.${s.code}`)}
                       </li>
                     ))}
                   </ul>
                 )}
                 {!!item.analysis.themes.length && (
-                  <p className="text-compact text-muted-foreground">
+                  <p className="text-compact text-ink-soft">
                     {item.analysis.themes.map((theme) => `${tagLabel(theme.tag, locale)} ${theme.count}`).join(" · ")}
                   </p>
                 )}
-                <div className="flex flex-wrap gap-4 text-compact text-muted-foreground">
-                  <span>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-compact text-ink-soft">
+                  <span className="tabular-nums">
                     {tc("stats.checkins")}: {item.analysis.stats.checkins}
                   </span>
-                  <span>
+                  <span className="tabular-nums">
                     {tc("stats.overdueFollowUps")}: {item.analysis.stats.overdueFollowUps}
                   </span>
-                  <span>
+                  <span className="tabular-nums">
                     {tc("stats.openPrayers")}: {item.analysis.stats.openPrayers}
                   </span>
                 </div>
                 <div>
-                  <Link
-                    className={buttonVariants({ size: "sm" })}
-                    href={`/pastor/care/${item.group.id}`}
-                    data-testid="open-group-care"
-                  >
+                  <Link className={buttonVariants({ size: "sm" })} href={`/pastor/care/${item.group.id}`} data-testid="open-group-care">
                     {t("openGroup")}
                   </Link>
                 </div>
@@ -150,17 +143,17 @@ export default async function PastorCarePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {supportItems.length === 0 ? (
-              <p className="text-body text-muted-foreground">{t("supportEmpty")}</p>
+              <p className="text-body text-ink-soft">{t("supportEmpty")}</p>
             ) : (
-              <ul className="flex flex-col divide-y text-body">
+              <ul className="flex flex-col divide-y divide-rule text-body">
                 {supportItems.map(({ group, p }) => (
                   <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{p.displayName ?? t("leaderFallback")}</span>
-                      <span className="text-muted-foreground">{group.name}</span>
-                      <span className="text-compact text-muted-foreground">{p.evidence.occurredAt.slice(0, 10)}</span>
+                      <span className="font-medium text-ink">{p.displayName ?? t("leaderFallback")}</span>
+                      <span className="text-ink-soft">{group.name}</span>
+                      <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
                     </div>
-                    {p.body && <p>{p.body}</p>}
+                    {p.body && <p className="text-ink">{p.body}</p>}
                     <ActionButton action={resolveSupportStateAction.bind(null, group.id, p.evidence.id)} label={t("resolve")} variant="outline" size="sm" />
                   </li>
                 ))}
@@ -176,18 +169,18 @@ export default async function PastorCarePage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {prayerItems.length === 0 ? (
-              <p className="text-body text-muted-foreground">{t("prayersEmpty")}</p>
+              <p className="text-body text-ink-soft">{t("prayersEmpty")}</p>
             ) : (
-              <ul className="flex flex-col divide-y text-body">
+              <ul className="flex flex-col divide-y divide-rule text-body">
                 {prayerItems.map(({ group, p }) => (
                   <li key={p.evidence.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-center gap-2 text-compact text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 text-compact text-ink-soft">
                       <span>{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
                       <span>{group.name}</span>
-                      <span>{p.evidence.occurredAt.slice(0, 10)}</span>
+                      <span className="tabular-nums">{p.evidence.occurredAt.slice(0, 10)}</span>
                     </div>
-                    <p>{p.body}</p>
-                    <span className="text-compact text-muted-foreground">
+                    <p className="text-ink">{p.body}</p>
+                    <span className="text-compact text-ink-soft">
                       {tc("prayer.prayedCount", { n: p.evidence.kind === "prayer" ? p.evidence.prayedCount : 0 })}
                     </span>
                   </li>
@@ -198,24 +191,26 @@ export default async function PastorCarePage() {
         </Card>
       </div>
 
-      <Card data-testid="hub-cta">
-        <CardHeader>
-          <CardTitle>{t("hubTitle")}</CardTitle>
-          <CardDescription>{t("hubHint")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-4 text-body">
-          <span>
-            {t("hubLinked")}: {data.hub.linkedRecords}
-          </span>
-          <span>
-            {t("hubRuns")}: {data.hub.connectorRuns}
-          </span>
-          <Link className={buttonVariants({ size: "sm" })} href="/pastor/hub">
-            {t("openHub")}
-          </Link>
-          <Link className="text-body font-medium text-primary underline underline-offset-4" href="/pastor">
-            {t("catalogLink")}
-          </Link>
+      <Card data-testid="hub-cta" className="bg-paper-deep/50">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <CardTitle className="text-title">{t("hubTitle")}</CardTitle>
+            <CardDescription>{t("hubHint")}</CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-body">
+            <span className="tabular-nums text-ink-soft">
+              {t("hubLinked")}: {data.hub.linkedRecords}
+            </span>
+            <span className="tabular-nums text-ink-soft">
+              {t("hubRuns")}: {data.hub.connectorRuns}
+            </span>
+            <Link className={buttonVariants({ size: "sm" })} href="/pastor/hub">
+              {t("openHub")}
+            </Link>
+            <Link className="text-body font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors hover:decoration-primary" href="/pastor">
+              {t("catalogLink")}
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -25,26 +25,36 @@ export function HubImportForm({ connectorId, sample }: { connectorId: string; sa
       <input type="hidden" name="connector" value={connectorId} />
       <div className="flex flex-col gap-1">
         <Label htmlFor={`file-${connectorId}`}>{t("fileLabel")}</Label>
-        <Input id={`file-${connectorId}`} name="file" type="file" accept=".csv,text/csv" className="h-auto py-1.5" />
+        <Input
+          id={`file-${connectorId}`}
+          name="file"
+          type="file"
+          accept=".csv,text/csv"
+          className="h-auto py-1.5 file:mr-3 file:cursor-pointer file:rounded-[8px] file:border-0 file:bg-paper-deep file:px-3 file:py-1.5 file:text-compact file:font-medium file:text-ink"
+        />
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`csv-${connectorId}`}>{t("pasteLabel")}</Label>
         <Textarea
           id={`csv-${connectorId}`}
           name="csv"
-          rows={4}
+          rows={3}
           value={csv}
           onChange={(e) => setCsv(e.target.value)}
-          className="font-mono text-compact"
+          className="min-h-20 font-mono text-compact"
           placeholder={sample}
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
+        <SubmitButton variant="secondary" pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
           {t("import")}
         </SubmitButton>
         {state.imported !== undefined && (
-          <p role="status" className="text-body text-success" data-testid="import-result">
+          <p
+            role="status"
+            className="rounded-[8px] bg-steady-wash px-3 py-2 text-body text-primary ring-1 ring-primary/20"
+            data-testid="import-result"
+          >
             {t("importResult", { imported: state.imported, skipped: state.skipped ?? 0 })}
           </p>
         )}

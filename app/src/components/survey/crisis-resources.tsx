@@ -28,26 +28,33 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
     <div
       role={prominent ? "alert" : undefined}
       data-testid={prominent ? "crisis-resources" : "support-resources"}
-      className={prominent ? "rounded-lg border-2 border-destructive/50 bg-destructive/10 p-4" : "rounded-lg border bg-muted/50 p-3"}
+      className={
+        prominent
+          ? "rounded-[12px] bg-crisis-wash p-4 ring-1 ring-crisis/40"
+          : "rounded-[12px] border-l-2 border-l-crisis bg-paper-deep/70 px-3.5 py-2.5 ring-1 ring-rule/70"
+      }
     >
       {prominent ? (
-        <h2 className="text-title font-semibold">{title}</h2>
+        <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
       ) : (
-        <p className="text-body font-semibold">{title}</p>
+        <p className="font-display text-compact font-semibold text-ink">{title}</p>
       )}
-      <p className={prominent || failed ? "mt-1 text-body" : "mt-1 text-compact"}>{body}</p>
+      <p className={prominent || failed ? "mt-1 text-body text-ink" : "mt-0.5 text-compact text-ink-soft"}>{body}</p>
       <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-1.5 flex flex-col gap-0.5"}>
         {HELPLINES.map((h) => (
           <li key={h.phone}>
-            <a href={`tel:${h.phone.replace(/\s/g, "")}`} className={`flex min-h-6 items-center gap-2 hover:underline ${prominent || failed ? "py-1 text-body" : "text-compact"}`}>
-              <Phone className="size-4 shrink-0" aria-hidden />
-              <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">{h.phone}</span>
-              <span className="text-muted-foreground">{zh ? h.name_zh : h.name_en}</span>
+            <a
+              href={`tel:${h.phone.replace(/\s/g, "")}`}
+              className={`flex min-h-6 items-center gap-2 hover:underline ${prominent || failed ? "py-1 text-body" : "text-compact"}`}
+            >
+              <Phone className="size-4 shrink-0 text-crisis" aria-hidden />
+              <span className={`shrink-0 font-medium whitespace-nowrap tabular-nums text-primary ${prominent || failed ? "" : "text-compact"}`}>{h.phone}</span>
+              <span className="text-ink-soft">{zh ? h.name_zh : h.name_en}</span>
             </a>
           </li>
         ))}
         <li className={prominent || failed ? "text-body" : "text-compact"}>
-          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
             {zh ? "Open Up：openup.hk · WhatsApp 9101 2012" : "Open Up: openup.hk · WhatsApp 9101 2012"}
           </a>
         </li>
@@ -77,15 +84,15 @@ export function SurveyOutcome({
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
+        className="mx-auto flex w-full max-w-[600px] flex-col gap-4 px-4 py-10 focus:outline-none"
         data-testid="survey-thanks"
       >
         <h1 className="sr-only">{t("thanksTitle")}</h1>
         {result.crisis && <CrisisResources prominent locale={locale} />}
-        <h2 className="text-heading font-bold" data-testid="survey-thanks-title">
+        <h2 className="font-display text-heading font-semibold text-ink" data-testid="survey-thanks-title">
           {t("thanksTitle")}
         </h2>
-        <p className="text-body text-muted-foreground">{t("thanksBody")}</p>
+        <p className="text-prose leading-relaxed text-ink-soft">{t("thanksBody")}</p>
         {!result.crisis && <CrisisResources prominent={false} locale={locale} />}
       </div>
     );
@@ -95,7 +102,7 @@ export function SurveyOutcome({
     <div
       ref={containerRef}
       tabIndex={-1}
-      className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-10 focus:outline-none"
+      className="mx-auto flex w-full max-w-[600px] flex-col gap-4 px-4 py-10 focus:outline-none"
       data-testid="survey-error"
     >
       <h1 className="sr-only">{t("errorTitle")}</h1>

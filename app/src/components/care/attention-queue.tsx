@@ -24,11 +24,11 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <p data-testid="attention-empty" className="text-body text-muted-foreground">
+            <p data-testid="attention-empty" className="text-body text-ink-soft">
               {t("queue.empty")}
             </p>
           ) : (
-            <ol data-testid="attention-queue-list" className="flex flex-col divide-y text-body">
+            <ol data-testid="attention-queue-list" className="flex flex-col divide-y divide-rule text-body">
               {items.map((item) => {
                 const itemTestId =
                   item.kind === "group" ? `attention-item-group-${item.groupId}` : `attention-item-follow-up-${item.id}`;
@@ -38,21 +38,21 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
                   <li
                     key={`${item.kind}:${item.id}`}
                     data-testid={itemTestId}
-                    className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                    className="grid gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_1fr_auto] sm:items-start"
                   >
+                    <div className="pt-0.5">
+                      <SeverityBadge severity={item.severity} />
+                    </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <SeverityBadge severity={item.severity} />
-                        <p className="min-w-0 break-words text-body font-medium">
-                          {item.kind === "group" ? item.groupName : item.title}
-                        </p>
-                      </div>
+                      <p className="min-w-0 break-words text-body font-medium text-ink">
+                        {item.kind === "group" ? item.groupName : item.title}
+                      </p>
                       {item.kind === "follow_up" && (
-                        <p className="break-words text-compact text-muted-foreground">
+                        <p className="break-words text-compact tabular-nums text-ink-soft">
                           {item.groupName} · {item.dueAt.slice(0, 10)}
                         </p>
                       )}
-                      <p className="break-words text-body text-muted-foreground">{reasonLabel(item.reason)}</p>
+                      <p className="break-words text-body text-ink-soft">{reasonLabel(item.reason)}</p>
                     </div>
                     <Link
                       href={`/pastor/care/${item.groupId}`}

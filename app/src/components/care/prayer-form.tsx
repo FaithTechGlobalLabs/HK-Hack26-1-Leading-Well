@@ -138,7 +138,7 @@ export function PrayerForm({
       )}
 
       {mode === "member" && (
-        <div className="flex flex-col gap-1 rounded-lg bg-muted/40 p-3">
+        <div className="flex flex-col gap-1 rounded-[10px] bg-paper-deep/60 p-3">
           <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="prayer-consent"
@@ -147,7 +147,7 @@ export function PrayerForm({
             />
             <span>{copyFor(locale).member}</span>
           </label>
-          <p className="text-compact text-muted-foreground">{tPilot("memberConsentHint")}</p>
+          <p className="text-compact text-ink-soft">{tPilot("memberConsentHint")}</p>
         </div>
       )}
 
@@ -166,7 +166,7 @@ export function PrayerForm({
       {result && (
         <div
           role={result.ok ? "status" : "alert"}
-          className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3"
+          className="flex flex-col gap-3 rounded-[10px] bg-paper-deep/60 p-3"
           data-testid="prayer-result"
         >
           {result.crisis && <CrisisResources prominent locale={locale} />}
