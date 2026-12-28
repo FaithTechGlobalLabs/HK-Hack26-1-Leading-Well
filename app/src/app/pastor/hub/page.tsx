@@ -203,7 +203,7 @@ export default async function HubPage() {
           {data.timeline.length === 0 ? (
             <p className="text-body text-ink-soft">{t("timelineEmpty")}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-rule text-body">
+            <ul className="defer-render flex flex-col divide-y divide-rule text-body">
               {data.timeline.map((p) => {
                 const e = p.evidence;
                 const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");

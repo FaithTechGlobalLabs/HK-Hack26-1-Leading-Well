@@ -280,7 +280,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               {data.hubRecords.length === 0 ? (
                 <p className="text-body text-ink-soft">{t("timelineEmpty")}</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-rule text-body">
+                <ul className="defer-render flex flex-col divide-y divide-rule text-body">
                   {data.hubRecords.map((p) => {
                     const e = p.evidence;
                     return (

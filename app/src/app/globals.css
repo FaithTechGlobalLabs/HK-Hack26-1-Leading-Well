@@ -199,6 +199,11 @@ body {
   }
 }
 
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

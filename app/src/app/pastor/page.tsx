@@ -143,7 +143,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
 
           <p className="text-body text-ink-soft tabular-nums">{t("showing", { n: filtered.length })}</p>
 
-          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
+          <div className="defer-render overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("catalogTitle")}>
             <table className="w-full text-compact" data-testid="catalog-table">
               <thead className="bg-paper-deep/50 text-left">
                 <tr>

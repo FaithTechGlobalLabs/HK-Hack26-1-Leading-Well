@@ -231,7 +231,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
               {data.timeline.length === 0 ? (
                 <p className="text-body text-ink-soft">{t("timelineEmpty")}</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-rule text-body">
+                <ul className="defer-render flex flex-col divide-y divide-rule text-body">
                   {data.timeline.map((p) => {
                     const e = p.evidence;
                     if (p.redacted) {

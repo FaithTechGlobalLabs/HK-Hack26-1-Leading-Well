@@ -297,8 +297,8 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
         </Card>
       )}
 
-      <Card className="overflow-hidden">
-        <div className="grid divide-y divide-rule lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <Card className="@container overflow-hidden">
+        <div className="grid divide-y divide-rule @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
           {families.map((f) => (
             <section key={f.title} className="flex flex-col gap-4 p-5">
               <h3 className="font-display text-title font-semibold text-ink">{f.title}</h3>

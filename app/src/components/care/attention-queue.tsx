@@ -28,7 +28,7 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
               {t("queue.empty")}
             </p>
           ) : (
-            <ol data-testid="attention-queue-list" className="flex flex-col divide-y divide-rule text-body">
+            <ol data-testid="attention-queue-list" className="@container flex flex-col divide-y divide-rule text-body">
               {items.map((item) => {
                 const itemTestId =
                   item.kind === "group" ? `attention-item-group-${item.groupId}` : `attention-item-follow-up-${item.id}`;
@@ -38,7 +38,7 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
                   <li
                     key={`${item.kind}:${item.id}`}
                     data-testid={itemTestId}
-                    className="grid gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_1fr_auto] sm:items-start"
+                    className="grid gap-3 py-4 first:pt-0 last:pb-0 @md:grid-cols-[auto_1fr_auto] @md:items-start"
                   >
                     <div className="pt-0.5">
                       <SeverityBadge severity={item.severity} />
