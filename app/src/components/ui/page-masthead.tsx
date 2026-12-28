@@ -29,8 +29,8 @@ export function PageMasthead({
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-display font-semibold tracking-[-0.015em] text-ink sm:text-masthead">{title}</h1>
-          {lede && <div className="mt-1.5 max-w-prose text-body text-ink-soft">{lede}</div>}
+          <h1 className="font-display text-fluid-masthead text-balance font-semibold tracking-[-0.015em] text-ink [overflow-wrap:anywhere]">{title}</h1>
+          {lede && <div className="mt-1.5 max-w-prose text-pretty text-body text-ink-soft">{lede}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

@@ -77,7 +77,7 @@ export default async function LeaderPage() {
           <Card key={group.id} data-testid="group-card">
             <CardHeader className="p-5 pb-4 sm:p-6 sm:pb-4">
               <div>
-                <CardTitle className="text-heading sm:text-display">{group.name}</CardTitle>
+                <CardTitle className="text-fluid-display text-balance [overflow-wrap:anywhere]">{group.name}</CardTitle>
                 <CardDescription className="mt-1">
                   {group.locale === "en" ? "English" : "繁體中文"} · {group.has_rightnow_access ? t("rightnowYes") : t("rightnowNo")}
                 </CardDescription>
@@ -138,7 +138,7 @@ export default async function LeaderPage() {
                 variant="secondary"
                 inline
               >
-                <div className="flex min-w-48 flex-1 flex-col gap-1">
+                <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
                   <Label htmlFor={`season-${group.id}`}>{t("newSeason")}</Label>
                   <Input id={`season-${group.id}`} name="name" placeholder={t("seasonPlaceholder")} required />
                 </div>

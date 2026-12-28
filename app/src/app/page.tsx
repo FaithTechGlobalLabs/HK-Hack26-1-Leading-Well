@@ -17,8 +17,8 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
       <section className="page-enter flex flex-col gap-4">
-        <h1 className="max-w-xl font-display text-display font-semibold tracking-[-0.015em] text-ink sm:text-masthead">{t("title")}</h1>
-        <p className="max-w-xl text-prose leading-relaxed text-ink-soft">{t("subtitle")}</p>
+        <h1 className="max-w-xl font-display text-fluid-masthead text-balance font-semibold tracking-[-0.015em] text-ink">{t("title")}</h1>
+        <p className="max-w-xl text-pretty text-prose leading-relaxed text-ink-soft">{t("subtitle")}</p>
         {authError && (
           <p role="alert" className="rounded-[12px] bg-crisis-wash p-3 text-body text-crisis ring-1 ring-crisis/30">
             {t("authError")}

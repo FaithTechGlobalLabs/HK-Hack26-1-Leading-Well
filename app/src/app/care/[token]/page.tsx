@@ -26,7 +26,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   if (!data) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <h1 className="font-display text-heading font-semibold text-ink">{t("notFoundTitle")}</h1>
+        <h1 className="font-display text-fluid-display text-balance font-semibold text-ink">{t("notFoundTitle")}</h1>
         <p className="mt-2 text-body text-ink-soft">{t("notFoundBody")}</p>
       </div>
     );
@@ -36,8 +36,8 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-5 sm:gap-6 sm:py-8" data-testid="member-care-page">
       <div className="page-enter flex flex-col gap-3">
         <div>
-          <h1 className="font-display text-heading font-semibold text-ink sm:text-display">{data.group.name}</h1>
-          <p className="mt-1 text-body text-ink-soft">{t("intro")}</p>
+          <h1 className="font-display text-fluid-display text-balance font-semibold text-ink [overflow-wrap:anywhere]">{data.group.name}</h1>
+          <p className="mt-1 text-pretty text-body text-ink-soft">{t("intro")}</p>
         </div>
         <nav aria-label={t("quickLinks")} className="flex flex-wrap gap-2" data-testid="member-quick-actions">
           <a className={buttonVariants({ size: "sm", className: "min-h-11" })} href="#prayer-form">

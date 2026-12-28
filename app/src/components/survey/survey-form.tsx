@@ -268,8 +268,8 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper-deep" aria-hidden>
           <div
-            className="h-full rounded-full bg-brass transition-[width] duration-200"
-            style={{ width: `${(stepIdx / (STEPS.length - 1)) * 100}%` }}
+            className="h-full w-full origin-left rounded-full bg-brass transition-transform duration-200"
+            style={{ transform: `scaleX(${stepIdx / (STEPS.length - 1)})` }}
           />
         </div>
         <p role="status" aria-live="polite" className="text-compact text-ink-soft">

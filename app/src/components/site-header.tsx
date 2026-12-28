@@ -31,7 +31,7 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-rule bg-card">
-      <div className="mx-auto flex w-full max-w-[1140px] flex-nowrap items-center gap-1 px-2 py-1.5 sm:gap-3 sm:px-4 sm:py-2">
+      <div className="mx-auto flex w-full max-w-[1140px] flex-wrap items-center gap-0.5 px-2 py-1.5 sm:gap-3 sm:px-4 sm:py-2">
         <Link
           href="/"
           className="mr-auto flex shrink-0 items-center gap-1.5 rounded-[8px] font-display text-body font-semibold whitespace-nowrap text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-title"

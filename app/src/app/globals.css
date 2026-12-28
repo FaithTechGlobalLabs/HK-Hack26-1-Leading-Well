@@ -130,6 +130,17 @@ body {
   }
 }
 
+@layer utilities {
+  .text-fluid-masthead {
+    font-size: clamp(2rem, 1.25rem + 1.75vw, 2.5rem);
+    line-height: 1.1;
+  }
+  .text-fluid-display {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    line-height: 1.15;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

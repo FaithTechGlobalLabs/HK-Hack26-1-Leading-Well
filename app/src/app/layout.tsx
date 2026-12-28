@@ -8,7 +8,7 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
-  return { title: t("appName"), description: t("tagline") };
+  return { title: t("appName"), description: t("tagline"), other: { "text-scale": "scale" } };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
