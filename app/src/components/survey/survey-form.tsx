@@ -40,6 +40,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const [freeText, setFreeText] = useState("");
   const [share, setShare] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [result, setResult] = useState<SurveyResult | null>(null);
   const [pending, start] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -304,7 +305,14 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
               {step === "F" && (
                 <div className="flex flex-col gap-3 rounded-[10px] bg-paper-deep/60 p-4">
                   <label className="flex min-h-11 items-center gap-2 text-body">
-                    <Checkbox checked={share} onChange={(e) => setShare(e.target.checked)} data-testid="share-name" />
+                    <Checkbox
+                      checked={share}
+                      onChange={(e) => {
+                        setShare(e.target.checked);
+                        if (!e.target.checked) setNameTouched(false);
+                      }}
+                      data-testid="share-name"
+                    />
                     <span>{t("shareName")}</span>
                   </label>
                   {share && (
@@ -314,11 +322,13 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
                         id="displayName"
                         value={displayName}
                         maxLength={60}
+                        required
                         onChange={(e) => setDisplayName(e.target.value)}
-                        aria-invalid={share && !displayName.trim() ? true : undefined}
-                        aria-describedby={share && !displayName.trim() ? "share-name-hint" : undefined}
+                        onBlur={() => setNameTouched(true)}
+                        aria-invalid={nameTouched && !displayName.trim()}
+                        aria-describedby={nameTouched && !displayName.trim() ? "share-name-hint" : undefined}
                       />
-                      {share && !displayName.trim() && (
+                      {nameTouched && !displayName.trim() && (
                         <p id="share-name-hint" className="text-compact text-destructive">
                           {t("nameRequired")}
                         </p>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  interpolate-size: allow-keywords;
   /* The Weekly Bulletin palette: warm paper, pine ink, seal red, brass. */
   --background: oklch(0.956 0.014 84.6);
   --foreground: oklch(0.251 0.014 163.6);
@@ -123,6 +124,63 @@ body {
   animation: page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Post-interaction invalid fields: native :user-invalid and explicit ARIA state. */
+:where(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
+  border-color: var(--destructive);
+  background-color: color-mix(in oklab, var(--destructive) 4%, var(--card));
+}
+
+:where(input, select, textarea):is(:user-invalid, [aria-invalid="true"]):focus-visible {
+  outline-color: var(--destructive);
+  --tw-ring-color: var(--destructive);
+}
+
+/* Mobile navigation popover panel: sheet surface plus anchor-positioned placement. */
+@supports selector(:popover-open) {
+  .mobile-nav-popover {
+    min-width: 9rem;
+    padding: 0.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 4px 16px rgba(28, 36, 32, 0.12);
+  }
+
+  .mobile-nav-popover nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+
+@supports (selector(:popover-open) and (position-area: block-end)) {
+  .mobile-nav-popover {
+    position-area: block-end span-inline-end;
+    margin: 0;
+    inset: auto;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+
+/* Intrinsic disclosure animation for content disclosures (not the mobile nav fallback). */
+@supports selector(::details-content) {
+  details:not(.mobile-nav-details)::details-content {
+    block-size: 0;
+    overflow: clip;
+    content-visibility: hidden;
+    transition:
+      block-size 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  details[open]:not(.mobile-nav-details)::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+}
+
 @layer base {
   :where(a, button, summary, input, select, textarea):focus-visible {
     outline: 2px solid var(--primary);
@@ -148,5 +206,8 @@ body {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  ::details-content {
+    transition: none !important;
   }
 }

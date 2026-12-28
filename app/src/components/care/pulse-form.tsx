@@ -58,12 +58,14 @@ export function PulseForm({
   const [note, setNote] = useState("");
   const [shareName, setShareName] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [sharePastor, setSharePastor] = useState(mode === "leader");
   const [wantsContact, setWantsContact] = useState(false);
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<PulseResult | null>(null);
   const [pending, start] = useTransition();
   const nameMissing = mode === "member" && shareName && !displayName.trim();
+  const showNameError = nameMissing && nameTouched;
 
   function submit() {
     if (pending) return;
@@ -134,7 +136,14 @@ export function PulseForm({
       {mode === "member" ? (
         <div className="flex flex-col gap-3">
           <label className="flex min-h-11 items-center gap-2 text-body">
-            <Checkbox data-testid="pulse-share-name" checked={shareName} onChange={(e) => setShareName(e.target.checked)} />
+            <Checkbox
+              data-testid="pulse-share-name"
+              checked={shareName}
+              onChange={(e) => {
+                setShareName(e.target.checked);
+                if (!e.target.checked) setNameTouched(false);
+              }}
+            />
             {t("pulse.shareName")}
           </label>
           {shareName && (
@@ -145,12 +154,18 @@ export function PulseForm({
                 data-testid="pulse-display-name"
                 value={displayName}
                 maxLength={60}
+                required
                 onChange={(e) => setDisplayName(e.target.value)}
-                aria-invalid={nameMissing ? true : undefined}
-                aria-describedby={nameMissing ? "pulse-name-hint" : undefined}
+                onBlur={() => setNameTouched(true)}
+                aria-invalid={showNameError}
+                aria-describedby={showNameError ? "pulse-name-hint" : undefined}
               />
               {nameMissing && (
-                <p id="pulse-name-hint" className="text-compact text-destructive">
+                <p
+                  id="pulse-name-hint"
+                  data-testid="pulse-name-hint"
+                  className={`text-compact ${showNameError ? "text-destructive" : "text-ink-soft"}`}
+                >
                   {tMember("nameRequired")}
                 </p>
               )}

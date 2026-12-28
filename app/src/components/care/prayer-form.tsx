@@ -41,10 +41,12 @@ export function PrayerForm({
   const [sharePastor, setSharePastor] = useState(false);
   const [anonymous, setAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<PrayerResult | null>(null);
   const [pending, start] = useTransition();
   const nameMissing = mode === "member" && !anonymous && !displayName.trim();
+  const nameInvalid = nameMissing && nameTouched;
 
   function submit() {
     if (pending) return;
@@ -111,7 +113,10 @@ export function PrayerForm({
             <Checkbox
               data-testid="prayer-anonymous"
               checked={anonymous}
-              onChange={(e) => setAnonymous(e.target.checked)}
+              onChange={(e) => {
+                setAnonymous(e.target.checked);
+                if (e.target.checked) setNameTouched(false);
+              }}
             />
             {t("prayer.anonymous")}
           </label>
@@ -123,11 +128,13 @@ export function PrayerForm({
                 data-testid="prayer-name"
                 value={displayName}
                 maxLength={60}
+                required
                 onChange={(e) => setDisplayName(e.target.value)}
-                aria-invalid={nameMissing ? true : undefined}
-                aria-describedby={nameMissing ? "prayer-name-hint" : undefined}
+                onBlur={() => setNameTouched(true)}
+                aria-invalid={nameInvalid}
+                aria-describedby={nameInvalid ? "prayer-name-hint" : undefined}
               />
-              {nameMissing && (
+              {nameInvalid && (
                 <p id="prayer-name-hint" className="text-compact text-destructive">
                   {tMember("nameRequired")}
                 </p>
