@@ -158,7 +158,7 @@ export default async function LeaderPage() {
                 <Label htmlFor={`locale-${group.id}`} className="sr-only">
                   {tc("language")}
                 </Label>
-                <Select id={`locale-${group.id}`} name="locale" defaultValue={group.locale} className="h-10 w-auto" aria-label={tc("language")}>
+                <Select id={`locale-${group.id}`} name="locale" defaultValue={group.locale} className="h-10 w-auto min-w-28 max-w-full" aria-label={tc("language")}>
                   <option value="zh-Hant">繁體中文</option>
                   <option value="en">English</option>
                 </Select>

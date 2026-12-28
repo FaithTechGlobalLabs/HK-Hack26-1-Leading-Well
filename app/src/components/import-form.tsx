@@ -30,7 +30,7 @@ export function ImportForm() {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="csv-source">{t("source")}</Label>
-          <Select id="csv-source" name="source" defaultValue="rightnow" className="w-auto">
+          <Select id="csv-source" name="source" defaultValue="rightnow" className="w-auto min-w-36 max-w-full">
             <option value="rightnow">RightNow Media</option>
             <option value="custom">{t("sourceCustom")}</option>
           </Select>

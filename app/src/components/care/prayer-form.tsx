@@ -91,7 +91,7 @@ export function PrayerForm({
           data-testid="prayer-visibility"
           value={visibility}
           onChange={(e) => setVisibility(e.target.value === "leaders" ? "leaders" : "group")}
-          className="w-auto"
+          className="w-auto min-w-32 max-w-full"
         >
           <option value="group">{t("prayer.visibility.group")}</option>
           <option value="leaders">{t("prayer.visibility.leaders")}</option>

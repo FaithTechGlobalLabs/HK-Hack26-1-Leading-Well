@@ -156,7 +156,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
                 <Select
                   name={`obs_${tag}`}
                   defaultValue={observations[tag] != null ? String(Math.round(observations[tag] * 4)) : ""}
-                  className="h-10 w-36"
+                  className="h-10 w-36 max-w-full shrink-0"
                 >
                   <option value="">{t("obsUnset")}</option>
                   {[0, 1, 2, 3, 4].map((v) => (
@@ -414,7 +414,7 @@ function RecommendationCard({
         </div>
         {fb && (
           <ActionForm action={rateRecommendationStateAction.bind(null, seasonId, rec.id)} className="flex flex-row flex-wrap items-end gap-2 border-t border-rule pt-3" submitLabel={t("sendFeedback")} variant="outline" size="sm">
-            <Select name="rating" defaultValue={fb.rating ? String(fb.rating) : ""} className="h-10 w-28" aria-label={t("rating")}>
+            <Select name="rating" defaultValue={fb.rating ? String(fb.rating) : ""} className="h-10 w-28 max-w-full shrink-0" aria-label={t("rating")}>
               <option value="">{t("rating")}</option>
               {[5, 4, 3, 2, 1].map((r) => (
                 <option key={r} value={r}>

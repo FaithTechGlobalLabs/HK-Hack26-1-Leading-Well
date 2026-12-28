@@ -104,19 +104,19 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
         <CardContent className="flex flex-col gap-4">
           <form className="flex flex-wrap items-center gap-2 border-y border-rule py-3" method="get">
             <Input name="q" defaultValue={sp.q} placeholder={t("search")} className="w-56" aria-label={t("search")} />
-            <Select name="source" defaultValue={sp.source ?? ""} className="w-auto" aria-label={t("source")}>
+            <Select name="source" defaultValue={sp.source ?? ""} className="w-auto min-w-36 max-w-full" aria-label={t("source")}>
               <option value="">{t("allSources")}</option>
               <option value="bibleproject">BibleProject</option>
               <option value="rightnow">RightNow Media</option>
               <option value="custom">{t("sourceCustom")}</option>
             </Select>
-            <Select name="status" defaultValue={sp.status ?? ""} className="w-auto" aria-label={t("statusLabel")}>
+            <Select name="status" defaultValue={sp.status ?? ""} className="w-auto min-w-36 max-w-full" aria-label={t("statusLabel")}>
               <option value="">{t("allStatuses")}</option>
               <option value="allowed">{t("status.allowed")}</option>
               <option value="blocked">{t("status.blocked")}</option>
               <option value="none">{t("status.none")}</option>
             </Select>
-            <Select name="tags" defaultValue={sp.tags ?? ""} className="w-auto" aria-label={t("tagStatusLabel")}>
+            <Select name="tags" defaultValue={sp.tags ?? ""} className="w-auto min-w-36 max-w-full" aria-label={t("tagStatusLabel")}>
               <option value="">{t("allTagStatuses")}</option>
               <option value="ai">{t("tagStatus.ai")}</option>
               <option value="pending">{t("tagStatus.pending")}</option>
@@ -189,7 +189,7 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                       </td>
                       <td className="px-3 py-3">
                         <ActionForm action={updateCatalogEntryStateAction.bind(null, r.id)} className="flex flex-row flex-wrap items-center gap-1.5" submitLabel={e ? t("update") : t("add")} variant="outline" size="sm">
-                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-10 w-auto" aria-label={t("statusLabel")}>
+                          <Select name="status" defaultValue={e?.status ?? "allowed"} className="h-10 w-auto min-w-28 max-w-full" aria-label={t("statusLabel")}>
                             <option value="allowed">{t("status.allowed")}</option>
                             <option value="blocked">{t("status.blocked")}</option>
                           </Select>
