@@ -15,7 +15,9 @@ runs in offline demo mode only (see `../SKILL.md`); hosted Supabase/OpenAI lanes
 - Seeded data: church `Grace Community Church (demo)`; groups `group-demo` (Tuesday Night Care
   Group, crisis flag, declining pulse, support request, overdue follow-up, attendance drop) and
   `group-demo-2` (Friday Women's Group, steady); care links `demo-care` and `demo-care-2`; survey
-  token `demo`; season `season-demo` with 8 responses.
+  token `demo`; season `season-demo` with 8 responses. `group-demo` prayers carry severity tiers
+  (concern `ev-prayer-1` shared, concern `ev-prayer-3` leaders-only, watch `ev-prayer-5`, answered
+  `ev-prayer-2` by Ka Yan) plus reaction and view rows; the group journey covers the last 12 weeks.
 - Restore the seed with the landing page's `Reset demo data` button (this also clears staff
   consent, so the consent gate reappears) or `verify-app.sh stop` then `start`.
 - Never drive an instance that was not started by this verification run, and never point at
@@ -31,6 +33,9 @@ runs in offline demo mode only (see `../SKILL.md`); hosted Supabase/OpenAI lanes
 - Every command is literal. Keep quoted values and flags unchanged.
 - Wait on a visible testid or result text (`wait --testid ...` / `wait --text ...`), never a
   fixed sleep.
+- `.defer-render` lists (care hub timelines) use `content-visibility: auto`: offscreen rows have an
+  empty `innerText`. `text` scrolls the element into view and falls back to `textContent`, so read
+  rows with `text`; `body` can still miss deferred rows.
 - Restore seeded data after a mutation. Do not remove proof artifacts during cleanup.
 - Run `verify-app.sh stop` after the run; evidence in `app/verify/proofs/` survives.
 
@@ -66,7 +71,14 @@ state, commands, and observable proof.
   group care workspace, leader check-in, support request, prayer and follow-up lifecycle.
 - [Pastor early warning](./pastor-early-warning.md) covers the pastor overview, attention queue,
   group care page, redaction of anonymous items, and redacted safety flags.
+- [Prayer board engagement](./prayer-board-engagement.md) covers one-per-browser prayer reactions,
+  unique member seen counts, and the anonymous browser reference privacy notice.
+- [Prayer triage and group journey](./prayer-triage-journey.md) covers leader severity sorting,
+  prayer alerts and reach-out follow-ups, the 12-week group journey, and pastor aggregate severity
+  counts and concern reasons.
 - [Hub connectors and CSV import](./hub-connectors-import.md) covers connector cards, pasted CSV
   import, idempotent re-import, the unified timeline and connector runs.
 - [Survey to session plan](./survey-to-session-plan.md) covers the original anonymous survey,
   leader dashboard, recommendations and session plan.
+- [Mobile navigation](./mobile-navigation.md) covers the phone-width header menu, role links,
+  navigation and panel closing.

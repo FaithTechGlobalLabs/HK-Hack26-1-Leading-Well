@@ -12,6 +12,7 @@
 //   click   [locator] [--optional]
 //   fill    [locator] --value <text>
 //   select  [locator] --value <value>
+//   upload  [locator] --path <file>          set files on a file input
 //   check   [locator] [--optional]        uncheck [locator] [--optional]
 //   press   [locator] --key <key>
 //   wait    [locator] [--count <n>]   |   wait --url <regex>
@@ -44,7 +45,7 @@ const { chromium } = createRequire(path.join(appDir, "package.json"))("playwrigh
 const BOOLEAN_FLAGS = new Set(["optional", "no-fullpage", "fresh", "full", "help", "exact", "all", "keep-going"]);
 const HELP = `usage: node drive.mjs [global options] <command> [args]
        node drive.mjs [global options] batch [--keep-going] < steps.txt
-commands: goto, click, fill, select, check, uncheck, press, wait, count, text, attr, url, body, screenshot, aria, cookies, reset
+commands: goto, click, fill, select, upload, check, uncheck, press, wait, count, text, attr, url, body, screenshot, aria, cookies, reset
 options: --base, --state, --locale, --viewport, --timeout, --fresh; locators: --testid, --role/--name/--exact, --text/--exact, --selector, --nth, --optional
 see the header of this script for details`;
 
@@ -222,6 +223,12 @@ async function run(page, context) {
       await loc.selectOption(value);
       return;
     }
+    case "upload": {
+      const file = need("path", "upload");
+      const loc = one(page);
+      await loc.setInputFiles(file, { timeout });
+      return;
+    }
     case "check":
     case "uncheck": {
       const loc = one(page);
@@ -262,12 +269,23 @@ async function run(page, context) {
       console.log(await baseLocator(page).count());
       return;
     case "text": {
+      // `.defer-render` lists use `content-visibility: auto`, so offscreen rows have an empty
+      // innerText. Scroll them into view, then fall back to textContent while they are deferred.
+      const readText = async (item) => {
+        await item.scrollIntoViewIfNeeded({ timeout }).catch(() => {});
+        const visible = (await item.innerText({ timeout })).trim();
+        if (visible) return visible;
+        const content = await item.textContent({ timeout }).catch(() => "");
+        return (content ?? "").replace(/\s+/g, " ").trim();
+      };
       const loc = baseLocator(page);
       if (flags.all) {
-        const values = await loc.allInnerTexts();
-        console.log(values.map((v) => v.trim()).join("\n"));
+        const values = [];
+        const n = await loc.count();
+        for (let i = 0; i < n; i++) values.push(await readText(loc.nth(i)));
+        console.log(values.join("\n"));
       } else {
-        console.log((await loc.nth(Number(flags.nth ?? 0)).innerText({ timeout })).trim());
+        console.log(await readText(loc.nth(Number(flags.nth ?? 0))));
       }
       return;
     }

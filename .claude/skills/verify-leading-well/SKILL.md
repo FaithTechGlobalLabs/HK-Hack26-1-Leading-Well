@@ -111,10 +111,10 @@ text --testid prayer-result
 EOF
 ```
 
-Commands: `goto <path>`, `click`, `fill --value`, `select --value`, `check`, `uncheck`,
-`press --key`, `wait` (`--count <n>` or `--url <regex>`), `count`, `text [--all]`,
-`attr --name`, `url`, `body [--full]`, `screenshot --path <file> [--no-fullpage]`,
-`aria [--path <file>]`, `cookies`, `reset`.
+Commands: `goto <path>`, `click`, `fill --value`, `select --value`, `upload --path <file>`,
+`check`, `uncheck`, `press --key`, `wait` (`--count <n>` or `--url <regex>`), `count`,
+`text [--all]`, `attr --name`, `url`, `body [--full]`,
+`screenshot --path <file> [--no-fullpage]`, `aria [--path <file>]`, `cookies`, `reset`.
 
 Locator flags: `--testid <id>` (preferred — the repo preserves `data-testid` values),
 `--role <role> [--name <text>] [--exact]`, `--text <text> [--exact]`, or `--selector <css>`;
@@ -150,6 +150,17 @@ Practical conventions verified against the app:
 - Free text is PII-scrubbed before storage: a CSV note like `Call Ben about work` is stored as
   `[name] about work`, and free-text names/phones change shape. Assert on titles/testids, not
   on a body that contains a name.
+- `.defer-render` lists (care hub timelines) use `content-visibility: auto`, so offscreen rows have
+  an empty `innerText`. `text` scrolls the element into view and falls back to `textContent`, so
+  read rows with `text`; `body` can still miss deferred rows. `wait --text` matches deferred rows
+  already, and `wait --optional` is not supported (only `click`/`check`/`uncheck` accept
+  `--optional`; use `click --testid <gate> --optional` for the consent gate).
+- `upload --selector '...' --path <file>` sets files on a file input (used for CSV upload in the
+  hub). `select --selector '#manual-group' --value group-demo` drives native selects.
+- Phone-width features (the header mobile menu) need `--viewport 390x844`; the desktop nav is
+  hidden below `sm` and the mobile menu is `sm:hidden`.
+- `doctor` recomputes `proof_dir` from `VERIFY_RUN_ID`, so pass the same `VERIFY_RUN_ID` to
+  `start` and `doctor` (or use the `proof_dir` printed by `start`).
 
 ## Evidence
 
@@ -225,4 +236,5 @@ Both helpers are executable and self-contained in this skill directory:
 Read `.claude/skills/verify-leading-well/features/README.md` for the maintained index of
 user-facing features, their entry points, exact drive recipes, and gotchas before writing a
 proof. Seed features: member care link, leader group care, pastor early warning, hub
-connectors and CSV import, survey to session plan.
+connectors and CSV import, survey to session plan, prayer board engagement, prayer triage
+and group journey, and mobile navigation.
