@@ -1,0 +1,692 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-member-prayer-board",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Find out what the site offers and how to get in touch, in under two minutes.",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/149.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "goto",
+        "path": "/care/demo-care"
+      },
+      "checkpoints": [],
+      "intent": "Open the demo care link as a member",
+      "evidence": {
+        "screen": "runs/tom/150.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/151.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/152.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/153.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/154.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/155.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/156.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/157.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/158.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "goto",
+        "path": "/care/demo-care"
+      },
+      "checkpoints": [],
+      "intent": "Reload the member page to check seen counts do not double count",
+      "evidence": {
+        "screen": "runs/tom/159.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/160.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/161.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/162.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/163.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/164.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/165.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/166.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/167.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/168.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s21-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "6 members saw this"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/170.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "pray-button",
+          "nth": 2
+        }
+      },
+      "checkpoints": [],
+      "intent": "Tap the prayer reaction to say I prayed",
+      "evidence": {
+        "screen": "runs/tom/171.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Remove your prayer"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Untoggle the prayer reaction",
+      "evidence": {
+        "screen": "runs/tom/172.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "goto",
+        "path": "/care/demo-care"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/173.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/174.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/175.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/176.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/177.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/178.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/179.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/180.png"
+      }
+    },
+    {
+      "id": "s32",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/181.png"
+      }
+    },
+    {
+      "id": "s33",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/182.png"
+      }
+    },
+    {
+      "id": "s34",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/183.png"
+      }
+    },
+    {
+      "id": "s35",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/184.png"
+      }
+    },
+    {
+      "id": "s36",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/185.png"
+      }
+    },
+    {
+      "id": "s37",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s37-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Share a prayer request"
+            }
+          }
+        },
+        {
+          "id": "s37-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "We collect survey answers, check-ins, prayer requests, care notes, follow-ups and records that link data, which you or your church team enter, plus the consent version and time you accepted it. An anonymous browser reference stored on this device supports prayer reactions and seen counts without identifying you."
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/187.png"
+      }
+    },
+    {
+      "id": "s38",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/188.png"
+      }
+    },
+    {
+      "id": "s39",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/189.png"
+      }
+    },
+    {
+      "id": "s40",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/190.png"
+      }
+    },
+    {
+      "id": "s41",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/191.png"
+      }
+    },
+    {
+      "id": "s42",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/192.png"
+      }
+    },
+    {
+      "id": "s43",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/193.png"
+      }
+    },
+    {
+      "id": "s44",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/195.png"
+      }
+    },
+    {
+      "id": "s45",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "pray-button",
+          "nth": 0
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s45-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "8 members saw this"
+            }
+          },
+          "observed": "failed"
+        }
+      ],
+      "intent": "Say I prayed for this request",
+      "evidence": {
+        "screen": "runs/tom/197.png"
+      }
+    },
+    {
+      "id": "s46",
+      "action": {
+        "kind": "goto",
+        "path": "/care/demo-care"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/198.png"
+      }
+    },
+    {
+      "id": "s47",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/199.png"
+      }
+    },
+    {
+      "id": "s48",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/200.png"
+      }
+    },
+    {
+      "id": "s49",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/201.png"
+      }
+    },
+    {
+      "id": "s50",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/202.png"
+      }
+    },
+    {
+      "id": "s51",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/203.png"
+      }
+    },
+    {
+      "id": "s52",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/204.png"
+      }
+    },
+    {
+      "id": "s53",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/206.png"
+      }
+    },
+    {
+      "id": "s54",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Remove your prayer"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Toggle reaction off to see if seen counts increment again",
+      "evidence": {
+        "screen": "runs/tom/207.png"
+      }
+    },
+    {
+      "id": "s55",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/208.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3000"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-28T12:28:32.484Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

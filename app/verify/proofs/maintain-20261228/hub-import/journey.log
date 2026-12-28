@@ -1,0 +1,100 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[3] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[4] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[5] click --testid demo-pastor
+    URL: http://127.0.0.1:3310/
+[6] wait --url /pastor/care$
+    URL: http://127.0.0.1:3310/pastor/care
+[7] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/pastor/care
+[8] wait --testid pastor-care-page
+    URL: http://127.0.0.1:3310/pastor/care
+[9] click --role link --name "Open care hub"
+    URL: http://127.0.0.1:3310/pastor/care
+[10] wait --testid hub-page
+    URL: http://127.0.0.1:3310/pastor/hub
+[11] count --testid connector-care_notes
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[12] count --testid connector-events
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[13] count --testid connector-attendance
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[14] count --testid connector-follow_ups
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[15] count --testid connector-teaching_resources
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[16] count --testid connector-google_sheets
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[17] count --testid connector-whatsapp
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[18] count --testid connector-church_management
+1
+    URL: http://127.0.0.1:3310/pastor/hub
+[19] fill --selector '[data-testid="hub-import-care_notes"] textarea' --value "occurred_at,group,title,body,subject,share_with_pastor\n2026-12-10,Tuesday Night Care Group,Reimport check note,Follow up about this week meeting,Ben,true"
+    URL: http://127.0.0.1:3310/pastor/hub
+[20] click --testid hub-import-submit-care_notes
+    URL: http://127.0.0.1:3310/pastor/hub
+[21] wait --testid import-result
+    URL: http://127.0.0.1:3310/pastor/hub
+[22] wait --text "Imported 1, skipped 0"
+    URL: http://127.0.0.1:3310/pastor/hub
+[23] text --testid import-result
+Imported 1, skipped 0
+    URL: http://127.0.0.1:3310/pastor/hub
+[24] text --testid hub-timeline
+Safety flag raised2026-12-27Tuesday Night Care Group2026-12-27Support requestTuesday Night Care GroupNativeLeader DemoI feel under-equipped to support a member walking through grief.2026-12-27AttendanceTuesday Night Care GroupNativeSunday Service8 / 202026-12-26Check-inTuesday Night Care GroupNativeLeader DemoCarrying a lot and feeling under-equipped to shepherd through grief.2026-12-26PrayerFriday Women's GroupNativePlease pray for my studies.2026-12-26Care noteTuesday Night Care GroupNativeKa YanHospital visit follow-upCalled Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.2026-12-25Check-inFriday Women's GroupNative2026-12-25PrayerTuesday Night Care GroupNativePlease pray for my mother who is in hospital. I feel alone in this.2026-12-25PrayerFriday Women's GroupNativeMay ChanPray for our group to grow in trust.2026-12-25EventChurch-wideNativeAdvent Prayer WorkshopChurch hall2026-12-25Care noteFriday Women's GroupNativePrayer walk follow-upWalked and prayed with two members after the workshop; both said they felt encouraged.2026-12-24Check-inTuesday Night Care GroupNativeBenWork has been stressful, but prayer is helping.2026-12-24Check-inFriday Women's GroupNativeGrace2026-12-24PrayerTuesday Night Care GroupNativeLeader DemoPray for wisdom and rest as I shepherd this group.2026-12-23Check-inTuesday Night Care GroupNativeKa Yan2026-12-23Check-inFriday Women's GroupNativeMay Chan2026-12-23AttendanceTuesday Night Care GroupNativeAlpha course - week 33 / 52026-12-22Check-inTuesday Night Care GroupNativeLeader Demo2026-12-21EventTuesday Night Care GroupNativeSunday serviceMain hall2026-12-21AttendanceTuesday Night Care GroupNativeSunday Service9 / 202026-12-21AttendanceFriday Women's GroupNativeSunday Service6 / 62026-12-19Follow-upTuesday Night Care GroupNativeOpenBenCheck in with Ben after two missed meetings2026-12-20Mark contactedMark done2026-12-17Follow-upFriday Women's GroupNativeDoneWelcome call to new member2026-12-18Reopen2026-12-16Check-inTuesday Night Care GroupNativeLeader Demo2026-12-16Check-inFriday Women's GroupNativeMay Chan2026-12-14AttendanceTuesday Night Care GroupNativeSunday Service13 / 202026-12-14AttendanceFriday Women's GroupNativeSunday Service6 / 62026-12-10Care noteTuesday Night Care GroupImportBenReimport check noteFollow up about this week meeting2026-12-07AttendanceTuesday Night Care GroupNativeSunday Service14 / 20
+    URL: http://127.0.0.1:3310/pastor/hub
+[25] click --testid hub-import-submit-care_notes
+    URL: http://127.0.0.1:3310/pastor/hub
+[26] wait --text "Imported 0, skipped 1"
+    URL: http://127.0.0.1:3310/pastor/hub
+[27] text --testid import-result
+Imported 0, skipped 1
+    URL: http://127.0.0.1:3310/pastor/hub
+[28] upload --selector '[data-testid="hub-import-care_notes"] input[type="file"]' --path /tmp/lw-upload-note.csv
+    URL: http://127.0.0.1:3310/pastor/hub
+[29] click --testid hub-import-submit-care_notes
+    URL: http://127.0.0.1:3310/pastor/hub
+[30] wait --text "Uploaded CSV note"
+    URL: http://127.0.0.1:3310/pastor/hub
+[31] text --testid import-result
+Imported 1, skipped 0
+    URL: http://127.0.0.1:3310/pastor/hub
+[32] fill --selector '#manual-title' --value "Manual timeline note"
+    URL: http://127.0.0.1:3310/pastor/hub
+[33] fill --selector '#manual-body' --value "Manual body about this week meeting"
+    URL: http://127.0.0.1:3310/pastor/hub
+[34] click --selector '[data-testid="hub-manual-form"] button[type="submit"]'
+    URL: http://127.0.0.1:3310/pastor/hub
+[35] wait --text "Manual timeline note"
+    FAILED: locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Manual timeline note').first() to be visible[22m
+
+    URL: http://127.0.0.1:3310/pastor/hub
+[1] goto /pastor/hub
+    URL: http://127.0.0.1:3310/pastor/hub
+[2] wait --testid hub-page
+    URL: http://127.0.0.1:3310/pastor/hub
+[3] select --selector '#manual-group' --value group-demo
+    URL: http://127.0.0.1:3310/pastor/hub
+[4] fill --selector '#manual-title' --value "Manual timeline note"
+    URL: http://127.0.0.1:3310/pastor/hub
+[5] fill --selector '#manual-body' --value "Manual body about this week meeting"
+    URL: http://127.0.0.1:3310/pastor/hub
+[6] click --selector '[data-testid="hub-manual-form"] button[type="submit"]'
+    URL: http://127.0.0.1:3310/pastor/hub
+[7] wait --text "Manual timeline note"
+    URL: http://127.0.0.1:3310/pastor/hub

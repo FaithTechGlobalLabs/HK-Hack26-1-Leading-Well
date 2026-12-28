@@ -29,6 +29,9 @@ export async function CareBriefCard({
     [t("stats.openFollowUps"), stats.openFollowUps],
     [t("stats.attendanceLatest"), attendance],
     [t("stats.hubRecords"), stats.hubRecords],
+    [t("stats.watchPrayers"), stats.watchPrayers],
+    [t("stats.concernPrayers"), stats.concernPrayers],
+    [t("stats.crisisPrayers"), stats.crisisPrayers],
   ];
 
   return (

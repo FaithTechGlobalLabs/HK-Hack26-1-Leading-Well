@@ -494,7 +494,9 @@
       "low_trend": "Low or declining check-ins",
       "leader_capacity": "Leader capacity low",
       "attendance_drop": "Attendance dropped",
-      "overdue_follow_ups": "Overdue follow-ups"
+      "overdue_follow_ups": "Overdue follow-ups",
+      "prayer_concern": "Prayer raised a concern",
+      "prayer_watch": "Prayer to watch"
     },
     "suggestions": {
       "contact_today": "Reach out with care today and keep crisis resources close.",
@@ -515,7 +517,10 @@
       "overdueFollowUps": "Overdue follow-ups",
       "attendanceLatest": "Latest attendance",
       "hubRecords": "Hub records",
-      "notAvailable": "Not available"
+      "notAvailable": "Not available",
+      "watchPrayers": "Watch prayers",
+      "concernPrayers": "Concern prayers",
+      "crisisPrayers": "Crisis prayers"
     },
     "brief": {
       "title": "Care brief",
@@ -569,12 +574,14 @@
       "thanks": "Thank you. Your prayer request has been posted.",
       "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
-      "iPrayed": "I prayed",
       "answered": "Answered",
       "markAnswered": "Mark answered",
       "markOpen": "Reopen",
       "sharedWithPastor": "Shared with pastor",
-      "prayedCount": "{n, plural, one {# person prayed} other {# people prayed}}"
+      "prayedCount": "{n, plural, one {# person prayed} other {# people prayed}}",
+      "reactLabel": "Pray",
+      "reactedLabel": "Prayed",
+      "seenCount": "{n, plural, one {# member saw this} other {# members saw this}}"
     },
     "trend": {
       "checkins": "{n, plural, one {# check-in} other {# check-ins}}",
@@ -589,7 +596,26 @@
       "attendance": "Attendance",
       "follow_up": "Follow-up"
     },
-    "prayError": "That did not save. Please try again."
+    "prayError": "That did not save. Please try again.",
+    "journey": {
+      "title": "Group journey",
+      "hint": "Weekly prayer and pulse activity over the last 12 weeks, with no member details.",
+      "empty": "No group activity in the last 12 weeks yet.",
+      "tableLabel": "Weekly group journey",
+      "week": "Week",
+      "checkins": "Check-ins",
+      "avgPulse": "Avg pulse",
+      "hidden": "Hidden",
+      "prayersPosted": "Prayers posted",
+      "answered": "Answered",
+      "reactions": "Reactions",
+      "watch": "Watch",
+      "concern": "Concern",
+      "crisis": "Crisis",
+      "milestonesTitle": "Answered prayers",
+      "milestonesEmpty": "No answered prayers to show in the last 12 weeks.",
+      "answeredOn": "Answered {date}"
+    }
   },
   "member": {
     "notFoundTitle": "This care link is not available",
@@ -665,7 +691,14 @@
     "noteBody": "Note",
     "resourcesTitle": "Resources",
     "resourcesHint": "Allowed teaching resources from your church catalog.",
-    "resourcesEmpty": "No allowed resources yet."
+    "resourcesEmpty": "No allowed resources yet.",
+    "prayerAlertsTitle": "Prayer alerts",
+    "prayerAlertsHint": "Crisis and concern prayers from the last 14 days. Watch prayers stay on the board only.",
+    "prayerAlertTitle": "A prayer needs follow-up",
+    "reachOutTitle": "Reach out after prayer alert",
+    "reachOutSubmit": "Start follow-up",
+    "reachOutPending": "Saving…",
+    "reachOutDone": "Follow-up created and added to the care hub timeline."
   },
   "pastorCare": {
     "title": "Care overview",

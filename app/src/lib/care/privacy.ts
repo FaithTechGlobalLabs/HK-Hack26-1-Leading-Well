@@ -1,4 +1,4 @@
-import type { Evidence, FollowUpEvidence, PrayerEvidence } from "./types";
+import { prayerSeverityOf, type Evidence, type FollowUpEvidence, type PrayerEvidence } from "./types";
 
 export type CareViewer =
   | { role: "leader"; userId: string; groupId: string }
@@ -50,12 +50,54 @@ function full(evidence: Evidence, displayName: string | null, body: string | nul
   return { evidence, displayName, body, redacted: false };
 }
 
+function fingerprint(value: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/** Contentless placeholder so pastor analysis and journey counts include unshared watch/concern prayers. */
+function aggregatePrayer(e: PrayerEvidence): ProjectedEvidence {
+  const tier = prayerSeverityOf(e);
+  const id = `aggregate:${fingerprint(`${e.churchId}:${e.groupId}:${e.id}`)}`;
+  return {
+    evidence: {
+      id,
+      dedupeKey: `aggregate:${id}`,
+      churchId: e.churchId,
+      groupId: e.groupId,
+      kind: "prayer",
+      occurredAt: e.occurredAt,
+      createdAt: e.createdAt,
+      source: { kind: "native", channel: "prayer" },
+      body: "",
+      themes: {},
+      author: { role: "member", displayName: null },
+      visibility: "leaders",
+      shareWithPastor: false,
+      status: e.status,
+      answeredAt: e.answeredAt,
+      prayedCount: 0,
+      crisis: false,
+      severity: tier === "concern" ? "concern" : "watch",
+      aggregateOnly: true,
+    },
+    displayName: null,
+    body: null,
+    redacted: false,
+  };
+}
+
 export function projectForViewer(viewer: CareViewer, e: Evidence): ProjectedEvidence | null {
   if (viewer.role === "member") {
     if (e.kind !== "prayer") return null;
     if (e.groupId !== viewer.groupId) return null;
-    if (e.visibility !== "group" || e.crisis) return null;
-    return full(e, e.author.displayName, e.body);
+    if (e.visibility !== "group" || e.crisis || e.severity === "crisis") return null;
+    const { severity: _severity, aggregateOnly: _aggregateOnly, ...sanitized } = e;
+    return full(sanitized as PrayerEvidence, e.author.displayName, e.body);
   }
 
   const churchWide = e.kind === "event" || e.kind === "attendance";
@@ -113,15 +155,38 @@ export function projectForViewer(viewer: CareViewer, e: Evidence): ProjectedEvid
   }
 }
 
+function isAggregateOnly(e: Evidence): boolean {
+  return e.kind === "prayer" && e.aggregateOnly === true;
+}
+
 export function visibleTimeline(viewer: CareViewer, all: readonly Evidence[]): ProjectedEvidence[] {
   return all
     .map((e) => projectForViewer(viewer, e))
-    .filter((p): p is ProjectedEvidence => p !== null)
+    .filter((p): p is ProjectedEvidence => p !== null && !isAggregateOnly(p.evidence))
     .sort((a, b) => b.evidence.occurredAt.localeCompare(a.evidence.occurredAt));
 }
 
+/**
+ * Evidence for deterministic analysis and journey counts only: display projections plus contentless
+ * aggregate-only pastor placeholders for unshared non-crisis watch/concern prayers.
+ * Never use this for display lists, page props or copied text.
+ */
+export function visibleAnalysisEvidence(viewer: CareViewer, all: readonly Evidence[]): ProjectedEvidence[] {
+  const display = visibleTimeline(viewer, all);
+  if (viewer.role !== "pastor") return display;
+  const placeholders = all
+    .filter((e): e is PrayerEvidence => e.kind === "prayer")
+    .filter((e) => e.groupId === viewer.groupId && !e.shareWithPastor && !e.crisis)
+    .filter((e) => {
+      const tier = prayerSeverityOf(e);
+      return tier === "watch" || tier === "concern";
+    })
+    .map((e) => aggregatePrayer(e));
+  return [...display, ...placeholders].sort((a, b) => b.evidence.occurredAt.localeCompare(a.evidence.occurredAt));
+}
+
 export function visiblePrayerBoard(viewer: CareViewer, all: readonly Evidence[]): ProjectedEvidence[] {
-  return visibleTimeline(viewer, all).filter((p) => p.evidence.kind === "prayer");
+  return visibleTimeline(viewer, all).filter((p) => p.evidence.kind === "prayer" && !isAggregateOnly(p.evidence));
 }
 
 export function visibleFollowUps(viewer: CareViewer, all: readonly Evidence[]): ProjectedEvidence[] {

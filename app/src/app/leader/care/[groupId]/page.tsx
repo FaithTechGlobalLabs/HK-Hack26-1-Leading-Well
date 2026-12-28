@@ -4,10 +4,13 @@ import QRCode from "qrcode";
 import { getLocale, getFormatter, getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
+import { GroupJourney } from "@/components/care/group-journey";
 import { PrayButton } from "@/components/care/pray-button";
+import { PrayerAlerts } from "@/components/care/prayer-alert";
 import { PrayerForm } from "@/components/care/prayer-form";
 import { PulseForm } from "@/components/care/pulse-form";
 import { PulseTrend } from "@/components/care/pulse-trend";
+import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { CopyButton } from "@/components/copy-button";
@@ -16,7 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { getLeaderGroupCare } from "@/lib/care/service";
-import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
+import { prayerSeverityOf, type FollowUpStatus, type FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { siteOrigin } from "@/lib/page-auth";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
@@ -27,6 +30,7 @@ import { isZh } from "@/lib/taxonomy";
 import {
   createCareNoteStateAction,
   createFollowUpStateAction,
+  createPrayerReachOutStateAction,
   prayForGroupRequestAction,
   requestSupportStateAction,
   resolveSupportStateAction,
@@ -95,9 +99,16 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
         </div>
       )}
 
+      <PrayerAlerts
+        alerts={data.prayerAlerts}
+        reachOutAction={createPrayerReachOutStateAction.bind(null, groupId)}
+      />
+
       <div data-testid="leader-care-brief">
         <CareBriefCard analysis={data.analysis} title={t("briefTitle")} />
       </div>
+
+      <GroupJourney journey={data.journey} />
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-1">
@@ -237,10 +248,13 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                   <ul className="flex flex-col divide-y divide-rule text-body">
                     {data.prayerBoard.map((p) => {
                       if (p.evidence.kind !== "prayer") return null;
+                      const severity = prayerSeverityOf(p.evidence);
+                      const engagement = data.engagement[p.evidence.id];
                       return (
                         <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="font-medium text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
+                            {severity !== "none" && <SeverityBadge severity={severity} />}
                             <span className="text-compact text-ink-soft">{tc(`prayer.visibilityBadge.${p.evidence.visibility}`)}</span>
                             {p.evidence.shareWithPastor && (
                               <span className="text-compact text-ink-soft">{tc("prayer.sharedWithPastor")}</span>
@@ -250,9 +264,11 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                             )}
                           </div>
                           <p className="text-prose leading-relaxed text-ink">{p.body}</p>
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-end gap-2">
                             <PrayButton
-                              count={p.evidence.prayedCount}
+                              count={engagement?.count ?? p.evidence.prayedCount}
+                              reacted={engagement?.reacted ?? false}
+                              seenCount={engagement?.seenCount ?? 0}
                               action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
                             />
                             <ActionButton

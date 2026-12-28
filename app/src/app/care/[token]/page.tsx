@@ -2,14 +2,21 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
+import { PrayerViewTracker } from "@/components/care/prayer-view-tracker";
 import { PulseForm } from "@/components/care/pulse-form";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { readMemberActorRef } from "@/lib/care/actor-ref";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
 import { copyFor } from "@/lib/pilot/consent";
-import { prayForRequestAction, submitMemberCheckinAction, submitMemberPrayerAction } from "./actions";
+import {
+  recordPrayerViewsAction,
+  submitMemberCheckinAction,
+  submitMemberPrayerAction,
+  togglePrayerReactionAction,
+} from "./actions";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -17,7 +24,8 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   const { token } = await params;
   const repo = getRepo();
   if (!repo.care) return <CareUnavailable />;
-  const data = await getMemberCarePage(token, repo);
+  const actorRef = await readMemberActorRef();
+  const data = await getMemberCarePage(token, repo, actorRef);
   const t = await getTranslations("member");
   const tc = await getTranslations("care");
   const locale = await getLocale();
@@ -48,6 +56,11 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           </a>
         </nav>
       </div>
+
+      <PrayerViewTracker
+        prayerIds={data.prayers.flatMap((p) => (p.evidence.kind === "prayer" ? [p.evidence.id] : []))}
+        action={recordPrayerViewsAction.bind(null, token)}
+      />
 
       <CrisisResources prominent={false} locale={locale} />
 
@@ -96,6 +109,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
             <ul className="flex flex-col divide-y divide-rule">
               {data.prayers.map((p) => {
                 if (p.evidence.kind !== "prayer") return null;
+                const engagement = data.engagement[p.evidence.id];
                 return (
                   <li key={p.evidence.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -105,10 +119,12 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
                       )}
                     </div>
                     <p className="text-prose leading-relaxed text-ink">{p.body}</p>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-end gap-2">
                       <PrayButton
-                        count={p.evidence.prayedCount}
-                        action={prayForRequestAction.bind(null, token, p.evidence.id)}
+                        count={engagement?.count ?? p.evidence.prayedCount}
+                        reacted={engagement?.reacted ?? false}
+                        seenCount={engagement?.seenCount ?? 0}
+                        action={togglePrayerReactionAction.bind(null, token, p.evidence.id)}
                       />
                     </div>
                   </li>

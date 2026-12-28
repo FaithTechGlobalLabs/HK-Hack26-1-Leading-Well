@@ -1,0 +1,497 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "arjun-leader-care-hub",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "arjun",
+    "profile": "Student, 20, impatient, taps the first thing that looks clickable, increased contrast on.",
+    "goal": "Reach the main action of the site as fast as possible and report what slows him down.",
+    "locale": "en-IN",
+    "context": {
+      "device": "Galaxy S24",
+      "increaseContrast": true
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/arjun/179.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/180.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "open-care-hub"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s3-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Prayer alerts"
+            }
+          }
+        },
+        {
+          "id": "s3-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "A prayer needs follow-up",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/181.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/182.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "label": "Due date",
+          "nth": 0
+        },
+        "text": "2027-01-15"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/183.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Start follow-up",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/184.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/185.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/186.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/187.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/188.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/189.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/190.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/191.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/192.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/193.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/194.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/195.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/196.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s19-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Reach out after prayer alert",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/197.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [
+        {
+          "id": "s20-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Watch",
+              "nth": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/198.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "pray-button",
+          "nth": 1
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s21-accessibleName-1",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "pray-button",
+              "nth": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/199.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "pray-button",
+          "nth": 1
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s22-accessibleName-1",
+          "check": {
+            "kind": "accessibleName",
+            "target": {
+              "testId": "pray-button",
+              "nth": 1
+            }
+          }
+        },
+        {
+          "id": "s22-targetSize-2",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "pray-button",
+              "nth": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/201.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/204.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/205.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/206.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/207.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/208.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/209.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/210.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [
+        {
+          "id": "s30-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Group journey"
+            }
+          }
+        },
+        {
+          "id": "s30-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Hidden",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/211.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "scroll",
+        "direction": "right",
+        "target": {
+          "text": "Week"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s31-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Ka Yan",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/212.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3000"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-28T12:32:38.105Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

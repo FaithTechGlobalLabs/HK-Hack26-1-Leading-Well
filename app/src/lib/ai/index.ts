@@ -3,6 +3,8 @@ import { z } from "zod";
 import { NEED_TAGS, TAG_BY_KEY, tagLabel } from "../taxonomy";
 import { keywordCrisis } from "../engine/pii";
 import { keywordTags, mockEmbedding } from "../engine/text";
+import { keywordSeverity, maxPrayerSeverity, normalizePrayerSeverity } from "../care/severity";
+import type { PrayerSeverityOrNone } from "../care/types";
 import type { Recommendation, Resource, ResourceTag } from "../engine/recommend";
 import type { GroupNeedProfile } from "../engine/needs";
 import { mockRationale, mockSessionPlan, type Rationale, type SessionPlan } from "./mock";
@@ -143,6 +145,62 @@ export async function analyseFreeText(scrubbed: string): Promise<{ needs: Record
   const needs: Record<string, number> = {};
   for (const t of cleanTags(tags, 4)) needs[t.tag] = t.relevance;
   return { needs, crisis };
+}
+
+const careFreeTextSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["tags", "crisis", "severity"],
+  properties: {
+    ...tagSchema.properties,
+    crisis: { type: "boolean" },
+    severity: { type: "string", enum: ["none", "watch", "concern", "crisis"] },
+  },
+};
+const careFreeTextZod = tagZod.extend({
+  crisis: z.boolean(),
+  severity: z.enum(["none", "watch", "concern", "crisis"]),
+});
+
+export interface CareFreeTextAnalysis {
+  needs: Record<string, number>;
+  crisis: boolean;
+  severity: PrayerSeverityOrNone;
+}
+
+/**
+ * Care-specific prayer analysis: needs, crisis and severity tier in one structured call.
+ * The deterministic keyword floor always applies and can only raise the tier.
+ */
+export async function analyseCareFreeText(scrubbed: string): Promise<CareFreeTextAnalysis> {
+  const text = scrubbed.trim();
+  if (!text) return { needs: {}, crisis: false, severity: "none" };
+  const kwSeverity = keywordSeverity(text);
+  let tags: ResourceTag[] = keywordTags(text).map((t) => ({ ...t, relevance: 0.6 }));
+  let severity: PrayerSeverityOrNone = kwSeverity;
+  if (aiEnabled()) {
+    try {
+      const out = await structured(
+        "care_free_text_analysis",
+        careFreeTextSchema,
+        careFreeTextZod,
+        `You read a prayer request shared with a church small-group care team (English or Traditional Chinese). ` +
+          `1) Return 0-4 taxonomy tags describing needs expressed, relevance 0-1. Only use these keys:\n${taxonomyText()}\n` +
+          `2) Set crisis=true if the text suggests risk of suicide, self-harm, abuse or immediate danger. ` +
+          `3) Set severity: "crisis" for immediate danger or a safety risk, "concern" for serious distress, grief, illness or hardship needing pastoral follow-up, ` +
+          `"watch" for milder worry or struggle worth noting, or "none" otherwise.`,
+        text,
+      );
+      tags = out.tags;
+      severity = maxPrayerSeverity(kwSeverity, normalizePrayerSeverity(out.severity));
+      if (out.crisis) severity = maxPrayerSeverity(severity, "crisis");
+    } catch (e) {
+      console.error("analyseCareFreeText failed, using keyword fallback", e);
+    }
+  }
+  const needs: Record<string, number> = {};
+  for (const t of cleanTags(tags, 4)) needs[t.tag] = t.relevance;
+  return { needs, crisis: severity === "crisis", severity };
 }
 
 // ---------------------------------------------------------------------------

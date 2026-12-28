@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeCare } from "../engine";
-import { projectForViewer, visibleTimeline, type CareViewer } from "../privacy";
+import { projectForViewer, visibleAnalysisEvidence, visiblePrayerBoard, visibleTimeline, type CareViewer } from "../privacy";
 import { NOW, attendance, careNote, checkin, event, followUp, leaderCheckin, prayer, supportRequest } from "./fixtures";
 
 const leader: CareViewer = { role: "leader", userId: "user-leader", groupId: "group-demo" };
@@ -129,5 +129,87 @@ describe("privacy projection", () => {
     ];
     const timeline = visibleTimeline(pastor, evidence);
     expect(timeline.map((p) => p.evidence.id)).toEqual(["p1", "n1"]);
+  });
+
+  it("strips prayer severity and aggregate markers from member projections", () => {
+    const view = projectForViewer(member, prayer("p-sev", 1, { severity: "concern", body: "Please pray" }));
+    expect(view).not.toBeNull();
+    expect("severity" in (view?.evidence ?? {})).toBe(false);
+    expect("aggregateOnly" in (view?.evidence ?? {})).toBe(false);
+    expect(JSON.stringify(view)).not.toContain("concern");
+
+    expect(projectForViewer(member, prayer("p-watch", 1, { severity: "watch" }))).not.toBeNull();
+    expect(projectForViewer(member, prayer("p-crisis-tier", 1, { severity: "crisis" }))).toBeNull();
+  });
+
+  it("keeps unshared non-crisis prayers out of pastor display projections but aggregates them for analysis", () => {
+    const concern = prayer("secret-concern", 1, {
+      severity: "concern",
+      body: "Secret body",
+      themes: { grief: 2 },
+      author: { role: "member", displayName: "Secret Name" },
+      status: "answered",
+      shareWithPastor: false,
+    });
+    const watch = prayer("secret-watch", 2, { severity: "watch", body: "Watch body", shareWithPastor: false });
+    const none = prayer("secret-none", 3, { body: "None body", shareWithPastor: false });
+    const shared = prayer("shared", 2, { severity: "concern", shareWithPastor: true, body: "Shared body" });
+    const all = [concern, watch, none, shared];
+
+    expect(projectForViewer(pastor, concern)).toBeNull();
+    expect(visibleTimeline(pastor, all).map((p) => p.evidence.id)).toEqual(["shared"]);
+    expect(visiblePrayerBoard(pastor, all).map((p) => p.evidence.id)).toEqual(["shared"]);
+
+    const analysis = visibleAnalysisEvidence(pastor, all);
+    const placeholders = analysis.filter((p) => p.evidence.kind === "prayer" && p.evidence.aggregateOnly);
+    expect(placeholders).toHaveLength(2);
+    for (const p of placeholders) {
+      expect(p.displayName).toBeNull();
+      expect(p.body).toBeNull();
+      const e = p.evidence;
+      if (e.kind !== "prayer") throw new Error("expected prayer placeholder");
+      expect(e.id.startsWith("aggregate:")).toBe(true);
+      expect(e.id).not.toContain("secret");
+      expect(e.body).toBe("");
+      expect(e.themes).toEqual({});
+      expect(e.author).toEqual({ role: "member", displayName: null });
+      expect(e.shareWithPastor).toBe(false);
+      expect(e.crisis).toBe(false);
+      expect(e.visibility).toBe("leaders");
+      expect(["watch", "concern"]).toContain(e.severity);
+    }
+    const concernPlaceholder = placeholders.find(
+      (p) => p.evidence.kind === "prayer" && p.evidence.severity === "concern",
+    );
+    expect(concernPlaceholder?.evidence).toMatchObject({
+      status: "answered",
+      occurredAt: concern.occurredAt,
+      answeredAt: concern.answeredAt,
+    });
+
+    const serialized = JSON.stringify(placeholders);
+    for (const secret of ["Secret body", "Secret Name", "Watch body", "grief", "secret-concern", "secret-watch"]) {
+      expect(serialized).not.toContain(secret);
+    }
+    const isAggregate = (p: { evidence: { kind: string; aggregateOnly?: boolean } }) =>
+      p.evidence.kind === "prayer" && p.evidence.aggregateOnly === true;
+    expect(visibleAnalysisEvidence(member, all).some(isAggregate)).toBe(false);
+    expect(visibleAnalysisEvidence(leader, all).some(isAggregate)).toBe(false);
+  });
+
+  it("never displays aggregate-only placeholders in timelines or boards", () => {
+    const raw = prayer("p1", 1, { severity: "concern", shareWithPastor: true });
+    const placeholder = {
+      ...raw,
+      id: "aggregate:abc",
+      aggregateOnly: true,
+      shareWithPastor: true,
+      body: "",
+      themes: {},
+      author: { role: "member" as const, displayName: null },
+    };
+    expect(visibleTimeline(pastor, [placeholder])).toEqual([]);
+    expect(visiblePrayerBoard(pastor, [placeholder])).toEqual([]);
+    expect(visibleAnalysisEvidence(pastor, [placeholder])).toEqual([]);
   });
 });

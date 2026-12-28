@@ -1,0 +1,86 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[3] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[4] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[5] click --role link --name "Open the demo survey"
+    URL: http://127.0.0.1:3310/
+[6] wait --testid survey-intro
+    URL: http://127.0.0.1:3310/s/demo
+[7] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[8] click --testid opt-b1_big_story-2 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[9] click --testid opt-emo-anxiety-4 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[10] click --testid opt-emo-tiredness-3 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[11] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[12] click --testid opt-b1_big_story-2 --optional
+    URL: http://127.0.0.1:3310/s/demo
+[13] click --testid opt-emo-anxiety-4 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[14] click --testid opt-emo-tiredness-3 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[15] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[16] click --testid opt-b1_big_story-2 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[17] click --testid opt-emo-anxiety-4 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[18] click --testid opt-emo-tiredness-3 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[19] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[20] click --testid opt-b1_big_story-2 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[21] click --testid opt-emo-anxiety-4 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[22] click --testid opt-emo-tiredness-3 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[23] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[24] click --testid opt-b1_big_story-2 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[25] click --testid opt-emo-anxiety-4 --optional
+    URL: http://127.0.0.1:3310/s/demo
+[26] click --testid opt-emo-tiredness-3 --optional
+    URL: http://127.0.0.1:3310/s/demo
+[27] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[28] click --testid opt-b1_big_story-2 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[29] click --testid opt-emo-anxiety-4 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[30] click --testid opt-emo-tiredness-3 --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/s/demo
+[31] click --testid survey-next
+    URL: http://127.0.0.1:3310/s/demo
+[32] fill --testid free-text --value "Work has been stressful; I'd like to learn how to pray when anxious."
+    URL: http://127.0.0.1:3310/s/demo
+[33] click --testid survey-submit
+    URL: http://127.0.0.1:3310/s/demo
+[34] wait --testid survey-thanks
+    URL: http://127.0.0.1:3310/s/demo
+[35] text --testid survey-thanks-title
+Thank you!
+    URL: http://127.0.0.1:3310/s/demo

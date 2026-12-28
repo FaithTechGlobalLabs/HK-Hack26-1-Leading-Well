@@ -10,6 +10,7 @@ import { PageMasthead } from "@/components/ui/page-masthead";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
+import { prayerSeverityOf } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -123,6 +124,15 @@ export default async function PastorCarePage() {
                   <span className="tabular-nums">
                     {tc("stats.openPrayers")}: {item.analysis.stats.openPrayers}
                   </span>
+                  <span className="tabular-nums">
+                    {tc("stats.watchPrayers")}: {item.analysis.stats.watchPrayers}
+                  </span>
+                  <span className="tabular-nums">
+                    {tc("stats.concernPrayers")}: {item.analysis.stats.concernPrayers}
+                  </span>
+                  <span className="tabular-nums">
+                    {tc("stats.crisisPrayers")}: {item.analysis.stats.crisisPrayers}
+                  </span>
                 </div>
                 <div>
                   <Link className={buttonVariants({ size: "sm" })} href={`/pastor/care/${item.group.id}`} data-testid="open-group-care">
@@ -172,11 +182,14 @@ export default async function PastorCarePage() {
               <p className="text-body text-ink-soft">{t("prayersEmpty")}</p>
             ) : (
               <ul className="flex flex-col divide-y divide-rule text-body">
-                {prayerItems.map(({ group, p }) => (
+                {prayerItems.map(({ group, p }) => {
+                  const severity = p.evidence.kind === "prayer" ? prayerSeverityOf(p.evidence) : "none";
+                  return (
                   <li key={p.evidence.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2 text-compact text-ink-soft">
                       <span>{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
                       <span>{group.name}</span>
+                      {severity !== "none" && <SeverityBadge severity={severity} />}
                       <span className="tabular-nums">{p.evidence.occurredAt.slice(0, 10)}</span>
                     </div>
                     <p className="text-ink">{p.body}</p>
@@ -184,7 +197,8 @@ export default async function PastorCarePage() {
                       {tc("prayer.prayedCount", { n: p.evidence.kind === "prayer" ? p.evidence.prayedCount : 0 })}
                     </span>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </CardContent>

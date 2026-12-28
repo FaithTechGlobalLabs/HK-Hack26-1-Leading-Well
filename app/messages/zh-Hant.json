@@ -494,7 +494,9 @@
       "low_trend": "簽到偏低或下跌",
       "leader_capacity": "組長狀態偏低",
       "attendance_drop": "出席人數下跌",
-      "overdue_follow_ups": "逾期跟進"
+      "overdue_follow_ups": "逾期跟進",
+      "prayer_concern": "代禱反映需要關注",
+      "prayer_watch": "代禱值得留意"
     },
     "suggestions": {
       "contact_today": "今日內以關懷聯絡，並讓危機資源保持就手。",
@@ -515,7 +517,10 @@
       "overdueFollowUps": "逾期跟進",
       "attendanceLatest": "最近出席率",
       "hubRecords": "中心紀錄",
-      "notAvailable": "未有資料"
+      "notAvailable": "未有資料",
+      "watchPrayers": "值得留意代禱",
+      "concernPrayers": "需要關注代禱",
+      "crisisPrayers": "危機代禱"
     },
     "brief": {
       "title": "關顧簡報",
@@ -569,12 +574,14 @@
       "thanks": "謝謝你，你的代禱事項已張貼。",
       "errorInvalid": "出現問題，請再試一次。",
       "errorUnavailable": "關顧中心現時未能使用。",
-      "iPrayed": "我已代禱",
       "answered": "已蒙應允",
       "markAnswered": "標記為已蒙應允",
       "markOpen": "重新開啟",
       "sharedWithPastor": "已與牧者分享",
-      "prayedCount": "{n, plural, other {# 人已代禱}}"
+      "prayedCount": "{n, plural, other {# 人已代禱}}",
+      "reactLabel": "祈禱",
+      "reactedLabel": "已祈禱",
+      "seenCount": "有 {n} 位組員看過"
     },
     "trend": {
       "checkins": "{n, plural, other {# 次簽到}}",
@@ -589,7 +596,26 @@
       "attendance": "出席",
       "follow_up": "跟進"
     },
-    "prayError": "未能儲存，請再試一次。"
+    "prayError": "未能儲存，請再試一次。",
+    "journey": {
+      "title": "小組歷程",
+      "hint": "過去 12 週每週代禱及脈搏活動，不包含組員個人資料。",
+      "empty": "過去 12 週暫無小組活動。",
+      "tableLabel": "每週小組歷程",
+      "week": "週",
+      "checkins": "簽到",
+      "avgPulse": "平均脈搏",
+      "hidden": "已隱藏",
+      "prayersPosted": "代禱數",
+      "answered": "已應允",
+      "reactions": "回應",
+      "watch": "留意",
+      "concern": "關注",
+      "crisis": "危機",
+      "milestonesTitle": "已蒙應允的代禱",
+      "milestonesEmpty": "過去 12 週暫無可顯示的已蒙應允代禱。",
+      "answeredOn": "已於 {date} 應允"
+    }
   },
   "member": {
     "notFoundTitle": "此關顧連結未能使用",
@@ -665,7 +691,14 @@
     "noteBody": "內容",
     "resourcesTitle": "資源",
     "resourcesHint": "教會資源目錄中已批准的教學資源。",
-    "resourcesEmpty": "仍未有已批准的資源。"
+    "resourcesEmpty": "仍未有已批准的資源。",
+    "prayerAlertsTitle": "代禱提示",
+    "prayerAlertsHint": "過去 14 日的危機及關注代禱。值得留意的代禱只顯示於告示板。",
+    "prayerAlertTitle": "有代禱需要跟進",
+    "reachOutTitle": "代禱提示後續關心",
+    "reachOutSubmit": "建立跟進",
+    "reachOutPending": "儲存中…",
+    "reachOutDone": "已建立跟進，並已加入關顧中心時間線。"
   },
   "pastorCare": {
     "title": "關顧總覽",

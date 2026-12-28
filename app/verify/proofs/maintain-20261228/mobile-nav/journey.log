@@ -1,0 +1,56 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[3] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[4] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[5] click --testid demo-leader
+    URL: http://127.0.0.1:3310/
+[6] wait --url /leader$
+    URL: http://127.0.0.1:3310/leader
+[7] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/leader
+[8] wait --testid group-card
+    URL: http://127.0.0.1:3310/leader
+[9] count --testid mobile-nav-panel
+1
+    URL: http://127.0.0.1:3310/leader
+[10] click --role button --name "Menu"
+    URL: http://127.0.0.1:3310/leader
+[11] wait --testid mobile-nav-panel
+    URL: http://127.0.0.1:3310/leader
+[12] text --testid mobile-nav-panel
+My groups
+    URL: http://127.0.0.1:3310/leader
+[13] click --selector '[data-testid="mobile-nav-panel"] a:has-text("My groups")'
+    URL: http://127.0.0.1:3310/leader
+[14] count --testid mobile-nav-panel
+1
+    URL: http://127.0.0.1:3310/leader
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] click --testid demo-pastor
+    URL: http://127.0.0.1:3310/
+[3] wait --url /pastor/care$
+    URL: http://127.0.0.1:3310/pastor/care
+[4] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/pastor/care
+[5] wait --testid pastor-care-page
+    URL: http://127.0.0.1:3310/pastor/care
+[6] click --role button --name "Menu"
+    URL: http://127.0.0.1:3310/pastor/care
+[7] wait --testid mobile-nav-panel
+    URL: http://127.0.0.1:3310/pastor/care
+[8] text --testid mobile-nav-panel
+Care overview
+Hub
+Catalog
+    URL: http://127.0.0.1:3310/pastor/care
+[9] click --selector '[data-testid="mobile-nav-panel"] a:has-text("Hub")'
+    URL: http://127.0.0.1:3310/pastor/care
+[10] wait --url /pastor/hub$
+    URL: http://127.0.0.1:3310/pastor/hub
+[11] wait --testid hub-page
+    URL: http://127.0.0.1:3310/pastor/hub

@@ -1,0 +1,300 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[3] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[4] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[5] click --testid demo-leader
+    URL: http://127.0.0.1:3310/
+[6] wait --url /leader$
+    URL: http://127.0.0.1:3310/leader
+[7] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/leader
+[8] wait --testid group-card
+    URL: http://127.0.0.1:3310/leader
+[9] count --testid group-card
+1
+    URL: http://127.0.0.1:3310/leader
+[10] text --testid weekly-digest-group-demo
+This week
+
+Dec 28, 2026 to Jan 3, 2027
+
+Check in with Ben after two missed meetings
+
+Open · Due Dec 20, 2026
+
+Open group care
+
+I feel under-equipped to support a member walking through grief.
+
+Dec 27, 2026
+
+Open group care
+
+Safety concern
+
+Open group care
+
+Leader support request
+
+Open group care
+
+Prayer raised a concern
+
+Open group care
+
+Prayer to watch
+
+Open group care
+
+Leader capacity low
+
+Open group care
+
+Attendance dropped
+
+Open group care
+    URL: http://127.0.0.1:3310/leader
+[11] click --testid open-care-hub
+    URL: http://127.0.0.1:3310/leader
+[12] wait --url group-demo$
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[13] wait --testid care-brief
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[14] count --testid safety-alert
+1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[15] text --testid member-share-link
+Share the care link
+
+Send this link or QR code to your group. Members do not need an account.
+
+http://127.0.0.1:3310/care/demo-care
+Copy
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[16] count --selector '[data-testid^="prayer-alert-item-"]'
+2
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[17] text --testid prayer-alert
+Prayer alerts
+
+Crisis and concern prayers from the last 14 days. Watch prayers stay on the board only.
+
+A prayer needs follow-up
+Concern
+2026-12-26
+
+Anonymous
+
+Due date
+Start follow-up
+A prayer needs follow-up
+Concern
+2026-12-25
+
+Anonymous
+
+Due date
+Start follow-up
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[18] text --testid prayer-alert-item-ev-prayer-1
+A prayer needs follow-up
+Concern
+2026-12-25
+
+Anonymous
+
+Due date
+Start follow-up
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[19] count --selector '[data-testid^="journey-week-"]'
+12
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[20] text --testid journey-milestone --nth 0
+Ka Yan
+Answered Dec 24, 2026
+
+Thank you - my job interview went well!
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[21] text --testid leader-prayer-list
+Anonymous
+Concern
+Leaders only
+
+I'm wrestling with doubt and finding it hard to pray.
+
+🙏
+Pray · 1
+0 members saw this
+Mark answered
+Anonymous
+Concern
+Group board
+Shared with pastor
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+🙏
+Pray · 4
+5 members saw this
+Mark answered
+Anonymous
+Watch
+Group board
+
+Please pray for my family relationships.
+
+🙏
+Pray · 2
+3 members saw this
+Mark answered
+Leader Demo
+Group board
+Shared with pastor
+
+Pray for wisdom and rest as I shepherd this group.
+
+🙏
+Pray · 5
+6 members saw this
+Mark answered
+Ka Yan
+Group board
+Answered
+
+Thank you - my job interview went well!
+
+🙏
+Pray · 7
+8 members saw this
+Reopen
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[1] click --testid pulse-walk-2
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[2] click --testid pulse-prayer-3
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[3] click --testid pulse-fellowship-3
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[4] click --testid pulse-peace-2
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[5] click --testid pulse-capacity-3
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[6] fill --testid pulse-note --value "I need support this week."
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[7] click --testid pulse-submit
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[8] wait --testid pulse-result
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[9] text --testid pulse-result
+Thank you. Your check-in has been sent.
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[10] fill --selector '[data-testid="support-request-form"] textarea' --value "Please check in with me this week."
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[11] click --selector '[data-testid="support-request-form"] button'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[12] wait --testid support-request-status
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[13] text --testid support-request-status
+Open
+2026-12-28
+
+Please check in with me this week.
+
+Mark resolved
+Open
+2026-12-27
+
+I feel under-equipped to support a member walking through grief.
+
+Mark resolved
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[14] fill --testid prayer-text --value "Pray for wisdom this week."
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[15] click --testid prayer-submit
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[16] wait --testid prayer-result
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[17] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[18] wait --text "Pray for wisdom this week."
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[19] text --selector '[data-testid="leader-prayer-list"] li:has-text("Pray for wisdom this week.") [data-testid="prayer-seen-count"]'
+0 members saw this
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[20] text --selector '[data-testid="leader-prayer-list"] li:has-text("Pray for wisdom this week.") [data-testid="pray-button"]'
+🙏
+Pray · 0
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[21] click --selector '[data-testid="leader-prayer-list"] li:has-text("Pray for wisdom this week.") [data-testid="pray-button"]'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[22] wait --text "Prayed · 1"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[23] attr --selector '[data-testid="leader-prayer-list"] li:has-text("Pray for wisdom this week.") [data-testid="pray-button"]' --name aria-pressed
+true
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[24] fill --selector '[data-testid="prayer-reach-out-ev-prayer-1"] input[name="due_at"]' --value "2027-01-15"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[25] click --selector '[data-testid="prayer-reach-out-ev-prayer-1"] button'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[26] wait --testid reach-out-created-ev-prayer-1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[27] text --testid reach-out-created-ev-prayer-1
+Follow-up created and added to the care hub timeline.
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[28] text --selector '[data-testid="leader-care-timeline"] [data-testid^="follow-up-row-"]:has-text("Reach out after prayer alert")'
+Follow-up2026-12-28OpenReach out after prayer alert2027-01-15Mark contactedMark done
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[29] fill --selector '[data-testid="leader-follow-up-form"] input[name="title"]' --value "Check in with Sam"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[30] fill --selector '[data-testid="leader-follow-up-form"] input[name="due_at"]' --value "2026-12-31"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[31] check --selector '[data-testid="leader-follow-up-form"] input[name="share_with_pastor"]'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[32] click --selector '[data-testid="leader-follow-up-form"] button'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[33] wait --text "Check in with Sam"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[34] count --text "Check in with Sam"
+1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[35] text --testid follow-up-status-ev-followup-1
+Open
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[36] click --testid follow-up-mark-contacted-ev-followup-1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[37] wait --count 1 --testid follow-up-trail-ev-followup-1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[38] text --testid follow-up-status-ev-followup-1
+Contacted
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[39] text --testid follow-up-trail-ev-followup-1
+Status history
+
+Contacted · Leader Demo (Leader) · Dec 28, 2026, 9:21 PM
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[1] goto /leader/care/group-demo
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[2] click --testid consent-accept --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[3] wait --testid care-brief
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[4] text --testid follow-up-status-ev-followup-1
+Contacted
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[5] count --text "I need support this week."
+1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[6] count --text "Please check in with me this week."
+2
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[7] count --text "Pray for wisdom this week."
+1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[8] count --text "Check in with Sam"
+1
+    URL: http://127.0.0.1:3310/leader/care/group-demo

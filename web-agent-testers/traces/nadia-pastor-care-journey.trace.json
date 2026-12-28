@@ -1,0 +1,382 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-pastor-care-journey",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/288.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/289.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "consent-accept"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/290.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/291.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/292.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/293.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/294.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/295.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [
+        {
+          "id": "s9-notVisible-1",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Please pray for my family relationships."
+            }
+          }
+        },
+        {
+          "id": "s9-notVisible-2",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "I'm wrestling with doubt and finding it hard to pray."
+            }
+          }
+        },
+        {
+          "id": "s9-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Please pray for my mother who is in hospital. I feel alone in this."
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/297.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "attention-link-group-group-demo"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/298.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/299.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/300.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/301.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/302.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s15-notVisible-1",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Please pray for my family relationships."
+            }
+          }
+        },
+        {
+          "id": "s15-notVisible-2",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "I'm wrestling with doubt and finding it hard to pray."
+            }
+          }
+        },
+        {
+          "id": "s15-notVisible-3",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Thank you - my job interview went well!"
+            }
+          }
+        },
+        {
+          "id": "s15-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No answered prayers in the last 12 weeks."
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/303.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/care"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/304.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "attention-link-group-group-demo-2"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/305.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/306.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/307.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/308.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/309.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-operator"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/310.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "goto",
+        "path": "/leader"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/311.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/hub"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/312.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Sign out"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/313.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3000"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-28T12:33:02.695Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}
