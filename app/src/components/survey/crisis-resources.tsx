@@ -48,7 +48,11 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
           <li key={h.phone}>
             <a
               href={`tel:${h.phone.replace(/\s/g, "")}`}
-              className={`flex flex-wrap items-center gap-2 ${prominent || failed ? "min-h-7 py-1 text-body" : "min-h-6 text-compact"}`}
+              className={
+                prominent || failed
+                  ? "flex min-h-7 flex-wrap items-center gap-2 py-1 text-body"
+                  : "grid min-h-6 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-compact"
+              }
             >
               {prominent || failed ? (
                 <>

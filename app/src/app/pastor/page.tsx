@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tag } from "@openuidev/react-ui";
 import { BookOpen, Check, ChevronDown, Library, MoreHorizontal, Play, Tags } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
@@ -161,14 +162,12 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                 {rows.map((r) => {
                   const e = entries.get(r.id);
                   const SourceIcon = r.source === "bibleproject" ? BookOpen : r.source === "rightnow" ? Play : Library;
-                  const TILE_GRADIENTS = [
-                    "from-[oklch(0.55_0.21_263)] to-[oklch(0.62_0.17_285)]",
-                    "from-[oklch(0.52_0.17_240)] to-[oklch(0.58_0.15_210)]",
-                    "from-[oklch(0.56_0.19_300)] to-[oklch(0.62_0.16_330)]",
-                    "from-[oklch(0.5_0.12_180)] to-[oklch(0.58_0.13_160)]",
-                  ];
-                  const tileHash = [...r.id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 0);
-                  const tileGradient = TILE_GRADIENTS[tileHash % TILE_GRADIENTS.length];
+                  const tileGradient =
+                    r.source === "bibleproject"
+                      ? "from-[oklch(0.606_0.25_292)] to-[oklch(0.62_0.24_330)]"
+                      : r.source === "rightnow"
+                        ? "from-[oklch(0.55_0.15_150)] to-[oklch(0.58_0.14_175)]"
+                        : "from-[oklch(0.56_0.19_300)] to-[oklch(0.62_0.16_330)]";
                   const sourceTone = `bg-gradient-to-br ${tileGradient} shadow-[0_3px_8px_rgba(16,24,40,0.16)]`;
                   const sourceLabel =
                     r.source === "bibleproject" ? "BibleProject" : r.source === "rightnow" ? "RightNow Media" : t("sourceCustom");
@@ -211,12 +210,13 @@ export default async function PastorPage({ searchParams }: { searchParams: Promi
                       <td className="px-3 py-2.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {r.tags.slice(0, 1).map((tg) => (
-                            <span
+                            <Tag
                               key={tg.tag}
-                              className="truncate rounded-[6px] bg-paper-deep px-2 py-0.5 text-compact whitespace-nowrap text-ink-soft"
-                            >
-                              {tagLabel(tg.tag, locale)}
-                            </span>
+                              variant="neutral"
+                              size="sm"
+                              text={tagLabel(tg.tag, locale)}
+                              className="max-w-[180px]"
+                            />
                           ))}
                           {r.tags.length > 1 && (
                             <span className="px-1 text-compact tabular-nums whitespace-nowrap text-ink-soft" title={r.tags.slice(1).map((tg) => tagLabel(tg.tag, locale)).join(" · ")}>

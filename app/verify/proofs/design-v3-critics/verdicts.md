@@ -29,3 +29,14 @@ on demo data, long mobile pages, gradient CTA mixed opinions, absent dark mode.
 | 10 | 6.5 / 8.8 REJECT | 7.4 / 8.6 REJECT | 7.4 / 9.0 REJECT | 3/3 reject |
 
 Rounds 6–10 extended by the user with a demand to meet the benchmark by round 10. After the round-10 review, one last polish pass landed in `round-10-final/` (flat page canvas so the header glow band is gone, joined segmented Likert, single-tag catalog rows, stacked mobile leader forms). No critic round followed it; the verdicts above are for `round-6/` through `round-10/`.
+
+## Rounds 11+ (OpenUI restyle)
+The user asked to incorporate OpenUI for a whole-app UI upgrade, building on the existing `/assistant` integration, and to resume the critic loop. Round 11 screenshots add `desktop-assistant.png` and `desktop-assistant-live.png` (a real Gateway reply rendered with OpenUI) alongside the 25 light and 12 dark captures. Verdicts are appended below as rounds complete.
+
+| 11 | 6.5 / 8.2 REJECT | 6.5 / 8.5 REJECT | 7.0 / 8.7 REJECT | 3/3 reject |
+
+| 12 | 6.5 / 8.3 REJECT | 7.2 / 8.5 REJECT | 6.5 / 8.5 REJECT | 3/3 reject |
+
+| 13 | 6.5 / 8.7 REJECT | 7.2 / 8.8 REJECT | 6.5 / 8.5 REJECT | 3/3 reject |
+| 14 | 8.3 / 8.9 REJECT | 7.8 / 8.8 REJECT | 7.5 / 8.8 REJECT | 3/3 reject |
+| 15 | 8.3 / 8.8 REJECT | 7.3 / 8.7 REJECT | 7.8 / 8.8 REJECT | 3/3 reject |

@@ -259,14 +259,14 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const questions = step === "intro" ? [] : QUESTIONS.filter((q) => q.section === step);
 
   return (
-    <div className="mx-auto flex min-h-[calc(100svh-140px)] w-full max-w-[640px] flex-col justify-center px-4 py-6 sm:py-8">
+    <div className="mx-auto flex min-h-[calc(100svh-140px)] w-full max-w-[720px] flex-col justify-center px-4 py-6 sm:py-8">
       <Card className="page-enter overflow-hidden">
         <header className="flex flex-col gap-3 border-b border-rule bg-gradient-to-br from-accent/70 via-card to-card px-5 py-4 sm:px-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden
-                className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-primary-foreground shadow-[0_2px_6px_oklch(0.55_0.21_263/0.3)]"
+                className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.62_0.24_330)] text-primary-foreground shadow-[0_2px_6px_oklch(0.606_0.25_292/0.3)]"
               >
                 <HeartHandshake className="size-4" />
               </span>
@@ -286,7 +286,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-paper-deep" aria-hidden>
             <div
-              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-primary to-[oklch(0.6_0.19_292)] transition-transform duration-200"
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.24_330)] transition-transform duration-200"
               style={{ transform: `scaleX(${(stepIdx + 1) / STEPS.length})` }}
             />
           </div>
@@ -296,7 +296,7 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
           {step !== "intro" && <h1 className="sr-only">{t("introTitle")}</h1>}
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-ink focus:outline-none sm:text-display">
+              <h1 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-balance text-ink focus:outline-none sm:text-display">
                 {t("introTitle")}
               </h1>
               <p className="text-prose leading-relaxed text-ink">{t("introBody")}</p>

@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const field =
-  "w-full min-w-0 rounded-[12px] border border-rule bg-card px-3 py-2 text-body text-ink shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-placeholder transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] hover:border-ink-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:bg-paper-deep disabled:text-ink-soft aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-destructive/5";
+  "w-full min-w-0 rounded-[14px] border border-rule bg-card px-3 py-2 text-body text-ink shadow-[0_1px_2px_rgba(46,16,101,0.04)] placeholder:text-placeholder transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:bg-paper-deep disabled:text-ink-soft aria-[invalid=true]:border-destructive aria-[invalid=true]:bg-destructive/5";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(field, "min-h-11", className)} {...props} />;

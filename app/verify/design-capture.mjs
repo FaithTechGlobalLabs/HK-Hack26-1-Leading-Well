@@ -92,6 +92,9 @@ async function newContext(locale, width, height) {
   await signIn(page, "leader");
   await page.getByTestId("group-card").first().waitFor();
   await shot(page, "desktop-leader-home");
+  await page.goto(`${base}/assistant`);
+  await page.getByTestId("care-assistant-page").waitFor();
+  await shot(page, "desktop-assistant");
   await page.goto(`${base}/leader/care/group-demo`);
   await page.getByTestId("care-brief").waitFor();
   await shot(page, "desktop-leader-care");

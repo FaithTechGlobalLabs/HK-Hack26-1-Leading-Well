@@ -1,5 +1,7 @@
 import { CalendarClock, ClipboardCheck, Database, Heart, HeartPulse, Users } from "lucide-react";
+import { Tag } from "@openuidev/react-ui";
 import { getLocale, getTranslations } from "next-intl/server";
+import { OpenUISteps } from "@/components/care/openui-steps";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatStrip } from "@/components/ui/stat-strip";
@@ -43,27 +45,23 @@ export async function CareBriefCard({
   ];
 
   return (
-    <Card data-testid="care-brief">
-      <CardHeader className="p-5 pb-4 sm:p-6 sm:pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-heading">{title ?? t("brief.title")}</CardTitle>
+    <Card data-testid="care-brief" className="overflow-hidden">
+      <CardHeader className="pulse-hero p-5 pb-5 sm:p-6 sm:pb-5">
+        <span aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-44 rounded-[50%] bg-[oklch(0.72_0.22_330/0.3)] blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-heading tracking-[-0.025em]">{title ?? t("brief.title")}</CardTitle>
           <SeverityBadge severity={analysis.severity} />
         </div>
-        <CardDescription className="mt-2 text-prose leading-relaxed text-ink">{summary}</CardDescription>
+        <CardDescription className="relative mt-2 text-prose leading-relaxed text-ink">{summary}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 p-5 pt-0 sm:p-6 sm:pt-0">
         {!!analysis.signals.length && (
           <div className="flex flex-col gap-1.5">
             <p className="text-compact font-semibold tracking-wide text-ink-soft uppercase">{t("brief.signalsTitle")}</p>
-            <ul className="flex flex-wrap gap-1.5 text-compact">
+            <ul className="flex flex-wrap gap-1.5">
               {analysis.signals.map((s) => (
-                <li
-                  key={s.code}
-                  className={`rounded-[6px] px-2 py-0.5 font-medium ring-1 ${
-                    s.level === "crisis" ? "bg-card/80 text-destructive ring-crisis/25" : "bg-card/70 text-ink ring-rule"
-                  }`}
-                >
-                  {t(`signals.${s.code}`)}
+                <li key={s.code} className="inline-flex">
+                  <Tag variant={s.level === "crisis" ? "danger" : "neutral"} size="sm" text={t(`signals.${s.code}`)} />
                 </li>
               ))}
             </ul>
@@ -83,20 +81,17 @@ export async function CareBriefCard({
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-compact text-ink-soft">
           {prayerTriage.map(([label, value]) => (
             <span key={label} className="tabular-nums">
-              {label}: <span className="font-semibold text-ink">{value}</span>
+              {label}{locale === "en" ? ": " : "："}
+              <span className="font-semibold text-ink">{value}</span>
             </span>
           ))}
         </p>
 
         {!compact && (
           <>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               <p className="text-body font-semibold text-ink">{t("brief.suggestionsTitle")}</p>
-              <ol className="list-decimal space-y-1 pl-5 text-body text-ink marker:text-primary">
-                {analysis.suggestions.map((code) => (
-                  <li key={code}>{t(`suggestions.${code}`)}</li>
-                ))}
-              </ol>
+              <OpenUISteps items={analysis.suggestions.map((code) => ({ title: t(`suggestions.${code}`) }))} />
             </div>
             <div className="flex flex-col gap-1">
               <p className="text-body font-semibold text-ink">{t("brief.themesTitle")}</p>

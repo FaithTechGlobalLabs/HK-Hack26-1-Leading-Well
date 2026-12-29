@@ -57,7 +57,7 @@ export function HubImportForm({ connectorId }: { connectorId: string }) {
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton variant="secondary" pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
+        <SubmitButton pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
           {t("import")}
         </SubmitButton>
         {state.imported !== undefined && (

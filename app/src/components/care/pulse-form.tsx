@@ -134,7 +134,7 @@ export function PulseForm({
       </div>
 
       {mode === "member" ? (
-        <div className="grid gap-x-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
           <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-share-name"
@@ -207,7 +207,7 @@ export function PulseForm({
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            <span>{copyFor(locale).member}</span>
+            <span className="text-pretty">{copyFor(locale).member}</span>
           </label>
           <p className="text-compact text-ink-soft">{tPilot("memberConsentHint")}</p>
         </div>

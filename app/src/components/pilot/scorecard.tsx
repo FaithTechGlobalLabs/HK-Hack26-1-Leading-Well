@@ -1,6 +1,15 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  TABLE_CONTAINER_CLASS,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/openui-table";
 import type { PilotScorecard } from "@/lib/pilot/scorecard";
 
 function pct(value: number | null, empty: string): string {
@@ -26,6 +35,7 @@ export async function Scorecard({
   const empty = t("notAvailable");
   const stamp = (iso: string | null) =>
     iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : t("noContact");
+
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -63,41 +73,41 @@ export async function Scorecard({
           <CardDescription>{t("flagsHint")}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("flagsTitle")}>
-          <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-flags">
-            <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">{t("colFlag")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colGroup")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colCreated")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colFirstContact")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colHours")}</th>
-                <th className="py-2 font-medium">{t("col48h")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table data-testid="scorecard-flags" className="w-full min-w-[36rem]" containerClassName={TABLE_CONTAINER_CLASS}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("colFlag")}</TableHead>
+                <TableHead>{t("colGroup")}</TableHead>
+                <TableHead>{t("colCreated")}</TableHead>
+                <TableHead>{t("colFirstContact")}</TableHead>
+                <TableHead>{t("colHours")}</TableHead>
+                <TableHead>{t("col48h")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {scorecard.flags.map((f) => (
-                <tr key={f.flagId} className="border-b last:border-0">
-                  <td className="py-2 pr-3">{t(`flagKind.${f.kind}`)}</td>
-                  <td className="py-2 pr-3">{groupNames[f.groupId] ?? f.groupId}</td>
-                  <td className="py-2 pr-3 tabular-nums">{stamp(f.createdAt)}</td>
-                  <td className="py-2 pr-3 tabular-nums">{stamp(f.firstContactAt)}</td>
-                  <td className="py-2 pr-3 tabular-nums">{hours(f.hoursToFirstContact, empty)}</td>
-                  <td className="py-2">
+                <TableRow key={f.flagId}>
+                  <TableCell>{t(`flagKind.${f.kind}`)}</TableCell>
+                  <TableCell>{groupNames[f.groupId] ?? f.groupId}</TableCell>
+                  <TableCell className="tabular-nums">{stamp(f.createdAt)}</TableCell>
+                  <TableCell className="tabular-nums">{stamp(f.firstContactAt)}</TableCell>
+                  <TableCell className="tabular-nums">{hours(f.hoursToFirstContact, empty)}</TableCell>
+                  <TableCell>
                     <Badge variant={f.met48h ? "success" : f.open ? "warning" : "destructive"} data-testid={`flag-48h-${f.flagId}`}>
                       {f.met48h ? t("met48h") : f.open ? t("openBadge") : t("missed48h")}
                     </Badge>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {scorecard.flags.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="py-4 text-muted-foreground">
+                <TableRow>
+                  <TableCell colSpan={6} className="text-ink-soft">
                     {t("noFlags")}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -107,36 +117,36 @@ export async function Scorecard({
           <CardDescription>{t("weeksHint")}</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("weeksTitle")}>
-          <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-weeks">
-            <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">{t("colWeek")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colLeaders")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colCheckinRate")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colMemberPrayers")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colAnswered")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colPrayed")}</th>
-                <th className="py-2 font-medium">{t("colGroupsPrayer")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table data-testid="scorecard-weeks" className="w-full min-w-[36rem]" containerClassName={TABLE_CONTAINER_CLASS}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("colWeek")}</TableHead>
+                <TableHead>{t("colLeaders")}</TableHead>
+                <TableHead>{t("colCheckinRate")}</TableHead>
+                <TableHead>{t("colMemberPrayers")}</TableHead>
+                <TableHead>{t("colAnswered")}</TableHead>
+                <TableHead>{t("colPrayed")}</TableHead>
+                <TableHead>{t("colGroupsPrayer")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {scorecard.weeks.map((w) => (
-                <tr key={w.weekStart} className="border-b last:border-0">
-                  <td className="py-2 pr-3 tabular-nums">{w.weekStart.slice(0, 10)}</td>
-                  <td className="py-2 pr-3 tabular-nums">
+                <TableRow key={w.weekStart}>
+                  <TableCell className="tabular-nums">{w.weekStart.slice(0, 10)}</TableCell>
+                  <TableCell className="tabular-nums">
                     {w.leadersCheckedIn}/{w.activeLeaders}
-                  </td>
-                  <td className="py-2 pr-3 tabular-nums">{pct(w.leaderCheckinRate, empty)}</td>
-                  <td className="py-2 pr-3 tabular-nums">{w.memberPrayers}</td>
-                  <td className="py-2 pr-3 tabular-nums">{w.answeredPrayers}</td>
-                  <td className="py-2 pr-3 tabular-nums">{w.prayedCount}</td>
-                  <td className="py-2 tabular-nums">
+                  </TableCell>
+                  <TableCell className="tabular-nums">{pct(w.leaderCheckinRate, empty)}</TableCell>
+                  <TableCell className="tabular-nums">{w.memberPrayers}</TableCell>
+                  <TableCell className="tabular-nums">{w.answeredPrayers}</TableCell>
+                  <TableCell className="tabular-nums">{w.prayedCount}</TableCell>
+                  <TableCell className="tabular-nums">
                     {w.activeGroupsWithPrayer}/{w.activeGroups}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 
@@ -153,22 +163,22 @@ export async function Scorecard({
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("surveyTitle")}>
-          <table className="w-full min-w-[36rem] text-compact" data-testid="scorecard-survey">
-            <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">{t("colItem")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colBefore")}</th>
-                <th className="py-2 pr-3 font-medium">{t("colAfter")}</th>
-                <th className="py-2 font-medium">{t("colDelta")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table data-testid="scorecard-survey" className="w-full min-w-[36rem]" containerClassName={TABLE_CONTAINER_CLASS}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("colItem")}</TableHead>
+                <TableHead>{t("colBefore")}</TableHead>
+                <TableHead>{t("colAfter")}</TableHead>
+                <TableHead>{t("colDelta")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {scorecard.survey.items.map((i) => (
-                <tr key={i.itemKey} className="border-b last:border-0">
-                  <td className="py-2 pr-3">{zh ? t(`surveyItems.${i.itemKey}`) : t(`surveyItems.${i.itemKey}`)}</td>
-                  <td className="py-2 pr-3 tabular-nums">{i.beforeMean ?? empty}</td>
-                  <td className="py-2 pr-3 tabular-nums">{i.afterMean ?? empty}</td>
-                  <td className="py-2 tabular-nums">
+                <TableRow key={i.itemKey}>
+                  <TableCell>{zh ? t(`surveyItems.${i.itemKey}`) : t(`surveyItems.${i.itemKey}`)}</TableCell>
+                  <TableCell className="tabular-nums">{i.beforeMean ?? empty}</TableCell>
+                  <TableCell className="tabular-nums">{i.afterMean ?? empty}</TableCell>
+                  <TableCell className="tabular-nums">
                     {i.delta == null ? (
                       empty
                     ) : (
@@ -184,11 +194,11 @@ export async function Scorecard({
                         {i.delta > 0 ? `+${i.delta}` : i.delta}
                       </span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

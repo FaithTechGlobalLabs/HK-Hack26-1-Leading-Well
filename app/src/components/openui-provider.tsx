@@ -1,0 +1,108 @@
+"use client";
+
+import { ThemeProvider, createTheme, useSystemThemeMode } from "@openuidev/react-ui";
+
+const fontStack = 'var(--font-rubik), "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif';
+const displayStack = 'var(--font-outfit), "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif';
+const chartPalette = ["#7c3aed", "#c026d3", "#16a34a", "#d97706", "#dc2626"];
+
+/** Maps Leading Well tokens onto OpenUI's theme so OpenUI components share one brand system. */
+const brandTheme = createTheme({
+  background: "var(--background)",
+  foreground: "var(--card)",
+  popoverBackground: "var(--card)",
+  sunkLight: "var(--paper-deep)",
+  sunk: "var(--paper-deep)",
+  sunkDeep: "var(--paper-deep)",
+  elevatedLight: "var(--card)",
+  elevated: "var(--card)",
+  elevatedStrong: "var(--card)",
+  elevatedIntense: "var(--card)",
+  highlightSubtle: "var(--paper-deep)",
+  highlight: "var(--paper-deep)",
+  highlightStrong: "var(--paper-deep)",
+  highlightIntense: "var(--paper-deep)",
+  invertedBackground: "var(--ink)",
+  infoBackground: "var(--accent)",
+  successBackground: "var(--steady-wash)",
+  alertBackground: "var(--watch-wash)",
+  dangerBackground: "var(--crisis-wash)",
+  textNeutralPrimary: "var(--ink)",
+  textNeutralSecondary: "var(--ink-soft)",
+  textNeutralTertiary: "var(--ink-soft)",
+  textNeutralLink: "var(--primary)",
+  textBrand: "var(--primary)",
+  textAccentPrimary: "var(--primary-foreground)",
+  textAccentSecondary: "var(--primary)",
+  textAccentTertiary: "var(--ink-soft)",
+  textSuccessPrimary: "var(--success)",
+  textAlertPrimary: "var(--warning)",
+  textDangerPrimary: "var(--destructive)",
+  textInfoPrimary: "var(--primary)",
+  interactiveAccentDefault: "var(--primary-fill)",
+  interactiveAccentHover: "var(--primary-fill-hover)",
+  interactiveAccentDisabled: "var(--paper-deep)",
+  interactiveAccentPressed: "var(--primary-fill-hover)",
+  interactiveDestructiveDefault: "var(--destructive)",
+  interactiveDestructiveHover: "var(--crisis)",
+  interactiveDestructiveDisabled: "var(--paper-deep)",
+  interactiveDestructivePressed: "var(--crisis)",
+  borderDefault: "var(--rule)",
+  borderInteractive: "var(--rule)",
+  borderInteractiveEmphasis: "var(--primary)",
+  borderInteractiveSelected: "var(--primary)",
+  borderAccent: "var(--primary)",
+  borderAccentEmphasis: "var(--primary)",
+  borderInfo: "var(--rule)",
+  borderInfoEmphasis: "var(--primary)",
+  borderAlert: "var(--rule)",
+  borderAlertEmphasis: "var(--warning)",
+  borderSuccess: "var(--rule)",
+  borderSuccessEmphasis: "var(--success)",
+  borderDanger: "var(--rule)",
+  borderDangerEmphasis: "var(--destructive)",
+  radiusS: "8px",
+  radiusM: "12px",
+  radiusL: "12px",
+  radiusXl: "12px",
+  radius2xl: "14px",
+  radius3xl: "16px",
+  radius4xl: "18px",
+  shadowS: "0 1px 2px rgba(16,24,40,0.05)",
+  shadowM: "0 1px 2px rgba(16,24,40,0.05), 0 8px 20px -12px rgba(16,24,40,0.25)",
+  shadowL: "0 10px 30px -14px rgba(16,24,40,0.28)",
+  fontBody: fontStack,
+  fontHeading: displayStack,
+  fontLabel: fontStack,
+  fontNumbers: fontStack,
+  fontCode: "ui-monospace, SFMono-Regular, Menlo, monospace",
+  textLabelXs: `500 12px/1.3 ${fontStack}`,
+  textLabelSm: `500 13px/1.3 ${fontStack}`,
+  textLabelDefault: `500 14px/1.3 ${fontStack}`,
+  textLabelLg: `600 16px/1.3 ${fontStack}`,
+  textBodyXs: `400 12px/1.45 ${fontStack}`,
+  textBodySm: `400 13px/1.45 ${fontStack}`,
+  textBodyDefault: `400 14px/1.5 ${fontStack}`,
+  textBodyLg: `400 16px/1.6 ${fontStack}`,
+  textBodySmHeavy: `600 13px/1.45 ${fontStack}`,
+  textBodyDefaultHeavy: `600 14px/1.5 ${fontStack}`,
+  textHeadingXs: `600 16px/1.3 ${displayStack}`,
+  textHeadingSm: `600 18px/1.3 ${displayStack}`,
+  textHeadingMd: `600 20px/1.25 ${displayStack}`,
+  textHeadingLg: `700 24px/1.2 ${displayStack}`,
+  textHeadingXl: `700 32px/1.15 ${displayStack}`,
+  barChartPalette: chartPalette,
+  defaultChartPalette: chartPalette,
+  lineChartPalette: chartPalette,
+  areaChartPalette: chartPalette,
+  pieChartPalette: chartPalette,
+});
+
+export function OpenUIProvider({ children }: { children: React.ReactNode }) {
+  const mode = useSystemThemeMode();
+  return (
+    <ThemeProvider mode={mode} lightTheme={brandTheme} darkTheme={brandTheme}>
+      {children}
+    </ThemeProvider>
+  );
+}

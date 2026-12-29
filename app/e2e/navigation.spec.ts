@@ -39,7 +39,7 @@ test("landing opens into a single-column entry with one primary action", async (
   await expect(page.getByTestId("demo-member-care")).toBeVisible();
   await expect(page.getByTestId("demoSurveyTitle")).toBeVisible();
   // Only the leader demo action is a filled primary action in the main column.
-  await expect(page.locator("main .bg-primary")).toHaveCount(1);
+  await expect(page.locator('main [class*="primary-fill"]')).toHaveCount(1);
 
   const badgeSize = await page.getByTestId("demo-badge").evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
   expect(badgeSize).toBeGreaterThanOrEqual(13);

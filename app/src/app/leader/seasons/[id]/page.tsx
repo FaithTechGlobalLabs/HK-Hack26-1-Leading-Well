@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, BookOpen, ExternalLink, EyeOff, Sparkles } from "lucide-react";
+import { BookOpen, ExternalLink, EyeOff, Sparkles } from "lucide-react";
+import { Callout, Tag } from "@openuidev/react-ui";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { Bar } from "@/components/ui/bar";
@@ -76,13 +77,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
       />
 
       {crisisCount > 0 && (
-        <div role="alert" className="flex gap-3 rounded-[10px] bg-crisis-wash p-4 ring-1 ring-crisis/25">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
-          <div>
-            <p className="text-body font-medium">{t("crisisTitle", { n: crisisCount })}</p>
-            <p className="text-body">{t("crisisBody")}</p>
-          </div>
-        </div>
+        <Callout
+          role="alert"
+          variant="danger"
+          title={t("crisisTitle", { n: crisisCount })}
+          description={t("crisisBody")}
+          className="rounded-[10px] bg-crisis-wash"
+        />
       )}
 
       {/* Share + status */}
@@ -116,11 +117,18 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
               {season.status === "open" && (
                 <ActionButton action={setSeasonStatusStateAction.bind(null, id, "closed")} label={t("closeSurvey")} variant="outline" />
               )}
-              <ActionForm action={updateSeasonWeeksStateAction.bind(null, id)} className="flex flex-row items-center gap-2" submitLabel={tc("save")} variant="ghost" size="sm">
-                <Label htmlFor="weeks" className="text-body">
+              <ActionForm
+                action={updateSeasonWeeksStateAction.bind(null, id)}
+                className="flex flex-row items-center gap-2 rounded-[12px] border border-rule bg-card py-1 pr-1.5 pl-3"
+                submitLabel={tc("save")}
+                variant="secondary"
+                size="sm"
+                inline
+              >
+                <Label htmlFor="weeks" className="text-compact text-ink-soft">
                   {t("targetWeeks")}
                 </Label>
-                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-10 w-20" />
+                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-9 w-16 px-2 text-center" />
               </ActionForm>
             </div>
             {season.status === "draft" && <p className="text-body text-ink-soft">{t("draftHint")}</p>}
@@ -237,9 +245,11 @@ function observationTags(profile: GroupNeedProfile, obs: Record<string, number>)
 function NeedRow({ need, n, locale, t }: { need: TagNeed; n: number; locale: string; t: T }) {
   return (
     <li className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-body">
-        <span className="font-medium text-ink">{tagLabel(need.tag, locale)}</span>
-        <span className="text-compact tabular-nums text-ink-soft">
+      <div className="flex items-baseline justify-between gap-3 text-body">
+        <span className="min-w-0 truncate font-medium text-ink" title={tagLabel(need.tag, locale)}>
+          {tagLabel(need.tag, locale)}
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-compact tabular-nums text-ink-soft">
           {t("needCount", { share: formatShare(need.count, n, locale) })}
           {need.interestCount > 0 && ` · ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
         </span>
@@ -279,11 +289,11 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
     {
       label: t("formatPref"),
       value: formats.length ? (
-        <span className="flex flex-wrap gap-1.5">
+        <span className="flex flex-wrap gap-1">
           {formats.map(([f, s]) => (
             <span
               key={f}
-              className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-2 py-0.5 text-compact font-medium text-primary"
+              className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-1.5 py-0.5 font-sans text-[11px] leading-4 font-medium text-primary"
             >
               {t(`format.${f}`)}
               <span className="tabular-nums text-ink">{formatShare(Math.round(s * n), n, locale)}</span>
@@ -323,8 +333,8 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
                 <p className="text-compact font-semibold text-warning">{t(`hiddenReason.${reason}`)}</p>
                 <ul className="flex flex-wrap gap-1.5">
                   {items.slice(0, 8).map((h) => (
-                    <li key={h.tag} className="rounded-full bg-card px-2.5 py-1 text-compact text-ink ring-1 ring-rule">
-                      {tagLabel(h.tag, locale)}
+                    <li key={h.tag} className="inline-flex">
+                      <Tag variant="neutral" size="sm" text={tagLabel(h.tag, locale)} />
                     </li>
                   ))}
                   {items.length > 8 && (
@@ -342,18 +352,17 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center gap-4 px-1 text-compact text-ink-soft">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-primary" aria-hidden />
-          {t("legendNeed")}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-warning" aria-hidden />
-          {t("legendInterest")}
-        </span>
-      </div>
-
       <Card className="@container overflow-hidden">
+        <div className="flex flex-wrap items-center gap-4 border-b border-rule px-5 py-3 text-compact text-ink-soft">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-primary" aria-hidden />
+            {t("legendNeed")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-warning" aria-hidden />
+            {t("legendInterest")}
+          </span>
+        </div>
         <div className="grid divide-y divide-rule @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
           {families.map((f) => (
             <section key={f.title} className="flex flex-col gap-4 p-5">

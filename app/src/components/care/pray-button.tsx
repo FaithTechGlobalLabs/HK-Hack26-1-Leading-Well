@@ -33,8 +33,8 @@ export function PrayButton({
         aria-pressed={reacted}
         data-testid="pray-button"
         className={cn(
-          "min-h-10 rounded-full px-3 text-primary",
-          reacted ? "border-primary/30 bg-accent hover:bg-accent/70" : "bg-card hover:bg-paper-deep",
+          "min-h-10 rounded-full px-3.5 text-primary",
+          reacted ? "heart-pop border-primary/30 bg-accent hover:bg-accent/70" : "bg-card hover:border-primary/40 hover:bg-accent/60",
         )}
         onClick={() =>
           start(async () => {

@@ -20,10 +20,10 @@ import { phaseFor, timingFromChurch } from "@/lib/pilot/survey";
 import { createGroupStateAction, createSeasonStateAction, updateGroupStateAction } from "./actions";
 
 const MONOGRAM_TONES = [
-  "bg-[oklch(0.55_0.21_263)] text-white shadow-[0_3px_8px_oklch(0.55_0.21_263/0.25)]",
-  "bg-[oklch(0.55_0.15_150)] text-white shadow-[0_3px_8px_oklch(0.55_0.15_150/0.22)]",
-  "bg-[oklch(0.64_0.15_65)] text-white shadow-[0_3px_8px_oklch(0.64_0.15_65/0.22)]",
-  "bg-[oklch(0.56_0.19_300)] text-white shadow-[0_3px_8px_oklch(0.56_0.19_300/0.22)]",
+  "bg-[linear-gradient(135deg,oklch(0.606_0.25_292),oklch(0.62_0.24_330))] text-white shadow-[0_6px_16px_-6px_oklch(0.606_0.25_292/0.6)]",
+  "bg-[linear-gradient(135deg,oklch(0.56_0.16_160),oklch(0.62_0.15_190))] text-white shadow-[0_6px_16px_-6px_oklch(0.56_0.16_160/0.55)]",
+  "bg-[linear-gradient(135deg,oklch(0.66_0.16_65),oklch(0.66_0.16_35))] text-white shadow-[0_6px_16px_-6px_oklch(0.66_0.16_65/0.55)]",
+  "bg-[linear-gradient(135deg,oklch(0.58_0.2_300),oklch(0.6_0.2_265))] text-white shadow-[0_6px_16px_-6px_oklch(0.58_0.2_300/0.55)]",
 ];
 
 function initials(name: string) {
@@ -94,8 +94,8 @@ export default async function LeaderPage() {
       {data.length === 0 && <p className="rounded-[12px] bg-card p-6 text-center text-body text-ink-soft ring-1 ring-rule">{t("noGroups")}</p>}
       {!repo.care && <p className="text-body text-ink-soft">{tCare("unavailableShort")}</p>}
 
-      <div className="flex flex-col gap-5">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="grid gap-5 lg:grid-cols-12 lg:items-start">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
           {data.map(({ group, seasons }) => {
             const snapshot = snapshotByGroup.get(group.id)?.analysis;
             const digest = snapshotByGroup.get(group.id)?.digest;
@@ -106,7 +106,7 @@ export default async function LeaderPage() {
                     <div className="flex min-w-0 items-start gap-3">
                       <span
                         aria-hidden
-                        className={`grid size-11 shrink-0 place-items-center rounded-[10px] font-display text-title font-semibold ${toneFor(group.name)}`}
+                        className={`grid size-12 shrink-0 place-items-center rounded-[14px] font-display text-title font-semibold ${toneFor(group.name)}`}
                       >
                         {initials(group.name)}
                       </span>
@@ -134,8 +134,8 @@ export default async function LeaderPage() {
                 <CardContent className="flex flex-col gap-5 p-5 pt-0 sm:p-6 sm:pt-0">
                   {snapshot && (
                     <div
-                      className={`flex flex-col gap-2.5 rounded-[10px] p-4 ${
-                        snapshot.severity === "crisis" ? "bg-crisis-wash/70 ring-1 ring-crisis/20" : "bg-paper-deep"
+                      className={`flex flex-col gap-2.5 rounded-[16px] p-4 ${
+                        snapshot.severity === "crisis" ? "bg-crisis-wash/70 ring-1 ring-crisis/20" : "bg-accent/60 ring-1 ring-primary/10"
                       }`}
                       data-testid="care-snapshot"
                     >
@@ -189,7 +189,6 @@ export default async function LeaderPage() {
                       className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
                       submitLabel={t("createSeason")}
                       submitClassName="w-full sm:w-auto"
-                      variant="outline"
                       inline
                     >
                       <div className="flex min-w-0 flex-col gap-1 sm:min-w-36 sm:flex-1 sm:basis-48">
@@ -201,6 +200,7 @@ export default async function LeaderPage() {
                         <Input id={`weeks-${group.id}`} name="weeks" type="number" min={1} max={52} defaultValue={6} />
                       </div>
                     </ActionForm>
+                    <div className="border-t border-rule/70 pt-3">
                     <ActionForm
                       action={updateGroupStateAction.bind(null, group.id)}
                       className="flex flex-col items-start gap-2 text-body sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
@@ -228,6 +228,7 @@ export default async function LeaderPage() {
                         {t("rightnowAccess")}
                       </label>
                     </ActionForm>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -235,27 +236,27 @@ export default async function LeaderPage() {
           })}
         </div>
 
-        <div className="w-full xl:max-w-md">
+        <div className="w-full lg:col-span-4 lg:sticky lg:top-20">
           <Card>
-            <CardHeader className="flex flex-row items-center gap-2 p-4 pb-2">
+            <CardHeader className="flex flex-row items-center gap-2 p-4 pb-2 sm:p-5 sm:pb-2">
               <span className="grid size-7 place-items-center rounded-[8px] bg-accent text-primary" aria-hidden>
                 <Plus className="size-4" />
               </span>
               <CardTitle>{t("newGroup")}</CardTitle>
             </CardHeader>
-            <CardContent className="p-4 pt-2">
+            <CardContent className="p-4 pt-2 sm:p-5 sm:pt-2">
               <ActionForm
                 action={createGroupStateAction}
-                className="grid gap-3 sm:grid-cols-2 sm:items-end"
+                className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
                 submitLabel={t("createGroup")}
-                submitClassName="sm:col-span-2 sm:justify-self-end"
+                submitClassName="w-full sm:w-auto"
                 inline
               >
-                <div className="flex flex-col gap-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:basis-56">
                   <Label htmlFor="group-name">{t("groupName")}</Label>
                   <Input id="group-name" name="name" required />
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex w-full flex-col gap-1 sm:w-40">
                   <Label htmlFor="group-locale" className="sr-only">
                     {tc("language")}
                   </Label>
@@ -264,7 +265,7 @@ export default async function LeaderPage() {
                     <option value="en">English</option>
                   </Select>
                 </div>
-                <label className="flex min-h-11 items-center gap-2 text-body sm:col-span-2">
+                <label className="flex min-h-11 items-center gap-2 text-body sm:w-auto sm:pb-2">
                   <Checkbox name="rightnow" />
                   {t("rightnowAccess")}
                 </label>

@@ -18,7 +18,9 @@ export function NavLink({ href, label, className }: { href: string; label: strin
       className={cn(
         className,
         "relative transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        active ? "bg-accent font-medium text-primary" : "text-ink-soft hover:bg-paper-deep hover:text-ink",
+        active
+          ? "[background-image:var(--gradient-primary)] font-medium text-primary-foreground shadow-[0_4px_12px_-6px_oklch(0.606_0.25_292/0.7)]"
+          : "text-ink-soft hover:bg-accent/70 hover:text-primary",
       )}
     >
       {label}

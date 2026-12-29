@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Tag } from "@openuidev/react-ui";
 import { HeartHandshake, UserRound } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ActionButton } from "@/components/care/action-form";
 import { AttentionQueue } from "@/components/care/attention-queue";
 import { CareUnavailable } from "@/components/care/unavailable";
@@ -20,10 +21,10 @@ import { tagLabel } from "@/lib/taxonomy";
 import { resolveSupportStateAction } from "./actions";
 
 const MONOGRAM_TONES = [
-  "bg-[oklch(0.55_0.21_263)] text-white shadow-[0_3px_8px_oklch(0.55_0.21_263/0.25)]",
-  "bg-[oklch(0.55_0.15_150)] text-white shadow-[0_3px_8px_oklch(0.55_0.15_150/0.22)]",
-  "bg-[oklch(0.64_0.15_65)] text-white shadow-[0_3px_8px_oklch(0.64_0.15_65/0.22)]",
-  "bg-[oklch(0.56_0.19_300)] text-white shadow-[0_3px_8px_oklch(0.56_0.19_300/0.22)]",
+  "bg-[linear-gradient(135deg,oklch(0.606_0.25_292),oklch(0.62_0.24_330))] text-white shadow-[0_6px_16px_-6px_oklch(0.606_0.25_292/0.6)]",
+  "bg-[linear-gradient(135deg,oklch(0.56_0.16_160),oklch(0.62_0.15_190))] text-white shadow-[0_6px_16px_-6px_oklch(0.56_0.16_160/0.55)]",
+  "bg-[linear-gradient(135deg,oklch(0.66_0.16_65),oklch(0.66_0.16_35))] text-white shadow-[0_6px_16px_-6px_oklch(0.66_0.16_65/0.55)]",
+  "bg-[linear-gradient(135deg,oklch(0.58_0.2_300),oklch(0.6_0.2_265))] text-white shadow-[0_6px_16px_-6px_oklch(0.58_0.2_300/0.55)]",
 ];
 
 function initials(name: string) {
@@ -51,6 +52,8 @@ export default async function PastorCarePage() {
   const t = await getTranslations("pastorCare");
   const tc = await getTranslations("care");
   const locale = await getLocale();
+  const format = await getFormatter();
+  const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   const loc = locale === "en" ? "en" : "zh-Hant";
 
   const groupsAttention = data.groups.filter((g) => g.analysis.severity !== "ok").length;
@@ -77,7 +80,7 @@ export default async function PastorCarePage() {
         title={t("title")}
         lede={t("subtitle")}
         icon={<HeartHandshake className="size-5" />}
-        tone="bg-gradient-to-br from-[oklch(0.55_0.2_263)] to-[oklch(0.6_0.18_290)]"
+        tone="bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)]"
         actions={
           <>
             <Link href="/pastor/scorecard" className={buttonVariants({ size: "sm", variant: "outline" })} data-testid="scorecard-link">
@@ -104,7 +107,7 @@ export default async function PastorCarePage() {
           <h2 className="font-display text-heading font-semibold tracking-[-0.01em] text-ink">{t("earlyWarning")}</h2>
           <p className="mt-1 text-body text-ink-soft">{t("earlyWarningHint")}</p>
         </div>
-        <div className="grid items-start gap-4">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {data.groups.length === 0 && <p className="text-body text-ink-soft">{t("noGroups")}</p>}
           {data.groups.map((item) => (
             <Card
@@ -117,7 +120,7 @@ export default async function PastorCarePage() {
                   <div className="flex min-w-0 items-start gap-3">
                     <span
                       aria-hidden
-                      className={`grid size-10 shrink-0 place-items-center rounded-[10px] font-display text-body font-semibold ${toneFor(item.group.name)}`}
+                      className={`grid size-11 shrink-0 place-items-center rounded-[14px] font-display text-title font-semibold ${toneFor(item.group.name)}`}
                     >
                       {initials(item.group.name)}
                     </span>
@@ -134,15 +137,10 @@ export default async function PastorCarePage() {
               <CardContent className="flex flex-col gap-3.5 p-5 pt-0">
                 <p className="text-body leading-relaxed text-ink">{localized(item.analysis.summary, loc)}</p>
                 {!!item.analysis.signals.length && (
-                  <ul className="flex flex-wrap gap-1.5 text-compact">
+                  <ul className="flex flex-wrap gap-1.5">
                     {item.analysis.signals.map((s) => (
-                      <li
-                        key={s.code}
-                        className={`rounded-[6px] px-2 py-0.5 font-medium ring-1 ${
-                          s.level === "crisis" ? "bg-card/80 text-destructive ring-crisis/25" : "bg-card/70 text-ink ring-rule"
-                        }`}
-                      >
-                        {tc(`signals.${s.code}`)}
+                      <li key={s.code} className="inline-flex">
+                        <Tag variant={s.level === "crisis" ? "danger" : "warning"} size="sm" text={tc(`signals.${s.code}`)} />
                       </li>
                     ))}
                   </ul>
@@ -164,13 +162,14 @@ export default async function PastorCarePage() {
                     <div key={label} className="flex items-baseline justify-between gap-2 border-paper-deep pt-1 first:border-0 sm:border-t">
                       <dt className="sr-only">{label}</dt>
                       <dd className="text-compact text-ink-soft">
-                        {label}: <span className="font-semibold tabular-nums text-ink">{value}</span>
+                        {label}{locale === "en" ? ": " : "："}
+                        <span className="font-semibold tabular-nums text-ink">{value}</span>
                       </dd>
                     </div>
                   ))}
                 </dl>
                 <div>
-                  <Link className={buttonVariants({ size: "sm" })} href={`/pastor/care/${item.group.id}`} data-testid="open-group-care">
+                  <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={`/pastor/care/${item.group.id}`} data-testid="open-group-care">
                     {t("openGroup")}
                   </Link>
                 </div>
@@ -196,7 +195,7 @@ export default async function PastorCarePage() {
                     <div className="flex items-start gap-3">
                       <span
                         aria-hidden
-                        className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-compact font-semibold text-white shadow-[0_2px_5px_oklch(0.55_0.21_263/0.3)]"
+                        className="grid size-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-compact font-semibold text-white shadow-[0_4px_10px_-4px_oklch(0.606_0.25_292/0.6)]"
                       >
                         {initials(p.displayName ?? group.name)}
                       </span>
@@ -204,7 +203,7 @@ export default async function PastorCarePage() {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-medium text-ink">{p.displayName ?? t("leaderFallback")}</span>
                           <span className="text-ink-soft">{group.name}</span>
-                          <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                          <span className="text-compact tabular-nums text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                         </div>
                         {p.body && <p className="mt-1 text-ink">{p.body}</p>}
                       </div>
@@ -241,7 +240,7 @@ export default async function PastorCarePage() {
                           aria-hidden
                           className={`grid size-8 shrink-0 place-items-center rounded-full text-compact font-semibold ${
                             p.displayName
-                              ? "bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-white shadow-[0_2px_5px_oklch(0.55_0.21_263/0.3)]"
+                              ? "bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-white shadow-[0_4px_10px_-4px_oklch(0.606_0.25_292/0.6)]"
                               : "bg-paper-deep text-ink-soft"
                           }`}
                         >
@@ -252,7 +251,7 @@ export default async function PastorCarePage() {
                             <span className="font-medium text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
                             <span>{group.name}</span>
                             {severity !== "none" && <SeverityBadge severity={severity} />}
-                            <span className="tabular-nums">{p.evidence.occurredAt.slice(0, 10)}</span>
+                            <span className="tabular-nums">{fmtDate(p.evidence.occurredAt)}</span>
                           </div>
                           <p className="mt-1 text-ink">{p.body}</p>
                           <span className="mt-0.5 block text-compact text-ink-soft">

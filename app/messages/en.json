@@ -9,6 +9,7 @@
     "catalog": "Catalog",
     "signOut": "Sign out",
     "careOverview": "Care overview",
+    "assistant": "Assistant",
     "hub": "Hub",
     "language": "Language",
     "primaryNav": "Primary",
@@ -87,6 +88,31 @@
     "alreadyInChurch": "This email is already set up. Sign in to continue.",
     "genericError": "That did not work. Please check the details and try again.",
     "signOut": "Use a different email"
+  },
+  "assistant": {
+    "title": "Care hub assistant",
+    "subtitle": "Ask about your groups' care signals, check-ins, prayers and follow-ups; answers come back as cards, tables and next steps.",
+    "agentName": "Care hub assistant",
+    "starters": {
+      "1": {
+        "label": "Which groups need attention?",
+        "prompt": "Which groups need attention this week? Show the early-warning severity and signals for each group."
+      },
+      "2": {
+        "label": "Summarise my groups",
+        "prompt": "Give me a summary card for each group I can see, including recent check-ins and open follow-ups."
+      },
+      "3": {
+        "label": "What should I follow up on?",
+        "prompt": "List the open and overdue follow-ups across my groups, with due dates and suggested next steps."
+      },
+      "4": {
+        "label": "Show the weekly pulse trend",
+        "prompt": "Show the weekly pulse trend and attendance breakdown for my groups, with the busiest week called out."
+      }
+    },
+    "welcomeTitle": "What would you like to know?",
+    "welcomeHint": "Ask about early-warning signals, recent check-ins, prayers or follow-ups. Answers use only the care data you can see."
   },
   "leader": {
     "title": "My care groups",

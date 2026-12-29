@@ -163,7 +163,7 @@ test("container queries adapt stat strip, care brief, chart plate, and attention
     await expect(page.getByTestId("pastor-care-page")).toBeVisible();
     const strip = page.locator("main dl").first();
     expect(await strip.locator("xpath=..").evaluate((el) => el.className)).toContain("@container");
-    expect(await columnCount(strip), `${width}px stat strip`).toBe(width >= 768 ? 5 : 2);
+    expect(await columnCount(strip), `${width}px stat strip`).toBe(width >= 768 ? 5 : 6);
     const attentionRow = page.locator('[data-testid="attention-queue-list"] li').first();
     expect(await columnCount(attentionRow), `${width}px attention row`).toBe(width >= 768 ? 3 : 1);
     await noHorizontalOverflow(page, width);
@@ -177,7 +177,7 @@ test("container queries adapt stat strip, care brief, chart plate, and attention
   await stripContainer.evaluate((el) => {
     (el as HTMLElement).style.width = "280px";
   });
-  expect(await columnCount(strip)).toBe(2);
+  expect(await columnCount(strip)).toBe(6);
   await stripContainer.evaluate((el) => {
     (el as HTMLElement).style.width = "700px";
   });

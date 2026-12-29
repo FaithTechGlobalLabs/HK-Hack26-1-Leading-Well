@@ -1,5 +1,6 @@
 import { Check, Heart, UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { MemberDock } from "@/components/care/member-dock";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
@@ -65,27 +66,29 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8" data-testid="member-care-page">
-      <div className="page-enter flex flex-col gap-3">
-        <div className="flex items-start gap-3">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-3 pb-28 sm:gap-6 sm:px-6 sm:py-8 md:pb-8" data-testid="member-care-page">
+      <div className="pulse-hero page-enter flex flex-col gap-3 rounded-[24px] p-4 ring-1 ring-primary/10 sm:gap-4 sm:rounded-[28px] sm:p-7">
+        <span aria-hidden className="pointer-events-none absolute -top-20 -right-12 size-56 rounded-full bg-[oklch(0.72_0.22_330/0.3)] blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-48 rounded-full bg-[oklch(0.7_0.2_220/0.25)] blur-3xl" />
+        <div className="relative flex items-start gap-3">
           <span
             aria-hidden
-            className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-white shadow-[0_4px_12px_oklch(0.55_0.21_263/0.28)]"
+            className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-[12px] bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-white shadow-[0_8px_20px_-8px_oklch(0.606_0.25_292/0.65)] sm:size-11 sm:rounded-[14px]"
           >
-            <Heart className="size-4" />
+            <Heart className="size-4 sm:size-5" />
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-fluid-display text-balance font-bold tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">
+            <h1 className="font-display text-fluid-display text-balance font-bold tracking-[-0.035em] text-ink [overflow-wrap:anywhere]">
               {data.group.name}
             </h1>
-            <p className="mt-1 text-pretty text-body text-ink-soft">{t("intro")}</p>
+            <p className="sr-only mt-1 text-pretty text-body text-ink-soft sm:not-sr-only sm:block">{t("intro")}</p>
           </div>
         </div>
-        <nav aria-label={t("quickLinks")} className="flex flex-wrap gap-2" data-testid="member-quick-actions">
+        <nav aria-label={t("quickLinks")} className="relative flex flex-wrap gap-2" data-testid="member-quick-actions">
           <a className={buttonVariants({ size: "sm", className: "min-h-11" })} href="#prayer-form">
             {t("prayerJump")}
           </a>
-          <a className={buttonVariants({ size: "sm", variant: "outline", className: "min-h-11" })} href="#checkin-form">
+          <a className={buttonVariants({ size: "sm", variant: "outline", className: "min-h-11 bg-card/80 backdrop-blur" })} href="#checkin-form">
             {t("checkinJump")}
           </a>
         </nav>
@@ -98,7 +101,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
 
       <CrisisResources prominent={false} locale={locale} />
 
-      <details className="group rounded-[10px] bg-card px-4 ring-1 ring-rule" data-testid="member-consent-notice">
+      <details className="group rounded-[16px] bg-card/85 px-4 ring-1 ring-rule/70 backdrop-blur" data-testid="member-consent-notice">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-display text-body font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
           {consent.title}
           <span aria-hidden className="inline-block text-ink-soft transition-transform duration-150 group-open:rotate-180">⌄</span>
@@ -134,15 +137,16 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
       </div>
 
       <section
+        id="prayer-board"
         aria-labelledby="prayer-board-heading"
-        className="rounded-[14px] bg-paper-deep/70 p-2.5 ring-1 ring-rule sm:p-3.5"
+        className="scroll-mt-24 rounded-[24px] bg-paper-deep/60 p-2.5 ring-1 ring-rule/70 sm:p-3.5"
         data-testid="member-prayer-list"
       >
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2 px-1">
           <div>
-            <h2 id="prayer-board-heading" className="flex items-center gap-2 font-display text-heading font-semibold tracking-[-0.01em] text-ink">
-              <span className="grid size-7 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-primary-foreground" aria-hidden>
-                <Heart className="size-3.5" />
+            <h2 id="prayer-board-heading" className="flex items-center gap-2 font-display text-heading font-semibold tracking-[-0.02em] text-ink">
+              <span className="grid size-8 place-items-center rounded-[10px] bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-primary-foreground" aria-hidden>
+                <Heart className="size-4" />
               </span>
               {t("prayerTitle")}
             </h2>
@@ -158,7 +162,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
                 className="flex min-w-0 flex-col"
                 data-testid={`prayer-column-${col.key}`}
               >
-                <div className={`flex items-center justify-between gap-2 rounded-[10px] px-3 py-2.5 ${col.head}`}>
+                <div className={`flex items-center justify-between gap-2 rounded-[14px] px-3 py-2.5 ${col.head}`}>
                   <h3 className="flex items-center gap-2 text-body font-semibold text-ink">
                     <span className={`size-2 shrink-0 rounded-full ${col.dot}`} aria-hidden />
                     {col.title}
@@ -190,7 +194,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
                     items.map((p) => (
                       <li
                         key={p.evidence.id}
-                        className="flex flex-col gap-2.5 rounded-[10px] bg-card p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-rule transition-shadow duration-200 hover:shadow-[0_4px_12px_rgba(16,24,40,0.07)]"
+                        className="pulse-lift flex flex-col gap-2.5 rounded-[16px] bg-card p-3.5 shadow-[0_1px_2px_rgba(46,16,101,0.05),0_10px_24px_-16px_rgba(46,16,101,0.3)] ring-1 ring-rule/70"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="flex min-w-0 items-center gap-2">
@@ -198,7 +202,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
                               aria-hidden
                               className={`grid size-7 shrink-0 place-items-center rounded-full text-compact font-semibold ${
                                 p.displayName
-                                  ? "bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-white shadow-[0_2px_5px_oklch(0.55_0.21_263/0.3)]"
+                                  ? "bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-white shadow-[0_4px_10px_-4px_oklch(0.606_0.25_292/0.6)]"
                                   : "bg-paper-deep text-ink-soft"
                               }`}
                             >
@@ -231,6 +235,15 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           })}
         </div>
       </section>
+
+      <MemberDock
+        ariaLabel={t("quickLinks")}
+        links={[
+          { href: "#prayer-form", label: t("prayerJump"), icon: "heart" },
+          { href: "#checkin-form", label: t("checkinJump"), icon: "pulse" },
+          { href: "#prayer-board", label: t("prayerTitle"), icon: "board" },
+        ]}
+      />
     </div>
   );
 }

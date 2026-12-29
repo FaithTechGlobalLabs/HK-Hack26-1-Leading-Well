@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { OpenUIProvider } from "@/components/openui-provider";
 import { SiteHeader } from "@/components/site-header";
-import { body } from "./fonts";
+import { body, display } from "./fonts";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,8 +17,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
   const t = await getTranslations("nav");
   return (
-    <html lang={locale} className={`${body.variable} h-full antialiased`}>
+    <html lang={locale} className={`${body.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <OpenUIProvider>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <a
             href="#main-content"
@@ -38,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
         </NextIntlClientProvider>
+        </OpenUIProvider>
       </body>
     </html>
   );

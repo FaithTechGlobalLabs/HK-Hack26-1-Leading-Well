@@ -17,28 +17,48 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
   const repo = getRepo();
   const user = await repo.getCurrentUser();
   const features = [
-    { title: t("f1Title"), body: t("f1Body"), Icon: HeartHandshake, tone: "bg-[oklch(0.55_0.21_263)] text-white shadow-[0_4px_10px_oklch(0.55_0.21_263/0.28)]" },
-    { title: t("f2Title"), body: t("f2Body"), Icon: ClipboardCheck, tone: "bg-[oklch(0.55_0.15_150)] text-white shadow-[0_4px_10px_oklch(0.55_0.15_150/0.25)]" },
-    { title: t("f3Title"), body: t("f3Body"), Icon: ShieldCheck, tone: "bg-[oklch(0.64_0.15_65)] text-white shadow-[0_4px_10px_oklch(0.64_0.15_65/0.25)]" },
-    { title: t("f4Title"), body: t("f4Body"), Icon: LayoutDashboard, tone: "bg-[oklch(0.56_0.19_300)] text-white shadow-[0_4px_10px_oklch(0.56_0.19_300/0.25)]" },
+    {
+      title: t("f1Title"),
+      body: t("f1Body"),
+      Icon: HeartHandshake,
+      tone: "bg-[linear-gradient(135deg,oklch(0.606_0.25_292),oklch(0.62_0.24_330))] text-white shadow-[0_8px_18px_-8px_oklch(0.606_0.25_292/0.7)]",
+    },
+    {
+      title: t("f2Title"),
+      body: t("f2Body"),
+      Icon: ClipboardCheck,
+      tone: "bg-[linear-gradient(135deg,oklch(0.56_0.16_160),oklch(0.62_0.15_190))] text-white shadow-[0_8px_18px_-8px_oklch(0.56_0.16_160/0.6)]",
+    },
+    {
+      title: t("f3Title"),
+      body: t("f3Body"),
+      Icon: ShieldCheck,
+      tone: "bg-[linear-gradient(135deg,oklch(0.66_0.16_65),oklch(0.66_0.16_35))] text-white shadow-[0_8px_18px_-8px_oklch(0.66_0.16_65/0.6)]",
+    },
+    {
+      title: t("f4Title"),
+      body: t("f4Body"),
+      Icon: LayoutDashboard,
+      tone: "bg-[linear-gradient(135deg,oklch(0.58_0.2_300),oklch(0.6_0.2_265))] text-white shadow-[0_8px_18px_-8px_oklch(0.58_0.2_300/0.6)]",
+    },
   ];
   const previewColumns = [
-    { title: t("previewNew"), card: t("preview1"), dot: "bg-[oklch(0.55_0.21_263)]", head: "bg-accent/70", answered: false },
+    { title: t("previewNew"), card: t("preview1"), dot: "bg-primary", head: "bg-accent/70", answered: false },
     { title: t("previewPraying"), card: t("preview2"), dot: "bg-[oklch(0.64_0.15_65)]", head: "bg-watch-wash/70", answered: false },
     { title: t("previewAnswered"), card: t("preview3"), dot: "bg-[oklch(0.55_0.15_150)]", head: "bg-steady-wash/80", answered: true },
   ];
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-3 py-5 sm:px-6 sm:py-8">
-      <div className="landing-stage relative overflow-hidden rounded-[24px] p-4 shadow-[0_16px_48px_rgba(37,99,235,0.08)] ring-1 ring-[#dfe8f8] dark:ring-[#333c60] sm:p-8 lg:p-10">
+      <div className="landing-stage relative overflow-hidden rounded-[28px] p-4 shadow-[0_20px_56px_-12px_rgba(124,58,237,0.22)] ring-1 ring-primary/15 dark:ring-primary/20 sm:p-8 lg:p-10">
         <div aria-hidden className="landing-dots pointer-events-none absolute inset-0" />
-        <div className="relative grid grid-cols-1 gap-7 lg:grid-cols-[1.18fr_0.82fr] lg:items-start lg:gap-10">
+        <div className="relative grid grid-cols-1 gap-7 lg:grid-cols-[1.26fr_0.74fr] lg:items-start lg:gap-10">
           <section className="page-enter flex min-w-0 flex-col gap-5">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card/80 px-3 py-1 text-compact font-medium text-primary ring-1 ring-white/80 backdrop-blur">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-card/80 px-3 py-1 text-compact font-medium text-primary ring-1 ring-primary/15 backdrop-blur">
               <HeartHandshake className="size-4" aria-hidden />
               {t("eyebrow")}
             </span>
-            <h1 className="max-w-xl font-display text-fluid-masthead font-bold tracking-[-0.03em] text-balance text-ink">{t("title")}</h1>
+            <h1 className="max-w-xl font-display text-fluid-masthead text-4xl font-extrabold tracking-[-0.045em] text-balance text-gradient-brand lg:text-5xl">{t("title")}</h1>
             <p className="max-w-xl text-pretty text-prose leading-relaxed text-ink-soft">{t("subtitle")}</p>
             {authError && (
               <p role="alert" className="rounded-[10px] bg-crisis-wash p-3 text-body text-crisis ring-1 ring-crisis/20">
@@ -48,25 +68,18 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
 
             <div
               aria-hidden
-              className="hidden rounded-[18px] border border-white/80 bg-card/85 p-3 shadow-[0_18px_40px_rgba(16,24,40,0.12)] ring-1 ring-white/60 backdrop-blur dark:border-white/10 dark:ring-white/10 sm:block sm:p-4"
+              className="hidden rounded-[22px] border border-white/80 bg-card/85 p-3 shadow-[0_18px_40px_-12px_rgba(124,58,237,0.28)] ring-1 ring-white/60 backdrop-blur dark:border-white/10 dark:ring-white/10 sm:block sm:p-4"
             >
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
                 <span className="flex items-center gap-2">
-                  <span aria-hidden className="grid size-7 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-primary-foreground">
+                  <span aria-hidden className="grid size-7 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.62_0.24_330)] text-primary-foreground">
                     <Heart className="size-3.5" />
                   </span>
                   <span className="font-display text-body font-semibold tracking-[-0.01em] text-ink">{tm("prayerTitle")}</span>
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="rounded-[6px] bg-[oklch(0.577_0.22_27)] px-1.5 py-0.5 text-compact leading-tight font-medium text-white">
-                    {tc("severity.crisis")}
-                  </span>
-                  <span className="rounded-[6px] bg-steady-wash px-1.5 py-0.5 text-compact leading-tight font-medium text-success">
-                    {tc("severity.ok")}
-                  </span>
-                </span>
+                <span className="text-compact tabular-nums text-ink-soft">{tc("stats.openPrayers")}</span>
               </div>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)]">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,0.54fr)_minmax(0,1.46fr)]">
                 <div className="flex flex-col gap-2.5">
                   <div className="rounded-[12px] bg-paper-deep/80 p-3">
                     <p className="text-compact text-ink-soft">{tc("stats.checkins")}</p>
@@ -75,18 +88,14 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
                       {[38, 52, 44, 70, 62, 86].map((h, i) => (
                         <span
                           key={i}
-                          className="w-full rounded-t-[4px] bg-[oklch(0.55_0.21_263)]/80"
+                          className="w-full rounded-t-[4px] bg-[linear-gradient(to_top,var(--primary),oklch(0.68_0.22_330))]"
                           style={{ height: `${Math.round(h * 0.34)}px` }}
                         />
                       ))}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-[12px] bg-paper-deep/80 px-3 py-2.5">
-                    <span className="text-compact text-ink-soft">{tc("stats.openPrayers")}</span>
-                    <span className="font-display text-title font-semibold text-ink tabular-nums">2</span>
-                  </div>
                 </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-3">
                   {previewColumns.map((col) => (
                     <div key={col.title} className="flex min-w-0 flex-col overflow-hidden rounded-[10px] bg-paper-deep/60 ring-1 ring-rule/70">
                       <div className={`flex items-center gap-1.5 px-2 py-1.5 ${col.head}`}>
@@ -196,7 +205,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
                   <ul className="flex flex-col gap-1.5">
                     <li>
                       <Link
-                        className="group flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-accent/80 px-3 text-body font-medium text-primary transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="group flex min-h-11 items-center justify-between gap-3 rounded-full bg-accent/80 px-4 text-body font-medium text-primary transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         href="/care/demo-care"
                         data-testid="demo-member-care"
                       >
@@ -206,7 +215,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
                     </li>
                     <li>
                       <Link
-                        className="group flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-accent/80 px-3 text-body font-medium text-primary transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="group flex min-h-11 items-center justify-between gap-3 rounded-full bg-accent/80 px-4 text-body font-medium text-primary transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         href={`/s/${DEMO_TOKEN}`}
                       >
                         {t("openSurvey")}
@@ -216,14 +225,21 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
                   </ul>
                   <div className="flex flex-wrap items-center gap-1">
                     <form action={resetDemo}>
-                      <Button variant="ghost" size="sm" type="submit">
+                      <button
+                        className="min-h-10 rounded-[8px] px-2.5 text-compact font-medium text-ink-soft underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        type="submit"
+                      >
                         {t("resetDemo")}
-                      </Button>
+                      </button>
                     </form>
                     <form action={demoOperatorSignIn}>
-                      <Button variant="ghost" size="sm" type="submit" data-testid="demo-operator">
+                      <button
+                        className="min-h-10 rounded-[8px] px-2.5 text-compact font-medium text-ink-soft underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        type="submit"
+                        data-testid="demo-operator"
+                      >
                         {t("demoOperator")}
-                      </Button>
+                      </button>
                     </form>
                   </div>
                 </section>
@@ -236,7 +252,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<{ 
           {features.map(({ title, body, Icon, tone }) => (
             <div
               key={title}
-              className="flex gap-3 rounded-[12px] bg-card/75 p-3.5 ring-1 ring-white/70 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(16,24,40,0.08)] dark:ring-white/10"
+              className="pulse-lift flex gap-3 rounded-[18px] bg-card/75 p-4 ring-1 ring-white/70 shadow-[0_10px_28px_-18px_rgba(46,16,101,0.35)] backdrop-blur dark:ring-white/10"
             >
               <span className={`grid size-10 shrink-0 place-items-center rounded-[10px] ${tone}`} aria-hidden>
                 <Icon className="size-4" />

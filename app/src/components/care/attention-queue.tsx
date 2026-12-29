@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CalendarCheck, Users } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,13 +10,15 @@ import { cn } from "@/lib/utils";
 
 export async function AttentionQueue({ items }: { items: readonly AttentionQueueItem[] }) {
   const t = await getTranslations("pastorCare");
+  const format = await getFormatter();
+  const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   const tc = await getTranslations("care");
   const reasonLabel = (reason: QueueReason) =>
     reason.kind === "signal" ? tc(signalLabelKey(reason.code)) : t(`queue.reasons.${reason.kind}`);
 
   return (
     <section aria-labelledby="attention-queue-heading" data-testid="attention-queue">
-      <Card>
+      <Card className="bg-gradient-to-br from-accent/60 via-card to-card">
         <CardHeader>
           <CardTitle as="h2" id="attention-queue-heading">
             {t("queue.title")}
@@ -39,12 +41,12 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
                   <li
                     key={`${item.kind}:${item.id}`}
                     data-testid={itemTestId}
-                    className="grid gap-3 rounded-[10px] py-3.5 first:pt-0 last:pb-0 @md:grid-cols-[auto_1fr_auto] @md:items-start"
+                    className="grid gap-3 rounded-[14px] py-3.5 transition-colors duration-150 first:pt-0 last:pb-0 hover:bg-card/70 @md:grid-cols-[auto_1fr_auto] @md:items-start"
                   >
                     <div className="flex items-center gap-2 pt-0.5">
                       <span
                         aria-hidden
-                        className={`grid size-8 shrink-0 place-items-center rounded-[8px] ${
+                        className={`grid size-8 shrink-0 place-items-center rounded-[10px] ${
                           item.severity === "crisis"
                             ? "bg-crisis-wash text-destructive"
                             : item.severity === "ok"
@@ -62,7 +64,7 @@ export async function AttentionQueue({ items }: { items: readonly AttentionQueue
                       </p>
                       {item.kind === "follow_up" && (
                         <p className="[overflow-wrap:anywhere] text-compact tabular-nums text-ink-soft">
-                          {item.groupName} · {item.dueAt.slice(0, 10)}
+                          {item.groupName} · {fmtDate(item.dueAt)}
                         </p>
                       )}
                       <p className="[overflow-wrap:anywhere] text-body text-ink-soft">{reasonLabel(item.reason)}</p>

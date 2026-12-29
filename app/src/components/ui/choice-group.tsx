@@ -143,7 +143,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
               data-testid={o.testId}
               data-value={o.value}
               className={cn(
-                "relative inline-flex min-h-11 cursor-pointer items-center justify-center border-l border-rule bg-card px-2 py-2 text-body font-medium text-ink transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] first:border-l-0 hover:bg-paper-deep has-[:checked]:bg-accent has-[:checked]:font-semibold has-[:checked]:text-primary has-[:checked]:shadow-[inset_0_0_0_1.5px_oklch(0.55_0.21_263/0.55)] has-[:focus-visible]:z-10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary",
+                "relative inline-flex min-h-11 cursor-pointer items-center justify-center border-l border-rule bg-card px-2 py-2 text-body font-medium text-ink transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] first:border-l-0 hover:bg-paper-deep has-[:checked]:bg-accent has-[:checked]:font-semibold has-[:checked]:text-primary has-[:checked]:shadow-[inset_0_0_0_1.5px_oklch(0.606_0.25_292/0.55)] has-[:focus-visible]:z-10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary",
                 o.disabled && "cursor-not-allowed opacity-50",
                 optionClassName,
               )}

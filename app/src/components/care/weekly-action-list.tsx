@@ -36,7 +36,7 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
 
   const iconFor = (item: WeeklyDigestItem) => {
     if (item.kind === "follow_up") return { Icon: CalendarCheck, tone: "bg-accent text-primary" };
-    if (item.kind === "support_request") return { Icon: MessageSquareText, tone: "bg-steady-wash text-success" };
+    if (item.kind === "support_request") return { Icon: MessageSquareText, tone: "bg-watch-wash text-warning" };
     const tone = item.level === "crisis" ? "bg-crisis-wash text-destructive" : "bg-watch-wash text-warning";
     const code = item.code ?? "";
     if (code.includes("attendance")) return { Icon: TrendingDown, tone };

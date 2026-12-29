@@ -101,7 +101,7 @@ export function ActionButton({
   const t = useTranslations("common");
   const [state, formAction, pending] = useActionState(action, {});
   return (
-    <form action={formAction} className="inline-flex flex-col gap-1">
+    <form action={formAction} className="inline-flex flex-col gap-1 self-start">
       {children}
       <Button type="submit" variant={variant} size={size} disabled={pending || disabled} aria-busy={pending} data-testid={testId}>
         {pending ? (pendingLabel ?? label) : label}

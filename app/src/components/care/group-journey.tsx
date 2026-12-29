@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Activity } from "lucide-react";
+import { WeeklyBars } from "@/components/charts/weekly-bars";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { GroupJourney as GroupJourneyData } from "@/lib/care/journey";
@@ -35,57 +36,22 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                 tone="bg-[oklch(0.56_0.18_292)] text-white"
               />
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-compact font-medium text-ink-soft">{t("journey.activityCaption")}</p>
                   <p className="whitespace-nowrap text-compact tabular-nums text-ink-soft">{t("journey.peakActivity", { n: peak })}</p>
                 </div>
-                <div className="flex h-36 gap-2" aria-hidden>
-                  <div className="flex w-6 shrink-0 flex-col justify-between text-right text-compact tabular-nums text-ink-soft">
-                    <span>{peak}</span>
-                    <span>{Math.round(peak / 2)}</span>
-                    <span>0</span>
-                  </div>
-                  <div className="relative flex flex-1 items-end gap-2 border-b border-rule">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-rule" />
-                    <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-rule" />
-                    {journey.weeks.map((week, i) => (
-                      <div key={week.weekStart} className="flex h-full flex-1 items-end justify-center gap-0.5">
-                        <span
-                          className={`w-1/2 max-w-4 rounded-t-[4px] ${
-                            checkinSeries[i] > 0
-                              ? "bg-gradient-to-t from-[oklch(0.55_0.21_263)] to-[oklch(0.68_0.16_275)]"
-                              : "h-1 rounded-full bg-paper-deep"
-                          }`}
-                          style={checkinSeries[i] > 0 ? { height: `${Math.max(14, Math.round((checkinSeries[i] / peak) * 100))}%` } : undefined}
-                        />
-                        <span
-                          className={`w-1/2 max-w-4 rounded-t-[4px] ${
-                            prayerSeries[i] > 0
-                              ? "bg-gradient-to-t from-[oklch(0.56_0.18_292)] to-[oklch(0.72_0.16_320)]"
-                              : "h-1 rounded-full bg-paper-deep"
-                          }`}
-                          style={prayerSeries[i] > 0 ? { height: `${Math.max(14, Math.round((prayerSeries[i] / peak) * 100))}%` } : undefined}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="ml-8 flex justify-between text-compact tabular-nums text-ink-soft" aria-hidden>
-                  {[0, 3, 6, 9, 11].map((i) => (
-                    <span key={i}>{weekLabel(journey.weeks[i].weekStart)}</span>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-compact text-ink-soft">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="size-2 rounded-full bg-[oklch(0.55_0.21_263)]" aria-hidden />
-                    {t("journey.checkins")}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="size-2 rounded-full bg-[oklch(0.56_0.18_292)]" aria-hidden />
-                    {t("journey.prayerActivity")}
-                  </span>
-                </div>
+                <WeeklyBars
+                  rows={journey.weeks.map((week, i) => ({
+                    label: weekLabel(week.weekStart),
+                    values: [checkinSeries[i], prayerSeries[i]],
+                  }))}
+                  series={[
+                    { name: t("journey.checkins"), color: "oklch(0.606 0.25 292)" },
+                    { name: t("journey.prayerActivity"), color: "oklch(0.56 0.19 300)" },
+                  ]}
+                  height={190}
+                />
               </div>
             )}
 
@@ -186,10 +152,10 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                 <div className="flex items-center gap-2.5 rounded-[10px] bg-paper-deep/60 px-3 py-2.5">
                   <span
                     aria-hidden
-                    className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-steady-wash text-success"
+                    className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-card text-ink-soft ring-1 ring-rule"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-3.5">
-                      <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M5 12h14" strokeLinecap="round" />
                     </svg>
                   </span>
                   <p className="text-compact text-ink-soft" data-testid="journey-milestones-empty">

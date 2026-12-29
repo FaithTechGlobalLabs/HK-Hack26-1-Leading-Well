@@ -1,21 +1,13 @@
 import localFont from "next/font/local";
 
 export const display = localFont({
-  src: [
-    { path: "./fonts/spectral-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/spectral-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/spectral-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-spectral",
+  src: [{ path: "./fonts/outfit-latin-var.woff2", style: "normal" }],
+  variable: "--font-outfit",
   display: "swap",
 });
 
 export const body = localFont({
-  src: [
-    { path: "./fonts/hanken-grotesk-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/hanken-grotesk-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/hanken-grotesk-600.woff2", weight: "600", style: "normal" },
-  ],
-  variable: "--font-hanken",
+  src: [{ path: "./fonts/rubik-latin-var.woff2", style: "normal" }],
+  variable: "--font-rubik",
   display: "swap",
 });

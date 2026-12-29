@@ -59,7 +59,7 @@ test("attention queue: seeded items, reasons, links, ordering and redaction", as
   const seededFollowUp = page.getByTestId("attention-item-follow-up-ev-followup-1");
   await expect(seededFollowUp).toContainText("Check in with Ben after two missed meetings");
   await expect(seededFollowUp).toContainText("Tuesday Night Care Group ·");
-  await expect(seededFollowUp).toContainText(/\d{4}-\d{2}-\d{2}/);
+  await expect(seededFollowUp).toContainText(/[A-Z][a-z]{2} \d{1,2}, \d{4}/);
   await expect(seededFollowUp).toContainText("Overdue follow-up");
   await expect(seededFollowUp).toContainText("Crisis");
   const seededLink = seededFollowUp.getByRole("link");
@@ -172,7 +172,7 @@ test("attention queue: shared follow-up appears, unshared stays hidden, and supp
   await expect(sharedItem).toBeVisible();
   await expect(sharedItem).toContainText(sharedTitle);
   await expect(sharedItem).toContainText("Tuesday Night Care Group ·", { ignoreCase: false });
-  await expect(sharedItem).toContainText(dueYmd);
+  await expect(sharedItem).toContainText(new Date(`${dueYmd}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
   await expect(sharedItem).toContainText("Open follow-up");
   await expect(sharedItem).toContainText("Crisis");
   const sharedLink = sharedItem.getByRole("link");

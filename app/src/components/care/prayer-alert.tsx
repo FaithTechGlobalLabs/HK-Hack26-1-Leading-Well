@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { ReachOut } from "./reach-out";
 import { SeverityBadge } from "./severity-badge";
 import type { ActionState } from "./action-form";
@@ -15,6 +15,8 @@ export async function PrayerAlerts({
   if (!alerts.length) return null;
   const tc = await getTranslations("care");
   const t = await getTranslations("leaderHub");
+  const format = await getFormatter();
+  const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   return (
     <section aria-labelledby="prayer-alerts-heading" className="flex flex-col gap-3" data-testid="prayer-alert">
       <div>
@@ -40,7 +42,7 @@ export async function PrayerAlerts({
                 <div className="flex flex-wrap items-center gap-2">
                   {tier !== "none" && <SeverityBadge severity={tier} />}
                   <span className="text-body font-semibold text-ink">{t("prayerAlertTitle")}</span>
-                  <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                  <span className="text-compact tabular-nums text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                 </div>
                 <p className="mt-0.5 text-body text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</p>
               </div>

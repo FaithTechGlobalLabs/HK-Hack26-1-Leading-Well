@@ -38,15 +38,15 @@ export function PageMasthead({
             <span
               aria-hidden
               className={cn(
-                "mt-1 grid size-11 shrink-0 place-items-center rounded-[12px] text-white shadow-[0_4px_12px_oklch(0.55_0.21_263/0.28)]",
-                tone ?? "bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)]",
+                "mt-1 grid size-11 shrink-0 place-items-center rounded-[14px] text-white shadow-[0_8px_20px_-8px_oklch(0.606_0.25_292/0.65)]",
+                tone ?? "bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)]",
               )}
             >
               {icon}
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="font-display text-fluid-masthead text-balance font-bold tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">{title}</h1>
+            <h1 className="font-display text-fluid-masthead text-balance font-bold tracking-[-0.035em] text-ink [overflow-wrap:anywhere]">{title}</h1>
             {lede && <div className="mt-1.5 max-w-prose text-pretty text-body text-ink-soft">{lede}</div>}
           </div>
         </div>

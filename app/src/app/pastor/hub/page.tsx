@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { Tag } from "@openuidev/react-ui";
 import {
   BookOpen,
+  CalendarCheck,
   CalendarDays,
   ClipboardCheck,
   Database,
@@ -12,6 +14,7 @@ import {
   Landmark,
   ListChecks,
   MessageCircle,
+  MessageSquareText,
   Table2,
 } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -50,13 +53,23 @@ const PLANNED_ICONS = {
 
 const KIND_ICONS = {
   care_note: FileText,
-  follow_up: ListChecks,
+  follow_up: CalendarCheck,
   event: CalendarDays,
   attendance: ClipboardCheck,
   prayer: Heart,
   checkin: HeartPulse,
-  support_request: MessageCircle,
+  support_request: MessageSquareText,
 } as const;
+
+const KIND_TONES: Record<string, string> = {
+  care_note: "bg-paper-deep text-ink-soft",
+  follow_up: "bg-accent text-primary",
+  event: "bg-steady-wash text-success",
+  attendance: "bg-paper-deep text-ink-soft",
+  prayer: "bg-[oklch(0.56_0.19_300/0.14)] text-[oklch(0.48_0.19_300)]",
+  checkin: "bg-accent text-primary",
+  support_request: "bg-watch-wash text-warning",
+};
 
 function weekKeyOf(iso: string) {
   const d = new Date(iso);
@@ -66,7 +79,7 @@ function weekKeyOf(iso: string) {
 }
 
 const TILE_TONES = [
-  "bg-[oklch(0.55_0.21_263)] text-white shadow-[0_4px_10px_oklch(0.55_0.21_263/0.25)]",
+  "bg-[oklch(0.606_0.25_292)] text-white shadow-[0_4px_10px_oklch(0.606_0.25_292/0.25)]",
   "bg-[oklch(0.55_0.15_150)] text-white shadow-[0_4px_10px_oklch(0.55_0.15_150/0.22)]",
   "bg-[oklch(0.64_0.15_65)] text-white shadow-[0_4px_10px_oklch(0.64_0.15_65/0.22)]",
   "bg-[oklch(0.56_0.19_300)] text-white shadow-[0_4px_10px_oklch(0.56_0.19_300/0.22)]",
@@ -82,6 +95,7 @@ export default async function HubPage() {
   const t = await getTranslations("hub");
   const tc = await getTranslations("care");
   const format = await getFormatter();
+  const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   const statusLabel = (status: FollowUpStatus) => {
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
@@ -157,7 +171,7 @@ export default async function HubPage() {
                   hint={t(`connectors.${c.id}.hint`)}
                   icon={<Icon className="size-4" />}
                   tone={TILE_TONES[idx % TILE_TONES.length]}
-                  meta={lastRun ? t("lastRun", { date: lastRun.importedAt.slice(0, 10) }) : t("neverRun")}
+                  meta={lastRun ? t("lastRun", { date: fmtDate(lastRun.importedAt) }) : t("neverRun")}
                   templateHref={`/api/care/template/${c.id}`}
                   templateLabel={t("template")}
                   fieldsLabel={t("requiredColumns")}
@@ -258,13 +272,13 @@ export default async function HubPage() {
                       className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="flex items-center gap-2 text-body font-semibold text-ink-soft">
-                          <Icon className="size-4 shrink-0" aria-hidden />
-                          {t(`connectors.${c.id}.label`)}
+                        <span className="flex min-w-0 items-center gap-2 text-body font-semibold text-ink-soft">
+                          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-card text-ink-soft ring-1 ring-rule">
+                            <Icon className="size-3.5" />
+                          </span>
+                          <span className="truncate">{t(`connectors.${c.id}.label`)}</span>
                         </span>
-                        <span className="shrink-0 rounded-[6px] bg-card px-2 py-0.5 text-compact font-medium text-ink-soft ring-1 ring-rule">
-                          {t("plannedBadge")}
-                        </span>
+                        <Tag variant="neutral" size="sm" text={t("plannedBadge")} />
                       </div>
                       <p className="text-compact text-ink-soft">{t(`connectors.${c.id}.hint`)}</p>
                     </li>
@@ -304,7 +318,7 @@ export default async function HubPage() {
                       <li className="my-2 rounded-[10px] bg-crisis-wash px-3 py-2.5 ring-1 ring-crisis/25">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="destructive">{t("safetyFlag")}</Badge>
-                          <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
+                          <span className="text-compact tabular-nums text-ink-soft">{fmtDate(e.occurredAt)}</span>
                           <span className="text-compact text-ink-soft">{groupName}</span>
                         </div>
                       </li>
@@ -318,11 +332,11 @@ export default async function HubPage() {
                     className="grid gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[6rem_1fr]"
                     data-testid={e.kind === "follow_up" ? `follow-up-row-${e.id}` : undefined}
                   >
-                    <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
+                    <span className="text-compact tabular-nums text-ink-soft">{fmtDate(e.occurredAt)}</span>
                     <div className="flex min-w-0 items-start gap-2.5">
                       <span
                         aria-hidden
-                        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] ${TILE_TONES[(groupName.length + e.kind.length) % TILE_TONES.length]}`}
+                        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] ${KIND_TONES[e.kind] ?? "bg-paper-deep text-ink-soft"}`}
                       >
                         {(() => {
                           const KindIcon = KIND_ICONS[e.kind as keyof typeof KIND_ICONS] ?? Table2;
@@ -359,7 +373,7 @@ export default async function HubPage() {
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                             <div className="min-w-0">
                               <p className="font-medium text-ink">{e.title}</p>
-                              <span className="text-compact tabular-nums text-ink-soft">{e.dueAt.slice(0, 10)}</span>
+                              <span className="text-compact tabular-nums text-ink-soft">{fmtDate(e.dueAt)}</span>
                             </div>
                             <FollowUpStatusControls
                               followUpId={e.id}
@@ -454,7 +468,32 @@ export default async function HubPage() {
           {data.connectorRuns.length === 0 ? (
             <p className="text-body text-ink-soft">{t("runsEmpty")}</p>
           ) : (
-            <table className="w-full min-w-[560px] text-left text-compact">
+            <>
+            <ul className="flex flex-col divide-y divide-rule text-compact sm:hidden">
+              {data.connectorRuns.map((r) => (
+                <li key={r.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-ink">{t(`connectors.${r.connectorId}.label`)}</span>
+                    <span className="tabular-nums text-ink-soft">{fmtDate(r.importedAt)}</span>
+                  </div>
+                  <dl className="grid grid-cols-3 gap-2 text-ink-soft">
+                    <div>
+                      <dt>{t("runsCol.inserted")}</dt>
+                      <dd className="tabular-nums font-medium text-ink">{r.inserted}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("runsCol.skipped")}</dt>
+                      <dd className="tabular-nums font-medium text-ink">{r.skipped}</dd>
+                    </div>
+                    <div>
+                      <dt>{t("runsCol.errors")}</dt>
+                      <dd className="tabular-nums font-medium text-ink">{r.errors}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <table className="hidden w-full min-w-[560px] text-left text-compact sm:table">
               <thead className="text-ink-soft">
                 <tr className="border-b border-rule">
                   <th className="py-2 font-medium">{t("runsCol.connector")}</th>
@@ -468,7 +507,7 @@ export default async function HubPage() {
                 {data.connectorRuns.map((r) => (
                   <tr key={r.id} className="border-b border-rule last:border-b-0">
                     <td className="py-2">{t(`connectors.${r.connectorId}.label`)}</td>
-                    <td className="py-2 tabular-nums">{r.importedAt.slice(0, 10)}</td>
+                    <td className="py-2 tabular-nums">{fmtDate(r.importedAt)}</td>
                     <td className="py-2 tabular-nums">{r.inserted}</td>
                     <td className="py-2 tabular-nums">{r.skipped}</td>
                     <td className="py-2 tabular-nums">{r.errors}</td>
@@ -476,6 +515,7 @@ export default async function HubPage() {
                 ))}
               </tbody>
             </table>
+            </>
           )}
         </CardContent>
       </Card>

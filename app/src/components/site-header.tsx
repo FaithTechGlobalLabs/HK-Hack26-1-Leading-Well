@@ -19,36 +19,42 @@ export async function SiteHeader() {
     user?.role === "pastor"
       ? [
           { href: "/pastor/care", label: t("careOverview") },
+          { href: "/assistant", label: t("assistant") },
           { href: "/pastor/hub", label: t("hub") },
           { href: "/pastor", label: t("catalog") },
         ]
       : user
-        ? [{ href: "/leader", label: t("groups") }]
+        ? [
+            { href: "/leader", label: t("groups") },
+            { href: "/assistant", label: t("assistant") },
+          ]
         : [];
   const navLinks = isOperator ? [...baseLinks, { href: "/ops/pilot", label: t("operations") }] : baseLinks;
   const showNav = navLinks.length > 0;
   const showSignOut = Boolean(user || operator);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+    <header className="sticky top-0 z-30 border-b border-rule/70 bg-card/80 backdrop-blur-xl supports-[backdrop-filter]:bg-card/70">
       <div className="relative mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-1 px-2 py-2 sm:gap-3 sm:px-6">
         <Link
           href="/"
-          className="mr-auto flex min-w-0 shrink-0 items-center gap-2 rounded-[8px] text-body font-semibold tracking-[-0.01em] whitespace-nowrap text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mr-auto flex min-w-0 shrink flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full text-body font-semibold tracking-[-0.01em] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span
             aria-hidden
-            className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)] text-primary-foreground shadow-[0_1px_3px_rgba(37,99,235,0.35)]"
+            className="grid size-8 shrink-0 place-items-center rounded-[11px] bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-primary-foreground shadow-[0_6px_16px_-6px_oklch(0.606_0.25_292/0.7)]"
           >
             <HeartHandshake className="size-4" />
           </span>
-          <span className="sr-only sm:not-sr-only sm:truncate">{t("appName")}</span>
+          <span className={showSignOut ? "hidden font-display font-bold min-[360px]:inline" : "font-display font-bold"}>
+            {t("appName")}
+          </span>
           {repo.kind === "demo" && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-paper-deep px-2 py-0.5 font-sans text-compact leading-none font-medium text-ink-soft ring-1 ring-rule"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2 py-0.5 font-sans text-compact leading-none font-medium whitespace-nowrap text-primary ring-1 ring-primary/15"
               data-testid="demo-badge"
             >
-              <span className="size-1.5 rounded-full bg-[oklch(0.7_0.15_75)]" aria-hidden />
+              <span className="size-1.5 rounded-full bg-[oklch(0.64_0.24_330)]" aria-hidden />
               <span className="sm:hidden">{t("demoShort")}</span>
               <span className="hidden sm:inline">{t("demoMode")}</span>
             </span>
@@ -57,7 +63,7 @@ export async function SiteHeader() {
         {showNav && (
           <>
             <nav
-              className="hidden items-center gap-0.5 rounded-full bg-paper-deep p-1 whitespace-nowrap text-body ring-1 ring-rule sm:flex md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
+              className="hidden items-center gap-0.5 rounded-full bg-paper-deep/80 p-1 whitespace-nowrap text-body ring-1 ring-rule/70 shadow-[0_1px_2px_rgba(46,16,101,0.04)] sm:flex md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
               aria-label={t("primaryNav")}
             >
               {navLinks.map((link) => (
@@ -76,7 +82,7 @@ export async function SiteHeader() {
               type="submit"
               aria-label={t("signOut")}
               title={t("signOut")}
-              className="size-9 min-h-9 rounded-[8px]"
+              className="size-9 min-h-9 rounded-full"
             >
               <LogOut className="size-4" aria-hidden />
             </Button>

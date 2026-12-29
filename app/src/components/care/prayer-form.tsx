@@ -152,7 +152,7 @@ export function PrayerForm({
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            <span>{copyFor(locale).member}</span>
+            <span className="text-pretty">{copyFor(locale).member}</span>
           </label>
           <p className="text-compact text-ink-soft">{tPilot("memberConsentHint")}</p>
         </div>
