@@ -96,7 +96,11 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
       <legend className={cn(hideLabel ? "sr-only" : "text-body font-medium text-ink", labelClassName)}>{label}</legend>
       <div
         className={cn(
-          variant === "list" ? "flex flex-col gap-2" : "grid overflow-hidden rounded-[10px] ring-1 ring-rule",
+          variant === "list"
+            ? isMulti
+              ? "grid grid-cols-1 gap-2 sm:grid-cols-2"
+              : "flex flex-col gap-2"
+            : "grid overflow-hidden rounded-[12px] bg-card ring-1 ring-rule",
           variant === "segmented" && !columns && "flex flex-wrap",
           optionsClassName,
         )}
@@ -127,7 +131,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
                   disabled={o.disabled}
                   aria-label={o.ariaLabel}
                   onChange={handleChange}
-                  className="size-6 shrink-0 accent-primary"
+                  className="checkbox size-6 shrink-0"
                 />
                 <span>{o.label}</span>
               </label>
@@ -139,7 +143,7 @@ export function ChoiceGroup(props: ChoiceGroupProps) {
               data-testid={o.testId}
               data-value={o.value}
               className={cn(
-                "relative inline-flex min-h-11 cursor-pointer items-center justify-center border-l border-rule/60 bg-card px-2 py-2 text-body font-medium text-ink transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] first:border-l-0 hover:bg-paper-deep has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:z-10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary",
+                "relative inline-flex min-h-11 cursor-pointer items-center justify-center border-l border-rule bg-card px-2 py-2 text-body font-medium text-ink transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] first:border-l-0 hover:bg-paper-deep has-[:checked]:bg-accent has-[:checked]:font-semibold has-[:checked]:text-primary has-[:checked]:shadow-[inset_0_0_0_1.5px_oklch(0.55_0.21_263/0.55)] has-[:focus-visible]:z-10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary",
                 o.disabled && "cursor-not-allowed opacity-50",
                 optionClassName,
               )}

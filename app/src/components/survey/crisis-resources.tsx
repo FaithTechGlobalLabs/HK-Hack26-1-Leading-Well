@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { Phone } from "lucide-react";
+import { ArrowUpRight, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Hong Kong support lines shown after the survey (prominently when a crisis is detected). */
@@ -31,31 +31,55 @@ export function CrisisResources({ prominent, locale, failed = false }: { promine
       className={
         prominent
           ? "rounded-[12px] bg-crisis-wash p-4 ring-1 ring-crisis/40"
-          : "rounded-[12px] border-l-2 border-l-crisis bg-paper-deep/70 px-3.5 py-2.5 ring-1 ring-rule/70"
+          : "rounded-[14px] bg-card p-3 shadow-[0_1px_2px_rgba(16,24,40,0.05),0_10px_30px_-14px_rgba(16,24,40,0.28)] ring-1 ring-crisis/15 sm:p-3.5"
       }
     >
       {prominent ? (
         <h2 className="font-display text-title font-semibold text-ink">{title}</h2>
       ) : (
-        <p className="font-display text-compact font-semibold text-ink">{title}</p>
+        <p className="flex items-center gap-2 font-display text-compact font-semibold text-ink">
+          <span aria-hidden className="size-1.5 rounded-full bg-crisis" />
+          {title}
+        </p>
       )}
       <p className={prominent || failed ? "mt-1 text-body text-ink" : "mt-0.5 text-compact text-ink-soft"}>{body}</p>
-      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-1.5 flex flex-col gap-0.5"}>
+      <ul className={prominent || failed ? "mt-3 flex flex-col gap-2" : "mt-2 flex flex-col gap-1"}>
         {HELPLINES.map((h) => (
           <li key={h.phone}>
             <a
               href={`tel:${h.phone.replace(/\s/g, "")}`}
-              className={`flex min-h-6 items-center gap-2 hover:underline ${prominent || failed ? "py-1 text-body" : "text-compact"}`}
+              className={`flex flex-wrap items-center gap-2 ${prominent || failed ? "min-h-7 py-1 text-body" : "min-h-6 text-compact"}`}
             >
-              <Phone className="size-4 shrink-0 text-crisis" aria-hidden />
-              <span className={`shrink-0 font-medium whitespace-nowrap tabular-nums text-primary ${prominent || failed ? "" : "text-compact"}`}>{h.phone}</span>
-              <span className="text-ink-soft">{zh ? h.name_zh : h.name_en}</span>
+              {prominent || failed ? (
+                <>
+                  <Phone className="size-4 shrink-0 text-crisis" aria-hidden />
+                  <span className="shrink-0 font-medium whitespace-nowrap tabular-nums text-primary">{h.phone}</span>
+                </>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-crisis-wash px-2 py-0.5 font-medium whitespace-nowrap tabular-nums text-crisis ring-1 ring-crisis/15">
+                  <Phone className="size-3" aria-hidden />
+                  {h.phone}
+                </span>
+              )}
+              <span className={`min-w-0 [overflow-wrap:anywhere] text-ink-soft ${prominent || failed ? "hover:underline" : "hover:text-ink"}`}>
+                {zh ? h.name_zh : h.name_en}
+              </span>
             </a>
           </li>
         ))}
         <li className={prominent || failed ? "text-body" : "text-compact"}>
-          <a href="https://www.openup.hk" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">
-            {zh ? "Open Up：openup.hk · WhatsApp 9101 2012" : "Open Up: openup.hk · WhatsApp 9101 2012"}
+          <a
+            href="https://www.openup.hk"
+            target="_blank"
+            rel="noreferrer"
+            className={
+              prominent || failed
+                ? "text-primary underline underline-offset-2"
+                : "inline-flex min-h-6 max-w-full flex-wrap items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-compact font-medium text-primary hover:bg-accent/70"
+            }
+          >
+            {zh ? "Open Up：WhatsApp 9101 2012" : "Open Up · WhatsApp 9101 2012"}
+            {!(prominent || failed) && <ArrowUpRight className="size-3" aria-hidden />}
           </a>
         </li>
       </ul>

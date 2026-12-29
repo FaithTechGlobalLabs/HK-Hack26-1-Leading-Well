@@ -37,7 +37,7 @@ export function MobileNav({ links, label }: { links: MobileNavLink[]; label: str
           type="button"
           popoverTarget={panelId}
           aria-label={label}
-          className="flex size-10 cursor-pointer items-center justify-center rounded-[10px] border border-rule bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex size-10 cursor-pointer items-center justify-center rounded-[8px] border border-rule bg-card hover:bg-paper-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Menu className="size-4" aria-hidden />
         </button>
@@ -59,7 +59,7 @@ export function MobileNav({ links, label }: { links: MobileNavLink[]; label: str
 
   return (
     <details ref={detailsRef} className="mobile-nav-details relative shrink-0 sm:hidden">
-      <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-[10px] border border-rule bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-[8px] border border-rule bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <Menu className="size-4" aria-hidden />
         <span className="sr-only">{label}</span>
       </summary>

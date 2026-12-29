@@ -134,7 +134,7 @@ export function PulseForm({
       </div>
 
       {mode === "member" ? (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-x-4 sm:grid-cols-2">
           <label className="flex min-h-11 items-center gap-2 text-body">
             <Checkbox
               data-testid="pulse-share-name"
@@ -147,7 +147,7 @@ export function PulseForm({
             {t("pulse.shareName")}
           </label>
           {shareName && (
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 sm:col-span-2">
               <Label htmlFor="pulse-display-name">{t("pulse.nameLabel")}</Label>
               <Input
                 id="pulse-display-name"
@@ -200,8 +200,8 @@ export function PulseForm({
       )}
 
       {mode === "member" && (
-        <div className="flex flex-col gap-1 rounded-[10px] bg-paper-deep/60 p-3">
-          <label className="flex min-h-11 items-center gap-2 text-body">
+        <div className="flex flex-col gap-1 border-t border-rule/70 pt-2.5">
+          <label className="flex min-h-11 items-start gap-2 text-body">
             <Checkbox
               data-testid="pulse-consent"
               checked={consent}

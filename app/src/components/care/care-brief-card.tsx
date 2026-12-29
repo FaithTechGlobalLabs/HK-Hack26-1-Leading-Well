@@ -1,3 +1,4 @@
+import { CalendarClock, ClipboardCheck, Database, Heart, HeartPulse, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,13 +23,20 @@ export async function CareBriefCard({
   const avg = stats.avgComposite == null ? t("stats.avgHidden") : `${stats.avgComposite.toFixed(1)} / 5`;
   const attendance =
     stats.latestAttendanceRate == null ? t("stats.notAvailable") : `${Math.round(stats.latestAttendanceRate * 100)}%`;
-  const statItems: [string, string | number][] = [
-    [t("stats.checkins"), stats.checkins],
-    [t("stats.avgPulse"), avg],
-    [t("stats.openPrayers"), stats.openPrayers],
-    [t("stats.openFollowUps"), stats.openFollowUps],
-    [t("stats.attendanceLatest"), attendance],
-    [t("stats.hubRecords"), stats.hubRecords],
+  const statItems = [
+    { label: t("stats.checkins"), value: stats.checkins, Icon: ClipboardCheck, tone: "bg-accent text-primary" },
+    { label: t("stats.avgPulse"), value: avg, Icon: HeartPulse, tone: "bg-steady-wash text-success" },
+    { label: t("stats.openPrayers"), value: stats.openPrayers, Icon: Heart, tone: "bg-watch-wash text-warning" },
+    {
+      label: t("stats.openFollowUps"),
+      value: stats.openFollowUps,
+      Icon: CalendarClock,
+      tone: "bg-[oklch(0.95_0.03_300)] text-[oklch(0.5_0.18_300)]",
+    },
+    { label: t("stats.attendanceLatest"), value: attendance, Icon: Users, tone: "bg-accent text-primary" },
+    { label: t("stats.hubRecords"), value: stats.hubRecords, Icon: Database, tone: "bg-paper-deep text-ink-soft" },
+  ];
+  const prayerTriage: [string, number][] = [
     [t("stats.watchPrayers"), stats.watchPrayers],
     [t("stats.concernPrayers"), stats.concernPrayers],
     [t("stats.crisisPrayers"), stats.crisisPrayers],
@@ -45,11 +53,16 @@ export async function CareBriefCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-5 p-5 pt-0 sm:p-6 sm:pt-0">
         {!!analysis.signals.length && (
-          <div className="flex flex-col gap-1">
-            <p className="text-body font-semibold text-ink">{t("brief.signalsTitle")}</p>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-compact font-semibold tracking-wide text-ink-soft uppercase">{t("brief.signalsTitle")}</p>
+            <ul className="flex flex-wrap gap-1.5 text-compact">
               {analysis.signals.map((s) => (
-                <li key={s.code} className={s.level === "crisis" ? "font-medium text-destructive" : "text-ink"}>
+                <li
+                  key={s.code}
+                  className={`rounded-[6px] px-2 py-0.5 font-medium ring-1 ${
+                    s.level === "crisis" ? "bg-card/80 text-destructive ring-crisis/25" : "bg-card/70 text-ink ring-rule"
+                  }`}
+                >
                   {t(`signals.${s.code}`)}
                 </li>
               ))}
@@ -57,13 +70,29 @@ export async function CareBriefCard({
           </div>
         )}
 
-        <StatStrip variant="wells" items={statItems.map(([label, value]) => ({ label, value }))} />
+        <StatStrip
+          variant="wells"
+          items={statItems.map(({ label, value, Icon, tone }) => ({
+            label,
+            value,
+            tone,
+            icon: <Icon className="size-4" />,
+          }))}
+        />
+
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-compact text-ink-soft">
+          {prayerTriage.map(([label, value]) => (
+            <span key={label} className="tabular-nums">
+              {label}: <span className="font-semibold text-ink">{value}</span>
+            </span>
+          ))}
+        </p>
 
         {!compact && (
           <>
             <div className="flex flex-col gap-1">
               <p className="text-body font-semibold text-ink">{t("brief.suggestionsTitle")}</p>
-              <ol className="list-decimal space-y-1 pl-5 text-body text-ink marker:text-brass">
+              <ol className="list-decimal space-y-1 pl-5 text-body text-ink marker:text-primary">
                 {analysis.suggestions.map((code) => (
                   <li key={code}>{t(`suggestions.${code}`)}</li>
                 ))}

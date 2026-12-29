@@ -59,7 +59,6 @@ function fingerprint(value: string): string {
   return (hash >>> 0).toString(36);
 }
 
-/** Contentless placeholder so pastor analysis and journey counts include unshared watch/concern prayers. */
 function aggregatePrayer(e: PrayerEvidence): ProjectedEvidence {
   const tier = prayerSeverityOf(e);
   const id = `aggregate:${fingerprint(`${e.churchId}:${e.groupId}:${e.id}`)}`;

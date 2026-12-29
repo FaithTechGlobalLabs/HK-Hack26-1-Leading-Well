@@ -138,7 +138,6 @@ describe("prayer engagement in DemoRepo and service", () => {
     expect(first).toEqual({ ok: true, reacted: true, count: initial + 1 });
     const second = await demo.togglePrayerReaction("ev-prayer-4", MEMBER_A, { token: "demo-care" });
     expect(second).toEqual({ ok: true, reacted: false, count: initial });
-    // A second toggle by another actor on the same baseline does not drop below its row count.
     const third = await demo.togglePrayerReaction("ev-prayer-4", MEMBER_B, { token: "demo-care" });
     expect(third).toEqual({ ok: true, reacted: true, count: initial + 1 });
 

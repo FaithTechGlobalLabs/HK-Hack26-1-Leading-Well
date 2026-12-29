@@ -15,7 +15,8 @@
     "skipToContent": "Skip to content",
     "privacy": "Privacy notice",
     "operations": "Operations",
-    "helpHint": "Need help? Ask your church administrator."
+    "helpHint": "Need help? Ask your church administrator.",
+    "onThisPage": "On this page"
   },
   "common": {
     "language": "Language",
@@ -29,16 +30,23 @@
     "invalidPeriod": "That date range was not valid, so the default period is shown."
   },
   "landing": {
+    "previewNew": "New",
+    "previewPraying": "Praying",
+    "previewAnswered": "Answered",
+    "preview1": "Wisdom this week",
+    "preview2": "Healing for Mum",
+    "preview3": "Interview went well",
+    "eyebrow": "Church care workspace",
     "title": "Care for every group, all week long",
-    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for gathering care notes, events, attendance and follow-ups.",
+    "subtitle": "One calm care workspace for members, leaders, and pastors across every group.",
     "f1Title": "Weekly check-ins",
-    "f1Body": "A no-login care link lets members share how they are walking with God, in prayer, fellowship and peace, anonymous by default.",
+    "f1Body": "No-login check-ins and prayer requests, anonymous by default.",
     "f2Title": "Prayer board",
-    "f2Body": "Members and leaders post prayers, pray for one another and mark answers, with clear visibility controls.",
+    "f2Body": "Shared requests, pray counts, and answered milestones.",
     "f3Title": "Pastor early warning",
-    "f3Body": "Clear care signals help pastors notice crises, low trends, attendance drops and overdue follow-ups while private notes stay private.",
+    "f3Body": "Crisis, trend, and attendance signals ranked for you.",
     "f4Title": "Church care hub",
-    "f4Body": "Import care notes, events, attendance and follow-ups, and link teaching resources in one timeline.",
+    "f4Body": "Import notes, events, and attendance into one timeline.",
     "welcomeBack": "Welcome back",
     "goGroups": "Go to my groups",
     "goCatalog": "Manage catalog",
@@ -214,7 +222,9 @@
       "mature": "Mature"
     },
     "feedbackCommentLabel": "Feedback comment",
-    "matchScore": "Match score {score} out of 100"
+    "matchScore": "Match score {score} out of 100",
+    "legendNeed": "Need",
+    "legendInterest": "Interest"
   },
   "pastor": {
     "title": "Study catalog",
@@ -229,6 +239,8 @@
     "importTitle": "Import resources (CSV)",
     "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored; members open RightNow content with your church's subscription.",
     "csvFile": "CSV file",
+    "chooseCsvFile": "Drop or browse CSV",
+    "noFileChosen": "CSV, up to 512 KB",
     "csvPaste": "…or paste CSV",
     "source": "Source",
     "sourceCustom": "Church resource",
@@ -270,6 +282,7 @@
     "reviewTags": "Review tags",
     "priority": "Priority (0 to 1)",
     "notes": "Notes",
+    "moreOptions": "More options",
     "update": "Update",
     "add": "Add",
     "backToCatalog": "Back to catalog",
@@ -584,6 +597,7 @@
       "seenCount": "{n, plural, one {# member saw this} other {# members saw this}}"
     },
     "trend": {
+      "building": "Weekly pulse appears once a week has at least 3 check-ins.",
       "checkins": "{n, plural, one {# check-in} other {# check-ins}}",
       "notEnough": "Not enough check-ins ({n})"
     },
@@ -602,6 +616,9 @@
       "hint": "Weekly prayer and pulse activity over the last 12 weeks, with no member details.",
       "empty": "No group activity in the last 12 weeks yet.",
       "tableLabel": "Weekly group journey",
+      "breakdown": "Weekly breakdown",
+      "activityCaption": "Activity over the last 12 weeks",
+      "peakActivity": "Busiest week: {n}",
       "week": "Week",
       "checkins": "Check-ins",
       "avgPulse": "Avg pulse",
@@ -614,7 +631,9 @@
       "crisis": "Crisis",
       "milestonesTitle": "Answered prayers",
       "milestonesEmpty": "No answered prayers to show in the last 12 weeks.",
-      "answeredOn": "Answered {date}"
+      "answeredOn": "Answered {date}",
+      "prayerActivity": "Prayer activity",
+      "starting": "Activity has just started. The full 12-week picture fills in as the group shares."
     }
   },
   "member": {
@@ -624,6 +643,12 @@
     "prayerTitle": "Group prayer board",
     "prayerHint": "Pray for one another and celebrate answered prayers.",
     "prayerEmpty": "No prayers have been shared yet.",
+    "boardNew": "New requests",
+    "boardPraying": "Being prayed for",
+    "boardAnswered": "Answered",
+    "boardEmptyNew": "No new requests right now.",
+    "boardEmptyPraying": "No one has started praying for a request yet.",
+    "boardEmptyAnswered": "Answered prayers will appear here.",
     "anonymous": "Anonymous",
     "addPrayerTitle": "Share a prayer request",
     "privacyNote": "Anonymous by default. Names and contact details are removed automatically from free text.",
@@ -636,6 +661,7 @@
   },
   "leaderHub": {
     "back": "My care groups",
+    "moreTools": "Weekly tools & group pulse",
     "leaderFallback": "Group leader",
     "planStudies": "Plan studies",
     "safetyTitle": "Someone may need care today",
@@ -698,7 +724,8 @@
     "reachOutTitle": "Reach out after prayer alert",
     "reachOutSubmit": "Start follow-up",
     "reachOutPending": "Saving…",
-    "reachOutDone": "Follow-up created and added to the care hub timeline."
+    "reachOutDone": "Follow-up created and added to the care hub timeline.",
+    "addRecords": "Add follow-up or care note"
   },
   "pastorCare": {
     "title": "Care overview",
@@ -741,6 +768,7 @@
     "openHub": "Open care hub",
     "catalogLink": "Study catalog",
     "back": "Care overview",
+    "moreTools": "Insights & follow-ups",
     "groupBriefTitle": "Group care brief",
     "trendTitle": "Pulse trend",
     "trendHint": "Weekly group averages over the last four weeks.",
@@ -833,6 +861,9 @@
     },
     "fileLabel": "CSV file",
     "pasteLabel": "…or paste CSV",
+    "pastePlaceholder": "Paste CSV rows here: header row, then data rows.",
+    "chooseFile": "Drop or browse CSV",
+    "noFileChosen": "CSV, up to 512 KB",
     "import": "Import",
     "importing": "Importing…",
     "importResult": "Imported {imported}, skipped {skipped}",
@@ -862,13 +893,14 @@
     "manualKind": "Kind",
     "manualTitleLabel": "Title",
     "manualSubject": "Person (optional)",
-    "manualDue": "Due date (for follow-ups)",
+    "manualDue": "Due date (optional)",
     "manualBody": "Details",
     "manualSharePastor": "Share with pastor",
     "manualSubmit": "Add record",
     "timelineTitle": "Unified timeline",
     "timelineHint": "Everything linked for the church, newest first.",
     "timelineEmpty": "No records yet.",
+    "weekOf": "Week of {date}",
     "churchWide": "Church-wide",
     "sourceNative": "Native",
     "sourceImport": "Import",

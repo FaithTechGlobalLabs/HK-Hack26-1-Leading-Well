@@ -1,12 +1,28 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import {
+  BookOpen,
+  CalendarDays,
+  ClipboardCheck,
+  Database,
+  FileSpreadsheet,
+  FileText,
+  Heart,
+  HeartPulse,
+  Landmark,
+  ListChecks,
+  MessageCircle,
+  Table2,
+} from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { ActionForm } from "@/components/care/action-form";
-import { HubImportForm } from "@/components/hub/import-form";
+import { ConnectorPanel } from "@/components/hub/connector-panel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionNav } from "@/components/ui/section-nav";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { StatStrip } from "@/components/ui/stat-strip";
@@ -18,6 +34,43 @@ import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
 import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { createHubManualStateAction, setHubFollowUpStatusStateAction } from "../care/actions";
+
+const CONNECTOR_ICONS = {
+  care_notes: FileText,
+  events: CalendarDays,
+  attendance: ClipboardCheck,
+  follow_ups: ListChecks,
+} as const;
+
+const PLANNED_ICONS = {
+  google_sheets: FileSpreadsheet,
+  whatsapp: MessageCircle,
+  church_management: Landmark,
+} as const;
+
+const KIND_ICONS = {
+  care_note: FileText,
+  follow_up: ListChecks,
+  event: CalendarDays,
+  attendance: ClipboardCheck,
+  prayer: Heart,
+  checkin: HeartPulse,
+  support_request: MessageCircle,
+} as const;
+
+function weekKeyOf(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)).toISOString().slice(0, 10);
+}
+
+const TILE_TONES = [
+  "bg-[oklch(0.55_0.21_263)] text-white shadow-[0_4px_10px_oklch(0.55_0.21_263/0.25)]",
+  "bg-[oklch(0.55_0.15_150)] text-white shadow-[0_4px_10px_oklch(0.55_0.15_150/0.22)]",
+  "bg-[oklch(0.64_0.15_65)] text-white shadow-[0_4px_10px_oklch(0.64_0.15_65/0.22)]",
+  "bg-[oklch(0.56_0.19_300)] text-white shadow-[0_4px_10px_oklch(0.56_0.19_300/0.22)]",
+];
 
 export default async function HubPage() {
   const repo = getRepo();
@@ -43,6 +96,12 @@ export default async function HubPage() {
   };
   const groupNames = new Map(data.groups.map((g) => [g.id, g.name]));
 
+  const timelineRows = data.timeline.map((p, i) => {
+    const weekStart = weekKeyOf(p.evidence.occurredAt);
+    const prev = i > 0 ? weekKeyOf(data.timeline[i - 1].evidence.occurredAt) : null;
+    return { p, weekStart, showWeek: weekStart !== prev };
+  });
+
   const tiles: { label: string; value: number }[] = [
     { label: t("stats.linkedRecords"), value: data.stats.linkedRecords },
     { label: t("stats.connectorRuns"), value: data.stats.connectorRuns },
@@ -51,11 +110,12 @@ export default async function HubPage() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8" data-testid="hub-page">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8" data-testid="hub-page">
       <PageMasthead
         back={{ href: "/pastor/care", label: t("back") }}
         title={t("title")}
         lede={t("subtitle")}
+        icon={<Database className="size-5" />}
         actions={
           <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
             {t("catalogLink")}
@@ -65,58 +125,67 @@ export default async function HubPage() {
 
       <StatStrip items={tiles} />
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-display text-heading font-semibold text-ink">{t("connectorsTitle")}</h2>
-          <p className="mt-1 text-body text-ink-soft">{t("connectorsHint")}</p>
-        </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {IMPORT_CONNECTORS.map((c) => {
-            const lastRun = data.connectorRuns.find((r) => r.connectorId === c.id);
-            const required = c.columns
-              .filter((col) => col.required)
-              .map((col) => col.name)
-              .join(", ");
-            return (
-              <Card key={c.id} data-testid={`connector-${c.id}`}>
-                <CardHeader className="p-5 pb-3">
-                  <CardTitle>{t(`connectors.${c.id}.label`)}</CardTitle>
-                  <CardDescription>{t(`connectors.${c.id}.hint`)}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-3 p-5 pt-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body">
-                    <a
-                      className="inline-flex min-h-10 items-center text-body font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors hover:decoration-primary"
-                      href={`/api/care/template/${c.id}`}
-                      download
-                    >
-                      {t("template")}
-                    </a>
-                    <span className="text-compact tabular-nums text-ink-soft">
-                      {lastRun ? t("lastRun", { date: lastRun.importedAt.slice(0, 10) }) : t("neverRun")}
-                    </span>
-                  </div>
-                  <details className="text-compact text-ink-soft">
-                    <summary className="inline-flex min-h-8 cursor-pointer items-center gap-2 py-1 [&::-webkit-details-marker]:hidden">
-                      {t("requiredColumns")}
-                      <span aria-hidden>⌄</span>
-                    </summary>
-                    <p className="mt-1 rounded-[8px] bg-paper-deep/60 px-2.5 py-1.5">
-                      <code>{required}</code>
-                    </p>
-                  </details>
-                  <HubImportForm connectorId={c.id} sample={c.sample} />
-                </CardContent>
-              </Card>
-            );
-          })}
+      <SectionNav
+        items={[
+          { href: "#sources", label: t("connectorsTitle") },
+          { href: "#manual", label: t("manualTitle") },
+          { href: "#timeline", label: t("timelineTitle") },
+          { href: "#runs", label: t("runsTitle") },
+        ]}
+      />
 
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <section id="sources" className="flex min-w-0 scroll-mt-28 flex-col gap-3.5">
+          <div>
+            <h2 className="font-display text-heading font-semibold tracking-[-0.01em] text-ink">{t("connectorsTitle")}</h2>
+            <p className="mt-1 text-body text-ink-soft">{t("connectorsHint")}</p>
+          </div>
+          <div className="flex flex-col gap-3">
+            {IMPORT_CONNECTORS.map((c, idx) => {
+              const lastRun = data.connectorRuns.find((r) => r.connectorId === c.id);
+              const required = c.columns
+                .filter((col) => col.required)
+                .map((col) => col.name)
+                .join(", ");
+              const Icon = CONNECTOR_ICONS[c.id as keyof typeof CONNECTOR_ICONS] ?? Table2;
+              return (
+                <ConnectorPanel
+                  key={c.id}
+                  testId={`connector-${c.id}`}
+                  connectorId={c.id}
+                  title={t(`connectors.${c.id}.label`)}
+                  hint={t(`connectors.${c.id}.hint`)}
+                  icon={<Icon className="size-4" />}
+                  tone={TILE_TONES[idx % TILE_TONES.length]}
+                  meta={lastRun ? t("lastRun", { date: lastRun.importedAt.slice(0, 10) }) : t("neverRun")}
+                  templateHref={`/api/care/template/${c.id}`}
+                  templateLabel={t("template")}
+                  fieldsLabel={t("requiredColumns")}
+                  required={required}
+                  defaultOpen={idx === 0}
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <aside className="flex min-w-0 flex-col gap-5">
           <Card data-testid="connector-teaching_resources">
-            <CardHeader className="p-5 pb-3">
-              <CardTitle>{t("connectors.teaching_resources.label")}</CardTitle>
-              <CardDescription>{t("connectors.teaching_resources.hint")}</CardDescription>
+            <CardHeader className="p-4 pb-2.5">
+              <div className="flex items-start gap-2.5">
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[oklch(0.55_0.15_150)] text-white shadow-[0_4px_10px_oklch(0.55_0.15_150/0.22)]"
+                >
+                  <BookOpen className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <CardTitle>{t("connectors.teaching_resources.label")}</CardTitle>
+                  <CardDescription>{t("connectors.teaching_resources.hint")}</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5 pt-0 text-body">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 pt-0 text-body">
               <p className="tabular-nums text-ink-soft">{t("teachingCount", { n: data.stats.teachingResources })}</p>
               <Link className={buttonVariants({ size: "sm", variant: "outline" })} href="/pastor">
                 {t("teachingOpen")}
@@ -124,77 +193,90 @@ export default async function HubPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-paper-deep/30">
-            <CardContent className="p-5">
+          <Card id="manual" className="scroll-mt-28">
+            <CardHeader className="p-4 pb-2.5">
+              <CardTitle>{t("manualTitle")}</CardTitle>
+              <CardDescription>{t("manualHint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <ActionForm
+                action={createHubManualStateAction}
+                className="flex flex-col gap-3"
+                testId="hub-manual-form"
+                submitLabel={t("manualSubmit")}
+              >
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="manual-group">{t("manualGroup")}</Label>
+                  <Select id="manual-group" name="groupId" defaultValue="">
+                    <option value="">{t("manualChurchWide")}</option>
+                    {data.groups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="manual-kind">{t("manualKind")}</Label>
+                    <Select id="manual-kind" name="kind" defaultValue="care_note">
+                      <option value="care_note">{tc("kinds.care_note")}</option>
+                      <option value="follow_up">{tc("kinds.follow_up")}</option>
+                      <option value="event">{tc("kinds.event")}</option>
+                    </Select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="manual-due">{t("manualDue")}</Label>
+                    <Input id="manual-due" name="due_at" type="date" />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="manual-title">{t("manualTitleLabel")}</Label>
+                  <Input id="manual-title" name="title" required maxLength={120} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="manual-subject">{t("manualSubject")}</Label>
+                  <Input id="manual-subject" name="subject" maxLength={60} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="manual-body">{t("manualBody")}</Label>
+                  <Textarea id="manual-body" name="body" maxLength={2000} />
+                </div>
+              </ActionForm>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-paper-deep/50">
+            <CardContent className="p-4">
               <ul className="flex flex-col divide-y divide-rule">
-                {PLANNED_CONNECTORS.map((c) => (
-                  <li
-                    key={c.id}
-                    data-testid={`connector-${c.id}`}
-                    className="flex flex-col gap-1 py-3 text-ink-soft first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-display text-title font-semibold text-ink-soft">{t(`connectors.${c.id}.label`)}</p>
-                      <p className="text-body text-ink-soft">{t(`connectors.${c.id}.hint`)}</p>
-                    </div>
-                    <span className="shrink-0 rounded-[6px] bg-paper-deep px-2 py-0.5 text-compact font-medium text-ink-soft">
-                      {t("plannedBadge")}
-                    </span>
-                  </li>
-                ))}
+                {PLANNED_CONNECTORS.map((c) => {
+                  const Icon = PLANNED_ICONS[c.id as keyof typeof PLANNED_ICONS] ?? Table2;
+                  return (
+                    <li
+                      key={c.id}
+                      data-testid={`connector-${c.id}`}
+                      className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex items-center gap-2 text-body font-semibold text-ink-soft">
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          {t(`connectors.${c.id}.label`)}
+                        </span>
+                        <span className="shrink-0 rounded-[6px] bg-card px-2 py-0.5 text-compact font-medium text-ink-soft ring-1 ring-rule">
+                          {t("plannedBadge")}
+                        </span>
+                      </div>
+                      <p className="text-compact text-ink-soft">{t(`connectors.${c.id}.hint`)}</p>
+                    </li>
+                  );
+                })}
               </ul>
             </CardContent>
           </Card>
-        </div>
-      </section>
+        </aside>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("manualTitle")}</CardTitle>
-          <CardDescription>{t("manualHint")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ActionForm action={createHubManualStateAction} className="grid gap-3 md:grid-cols-3" testId="hub-manual-form" submitLabel={t("manualSubmit")}>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="manual-group">{t("manualGroup")}</Label>
-              <Select id="manual-group" name="groupId" defaultValue="">
-                <option value="">{t("manualChurchWide")}</option>
-                {data.groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="manual-kind">{t("manualKind")}</Label>
-              <Select id="manual-kind" name="kind" defaultValue="care_note">
-                <option value="care_note">{tc("kinds.care_note")}</option>
-                <option value="follow_up">{tc("kinds.follow_up")}</option>
-                <option value="event">{tc("kinds.event")}</option>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="manual-title">{t("manualTitleLabel")}</Label>
-              <Input id="manual-title" name="title" required maxLength={120} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="manual-subject">{t("manualSubject")}</Label>
-              <Input id="manual-subject" name="subject" maxLength={60} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="manual-due">{t("manualDue")}</Label>
-              <Input id="manual-due" name="due_at" type="date" />
-            </div>
-            <div className="flex flex-col gap-1 md:col-span-3">
-              <Label htmlFor="manual-body">{t("manualBody")}</Label>
-              <Textarea id="manual-body" name="body" maxLength={2000} />
-            </div>
-          </ActionForm>
-        </CardContent>
-      </Card>
-
-      <Card>
+      <Card id="timeline" className="scroll-mt-28">
         <CardHeader>
           <CardTitle>{t("timelineTitle")}</CardTitle>
           <CardDescription>{t("timelineHint")}</CardDescription>
@@ -203,35 +285,57 @@ export default async function HubPage() {
           {data.timeline.length === 0 ? (
             <p className="text-body text-ink-soft">{t("timelineEmpty")}</p>
           ) : (
-            <ul className="defer-render flex flex-col divide-y divide-rule text-body">
-              {data.timeline.map((p) => {
+            <ul className="defer-render max-h-[36rem] flex flex-col divide-y divide-rule overflow-y-auto pr-1 text-body">
+              {timelineRows.map(({ p, weekStart, showWeek }) => {
                 const e = p.evidence;
                 const groupName = e.groupId ? groupNames.get(e.groupId) ?? e.groupId : t("churchWide");
+                const weekHeader = showWeek ? (
+                  <li className="list-none">
+                    <p className="sticky top-0 z-10 -mx-1 flex items-center gap-2 bg-card/95 px-1 py-2 text-compact font-semibold tracking-wide text-ink-soft uppercase backdrop-blur lg:top-14">
+                      <CalendarDays className="size-3.5" aria-hidden />
+                      {t("weekOf", { date: format.dateTime(new Date(weekStart), { month: "short", day: "numeric" }) })}
+                    </p>
+                  </li>
+                ) : null;
                 if (p.redacted) {
                   return (
-                    <li key={e.id} className="my-2 rounded-[10px] bg-crisis-wash px-3 py-2.5 ring-1 ring-crisis/30">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="destructive">{t("safetyFlag")}</Badge>
-                        <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
-                        <span className="text-compact text-ink-soft">{groupName}</span>
-                      </div>
-                    </li>
+                    <Fragment key={e.id}>
+                      {weekHeader}
+                      <li className="my-2 rounded-[10px] bg-crisis-wash px-3 py-2.5 ring-1 ring-crisis/25">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="destructive">{t("safetyFlag")}</Badge>
+                          <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
+                          <span className="text-compact text-ink-soft">{groupName}</span>
+                        </div>
+                      </li>
+                    </Fragment>
                   );
                 }
                 return (
+                  <Fragment key={e.id}>
+                  {weekHeader}
                   <li
-                    key={e.id}
                     className="grid gap-2 py-4 first:pt-0 last:pb-0 sm:grid-cols-[6rem_1fr]"
                     data-testid={e.kind === "follow_up" ? `follow-up-row-${e.id}` : undefined}
                   >
                     <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
-                    <div className="flex min-w-0 flex-col gap-2">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <span
+                        aria-hidden
+                        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] ${TILE_TONES[(groupName.length + e.kind.length) % TILE_TONES.length]}`}
+                      >
+                        {(() => {
+                          const KindIcon = KIND_ICONS[e.kind as keyof typeof KIND_ICONS] ?? Table2;
+                          return <KindIcon className="size-3.5" />;
+                        })()}
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="text-compact font-medium text-ink-soft">{tc(`kinds.${e.kind}`)}</span>
-                        <span className="text-compact text-ink-soft">{groupName}</span>
-                        <span className="text-compact text-ink-soft">
-                          {e.source.kind === "native" ? t("sourceNative") : t("sourceImport")}
+                        <span className="rounded-[6px] bg-paper-deep px-1.5 py-0.5 text-compact leading-tight font-medium text-ink-soft">
+                          {tc(`kinds.${e.kind}`)}
                         </span>
+                        <span className="text-compact text-ink-soft">{groupName}</span>
+                        {e.source.kind !== "native" && <span className="text-compact text-ink-soft">{t("sourceImport")}</span>}
                         {e.kind === "follow_up" && (
                           <span
                             id={`follow-up-status-${e.id}`}
@@ -282,14 +386,14 @@ export default async function HubPage() {
                           {e.statusHistory.length > 0 && (
                             <div
                               data-testid={`follow-up-trail-${e.id}`}
-                              className="mt-1 rounded-[10px] bg-paper-deep/50 px-4 py-2 ring-1 ring-rule/70"
+                              className="mt-1 rounded-[10px] bg-paper-deep/60 px-4 py-2 ring-1 ring-rule/70"
                             >
                               <p className="text-compact font-medium text-ink">{t("statusHistory")}</p>
                               <ol className="mt-1 flex flex-col gap-1 text-compact text-ink-soft">
                                 {e.statusHistory.map((entry) => {
                                   const actor = actorLabel(entry);
                                   return (
-                                    <li key={`${entry.status}-${entry.at}`} className="break-words">
+                                    <li key={`${entry.status}-${entry.at}`} className="[overflow-wrap:anywhere]">
                                       <span className="font-medium text-ink">{statusLabel(entry.status)}</span>
                                       {" · "}
                                       {actor && (
@@ -325,8 +429,10 @@ export default async function HubPage() {
                       {e.kind === "support_request" && p.body && <p className="text-ink">{p.body}</p>}
                       {e.kind === "checkin" && p.body && <p className="text-ink">{p.body}</p>}
                       {e.kind === "prayer" && <p className="text-ink">{p.body}</p>}
+                      </div>
                     </div>
                   </li>
+                  </Fragment>
                 );
               })}
             </ul>
@@ -334,7 +440,7 @@ export default async function HubPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="runs" className="scroll-mt-28">
         <CardHeader>
           <CardTitle>{t("runsTitle")}</CardTitle>
         </CardHeader>
@@ -348,7 +454,7 @@ export default async function HubPage() {
           {data.connectorRuns.length === 0 ? (
             <p className="text-body text-ink-soft">{t("runsEmpty")}</p>
           ) : (
-            <table className="w-full text-left text-compact">
+            <table className="w-full min-w-[560px] text-left text-compact">
               <thead className="text-ink-soft">
                 <tr className="border-b border-rule">
                   <th className="py-2 font-medium">{t("runsCol.connector")}</th>

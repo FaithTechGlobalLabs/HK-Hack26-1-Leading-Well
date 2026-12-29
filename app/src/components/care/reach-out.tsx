@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { ActionState } from "./action-form";
 
-/** Client island for creating a reach-out follow-up without copying the prayer body. */
 export function ReachOut({
   action,
   prayerId,
@@ -34,11 +33,13 @@ export function ReachOut({
   return (
     <form
       action={formAction}
-      className="mt-1 flex flex-col gap-2"
+      className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end"
       data-testid={`prayer-reach-out-${prayerId}`}
     >
-      <Label htmlFor={`reach-out-due-${prayerId}`}>{t("followUpDue")}</Label>
-      <div className="flex flex-wrap items-end gap-2">
+      <Label htmlFor={`reach-out-due-${prayerId}`} className="text-compact font-medium text-ink-soft">
+        {t("followUpDue")}
+      </Label>
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           id={`reach-out-due-${prayerId}`}
           name="due_at"
@@ -46,7 +47,7 @@ export function ReachOut({
           required
           value={dueAt}
           onChange={(e) => setDueAt(e.target.value)}
-          className="w-auto"
+          className="h-10 min-h-10 w-auto"
         />
         <Button type="submit" variant="outline" size="sm" disabled={pending} aria-busy={pending}>
           {pending ? t("reachOutPending") : t("reachOutSubmit")}

@@ -1,11 +1,17 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Activity } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { GroupJourney as GroupJourneyData } from "@/lib/care/journey";
 
 export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
   const t = await getTranslations("care");
   const format = await getFormatter();
   const weekLabel = (iso: string) => format.dateTime(new Date(iso), { month: "short", day: "numeric" });
+  const checkinSeries = journey.weeks.map((week) => week.checkins);
+  const prayerSeries = journey.weeks.map((week) => week.prayersPosted + week.prayerReactions);
+  const peak = Math.max(1, ...checkinSeries, ...prayerSeries);
+  const activeWeeks = journey.weeks.filter((_, i) => checkinSeries[i] > 0 || prayerSeries[i] > 0).length;
 
   return (
     <Card data-testid="group-journey">
@@ -20,12 +26,83 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
           </p>
         ) : (
           <>
-            <ul className="flex flex-col gap-2 @2xl:hidden" data-testid="journey-weeks-mobile">
+            {activeWeeks <= 2 ? (
+              <EmptyState
+                compact
+                icon={<Activity className="size-4" />}
+                title={t("journey.activityCaption")}
+                hint={t("journey.starting")}
+                tone="bg-[oklch(0.56_0.18_292)] text-white"
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-compact font-medium text-ink-soft">{t("journey.activityCaption")}</p>
+                  <p className="whitespace-nowrap text-compact tabular-nums text-ink-soft">{t("journey.peakActivity", { n: peak })}</p>
+                </div>
+                <div className="flex h-36 gap-2" aria-hidden>
+                  <div className="flex w-6 shrink-0 flex-col justify-between text-right text-compact tabular-nums text-ink-soft">
+                    <span>{peak}</span>
+                    <span>{Math.round(peak / 2)}</span>
+                    <span>0</span>
+                  </div>
+                  <div className="relative flex flex-1 items-end gap-2 border-b border-rule">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-rule" />
+                    <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-rule" />
+                    {journey.weeks.map((week, i) => (
+                      <div key={week.weekStart} className="flex h-full flex-1 items-end justify-center gap-0.5">
+                        <span
+                          className={`w-1/2 max-w-4 rounded-t-[4px] ${
+                            checkinSeries[i] > 0
+                              ? "bg-gradient-to-t from-[oklch(0.55_0.21_263)] to-[oklch(0.68_0.16_275)]"
+                              : "h-1 rounded-full bg-paper-deep"
+                          }`}
+                          style={checkinSeries[i] > 0 ? { height: `${Math.max(14, Math.round((checkinSeries[i] / peak) * 100))}%` } : undefined}
+                        />
+                        <span
+                          className={`w-1/2 max-w-4 rounded-t-[4px] ${
+                            prayerSeries[i] > 0
+                              ? "bg-gradient-to-t from-[oklch(0.56_0.18_292)] to-[oklch(0.72_0.16_320)]"
+                              : "h-1 rounded-full bg-paper-deep"
+                          }`}
+                          style={prayerSeries[i] > 0 ? { height: `${Math.max(14, Math.round((prayerSeries[i] / peak) * 100))}%` } : undefined}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="ml-8 flex justify-between text-compact tabular-nums text-ink-soft" aria-hidden>
+                  {[0, 3, 6, 9, 11].map((i) => (
+                    <span key={i}>{weekLabel(journey.weeks[i].weekStart)}</span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-compact text-ink-soft">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-[oklch(0.55_0.21_263)]" aria-hidden />
+                    {t("journey.checkins")}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-[oklch(0.56_0.18_292)]" aria-hidden />
+                    {t("journey.prayerActivity")}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <details className="group">
+              <summary className="inline-flex min-h-10 cursor-pointer items-center gap-2 py-1 text-body font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+                {t("journey.breakdown")}
+                <span aria-hidden className="text-compact text-ink-soft transition-transform duration-150 group-open:rotate-180">
+                  ⌄
+                </span>
+              </summary>
+              <div className="mt-3 flex flex-col gap-4">
+            <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 @2xl:hidden" data-testid="journey-weeks-mobile">
               {journey.weeks.map((week) => (
                 <li
                   key={week.weekStart}
                   data-testid={`journey-mobile-week-${week.weekStart}`}
-                  className="rounded-[10px] bg-paper-deep/50 p-3"
+                  className="min-w-[240px] flex-1 snap-start rounded-[10px] bg-paper-deep p-3"
                 >
                   <p className="flex flex-wrap items-baseline gap-x-2 text-body font-medium text-ink">
                     <span className="text-compact font-medium text-ink-soft">{t("journey.week")}</span>
@@ -35,7 +112,7 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                     {(
                       [
                         [t("journey.checkins"), week.checkins],
-                        [t("journey.avgPulse"), week.avgComposite == null ? t("journey.hidden") : week.avgComposite.toFixed(1)],
+                        [t("journey.avgPulse"), week.avgComposite == null ? "-" : week.avgComposite.toFixed(1)],
                         [t("journey.prayersPosted"), week.prayersPosted],
                         [t("journey.answered"), week.prayersAnswered],
                         [t("journey.reactions"), week.prayerReactions],
@@ -86,8 +163,8 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                         {weekLabel(week.weekStart)}
                       </th>
                       <td className="px-3 py-2 tabular-nums">{week.checkins}</td>
-                      <td className="px-3 py-2 tabular-nums">
-                        {week.avgComposite == null ? t("journey.hidden") : week.avgComposite.toFixed(1)}
+                      <td className="px-3 py-2 tabular-nums" title={week.avgComposite == null ? t("journey.hidden") : undefined}>
+                        {week.avgComposite == null ? "-" : week.avgComposite.toFixed(1)}
                       </td>
                       <td className="px-3 py-2 tabular-nums">{week.prayersPosted}</td>
                       <td className="px-3 py-2 tabular-nums">{week.prayersAnswered}</td>
@@ -100,26 +177,48 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                 </tbody>
               </table>
             </div>
+              </div>
+            </details>
 
             <div className="flex flex-col gap-2">
               <p className="text-body font-semibold text-ink">{t("journey.milestonesTitle")}</p>
               {journey.milestones.length === 0 ? (
-                <p className="text-body text-ink-soft" data-testid="journey-milestones-empty">
-                  {t("journey.milestonesEmpty")}
-                </p>
+                <div className="flex items-center gap-2.5 rounded-[10px] bg-paper-deep/60 px-3 py-2.5">
+                  <span
+                    aria-hidden
+                    className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-steady-wash text-success"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-3.5">
+                      <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <p className="text-compact text-ink-soft" data-testid="journey-milestones-empty">
+                    {t("journey.milestonesEmpty")}
+                  </p>
+                </div>
               ) : (
                 <ol className="flex flex-col divide-y divide-rule text-body">
                   {journey.milestones.map((milestone) => (
-                    <li key={milestone.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0" data-testid="journey-milestone">
-                      <div className="flex flex-wrap items-center gap-2 text-compact text-ink-soft">
-                        <span className="font-medium text-ink">{milestone.displayName ?? t("prayer.anonymousAuthor")}</span>
-                        <span className="tabular-nums">
-                          {t("journey.answeredOn", {
-                            date: format.dateTime(new Date(milestone.answeredAt), { dateStyle: "medium" }),
-                          })}
-                        </span>
+                    <li key={milestone.id} className="flex items-start gap-2.5 py-3 first:pt-0 last:pb-0" data-testid="journey-milestone">
+                      <span
+                        aria-hidden
+                        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-[8px] bg-steady-wash text-success"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="size-3.5">
+                          <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2 text-compact text-ink-soft">
+                          <span className="font-medium text-ink">{milestone.displayName ?? t("prayer.anonymousAuthor")}</span>
+                          <span className="tabular-nums">
+                            {t("journey.answeredOn", {
+                              date: format.dateTime(new Date(milestone.answeredAt), { dateStyle: "medium" }),
+                            })}
+                          </span>
+                        </div>
+                        <p className="text-ink">{milestone.body}</p>
                       </div>
-                      <p className="text-ink">{milestone.body}</p>
                     </li>
                   ))}
                 </ol>

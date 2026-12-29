@@ -31,19 +31,20 @@ export async function PrayerAlerts({
           return (
             <li
               key={p.evidence.id}
-              className={`flex flex-col gap-2 rounded-[12px] p-4 ring-1 ${
-                crisis ? "bg-crisis-wash ring-crisis/40" : "bg-paper-deep/60 ring-rule/70"
+              className={`flex flex-col gap-3 rounded-[10px] p-3.5 ring-1 sm:flex-row sm:items-center sm:justify-between ${
+                crisis ? "bg-crisis-wash ring-crisis/25" : "bg-paper-deep/70 ring-rule/70"
               }`}
               data-testid={`prayer-alert-item-${p.evidence.id}`}
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-body font-semibold text-ink">{t("prayerAlertTitle")}</span>
-                {tier !== "none" && <SeverityBadge severity={tier} />}
-                <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {tier !== "none" && <SeverityBadge severity={tier} />}
+                  <span className="text-body font-semibold text-ink">{t("prayerAlertTitle")}</span>
+                  <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                </div>
+                <p className="mt-0.5 text-body text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</p>
               </div>
-              <p className="text-body text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</p>
               <ReachOut action={reachOutAction.bind(null, p.evidence.id)} prayerId={p.evidence.id} />
-
             </li>
           );
         })}

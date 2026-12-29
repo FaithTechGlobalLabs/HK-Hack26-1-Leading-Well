@@ -109,13 +109,11 @@ describe("leader care sorted board, alerts and reach-out", () => {
     expect(alertKeys).not.toContain("test:leader-recent-watch");
     expect(alertKeys).not.toContain("test:leader-old-concern");
     expect(alertKeys).not.toContain("test:leader-old-watch");
-    // Seeded concern prayers within 14 days are present; the seeded watch prayer is not.
     expect(alertKeys).toContain("prayer:ev-prayer-1");
     expect(alertKeys).not.toContain("prayer:ev-prayer-5");
     const tiers = data.prayerAlerts.map((p) => (p.evidence.kind === "prayer" ? p.evidence.severity : null));
     expect(tiers.every((t) => t === "crisis" || t === "concern")).toBe(true);
 
-    // Watch-only group has no alerts.
     await demo.appendEvidence([
       {
         ...prayerProbe("g2-watch", 1, { severity: "watch" }),

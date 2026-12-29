@@ -9,7 +9,7 @@ const badgeVariants = cva("inline-flex items-center rounded-[6px] border px-2 py
       secondary: "border-transparent bg-paper-deep text-ink",
       outline: "border-rule bg-card text-ink",
       warning: "border-transparent bg-watch-wash text-watch",
-      success: "border-transparent bg-steady-wash text-primary",
+      success: "border-transparent bg-steady-wash text-success",
       destructive: "border-transparent bg-destructive text-white",
     },
   },

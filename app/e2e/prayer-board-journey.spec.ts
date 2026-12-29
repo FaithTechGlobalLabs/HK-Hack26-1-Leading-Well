@@ -48,7 +48,6 @@ test.describe("prayer board engagement, severity triage and group journey", () =
     await expect(reloaded.getByTestId("prayer-seen-count")).toContainText("1 member saw this");
     await expect(reloaded.getByTestId("pray-button")).toContainText("Pray · 0");
 
-    // Privacy notice explains the anonymous browser reference in Traditional Chinese too.
     await context.addCookies([{ name: "locale", value: "zh-Hant", url: "http://localhost" }]);
     await page.goto("/care/demo-care");
     await expect(page.getByTestId("member-care-page")).toBeVisible();
@@ -89,7 +88,6 @@ test.describe("prayer board engagement, severity triage and group journey", () =
     expect(indexOf("Please pray for my mother who is in hospital.")).toBeLessThan(indexOf("Please pray for my family relationships."));
     expect(indexOf("Please pray for my family relationships.")).toBeLessThan(indexOf("Pray for wisdom and rest as I shepherd this group."));
 
-    // Leader reaction toggle and seen counts on a fresh prayer.
     const text = `E2E leader board sample ${Date.now()}`;
     await page.getByTestId("prayer-text").fill(text);
     await page.getByTestId("prayer-submit").click();
@@ -104,7 +102,6 @@ test.describe("prayer board engagement, severity triage and group journey", () =
     await button.click();
     await expect(button).toContainText("Pray · 0");
 
-    // Reach-out creates an open follow-up without copying the prayer body.
     const reachOut = concernAlert.getByTestId("prayer-reach-out-ev-prayer-1");
     await reachOut.locator('input[name="due_at"]').fill("2027-01-15");
     await reachOut.getByRole("button", { name: "Start follow-up" }).click();
@@ -141,7 +138,6 @@ test.describe("prayer board engagement, severity triage and group journey", () =
       expect(html).not.toContain(secret);
     }
 
-    // Unshared non-crisis prayer in the second group raises the aggregate concern reason in the queue.
     await page.goto("/care/demo-care-2");
     await expect(page.getByTestId("member-care-page")).toBeVisible();
     const memberForm = page.getByTestId("member-prayer-form");
@@ -161,13 +157,11 @@ test.describe("prayer board engagement, severity triage and group journey", () =
     html = await page.content();
     expect(html).not.toContain(probe);
 
-    // Queue reason localizes in Traditional Chinese.
     await context.addCookies([{ name: "locale", value: "zh-Hant", url: "http://localhost" }]);
     await page.reload();
     await expect(page.getByTestId("attention-item-group-group-demo-2")).toContainText("代禱反映需要關注");
     await context.addCookies([{ name: "locale", value: "en", url: "http://localhost" }]);
 
-    // Pastor group care: aggregate journey counts, hidden unshared rows and permitted milestones only.
     await page.goto("/pastor/care/group-demo");
     await expect(page.getByTestId("pastor-group-care")).toBeVisible();
     const journey = page.getByTestId("group-journey");

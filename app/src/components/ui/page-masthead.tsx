@@ -7,6 +7,8 @@ export function PageMasthead({
   title,
   lede,
   actions,
+  icon,
+  tone,
   testId,
   className,
 }: {
@@ -14,11 +16,14 @@ export function PageMasthead({
   title: React.ReactNode;
   lede?: React.ReactNode;
   actions?: React.ReactNode;
+  icon?: React.ReactNode;
+  tone?: string;
   testId?: string;
   className?: string;
 }) {
   return (
     <header className={cn("page-enter border-b border-rule pb-5", className)} data-testid={testId}>
+
       {back && (
         <Link
           href={back.href}
@@ -28,9 +33,22 @@ export function PageMasthead({
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-display text-fluid-masthead text-balance font-semibold tracking-[-0.015em] text-ink [overflow-wrap:anywhere]">{title}</h1>
-          {lede && <div className="mt-1.5 max-w-prose text-pretty text-body text-ink-soft">{lede}</div>}
+        <div className="flex min-w-0 items-start gap-3">
+          {icon && (
+            <span
+              aria-hidden
+              className={cn(
+                "mt-1 grid size-11 shrink-0 place-items-center rounded-[12px] text-white shadow-[0_4px_12px_oklch(0.55_0.21_263/0.28)]",
+                tone ?? "bg-gradient-to-br from-primary to-[oklch(0.6_0.19_292)]",
+              )}
+            >
+              {icon}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h1 className="font-display text-fluid-masthead text-balance font-bold tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">{title}</h1>
+            {lede && <div className="mt-1.5 max-w-prose text-pretty text-body text-ink-soft">{lede}</div>}
+          </div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

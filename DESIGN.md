@@ -1,37 +1,36 @@
 ---
 name: Leading Well
-description: "The Weekly Bulletin: warm paper, deep pine ink, serif headlines, and a pastor's care ledger."
+description: "Care workspace: cool canvas, white panels, indigo accent, icon tiles, and a Kanban prayer board."
 colors:
-  paper: "oklch(0.956 0.014 84.6)"
-  card: "oklch(0.991 0.010 87.5)"
-  paper-deep: "oklch(0.921 0.023 84.6)"
-  ink: "oklch(0.251 0.014 163.6)"
-  ink-soft: "oklch(0.480 0.014 153.4)"
-  rule: "oklch(0.857 0.026 84.6)"
-  primary: "oklch(0.373 0.055 169.8)"
-  primary-hover: "oklch(0.322 0.046 170.7)"
-  primary-foreground: "oklch(0.988 0.008 91.5)"
-  brass: "oklch(0.649 0.116 79.8)"
-  brass-ink: "oklch(0.484 0.092 79.7)"
-  crisis: "oklch(0.494 0.155 28.1)"
-  crisis-wash: "oklch(0.914 0.026 38.5)"
-  warning: "oklch(0.474 0.093 74.9)"
-  watch-wash: "oklch(0.928 0.037 86.2)"
-  steady-wash: "oklch(0.927 0.015 158.2)"
+  background: "oklch(0.966 0.005 247)"
+  card: "oklch(1 0 0)"
+  muted: "oklch(0.948 0.008 247)"
+  ink: "oklch(0.275 0.028 255)"
+  ink-soft: "oklch(0.45 0.024 255)"
+  rule: "oklch(0.916 0.012 250)"
+  primary: "oklch(0.55 0.21 263)"
+  primary-hover: "oklch(0.48 0.2 263)"
+  primary-foreground: "oklch(0.99 0.004 250)"
+  accent: "oklch(0.952 0.024 258)"
+  warning: "oklch(0.52 0.13 65)"
+  watch-wash: "oklch(0.965 0.035 88)"
+  success: "oklch(0.52 0.145 150)"
+  steady-wash: "oklch(0.95 0.035 150)"
+  crisis: "oklch(0.577 0.22 27)"
+  crisis-wash: "oklch(0.95 0.025 25)"
 typography:
-  display:
-    fontFamily: "Spectral, Songti TC, Songti SC, Noto Serif TC, serif"
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.015em"
-  body:
-    fontFamily: "Hanken Grotesk, PingFang HK, PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif"
-    fontWeight: 400
-    lineHeight: 1.6
+  family: "Hanken Grotesk, PingFang HK, Noto Sans TC, sans-serif"
+  compact: "13px / 1.45"
+  body: "14px / 1.5"
+  prose: "16px / 1.6"
+  title: "18px / 1.35"
+  heading: "24px / 1.25"
+  display: "32px / 1.15"
+  masthead: "40px / 1.1 (fluid clamp 32px at narrow widths)"
 rounded:
   badge: "6px"
-  control: "10px"
-  card: "14px"
+  control: "12px"
+  card: "16px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -56,7 +55,7 @@ components:
   card:
     backgroundColor: "{colors.card}"
     rounded: "{rounded.card}"
-    padding: "24px"
+    padding: "20px"
   input:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -73,103 +72,103 @@ components:
 # Design System: Leading Well
 
 ## Overview
-**Creative North Star: "The Weekly Bulletin"**
+**North Star: "The Care Workspace."**
 
-Leading Well should read like a well-set church bulletin paired with a pastor's care ledger. The page is warm paper, the type is ink-dark and confident, and the eye moves down ruled rows instead of through a stack of interchangeable SaaS cards. Serif headlines carry the weekly rhythm; the interface stays quiet and legible for a leader checking their phone between meetings.
+Leading Well is measured against Planning Center's product craft: a calm, crisp workspace where white panels sit on a cool light canvas, an indigo accent carries actions and focus, icon tiles mark tools, and dense care data stays easy to scan. It keeps Leading Well's own identity: pastoral copy, bilingual English and Traditional Chinese, privacy-first member care, and a warm notice-board prayer wall as the member centrepiece.
 
-The system is tuned by role without becoming three different products. Members and survey respondents get the warmest, most spacious reading column. Leaders get an action-first ledger with the care snapshot and weekly list ahead of administration. Pastors get a denser workbench with a numeric strip, an attention queue, and a dated church timeline. In every role the same paper, pine, brass, and seal-red vocabulary applies.
+The system is tuned by role without becoming three products. Members get a roomy, phone-first page with a Kanban prayer board. Leaders get a focused dashboard with a care brief, this week's actions, prayer board, and group pulse. Pastors get a dense triage overview, a per-group care brief, and a connector workbench. Survey and planner surfaces share the same panels, inputs, and type scale.
 
-It refuses the cool blue SaaS-card look: no default `#FDFCF9` canvas, no blue primary, no wall of identical `rounded-lg border shadow-sm` cards, and no admin form placed ahead of care.
+It refuses the old warm-paper bulletin look and the generic blue SaaS card wall: no serif display type, no beige paper canvas, no decorative brass, and no wall of identical bordered boxes.
 
 **Key Characteristics:**
-- Warm paper canvas with pine ink and hairline rules.
-- Spectral serif display and headings; Hanken Grotesk interface text.
-- Ledger rows, tabular numerals, and one row-level action.
-- Letterpress stamps for severity: seal red, ochre, and pine.
-- Role-tuned density inside one shared shell and token set.
+- Cool canvas with a faint indigo-to-violet top wash; pure white panels with a 1px hairline and a soft two-layer shadow.
+- Hanken Grotesk everywhere, semibold tight-tracked headings, tabular numerals for data, 18px card titles.
+- Indigo primary (`oklch(0.55 0.21 263)`) for actions, links, focus rings, and active navigation pills.
+- Tinted icon tiles and deterministic monogram tiles (blue, green, amber, violet) for groups, people, and tools.
+- Hairline-divided ledger rows inside white panels; status seals in red, amber, and green.
+- Kanban notice board for the member prayer wall: New requests, Being prayed for, Answered.
 
 ## Colors
-The palette is drawn from stationery and church print: warm paper, deep pine ink, brass for decoration, and seal red for crisis.
-
 ### Primary
-- **Pine Ink** (`oklch(0.373 0.055 169.8)`): primary actions, links, focus rings, need bars, and steady-state text. Hover uses `oklch(0.322 0.046 170.7)`.
-- **Brass** (`oklch(0.649 0.116 79.8)`): decorative accent only, used for progress fills and bullet markers. Never use brass for text. Use **Brass Ink** (`oklch(0.484 0.092 79.7)`) when accent-colored text is needed.
+- **Indigo** (`oklch(0.55 0.21 263)`): primary buttons, links, focus rings, active tab pills, bar fills. Hover uses `oklch(0.48 0.2 263)`.
+- **Accent Wash** (`oklch(0.952 0.024 258)`): icon tiles, selected navigation pill, subtle highlight wells.
 
-### Tertiary
-- **Seal Red** (`oklch(0.494 0.155 28.1)`): crisis stamps, safety alerts, and destructive actions. Its surface tint is **Crisis Wash** (`oklch(0.914 0.026 38.5)`).
-- **Ochre** (`oklch(0.474 0.093 74.9)`): watch and concern text and warning fills. Its surface tint is **Watch Wash** (`oklch(0.928 0.037 86.2)`).
+### Status
+- **Seal Red** (`oklch(0.577 0.22 27)`): crisis stamps, safety alerts, destructive actions; surface tint `oklch(0.95 0.025 25)`.
+- **Ochre** (`oklch(0.52 0.13 65)`): watch and concern text and meter fills; surface tint `oklch(0.965 0.035 88)`.
+- **Pine Green** (`oklch(0.52 0.145 150)`): steady, allowed, answered states; surface tint `oklch(0.95 0.035 150)`.
 
 ### Neutral
-- **Paper** (`oklch(0.956 0.014 84.6)`): page canvas.
-- **Card** (`oklch(0.991 0.010 87.5)`): cards and sheets.
-- **Paper Deep** (`oklch(0.921 0.023 84.6)`): wells, insets, and hover fills.
-- **Ink** (`oklch(0.251 0.014 163.6)`): primary text.
-- **Ink Soft** (`oklch(0.480 0.014 153.4)`): secondary text and placeholders.
-- **Rule** (`oklch(0.857 0.026 84.6)`): hairlines and dividers.
+- **Canvas** (`oklch(0.966 0.005 247)`): page background with a faint radial indigo/violet wash at the top.
+- **Card** (`oklch(1 0 0)`): panels and sheets.
+- **Muted** (`oklch(0.948 0.008 247)`): wells, insets, hover fills, table heads.
+- **Ink** (`oklch(0.275 0.028 255)`): primary text.
+- **Ink Soft** (`oklch(0.52 0.024 255)`): secondary text and labels.
+- **Rule** (`oklch(0.916 0.012 250)`): hairlines and dividers.
 
 ### Named Rules
-**The Seal Rule.** Severity is always a compact solid stamp: seal red for crisis, ochre on watch wash for watch or concern, pine on steady wash for ok. Never encode severity with a soft rounded pill or a colored left tab.
+**The Seal Rule.** Severity is always a compact solid stamp (6px radius): seal red for crisis, ochre on watch wash for watch or concern, green on steady wash for ok. Never a rounded-full pill, never a colored left tab.
 
-**The Brass Is Decoration Rule.** Brass never carries text. Use Brass Ink when an accent-colored label is required.
+**The Tile Rule.** Icons and monograms sit in 8-10px rounded tiles with a soft status/accent fill. Tiles carry decoration, never text alone.
 
 ## Typography
-**Display / Body / Label-Mono Fonts:** Spectral for display and headings, falling through to Songti TC for Traditional Chinese; Hanken Grotesk for interface and prose, falling through to PingFang HK and Noto Sans TC for CJK. Spectral gives the product its bulletin voice; Hanken keeps forms and ledgers clear at 13 to 16px.
+**Family:** Hanken Grotesk for all interface and display text, falling through to PingFang HK / Noto Sans TC for Traditional Chinese. Headings are semibold with tight tracking (`-0.01em` to `-0.025em`); body stays at 14-16px.
 
 ### Hierarchy
-- **Masthead** (Spectral, 600, 40px desktop / 32px mobile, 1.1 line-height, -0.015em): page h1 on staff surfaces.
-- **Display** (Spectral, 600, 32px, 1.15 line-height): member group name and large numerals.
-- **Heading** (Spectral, 600, 24px, 1.25 line-height): section and care brief titles.
-- **Title** (Spectral, 600, 18px, 1.35 line-height): card titles and stat values.
-- **Prose** (Hanken Grotesk, 400, 16px, 1.6 line-height): member prayer bodies and survey reading copy.
-- **Body** (Hanken Grotesk, 400 or 500, 14px, 1.5 line-height): interface copy and forms.
-- **Compact** (Hanken Grotesk, 400 or 500, 13px, 1.45 line-height): metadata, labels, and table cells. Nothing rendered below 13px.
+- **Masthead** (fluid clamp 32px to 40px, 1.1, -0.02em): the single page h1 on staff surfaces.
+- **Display** (fluid clamp 24px to 32px): member group name and hero copy.
+- **Heading** (24px): section titles, card brief titles.
+- **Title** (18px): card titles and stat values.
+- **Prose** (16px / 1.6): member prayer bodies, survey reading copy.
+- **Body** (14px / 1.5): interface copy, forms, buttons.
+- **Compact** (13px): metadata, labels, table cells. Nothing renders below 13px.
 
-Traditional Chinese body copy uses 1.75 line-height on `zh-Hant`, with slight positive heading tracking so Songti TC headings keep their rhythm.
+Traditional Chinese body copy uses 1.75 line-height on `zh-Hant`, with slight positive heading tracking.
 
 ## Layout
-The staff shell is 1140px with a 12-column grid at large sizes. The leader care page and pastor group care page use a 7-column main and 5-column rail on desktop, with the rail first in DOM order. The member care link is a 640px single column; the survey is 600px. Member and survey touch controls are at least 44px tall.
-
-Spacing follows a 4, 8, 16, 24, 32px rhythm. Group related controls tightly and separate sections generously. Page mastheads sit above a hairline rule; cards use 14px radius, 1px rule hairline, and a single 1px letterpress shadow. Ledger rows use top or bottom hairlines and right-aligned tabular numerals.
+- Staff shell: 1200px max width, 16px mobile / 24px desktop padding, 20-24px section gaps.
+- Page mastheads sit above a hairline rule; actions sit right-aligned and wrap below the title on narrow screens.
+- Leader care and pastor group care use an 8/4 twelve-column grid on desktop with the main column first on mobile (cards reorder with CSS order, DOM stays rail-first for landmark reading).
+- Leader home and hub use a content column plus a 320-340px side rail on wide screens.
+- Member care is a 1120px page: compact header, quick actions, support lines, privacy notice, a two-column form row on desktop, then the full-width Kanban prayer board. On mobile the forms stack and the board columns stack vertically.
+- The header is sticky, white with blur, one row at 320px (wordmark becomes screen-reader-only below `sm` so brand mark, demo badge, menu, language toggle, and sign out fit).
+- Spacing follows the 4, 8, 16, 24, 32px rhythm.
 
 ## Elevation & Depth
-Depth is flat with letterpress cues rather than floating shadows: cards sit on paper with a 1px rule and `0 1px 0 rgba(28,36,32,.05)`. Wells use Paper Deep without a border. Mobile navigation uses one soft shadow (`0 4px 16px rgba(28,36,32,.12)`) because it floats above the page.
+Panels are flat white sheets with a 1px rule hairline and a soft two-layer shadow (`0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.04)`). Wells are Muted fills without borders. Popovers and the mobile menu use one larger shadow (`0 8px 24px rgba(16,24,40,.12)`). The prayer board sits on a muted well; its cards carry a single soft shadow and lift slightly on hover.
 
 ### Named Rules
-**The Calm Surface Rule.** Inside group cards, care briefs, share panels, care timelines, and recommendation cards, avoid additional bordered boxes. Use Paper Deep wells, 1px rings, or hairline dividers instead.
+**The Calm Surface Rule.** Inside group cards, care briefs, share panels, care timelines, and recommendation cards, avoid additional bordered boxes. Use paper-deep wells, 1px rings, or hairline dividers instead (enforced by e2e).
 
 ## Shapes
-Cards use 14px radius. Inputs, selects, and buttons use 10px radius. Badges and severity seals use 6px radius. Small controls such as paper pill buttons and URL chips use 8px radius. Segmented scales are a joined ledger block with a single 1px rule ring and hairline cell dividers. List choices are rounded 10px rows with a 24px native checkbox or radio and a pine wash when selected.
+Cards use 18px radius with a 1px ring and layered shadow (no hairline border). Inputs, selects, and buttons use 12px radius. Badges and severity seals use 6px radius. Navigation pills and the member Pray button are rounded-full. Segmented scales are a joined ledger block with a single 1px rule ring and hairline cell dividers, with the selected segment on Accent Wash and an indigo inset ring. List choices are rounded 10px rows with a 24px custom checkbox and an accent wash when selected. The page canvas is flat in both themes; the landing stage carries the gradient and dot-grid texture. `prefers-color-scheme: dark` swaps the token set to a near-black canvas, deep charcoal cards, brighter indigo primary, and darker status washes.
 
 ## Components
-**Buttons** are 44px tall by default with 10px radius and pine fill for the primary action. Outline buttons use Card fill, a rule hairline, and Paper Deep hover. Secondary buttons use a soft pine wash. Ghost buttons are quiet until hovered. All variants share an explicit disabled state of Paper Deep fill and Ink Soft text rather than opacity reduction. Pressed buttons translate down 1px.
-
-**Cards** are paper sheets with a hairline, 14px radius, and 1px letterpress shadow. Card titles use Spectral at the title step; descriptions use Hanken Grotesk at the body step in Ink Soft.
-
-**Inputs and selects** are 44px tall, Card-filled, rule-bordered, and 10px radius with a faint inset shadow. Focus shows a 2px pine ring. Labels sit above the field in 14px medium Ink.
-
-**ChoiceGroup** provides joined segmented scales and list rows for surveys and pulse forms. Segmented cells fill pine when selected and keep a sr-only native radio. Multi-select rows use 24px checkboxes.
-
-**SeverityBadge** is the seal stamp used across care briefs, the attention queue, and group lists. It maps ok to steady, watch and concern to ochre watch wash, and crisis to solid seal red.
-
-**PulseTrend** renders weekly averages as ruled rows with a tabular date, a pine or ochre bar, and a right-aligned numeric summary.
-
-**Care brief and stat strip** summarize deterministic care signals. The staff strip is a hairline-divided numeric row; inside restricted panels the same data uses border-free Paper Deep wells.
-
-**Ledger rows** are the product's signature list pattern: hairline dividers, a left metadata column or top metadata row, the care item in the middle, and one right-aligned action with tabular numerals.
+- **Buttons** are 44px tall by default with 12px radius and an indigo-to-violet gradient (`.btn-primary`) for the primary action on a flat indigo fill fallback. Outline buttons use Card fill, a rule hairline, and Muted hover. Secondary buttons use Accent Wash with indigo text. Ghost buttons stay quiet until hovered. Disabled state is Muted fill with Ink Soft text.
+- **Header** has a gradient indigo-to-violet brand tile with a heart-handshake icon, white wordmark, amber demo pill, pill navigation tabs with an Accent Wash active state, segmented EN/繁中 toggle, and a ghost sign-out button.
+- **Cards** are white sheets with 18px semibold titles, 14px Ink Soft descriptions, and generous 20px padding.
+- **Inputs and selects** are 44px tall, Card-filled, rule-bordered, and 12px radius; selects draw their own chevron where `appearance: base-select` is unsupported. The landing hero adds a faint indigo dot-grid texture over its lavender-to-peach gradient. Focus shows a 2px indigo ring. Labels sit above the field in 14px medium Ink.
+- **ChoiceGroup** provides joined segmented scales and list rows for surveys and pulse forms. Segmented cells fill indigo when selected and keep a sr-only native radio. Multi-select rows use 24px checkboxes.
+- **SeverityBadge** is the 6px seal stamp used across care briefs, attention queues, and group lists.
+- **Attention queue** rows pair a severity seal, the group or follow-up title and reason, and one right-aligned outline "Open group care" action.
+- **Group and member tiles** use deterministic pastel monogram squares (blue, green, amber, violet) or initials circles for people.
+- **Prayer board** is a Kanban notice board on a muted well: three columns (New requests, Being prayed for, Answered) with tinted headers, counts, and white prayer cards carrying the Pray heart button and seen count. A prayer moves from New to Being prayed for on the first pray and to Answered when marked answered. Columns stack on mobile so there is never horizontal page scroll.
+- **Group journey** shows a horizontally scrollable row of week cards on narrow containers and a full table with sticky week column from `@2xl` up.
+- **Ledger rows** are hairline-divided rows with a metadata line, the care item, and one right-aligned action with tabular numerals.
 
 ## Do's and Don'ts
 ### Do:
-- **Do** use Spectral for page mastheads, card titles, and big numerals.
-- **Do** use Paper, Card, and Paper Deep for all surfaces and Rule for hairlines.
-- **Do** keep one h1 and one `.page-enter` masthead per page.
-- **Do** use 44px touch targets and 24px native checkboxes on member, survey, and staff forms.
-- **Do** preserve every existing `data-testid` and all en / zh-Hant copy keys.
-- **Do** show crisis support lines before thank-you copy and keep crisis surfaces in Crisis Wash.
+- Use Hanken Grotesk for mastheads, card titles, numerals, and body; use tabular numerals for all data.
+- Use Canvas, Card, Muted, Accent Wash, and Rule for surfaces; indigo for action and focus.
+- Keep one h1 and one `.page-enter` masthead per page.
+- Keep 44px touch targets, 24px native checkboxes, and 13px minimum text.
+- Preserve every existing `data-testid` and en / zh-Hant copy key.
+- Show crisis support lines before thank-you copy and keep crisis surfaces in Crisis Wash.
+- Keep `prefers-reduced-motion` disabling all transitions and animations.
 
 ### Don't:
-- **Don't** use blue SaaS primary colors, pure white card walls, or uniform shadowed `rounded-lg border` stacks.
-- **Don't** use brass for text or warning ochre as a body text color.
-- **Don't** add `.border` descendants inside the calm-surface panels; use wells, rings, or dividers.
-- **Don't** use rounded-full pills for severity or status stamps.
-- **Don't** add per-card entrance animations; only the masthead fades and rises once.
-- **Don't** change copy, message keys, privacy projection, PII scrubbing, import validation, or engine behavior as part of a visual pass.
+- Don't use serif display type, brass text, warm beige paper fills, or blue-as-everything card walls.
+- Don't use rounded-full pills for severity stamps.
+- Don't add `.border` descendants inside the calm-surface panels; use wells, rings, or dividers.
+- Don't add per-card entrance animations; only mastheads fade and rise once.
+- Don't change privacy projection, PII scrubbing, import validation, or engine behavior as part of a visual pass.

@@ -50,8 +50,8 @@ describe("group spiritual journey", () => {
   });
 
   it("places activity across the Hong Kong Sunday/Monday boundary in the right week", () => {
-    const sundayLate = "2026-12-13T15:59:59.000Z"; // Sunday 23:59:59 HKT, previous week
-    const mondayStart = "2026-12-13T16:00:00.000Z"; // Monday 00:00 HKT, current week
+    const sundayLate = "2026-12-13T15:59:59.000Z";
+    const mondayStart = "2026-12-13T16:00:00.000Z";
     const journey = buildGroupJourney({
       groupId: "group-demo",
       projected: [
@@ -70,9 +70,9 @@ describe("group spiritual journey", () => {
   });
 
   it("counts posted, answered and reaction activity in matching weeks and respects pulse suppression", () => {
-    const postedAt = "2026-11-17T02:00:00.000Z"; // week starting 2026-11-15T16:00:00.000Z
-    const answeredAt = "2026-12-02T02:00:00.000Z"; // week starting 2026-11-29T16:00:00.000Z
-    const reactionAt = "2026-12-09T02:00:00.000Z"; // week starting 2026-12-06T16:00:00.000Z
+    const postedAt = "2026-11-17T02:00:00.000Z";
+    const answeredAt = "2026-12-02T02:00:00.000Z";
+    const reactionAt = "2026-12-09T02:00:00.000Z";
     const answeredPrayer: PrayerEvidence = {
       ...prayer("p-answered", 0, { status: "answered", author: { role: "member", displayName: "Ka Yan" }, body: "Thanks" }),
       occurredAt: postedAt,

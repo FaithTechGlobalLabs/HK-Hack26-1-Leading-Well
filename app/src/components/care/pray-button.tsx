@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function PrayButton({
   count,
@@ -25,14 +27,15 @@ export function PrayButton({
     <span className="inline-flex flex-col gap-1">
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         disabled={pending}
         aria-pressed={reacted}
         data-testid="pray-button"
-        className={`min-h-10 rounded-[8px] px-3 text-primary ${
-          reacted ? "bg-paper-deep ring-1 ring-primary/30 hover:bg-paper-deep/80" : "bg-paper-deep hover:bg-paper-deep/70"
-        }`}
+        className={cn(
+          "min-h-10 rounded-full px-3 text-primary",
+          reacted ? "border-primary/30 bg-accent hover:bg-accent/70" : "bg-card hover:bg-paper-deep",
+        )}
         onClick={() =>
           start(async () => {
             try {
@@ -45,7 +48,7 @@ export function PrayButton({
           })
         }
       >
-        <span aria-hidden>🙏</span>
+        <Heart className={cn("size-4", reacted && "fill-current")} aria-hidden />
         <span>
           {reacted ? t("prayer.reactedLabel") : t("prayer.reactLabel")} · {count}
         </span>

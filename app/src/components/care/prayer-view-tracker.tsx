@@ -3,7 +3,6 @@
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-/** Records one seen entry per visible prayer for this browser reference, once per prayer id. */
 export function PrayerViewTracker({
   prayerIds,
   action,
@@ -15,7 +14,6 @@ export function PrayerViewTracker({
   const sent = useRef<Set<string>>(new Set());
   const inFlight = useRef(false);
   const [, start] = useTransition();
-  const key = prayerIds.join(",");
 
   useEffect(() => {
     if (inFlight.current) return;
@@ -30,14 +28,11 @@ export function PrayerViewTracker({
           if ((res.recorded ?? 0) > 0) router.refresh();
         }
       } catch {
-        // Seen counts are engagement hints; failures stay silent.
       } finally {
         inFlight.current = false;
       }
     });
-    // Only react to the prayer id set changing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [prayerIds, action, router, start]);
 
   return null;
 }
