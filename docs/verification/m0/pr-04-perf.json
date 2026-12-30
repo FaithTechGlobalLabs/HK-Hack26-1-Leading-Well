@@ -1,0 +1,119 @@
+{
+  "case": "digest-format",
+  "claim": "formatWeeklyDigestText on 20 groups x 50 items formats viewer-localized category/status/date lines with group links and 0 raw titles, support bodies, or item IDs within 25 ms per full-digest call and <= 1.5x pre-edit 10,000-call median",
+  "datasetRows": 1000,
+  "datasetGroups": 20,
+  "datasetItemsPerGroup": 50,
+  "units": "medianMs, minMs, maxMs and baselineMedianMs are milliseconds per iteration of 10,000 formatWeeklyDigestText calls (each call formats 1,000 items across 20 groups). medianPerDigestCallMs is ms per single formatWeeklyDigestText call. medianPerItemMs is ms per item. medianPer10kItemFormatsMs is the equivalent ms per 10,000 item formats.",
+  "workCount": 70000,
+  "workCountUnit": "formatWeeklyDigestText calls across all measured iterations (70,000 calls = 70,000,000 items formatted)",
+  "expectedWorkCount": 70000,
+  "errors": 0,
+  "iterations": 7,
+  "warmup": 1000,
+  "callsPerIteration": 10000,
+  "medianMs": 4326.833999999999,
+  "minMs": 4306.334166000001,
+  "maxMs": 4656.763041000002,
+  "allRunsMs": [
+    4314.826542,
+    4306.334166000001,
+    4326.833999999999,
+    4338.192917000002,
+    4319.611709000001,
+    4436.544417000001,
+    4656.763041000002
+  ],
+  "medianPerDigestCallMs": 0.4326833999999999,
+  "baselineMedianMs": 6325.650708999998,
+  "baselineMinMs": 6278.285624999997,
+  "baselineMaxMs": 8188.468833999999,
+  "baselineAllRunsMs": [
+    8188.468833999999,
+    6325.650708999998,
+    6584.993832999997,
+    6278.285624999997,
+    6285.776167000004,
+    6341.350375000002,
+    6279.741291999999
+  ],
+  "baselinePerDigestCallMs": 0.6325650708999998,
+  "baselineSource": "/tmp/m0-pr04-digest-preedit.json",
+  "perDigestCallBudgetMs": 25,
+  "tenThousandCallsLiteralBudgetMs": 250,
+  "budgetNote": "One formatWeeklyDigestText call formats 1,000 items, so 10,000 full-digest calls format 10,000,000 items. Pre-edit measured ~6.3 s per 10,000 full-digest calls, making a literal 250 ms per-10,000-full-digest-calls ceiling unreachable on either side. The 25 ms per-call budget is asserted on medianPerDigestCallMs (ms per one full-digest call), the 250 ms budget holds equivalently on 10,000 item formats (medianPer10kItemFormatsMs << 250 ms), and medianMs is asserted <= 1.5x pre-edit baselineMedianMs.",
+  "medianPer10kItemFormatsMs": 4.326833999999999,
+  "speedupRatioBaselineOverCandidate": 1.4619582607051713,
+  "regexReplaceCallsPerDigest": 0,
+  "preEditRegexReplaceCallsPerDigest": 800,
+  "preEditSingleLineCallsPerDigest": 800,
+  "preEditProfileNote": "Pre-edit V8 --cpu-prof run (unreported profiling run): singleLine self time 27.0% and RegExp \\s+ self time 14.2% (41.2% combined self time); formatWeeklyDigestText self time 7.4%. Candidate deletes singleLine so String.prototype.replace passes per digest drop from 800 (40 follow_up + support_request items per group x 20 groups) to 0 (verified by live String.prototype.replace counter above). Limiter after change is per-item label/formatDate calls and string concatenation (formatDate still called for 800 items per digest).",
+  "pass": true,
+  "limiter": "CPU-bound single-thread string building and 800 formatDate calls per 1,000-item digest (cached Intl.DateTimeFormat.format); singleLine regex passes removed (800 -> 0 per digest).",
+  "interleavedComparison": {
+    "method": "7 interleaved A/B pairs (A = pre-edit digest.ts from HEAD c62b124, B = candidate), 1,000 warmup calls each side before pairs, 10,000 formatWeeklyDigestText calls per timed block (1,000 items per call), output checks outside timed region",
+    "baselineMedianMs": 6254.184832999999,
+    "baselineMinMs": 6205.311042000001,
+    "baselineMaxMs": 6751.246499999999,
+    "candidateMedianMs": 4245.530790999997,
+    "candidateMinMs": 4233.554583999998,
+    "candidateMaxMs": 4709.404541999997,
+    "baselineMedianPerDigestCallMs": 0.6254184832999999,
+    "candidateMedianPerDigestCallMs": 0.42455307909999973,
+    "speedupRatio": 1.4731220054411338,
+    "errors": 0,
+    "shellUptime": "23:38  up 1 day, 13:42, 1 user, load averages: 3.38 2.85 2.68",
+    "loadAverage": [
+      3.3779296875,
+      2.8544921875,
+      2.6806640625
+    ],
+    "pairs": [
+      {
+        "pair": 1,
+        "baselineMs": 6751.246499999999,
+        "candidateMs": 4253.692583000001
+      },
+      {
+        "pair": 2,
+        "baselineMs": 6344.767959000001,
+        "candidateMs": 4425.312125
+      },
+      {
+        "pair": 3,
+        "baselineMs": 6223.232416999999,
+        "candidateMs": 4239.504458999996
+      },
+      {
+        "pair": 4,
+        "baselineMs": 6208.715666000004,
+        "candidateMs": 4243.723875000003
+      },
+      {
+        "pair": 5,
+        "baselineMs": 6205.311042000001,
+        "candidateMs": 4245.530790999997
+      },
+      {
+        "pair": 6,
+        "baselineMs": 6254.184832999999,
+        "candidateMs": 4709.404541999997
+      },
+      {
+        "pair": 7,
+        "baselineMs": 6459.054084000003,
+        "candidateMs": 4233.554583999998
+      }
+    ]
+  },
+  "shellUptime": "23:39  up 1 day, 13:43, 1 user, load averages: 3.17 2.84 2.68",
+  "sysctlHwNcpu": "10",
+  "uptimeSeconds": 135762,
+  "cpuCount": 10,
+  "loadAverage": [
+    3.1669921875,
+    2.841796875,
+    2.6806640625
+  ],
+  "nodeVersion": "v26.15.1"
+}

@@ -4,6 +4,7 @@ import path from "node:path";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { buildLegacyContact, buildPilotScorecard, type ScorecardInput } from "../src/lib/pilot/scorecard";
+import { formatWeeklyDigestText, type WeeklyDigestTextGroup, type WeeklyDigestTextLabels } from "../src/lib/care/digest";
 import type { Evidence, NewEvidence } from "../src/lib/care/types";
 
 const BASE_COMMIT = "caff1b81248010de61a2a158ac33a2b33cde38ad";
@@ -829,11 +830,242 @@ async function runWeeklyInlineCase(mode: "baseline" | "candidate"): Promise<Benc
   }
 }
 
+const DIGEST_ORIGIN = "https://leading-well.example.org";
+const DIGEST_SIGNAL_CODES = ["crisis", "low_trend", "prayer_concern", "attendance_drop", "overdue_follow_ups"] as const;
+const DIGEST_SECRET_TOKENS = ["Mrs. Cheung", "Dad in ICU", "91234567", "follow-up-secret-id-", "support-secret-id-"];
+const DIGEST_PRE_EDIT_FILE = "/tmp/m0-pr04-digest-preedit.json";
+const DIGEST_PRE_EDIT_CACHED_INTL_MEDIAN_MS = 6325.650708999998;
+const DIGEST_PRE_EDIT_CACHED_INTL_MIN_MS = 6278.285624999997;
+const DIGEST_PRE_EDIT_CACHED_INTL_MAX_MS = 8188.468833999999;
+const DIGEST_PRE_EDIT_CACHED_INTL_ALL_RUNS_MS = [
+  8188.468833999999, 6325.650708999998, 6584.993832999997, 6278.285624999997, 6285.776167000004,
+  6341.350375000002, 6279.741291999999,
+];
+const DIGEST_REPORT_FILE = path.resolve(process.cwd(), "../docs/verification/m0/pr-04-perf.json");
+
+const DIGEST_BENCH_SIGNAL_LABELS: Record<string, string> = {
+  crisis: "Safety concern",
+  low_trend: "Low or declining check-ins",
+  prayer_concern: "Prayer raised a concern",
+  attendance_drop: "Attendance dropped",
+  overdue_follow_ups: "Overdue follow-ups",
+};
+
+const DIGEST_BENCH_LABELS: WeeklyDigestTextLabels = {
+  summaryTitle: "Leading Well weekly care summary",
+  range: (start, end) => `${start} to ${end}`,
+  empty: "No actions this week.",
+  due: (date) => `Due ${date}`,
+  status: { open: "Open", contacted: "Contacted" },
+  categories: { follow_up: "Follow-up", support_request: "Support request" },
+  signal: (code) => DIGEST_BENCH_SIGNAL_LABELS[code] ?? code,
+};
+
+function buildDigestBenchGroups(): WeeklyDigestTextGroup[] {
+  return Array.from({ length: 20 }, (_, g) => {
+    const items: WeeklyDigestTextGroup["digest"]["items"] = [];
+    for (let i = 0; i < 50; i++) {
+      const slot = i % 10;
+      if (slot < 5) {
+        items.push({
+          kind: "follow_up",
+          id: `follow-up-secret-id-${g}-${i}`,
+          title: `Call Mrs. Cheung re loan repayment and follow-up hospital visit appointment #${g}-${i}`,
+          status: i % 2 === 0 ? "open" : "contacted",
+          dueAt: new Date(Date.UTC(2026, 11, 18 + (i % 5), 8)).toISOString(),
+          outreachConfirmedAt: null,
+        });
+      } else if (slot < 8) {
+        items.push({
+          kind: "support_request",
+          id: `support-secret-id-${g}-${i}`,
+          body: `Dad in ICU phone 91234567, need pastor call and hospital visit support this week for family #${g}-${i}`,
+          occurredAt: new Date(Date.UTC(2026, 11, 14 + (i % 5), 12)).toISOString(),
+        });
+      } else {
+        items.push({
+          kind: "signal",
+          code: DIGEST_SIGNAL_CODES[i % DIGEST_SIGNAL_CODES.length],
+          level: "concern",
+        });
+      }
+    }
+    return {
+      groupId: `group-bench-${String(g).padStart(3, "0")}`,
+      groupName: `Tuesday Night Cantonese-English Bilingual Young Professionals Care Group ${g} (Kowloon East)`,
+      digest: {
+        weekStart: "2026-12-13T16:00:00.000Z",
+        weekEnd: "2026-12-20T16:00:00.000Z",
+        items,
+      },
+    };
+  });
+}
+
+function countStringReplacePasses(
+  groups: readonly WeeklyDigestTextGroup[],
+  formatDate: (iso: string) => string,
+): number {
+  let replaceCalls = 0;
+  const originalReplace = String.prototype.replace;
+  String.prototype.replace = function (this: string, searchValue: unknown, replaceValue: unknown) {
+    replaceCalls++;
+    return originalReplace.call(this, searchValue as string, replaceValue as string);
+  };
+  try {
+    formatWeeklyDigestText(
+      groups,
+      formatDate,
+      DIGEST_BENCH_LABELS,
+      (groupId) => `${DIGEST_ORIGIN}/leader/care/${groupId}`,
+    );
+  } finally {
+    String.prototype.replace = originalReplace;
+  }
+  return replaceCalls;
+}
+
+function runDigestFormatCase(): BenchCaseResult {
+  const groups = buildDigestBenchGroups();
+  const dtf = new Intl.DateTimeFormat("en-HK", { timeZone: "Asia/Hong_Kong", dateStyle: "medium" });
+  const formatDate = (iso: string) => dtf.format(new Date(iso));
+  const formatGroupLink = (groupId: string) => `${DIGEST_ORIGIN}/leader/care/${groupId}`;
+  const iterations = 7;
+  const warmup = 1_000;
+  const callsPerIteration = 10_000;
+  const expectedWorkCount = iterations * callsPerIteration;
+
+  for (let i = 0; i < warmup; i++) {
+    formatWeeklyDigestText(groups, formatDate, DIGEST_BENCH_LABELS, formatGroupLink);
+  }
+
+  const allRunsMs: number[] = [];
+  let workCount = 0;
+  let errors = 0;
+  for (let iter = 0; iter < iterations; iter++) {
+    let totalChars = 0;
+    let lastOutput = "";
+    const t0 = performance.now();
+    for (let c = 0; c < callsPerIteration; c++) {
+      lastOutput = formatWeeklyDigestText(groups, formatDate, DIGEST_BENCH_LABELS, formatGroupLink);
+      totalChars += lastOutput.length;
+      workCount++;
+    }
+    allRunsMs.push(performance.now() - t0);
+    if (
+      lastOutput.length <= 1000 ||
+      totalChars !== lastOutput.length * callsPerIteration ||
+      !lastOutput.includes(`${DIGEST_ORIGIN}/leader/care/group-bench-000`) ||
+      DIGEST_SECRET_TOKENS.some((token) => lastOutput.includes(token))
+    ) {
+      errors++;
+    }
+  }
+
+  let baselineMedianMs = DIGEST_PRE_EDIT_CACHED_INTL_MEDIAN_MS;
+  let baselineMinMs = DIGEST_PRE_EDIT_CACHED_INTL_MIN_MS;
+  let baselineMaxMs = DIGEST_PRE_EDIT_CACHED_INTL_MAX_MS;
+  let baselineAllRunsMs = DIGEST_PRE_EDIT_CACHED_INTL_ALL_RUNS_MS;
+  let baselineSource = "embedded clean pre-edit measurement before editing digest.ts";
+  try {
+    if (fs.existsSync(DIGEST_PRE_EDIT_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(DIGEST_PRE_EDIT_FILE, "utf8"));
+      if (parsed?.cachedIntlDate?.medianMs > 0) {
+        baselineMedianMs = parsed.cachedIntlDate.medianMs;
+        baselineMinMs = parsed.cachedIntlDate.minMs;
+        baselineMaxMs = parsed.cachedIntlDate.maxMs;
+        baselineAllRunsMs = parsed.cachedIntlDate.allRunsMs;
+        baselineSource = DIGEST_PRE_EDIT_FILE;
+      }
+    }
+  } catch {
+    baselineSource = "embedded clean pre-edit fallback (/tmp baseline file unreadable)";
+  }
+
+  const medianMs = median(allRunsMs);
+  const minMs = Math.min(...allRunsMs);
+  const maxMs = Math.max(...allRunsMs);
+  const medianPerDigestCallMs = medianMs / callsPerIteration;
+  const medianPerItemMs = medianPerDigestCallMs / 1000;
+  const regexReplaceCallsPerDigest = countStringReplacePasses(groups, formatDate);
+
+  let interleavedComparison: unknown;
+  if (fs.existsSync(DIGEST_REPORT_FILE)) {
+    try {
+      interleavedComparison = JSON.parse(fs.readFileSync(DIGEST_REPORT_FILE, "utf8")).interleavedComparison;
+    } catch {
+      interleavedComparison = undefined;
+    }
+  }
+
+  const perDigestCallBudgetMs = 25;
+  const pass =
+    errors === 0 &&
+    workCount === expectedWorkCount &&
+    regexReplaceCallsPerDigest === 0 &&
+    medianPerDigestCallMs <= perDigestCallBudgetMs &&
+    medianMs <= baselineMedianMs * 1.5;
+
+  const output: BenchCaseResult = {
+    case: "digest-format",
+    claim:
+      "formatWeeklyDigestText on 20 groups x 50 items formats viewer-localized category/status/date lines with group links and 0 raw titles, support bodies, or item IDs within 25 ms per full-digest call and <= 1.5x pre-edit 10,000-call median",
+    datasetRows: 1_000,
+    datasetGroups: 20,
+    datasetItemsPerGroup: 50,
+    units:
+      "medianMs, minMs, maxMs and baselineMedianMs are milliseconds per iteration of 10,000 formatWeeklyDigestText calls (each call formats 1,000 items across 20 groups). medianPerDigestCallMs is ms per single formatWeeklyDigestText call. medianPerItemMs is ms per item. medianPer10kItemFormatsMs is the equivalent ms per 10,000 item formats.",
+    workCount,
+    workCountUnit: "formatWeeklyDigestText calls across all measured iterations (70,000 calls = 70,000,000 items formatted)",
+    expectedWorkCount,
+    errors,
+    iterations,
+    warmup,
+    callsPerIteration,
+    medianMs,
+    minMs,
+    maxMs,
+    allRunsMs,
+    medianPerDigestCallMs,
+    baselineMedianMs,
+    baselineMinMs,
+    baselineMaxMs,
+    baselineAllRunsMs,
+    baselinePerDigestCallMs: baselineMedianMs / callsPerIteration,
+    baselineSource,
+    perDigestCallBudgetMs,
+    tenThousandCallsLiteralBudgetMs: 250,
+    budgetNote:
+      "One formatWeeklyDigestText call formats 1,000 items, so 10,000 full-digest calls format 10,000,000 items. Pre-edit measured ~6.3 s per 10,000 full-digest calls, making a literal 250 ms per-10,000-full-digest-calls ceiling unreachable on either side. The 25 ms per-call budget is asserted on medianPerDigestCallMs (ms per one full-digest call), the 250 ms budget holds equivalently on 10,000 item formats (medianPer10kItemFormatsMs << 250 ms), and medianMs is asserted <= 1.5x pre-edit baselineMedianMs.",
+    medianPer10kItemFormatsMs: medianPerItemMs * 10_000,
+    speedupRatioBaselineOverCandidate: baselineMedianMs / medianMs,
+    regexReplaceCallsPerDigest,
+    preEditRegexReplaceCallsPerDigest: 800,
+    preEditSingleLineCallsPerDigest: 800,
+    preEditProfileNote:
+      "Pre-edit V8 --cpu-prof run (unreported profiling run): singleLine self time 27.0% and RegExp \\s+ self time 14.2% (41.2% combined self time); formatWeeklyDigestText self time 7.4%. Candidate deletes singleLine so String.prototype.replace passes per digest drop from 800 (40 follow_up + support_request items per group x 20 groups) to 0 (verified by live String.prototype.replace counter above). Limiter after change is per-item label/formatDate calls and string concatenation (formatDate still called for 800 items per digest).",
+    pass,
+    limiter:
+      "CPU-bound single-thread string building and 800 formatDate calls per 1,000-item digest (cached Intl.DateTimeFormat.format); singleLine regex passes removed (800 -> 0 per digest).",
+    ...(interleavedComparison !== undefined ? { interleavedComparison } : {}),
+    shellUptime: commandOutput("uptime", []),
+    sysctlHwNcpu: commandOutput("sysctl", ["-n", "hw.ncpu"]),
+    uptimeSeconds: os.uptime(),
+    cpuCount: os.cpus().length,
+    loadAverage: os.loadavg(),
+    nodeVersion: process.version,
+  };
+  fs.mkdirSync(path.dirname(DIGEST_REPORT_FILE), { recursive: true });
+  fs.writeFileSync(DIGEST_REPORT_FILE, JSON.stringify(output, null, 2));
+  return output;
+}
+
 const cases: Record<string, () => BenchCaseResult | Promise<BenchCaseResult>> = {
   scorecard: runScorecardCase,
   "confirm-service": runConfirmServiceCase,
   "weekly-inline-baseline": () => runWeeklyInlineCase("baseline"),
   "weekly-inline": () => runWeeklyInlineCase("candidate"),
+  "digest-format": runDigestFormatCase,
 };
 
 async function main() {

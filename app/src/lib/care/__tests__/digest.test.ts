@@ -1,6 +1,8 @@
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import en from "../../../../messages/en.json";
+import zh from "../../../../messages/zh-Hant.json";
 import { DemoRepo, resetDemoDb } from "../../data/demo";
 import type { AppUser, Repo } from "../../data/types";
 import { buildWeeklyDigest, formatWeeklyDigestText, type WeeklyDigestTextLabels } from "../digest";
@@ -369,13 +371,15 @@ describe("formatWeeklyDigestText", () => {
     empty: "No actions this week.",
     due: (date) => `Due ${date}`,
     status: { open: "Open", contacted: "Contacted" },
-    supportFallback: "Support request",
+    categories: { follow_up: "Follow-up", support_request: "Support request" },
     signal: (code) => signalLabels[code],
   };
+  const formatGroupLink = (groupId: string) => `https://leading-well.test/leader/care/${groupId}`;
 
   it("formats every group in order with the week range, actions and empty state", () => {
     const groups = [
       {
+        groupId: GROUP_ID,
         groupName: "Tuesday Night Care Group",
         digest: {
           weekStart: "2026-12-13T16:00:00.000Z",
@@ -401,20 +405,21 @@ describe("formatWeeklyDigestText", () => {
         },
       },
       {
+        groupId: "group-friday",
         groupName: "Friday Women's Group",
         digest: { weekStart: "2026-12-13T16:00:00.000Z", weekEnd: "2026-12-20T16:00:00.000Z", items: [] },
       },
     ];
 
-    expect(formatWeeklyDigestText(groups, formatDate, labels)).toBe(
+    expect(formatWeeklyDigestText(groups, formatDate, labels, formatGroupLink)).toBe(
       [
         "Leading Well weekly care summary",
         "2026-12-13 to 2026-12-20",
         "",
         "Tuesday Night Care Group",
-        "- Check in with Ben (Contacted, Due 2026-12-18)",
-        "- Need prayer support (2026-12-16)",
-        "- Support request (2026-12-17)",
+        `- Follow-up (Contacted, Due 2026-12-18): ${formatGroupLink(GROUP_ID)}`,
+        `- Support request (2026-12-16): ${formatGroupLink(GROUP_ID)}`,
+        `- Support request (2026-12-17): ${formatGroupLink(GROUP_ID)}`,
         "- Safety concern",
         "",
         "Friday Women's Group",
@@ -424,7 +429,7 @@ describe("formatWeeklyDigestText", () => {
   });
 
   it("returns an empty string when there are no groups", () => {
-    expect(formatWeeklyDigestText([], formatDate, labels)).toBe("");
+    expect(formatWeeklyDigestText([], formatDate, labels, formatGroupLink)).toBe("");
   });
 
   it("keeps hidden and redacted details out of the copied text", () => {
@@ -456,7 +461,12 @@ describe("formatWeeklyDigestText", () => {
       summary: { en: "Secret summary", zh: "秘密摘要" },
     });
     const digest = buildWeeklyDigest(GROUP_ID, projected(evidence), analysis, NOW);
-    const text = formatWeeklyDigestText([{ groupName: "Tuesday Night Care Group", digest }], formatDate, labels);
+    const text = formatWeeklyDigestText(
+      [{ groupId: GROUP_ID, groupName: "Tuesday Night Care Group", digest }],
+      formatDate,
+      labels,
+      formatGroupLink,
+    );
 
     for (const secret of [
       "Secret Name",
@@ -467,12 +477,155 @@ describe("formatWeeklyDigestText", () => {
       "secretTheme",
       "Secret summary",
       "秘密摘要",
+      "Check in about study",
+      "Need prayer support",
     ]) {
       expect(text).not.toContain(secret);
     }
-    expect(text).toContain("- Check in about study (Open, Due 2026-12-18)");
-    expect(text).toContain("- Need prayer support (");
+    expect(text).toContain(`- Follow-up (Open, Due 2026-12-18): ${formatGroupLink(GROUP_ID)}`);
+    expect(text).toContain(`- Support request (`);
+    expect(text).toContain(`: ${formatGroupLink(GROUP_ID)}`);
     expect(text).toContain("- Safety concern");
+  });
+
+  it("omits follow-up titles, support bodies, and item evidence IDs from copied lines", () => {
+    const groupId = "group-leak-check";
+    const digest = {
+      weekStart: WEEK_START,
+      weekEnd: WEEK_END,
+      items: [
+        {
+          kind: "follow_up" as const,
+          id: "follow-up-secret-id-1",
+          title: "Call Mrs. Cheung re loan",
+          status: "open" as const,
+          dueAt: "2026-12-18T08:00:00.000Z",
+          outreachConfirmedAt: null,
+        },
+        {
+          kind: "support_request" as const,
+          id: "support-secret-id-1",
+          body: "Dad in ICU phone 91234567",
+          occurredAt: "2026-12-16T12:00:00.000Z",
+        },
+      ],
+    };
+    const text = formatWeeklyDigestText(
+      [{ groupId, groupName: "Tuesday Night Care Group", digest }],
+      formatDate,
+      labels,
+      formatGroupLink,
+    );
+
+    for (const secret of [
+      "Mrs. Cheung",
+      "Cheung",
+      "Call Mrs. Cheung re loan",
+      "Dad in ICU",
+      "91234567",
+      "follow-up-secret-id-1",
+      "support-secret-id-1",
+    ]) {
+      expect(text).not.toContain(secret);
+    }
+    expect(text).toContain(labels.categories.follow_up);
+    expect(text).toContain(labels.categories.support_request);
+    expect(text).toContain(labels.status.open);
+    expect(text).toContain(labels.due(formatDate("2026-12-18T08:00:00.000Z")));
+    expect(text).toContain(`/leader/care/${groupId}`);
+    expect(text).toContain(
+      `- ${labels.categories.follow_up} (${labels.status.open}, ${labels.due("2026-12-18")}): ${formatGroupLink(groupId)}`,
+    );
+  });
+
+  it("formats copied lines with Traditional Chinese catalog labels in input group and item order", () => {
+    const zhFormatDate = (() => {
+      const dtf = new Intl.DateTimeFormat("zh-Hant", { timeZone: "Asia/Hong_Kong", dateStyle: "medium" });
+      return (iso: string) => dtf.format(new Date(iso));
+    })();
+    const zhLabels: WeeklyDigestTextLabels = {
+      summaryTitle: zh.leader.weeklySummaryTitle,
+      range: (start, end) => zh.leader.weeklyRange.replace("{start}", start).replace("{end}", end),
+      empty: zh.leader.weeklyEmpty,
+      due: (date) => zh.leader.weeklyDue.replace("{date}", date),
+      status: { open: zh.leaderHub.open, contacted: zh.leaderHub.contacted },
+      categories: { follow_up: zh.care.kinds.follow_up, support_request: zh.care.kinds.support_request },
+      signal: (code) => zh.care.signals[code],
+    };
+    const groups = [
+      {
+        groupId: "group-zh-zeta",
+        groupName: "Zeta Fellowship Group",
+        digest: {
+          weekStart: WEEK_START,
+          weekEnd: WEEK_END,
+          items: [
+            { kind: "signal" as const, code: "low_trend" as const, level: "watch" as const },
+            {
+              kind: "follow_up" as const,
+              id: "zh-secret-id-9",
+              title: "Call Cheung 91234567",
+              status: "contacted" as const,
+              dueAt: "2026-12-19T08:00:00.000Z",
+              outreachConfirmedAt: null,
+            },
+            {
+              kind: "support_request" as const,
+              id: "zh-support-9",
+              body: "Dad in ICU 91234567",
+              occurredAt: "2026-12-16T12:00:00.000Z",
+            },
+          ],
+        },
+      },
+      {
+        groupId: "group-zh-alpha",
+        groupName: "Alpha Fellowship Group",
+        digest: { weekStart: WEEK_START, weekEnd: WEEK_END, items: [] },
+      },
+    ];
+
+    expect(zh.leader.weeklySummaryTitle).not.toBe(en.leader.weeklySummaryTitle);
+    expect(zh.care.kinds.follow_up).not.toBe(en.care.kinds.follow_up);
+    expect(zh.care.kinds.support_request).not.toBe(en.care.kinds.support_request);
+
+    const text = formatWeeklyDigestText(groups, zhFormatDate, zhLabels, formatGroupLink);
+    const firstRange = zhLabels.range(
+      zhFormatDate(WEEK_START),
+      zhFormatDate(new Date(Date.parse(WEEK_END) - 1).toISOString()),
+    );
+
+    expect(text).toContain(zh.leader.weeklySummaryTitle);
+    expect(text).toContain(firstRange);
+    expect(text).toContain("至");
+    expect(text).toContain(zh.care.kinds.follow_up);
+    expect(text).toContain(zh.care.kinds.support_request);
+    expect(text).toContain(zh.leaderHub.contacted);
+    expect(text).toContain(zh.care.signals.low_trend);
+    expect(text).toContain(zh.leader.weeklyEmpty);
+    expect(text).toContain(formatGroupLink("group-zh-zeta"));
+    expect(text).not.toContain(en.care.kinds.follow_up);
+
+    const summaryIdx = text.indexOf(zh.leader.weeklySummaryTitle);
+    const rangeIdx = text.indexOf(firstRange);
+    const zetaIdx = text.indexOf("Zeta Fellowship Group");
+    const alphaIdx = text.indexOf("Alpha Fellowship Group");
+    expect(summaryIdx).toBeGreaterThanOrEqual(0);
+    expect(rangeIdx).toBeGreaterThan(summaryIdx);
+    expect(zetaIdx).toBeGreaterThan(rangeIdx);
+    expect(alphaIdx).toBeGreaterThan(zetaIdx);
+
+    const lowTrendIdx = text.indexOf(zh.care.signals.low_trend);
+    const followUpIdx = text.indexOf(zh.care.kinds.follow_up);
+    const supportIdx = text.indexOf(zh.care.kinds.support_request);
+    expect(lowTrendIdx).toBeGreaterThan(zetaIdx);
+    expect(followUpIdx).toBeGreaterThan(lowTrendIdx);
+    expect(supportIdx).toBeGreaterThan(followUpIdx);
+    expect(text.indexOf(zh.leader.weeklyEmpty)).toBeGreaterThan(alphaIdx);
+
+    for (const secret of ["Cheung", "Dad in ICU", "91234567", "zh-secret-id-9", "zh-support-9"]) {
+      expect(text).not.toContain(secret);
+    }
   });
 });
 
