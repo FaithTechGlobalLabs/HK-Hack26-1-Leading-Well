@@ -145,7 +145,7 @@ export function WeeklyItemActions({
         )}
       </div>
       <details data-testid={`weekly-script-${suffix}`} className="w-full text-compact">
-        <summary className="cursor-pointer select-none font-medium text-primary">{t("outreachScriptLabel")}</summary>
+        <summary className="cursor-pointer select-none py-1.5 font-medium text-primary">{t("outreachScriptLabel")}</summary>
         <div className="mt-2 flex flex-col items-start gap-2">
           <p className="text-compact text-ink">{script}</p>
           <CopyButton
