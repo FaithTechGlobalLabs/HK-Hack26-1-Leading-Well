@@ -89,7 +89,7 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
                     <Icon className="size-4" />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col items-start gap-1">
                       <div className="min-w-0">
                         <p
                           className={cn(
@@ -103,7 +103,7 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
                       </div>
                       <Link
                         href={`/leader/care/${groupId}`}
-                        className="inline-flex min-h-6 shrink-0 items-center gap-0.5 rounded-[6px] text-compact text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex min-h-6 items-center gap-0.5 rounded-[6px] text-compact text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {t("weeklyOpen")}
                         <ChevronRight className="size-4" aria-hidden />
