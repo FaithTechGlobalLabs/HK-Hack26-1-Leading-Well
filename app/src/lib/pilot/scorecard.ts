@@ -117,14 +117,56 @@ export interface SurveyScorecard {
   items: SurveyItemScore[];
 }
 
+export interface LegacyContactSummary {
+  flagCount: number;
+  flagsMet48h: number;
+  contactRate48h: number | null;
+  openFlags: number;
+}
+
+export type ReachableFlagKind = "crisis_checkin" | "contact_request" | "member_follow_up";
+
+export interface OutreachFlagOutcome {
+  flagId: string;
+  kind: ReachableFlagKind;
+  groupId: string;
+  createdAt: string;
+  outreachConfirmedAt: string | null;
+  hoursToConfirmation: number | null;
+  met48h: boolean;
+}
+
+export interface LeaderOutreachSummary {
+  metricLabel: "leader-confirmed";
+  reachableCount: number;
+  met48hCount: number;
+  unconfirmedCount: number;
+  contactRate48h: number | null;
+  openInvitationCount: number;
+  legacyOnlyMetCount: number;
+  flags: OutreachFlagOutcome[];
+}
+
+export interface SupportResponseSummary {
+  count: number;
+  resolvedWithin48h: number;
+  rate48h: number | null;
+  medianHoursToResolve: number | null;
+}
+
 export interface PilotScorecard {
   churchId: string;
   periodStart: string;
   periodEnd: string;
+  // Top-level flags/openFlags/flagsMet48h/contactRate48h stay legacy values during the parallel cycle.
   flags: FlagOutcome[];
   openFlags: FlagOutcome[];
   flagsMet48h: number;
   contactRate48h: number | null;
+  // Optional on the type only so legacy-only literal fixtures still compile; buildPilotScorecard always sets all three.
+  legacy?: LegacyContactSummary;
+  outreach?: LeaderOutreachSummary;
+  supportResponse?: SupportResponseSummary;
   weeks: WeeklyScorecard[];
   survey: SurveyScorecard;
 }
@@ -144,46 +186,55 @@ function inRange(iso: string, startMs: number, endMs: number): boolean {
   return !Number.isNaN(t) && t >= startMs && t < endMs;
 }
 
-function contactTime(flagTime: number, e: Evidence): number | null {
-  const atOrAfterFlag = (value: string | null | undefined): number | null => {
-    if (!value) return null;
+export function buildLegacyContact(
+  input: ScorecardInput,
+  startMs: number = Date.parse(input.periodStart),
+  endMs: number = Date.parse(input.periodEnd),
+) {
+  // Min of per-row minimums equals min over all group candidate timestamps >= flag time; binary search avoids O(flags x contacts).
+  const candidatesByGroup = new Map<string, number[]>();
+  const pushCandidate = (value: string | null | undefined, list: number[]) => {
+    if (!value) return;
     const t = Date.parse(value);
-    return !Number.isNaN(t) && t >= flagTime ? t : null;
+    if (!Number.isNaN(t)) list.push(t);
   };
-  if (e.kind === "care_note") {
-    return atOrAfterFlag(e.createdAt);
+  const rawCandidates = new Map<string, number[]>();
+  for (const e of input.evidence) {
+    if (e.kind !== "care_note" && e.kind !== "follow_up") continue;
+    const arr = rawCandidates.get(e.groupId) ?? [];
+    if (e.kind === "care_note") {
+      pushCandidate( e.createdAt, arr);
+    } else {
+      pushCandidate( e.createdAt, arr);
+      pushCandidate( e.contactedAt, arr);
+      pushCandidate( e.completedAt, arr);
+      for (const entry of e.statusHistory ?? []) {
+        if (entry.status === "contacted" || entry.status === "done") pushCandidate( entry.at, arr);
+      }
+    }
+    rawCandidates.set(e.groupId, arr);
   }
-  if (e.kind === "follow_up") {
-    const out: (number | null)[] = [
-      atOrAfterFlag(e.createdAt),
-      atOrAfterFlag(e.contactedAt),
-      atOrAfterFlag(e.completedAt),
-      ...(e.statusHistory ?? [])
-        .filter((entry) => entry.status === "contacted" || entry.status === "done")
-        .map((entry) => atOrAfterFlag(entry.at)),
-    ];
-    const valid = out.filter((t): t is number => t !== null);
-    return valid.length ? Math.min(...valid) : null;
+  for (const [gid, arr] of rawCandidates) {
+    arr.sort((a, b) => a - b);
+    candidatesByGroup.set(gid, arr);
   }
-  return null;
-}
-
-export function buildPilotScorecard(input: ScorecardInput): PilotScorecard {
-  const startMs = Date.parse(input.periodStart);
-  const endMs = Date.parse(input.periodEnd);
-  const contactEvidence = input.evidence.filter((e) => e.kind === "care_note" || e.kind === "follow_up");
 
   const flags: FlagOutcome[] = input.evidence
     .filter((e) => (e.kind === "checkin" && e.crisis) || e.kind === "support_request")
     .filter((e) => inRange(e.createdAt, startMs, endMs))
     .map((flag) => {
       const ft = Date.parse(flag.createdAt);
+      const sorted = candidatesByGroup.get(flag.groupId ?? "");
       let first: number | null = null;
-      for (const c of contactEvidence) {
-        if (c.kind !== "care_note" && c.kind !== "follow_up") continue;
-        if (c.groupId !== flag.groupId) continue;
-        const t = contactTime(ft, c);
-        if (t != null && (first == null || t < first)) first = t;
+      if (sorted?.length) {
+        let lo = 0;
+        let hi = sorted.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (sorted[mid] < ft) lo = mid + 1;
+          else hi = mid;
+        }
+        if (lo < sorted.length) first = sorted[lo];
       }
       const hours = first == null ? null : (first - ft) / HOUR_MS;
       return {
@@ -201,6 +252,113 @@ export function buildPilotScorecard(input: ScorecardInput): PilotScorecard {
 
   const openFlags = flags.filter((f) => f.open);
   const flagsMet48h = flags.filter((f) => f.met48h).length;
+  return {
+    flags,
+    openFlags,
+    flagsMet48h,
+    contactRate48h: flags.length ? Number((flagsMet48h / flags.length).toFixed(4)) : null,
+  };
+}
+
+function buildLeaderOutreach(evidence: Evidence[], startMs: number, endMs: number, legacyFlags: FlagOutcome[]): LeaderOutreachSummary {
+  const outreachFlags: OutreachFlagOutcome[] = [];
+  let reachableCount = 0;
+  let met48hCount = 0;
+  let unconfirmedCount = 0;
+  let openInvitationCount = 0;
+
+  for (const e of evidence) {
+    if (!inRange(e.createdAt, startMs, endMs)) continue;
+    let kind: ReachableFlagKind | null = null;
+    let confRaw: string | null | undefined;
+    if (e.kind === "checkin" && e.author.role === "member" && (e.crisis || e.wantsContact)) {
+      if (e.author.shareWithLeader === true) {
+        kind = e.crisis ? "crisis_checkin" : "contact_request";
+      } else {
+        openInvitationCount++;
+      }
+      confRaw = e.outreachConfirmedAt;
+    } else if (e.kind === "follow_up" && typeof e.subject === "string" && e.subject.trim() !== "") {
+      kind = "member_follow_up";
+      confRaw = e.outreachConfirmedAt;
+    }
+    if (!kind) continue;
+
+    reachableCount++;
+    const ft = Date.parse(e.createdAt);
+    const confMs = typeof confRaw === "string" ? Date.parse(confRaw) : NaN;
+    const validConf = Number.isFinite(confMs) && confMs >= ft;
+    const outreachConfirmedAt = validConf && typeof confRaw === "string" ? confRaw : null;
+    const met48h = validConf && confMs <= ft + 48 * HOUR_MS;
+    if (outreachConfirmedAt === null) unconfirmedCount++;
+    if (met48h) met48hCount++;
+    outreachFlags.push({
+      flagId: e.id,
+      kind,
+      groupId: e.groupId ?? "",
+      createdAt: e.createdAt,
+      outreachConfirmedAt,
+      hoursToConfirmation: validConf ? Number(((confMs - ft) / HOUR_MS).toFixed(4)) : null,
+      met48h,
+    });
+  }
+
+  outreachFlags.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.flagId.localeCompare(b.flagId));
+  const metIds = new Set(outreachFlags.filter((f) => f.met48h).map((f) => f.flagId));
+  return {
+    metricLabel: "leader-confirmed",
+    reachableCount,
+    met48hCount,
+    unconfirmedCount,
+    contactRate48h: reachableCount ? Number((met48hCount / reachableCount).toFixed(4)) : null,
+    openInvitationCount,
+    legacyOnlyMetCount: legacyFlags.filter((f) => f.met48h && !metIds.has(f.flagId)).length,
+    flags: outreachFlags,
+  };
+}
+
+function buildSupportResponse(evidence: Evidence[], startMs: number, endMs: number): SupportResponseSummary {
+  let count = 0;
+  let resolvedWithin48h = 0;
+  const hoursList: number[] = [];
+  for (const e of evidence) {
+    if (e.kind !== "support_request" || !inRange(e.createdAt, startMs, endMs)) continue;
+    count++;
+    const ct = Date.parse(e.createdAt);
+    const rt = e.resolvedAt ? Date.parse(e.resolvedAt) : NaN;
+    if (e.status === "resolved" && Number.isFinite(rt) && rt >= ct) {
+      hoursList.push((rt - ct) / HOUR_MS);
+      if (rt <= ct + 48 * HOUR_MS) resolvedWithin48h++;
+    }
+  }
+  hoursList.sort((a, b) => a - b);
+  const mid = hoursList.length >> 1;
+  const median =
+    hoursList.length === 0
+      ? null
+      : hoursList.length % 2 === 1
+        ? hoursList[mid]
+        : (hoursList[mid - 1] + hoursList[mid]) / 2;
+  return {
+    count,
+    resolvedWithin48h,
+    rate48h: count ? Number((resolvedWithin48h / count).toFixed(4)) : null,
+    medianHoursToResolve: median == null ? null : Number(median.toFixed(4)),
+  };
+}
+
+export function buildPilotScorecard(input: ScorecardInput): PilotScorecard {
+  const startMs = Date.parse(input.periodStart);
+  const endMs = Date.parse(input.periodEnd);
+  const legacyContact = buildLegacyContact(input, startMs, endMs);
+  const legacy: LegacyContactSummary = {
+    flagCount: legacyContact.flags.length,
+    flagsMet48h: legacyContact.flagsMet48h,
+    contactRate48h: legacyContact.contactRate48h,
+    openFlags: legacyContact.openFlags.length,
+  };
+  const outreach = buildLeaderOutreach(input.evidence, startMs, endMs, legacyContact.flags);
+  const supportResponse = buildSupportResponse(input.evidence, startMs, endMs);
 
   const leaderIds = new Set(input.leaders.filter((l) => l.role === "leader").map((l) => l.userId));
   const activeLeaders = leaderIds.size;
@@ -279,10 +437,13 @@ export function buildPilotScorecard(input: ScorecardInput): PilotScorecard {
     churchId: input.churchId,
     periodStart: input.periodStart,
     periodEnd: input.periodEnd,
-    flags,
-    openFlags,
-    flagsMet48h,
-    contactRate48h: flags.length ? Number((flagsMet48h / flags.length).toFixed(4)) : null,
+    flags: legacyContact.flags,
+    openFlags: legacyContact.openFlags,
+    flagsMet48h: legacyContact.flagsMet48h,
+    contactRate48h: legacyContact.contactRate48h,
+    legacy,
+    outreach,
+    supportResponse,
     weeks,
     survey,
   };
@@ -322,9 +483,31 @@ export function toScorecardCsv(scorecard: PilotScorecard): string {
     );
   }
   lines.push("");
-  lines.push("section,invitedLeaders,beforeCount,afterCount,matchedPairs,matchedRate,contactRate48h,flagsMet48h");
   lines.push(
-    ["survey", scorecard.survey.invitedLeaders, scorecard.survey.beforeCount, scorecard.survey.afterCount, scorecard.survey.matchedPairs, scorecard.survey.matchedRate ?? "", scorecard.contactRate48h ?? "", scorecard.flagsMet48h]
+    "section,invitedLeaders,beforeCount,afterCount,matchedPairs,matchedRate,legacyContactRate48h,legacyFlagsMet48h,legacyFlagCount,leaderConfirmedContactRate48h,leaderConfirmedMet48h,reachableFlagCount,openInvitationCount,legacyOnlyMetCount,supportResolvedRate48h,metricBasis",
+  );
+  const legacyRate = scorecard.legacy ? scorecard.legacy.contactRate48h : scorecard.contactRate48h;
+  const legacyMet = scorecard.legacy ? scorecard.legacy.flagsMet48h : scorecard.flagsMet48h;
+  const legacyCount = scorecard.legacy ? scorecard.legacy.flagCount : scorecard.flags.length;
+  lines.push(
+    [
+      "survey",
+      scorecard.survey.invitedLeaders,
+      scorecard.survey.beforeCount,
+      scorecard.survey.afterCount,
+      scorecard.survey.matchedPairs,
+      scorecard.survey.matchedRate ?? "",
+      legacyRate ?? "",
+      legacyMet,
+      legacyCount,
+      scorecard.outreach?.contactRate48h ?? "",
+      scorecard.outreach?.met48hCount ?? 0,
+      scorecard.outreach?.reachableCount ?? 0,
+      scorecard.outreach?.openInvitationCount ?? 0,
+      scorecard.outreach?.legacyOnlyMetCount ?? 0,
+      scorecard.supportResponse?.rate48h ?? "",
+      scorecard.outreach?.metricLabel ?? "leader-confirmed",
+    ]
       .map(csvCell)
       .join(","),
   );

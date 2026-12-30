@@ -49,6 +49,7 @@ export interface CheckinEvidence extends EvidenceBase, GroupScoped {
   themes: Record<string, number>;
   wantsContact: boolean;
   crisis: boolean;
+  outreachConfirmedAt?: string | null;
 }
 
 export type PrayerAuthor =
@@ -128,6 +129,7 @@ export interface FollowUpEvidence extends EvidenceBase, GroupScoped {
   completedAt: string | null;
   shareWithPastor: boolean;
   statusHistory: FollowUpStatusChange[];
+  outreachConfirmedAt?: string | null;
 }
 
 export interface FollowUpStatusChange {

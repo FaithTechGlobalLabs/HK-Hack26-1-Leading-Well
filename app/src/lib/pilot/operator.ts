@@ -65,6 +65,11 @@ export interface OperatorAggregate {
   flags: number;
   flagsMet48h: number;
   contactRate48h: number | null;
+  legacyContactRate48h: number | null;
+  leaderConfirmedContactRate48h: number | null;
+  leaderConfirmedMet48h: number;
+  reachableFlagCount: number;
+  openInvitationCount: number;
   openFlags: number;
   weeks: WeeklyScorecard[];
   survey: {
@@ -143,11 +148,20 @@ export function aggregateOperatorScorecards(entries: OperatorChurchScorecard[]):
 
   const invitedLeaders = entries.reduce((s, e) => s + e.scorecard.survey.invitedLeaders, 0);
   const matchedPairs = entries.reduce((s, e) => s + e.scorecard.survey.matchedPairs, 0);
+  const leaderConfirmedMet48h = entries.reduce((s, e) => s + (e.scorecard.outreach?.met48hCount ?? 0), 0);
+  const reachableFlagCount = entries.reduce((s, e) => s + (e.scorecard.outreach?.reachableCount ?? 0), 0);
+  const openInvitationCount = entries.reduce((s, e) => s + (e.scorecard.outreach?.openInvitationCount ?? 0), 0);
+  const legacyContactRate48h = flags ? Number((flagsMet48h / flags).toFixed(4)) : null;
 
   return {
     flags,
     flagsMet48h,
-    contactRate48h: flags ? Number((flagsMet48h / flags).toFixed(4)) : null,
+    contactRate48h: legacyContactRate48h,
+    legacyContactRate48h,
+    leaderConfirmedContactRate48h: reachableFlagCount ? Number((leaderConfirmedMet48h / reachableFlagCount).toFixed(4)) : null,
+    leaderConfirmedMet48h,
+    reachableFlagCount,
+    openInvitationCount,
     openFlags,
     weeks,
     survey: {
@@ -247,8 +261,27 @@ export function toOperatorCsv(data: OperatorData): string {
   }
   const a = data.aggregate;
   lines.push("# aggregate");
-  lines.push("section,flags,flagsMet48h,contactRate48h,openFlags,invitedLeaders,matchedPairs,matchedRate");
-  lines.push(["aggregate", a.flags, a.flagsMet48h, a.contactRate48h ?? "", a.openFlags, a.survey.invitedLeaders, a.survey.matchedPairs, a.survey.matchedRate ?? ""].join(","));
+  lines.push(
+    "section,flags,flagsMet48h,contactRate48h,legacyContactRate48h,leaderConfirmedContactRate48h,leaderConfirmedMet48h,reachableFlagCount,openInvitationCount,metricBasis,openFlags,invitedLeaders,matchedPairs,matchedRate",
+  );
+  lines.push(
+    [
+      "aggregate",
+      a.flags,
+      a.flagsMet48h,
+      a.contactRate48h ?? "",
+      a.legacyContactRate48h ?? "",
+      a.leaderConfirmedContactRate48h ?? "",
+      a.leaderConfirmedMet48h,
+      a.reachableFlagCount,
+      a.openInvitationCount,
+      "leader-confirmed",
+      a.openFlags,
+      a.survey.invitedLeaders,
+      a.survey.matchedPairs,
+      a.survey.matchedRate ?? "",
+    ].join(","),
+  );
   lines.push("section,weekStart,activeLeaders,leadersCheckedIn,leaderCheckinRate,memberPrayers,answeredPrayers,prayedCount,activeGroups,activeGroupsWithPrayer,prayerActivityRate");
   for (const w of a.weeks) {
     lines.push(

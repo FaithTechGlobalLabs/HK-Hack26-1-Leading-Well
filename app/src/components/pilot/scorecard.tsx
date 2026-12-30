@@ -35,20 +35,33 @@ export async function Scorecard({
   const empty = t("notAvailable");
   const stamp = (iso: string | null) =>
     iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : t("noContact");
+  const legacyRate = scorecard.legacy ? scorecard.legacy.contactRate48h : scorecard.contactRate48h;
+  const outreach = scorecard.outreach;
+  const support = scorecard.supportResponse;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Card>
           <CardContent className="p-4">
-            <p className="text-compact font-medium text-ink-soft">{t("summaryFlags")}</p>
-            <p className="mt-1 font-display text-display font-semibold text-ink tabular-nums">{scorecard.flags.length}</p>
+            <p className="text-compact font-medium text-ink-soft">{t("summaryLegacyContact")}</p>
+            <p className="mt-1 font-display text-display font-semibold text-ink tabular-nums" data-testid="scorecard-legacy-rate">
+              {pct(legacyRate, empty)}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
             <p className="text-compact font-medium text-ink-soft">{t("summaryContact")}</p>
-            <p className="mt-1 font-display text-display font-semibold text-ink tabular-nums">{pct(scorecard.contactRate48h, empty)}</p>
+            <p className="mt-1 font-display text-display font-semibold text-ink tabular-nums" data-testid="scorecard-leader-confirmed-rate">
+              {pct(outreach?.contactRate48h ?? null, empty)}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-compact font-medium text-ink-soft">{t("summaryFlags")}</p>
+            <p className="mt-1 font-display text-display font-semibold text-ink tabular-nums">{scorecard.flags.length}</p>
           </CardContent>
         </Card>
         <Card>
@@ -65,6 +78,27 @@ export async function Scorecard({
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="flex flex-col gap-1 text-body text-ink-soft">
+        <p data-testid="scorecard-outreach-line">
+          {t("outreachLine", {
+            met: outreach?.met48hCount ?? 0,
+            reachable: outreach?.reachableCount ?? 0,
+            unconfirmed: outreach?.unconfirmedCount ?? 0,
+            legacyOnly: outreach?.legacyOnlyMetCount ?? 0,
+          })}
+        </p>
+        <p data-testid="scorecard-open-invitations-line">
+          {t("openInvitationLine", { count: outreach?.openInvitationCount ?? 0 })}
+        </p>
+        <p data-testid="scorecard-support-response-line">
+          {t("supportLine", {
+            resolved: support?.resolvedWithin48h ?? 0,
+            count: support?.count ?? 0,
+            median: hours(support?.medianHoursToResolve ?? null, empty),
+          })}
+        </p>
       </div>
 
       <Card>
