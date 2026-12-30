@@ -121,6 +121,10 @@ function toEvidence(row: any): Evidence {
     if (payload.aggregateOnly === true) evidence.aggregateOnly = true;
     else delete evidence.aggregateOnly;
   }
+  if (row.kind === "checkin" || row.kind === "follow_up") {
+    if (typeof payload.outreachConfirmedAt === "string") evidence.outreachConfirmedAt = payload.outreachConfirmedAt;
+    else delete evidence.outreachConfirmedAt;
+  }
   if (row.kind === "follow_up") {
     evidence.status = row.status ?? evidence.status ?? "open";
     evidence.completedAt = row.completed_at ?? evidence.completedAt ?? null;
@@ -286,6 +290,16 @@ export class SupabaseCareRepo implements CareRepo {
         statusHistory: update.statusHistory,
       },
     );
+  }
+
+  async updateOutreachConfirmation(id: string, outreachConfirmedAt: string): Promise<string> {
+    const svc = createSupabaseServiceClient();
+    const row = check(await svc.from("care_evidence").select("payload").eq("id", id).maybeSingle()) as any;
+    if (!row) throw new Error("Care evidence not found");
+    if (typeof row.payload?.outreachConfirmedAt === "string") return row.payload.outreachConfirmedAt;
+    // Payload-only write keeps SQL status and completed_at independent of confirmation.
+    check(await svc.from("care_evidence").update({ payload: { ...(row.payload ?? {}), outreachConfirmedAt } }).eq("id", id));
+    return outreachConfirmedAt;
   }
 
   async updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void> {

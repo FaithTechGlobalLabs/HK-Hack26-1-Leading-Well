@@ -217,6 +217,14 @@ const followUpSchema = z.object({
 
 const followUpStatusSchema = z.enum(FOLLOW_UP_STATUSES);
 
+const outreachEvidenceIdSchema = z.string().min(1).max(128);
+
+export class OutreachNotConfirmableError extends Error {
+  constructor() {
+    super("Outreach confirmation is not allowed for this record");
+  }
+}
+
 const ALLOWED_NEXT: Record<FollowUpStatus, readonly FollowUpStatus[]> = {
   open: ["contacted", "done"],
   contacted: ["done", "open"],
@@ -558,6 +566,30 @@ export async function createFollowUp(
   };
   await care.appendEvidence([item]);
   return { ok: true };
+}
+
+export async function confirmOutreachForFlag(
+  user: AppUser,
+  evidenceId: string,
+  repo: Repo = getRepo(),
+): Promise<{ outreachConfirmedAt: string }> {
+  const id = outreachEvidenceIdSchema.parse(evidenceId);
+  const care = requireCareRepo(repo);
+  if (user.role !== "leader" || !user.church_id) throw new AccessError("Leader role required");
+  const row = (await care.listChurchEvidence(user.church_id)).find((e) => e.id === id);
+  if (!row || row.churchId !== user.church_id || !row.groupId) throw new AccessError("Evidence not found");
+  const group = await ownedGroup(user, row.groupId, repo);
+  if (group.church_id !== user.church_id) throw new AccessError("Group not found");
+  const p = projectForViewer({ role: "leader", userId: user.id, groupId: row.groupId }, row);
+  if (
+    !p ||
+    p.redacted !== false ||
+    !(p.evidence.kind === "follow_up" || (p.evidence.kind === "checkin" && p.evidence.author.role === "member"))
+  ) {
+    throw new OutreachNotConfirmableError();
+  }
+  const stored = await care.updateOutreachConfirmation(row.id, nowIso());
+  return { outreachConfirmedAt: stored };
 }
 
 export async function setFollowUpStatus(
