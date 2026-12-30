@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { performance } from "node:perf_hooks";
 import { buildLegacyContact, buildPilotScorecard, type ScorecardInput } from "../src/lib/pilot/scorecard";
 import type { Evidence, NewEvidence } from "../src/lib/care/types";
@@ -12,6 +12,23 @@ const BASELINE_MIN_MS = 1516.3637499999995;
 const BASELINE_MAX_MS = 1528.4940000000006;
 const PERIOD = { start: "2026-12-01T16:00:00.000Z", end: "2026-12-29T16:00:00.000Z" };
 const HOUR_MS = 3_600_000;
+const WEEKLY_PORT = 3113;
+const WEEKLY_RUNS = 10;
+const WEEKLY_WARMUP = 3;
+const WEEKLY_BASELINE_FILE = path.join(os.tmpdir(), "m0-pr03-weekly-baseline.json");
+const WEEKLY_REPORT_FILE = path.resolve(process.cwd(), "../docs/verification/m0/pr-03-perf.json");
+const WEEKLY_BASELINE_FALLBACK = {
+  baselineMedianMs: 161.4293749999997,
+  baselineMinMs: 158.19895800000086,
+  baselineMaxMs: 166.39858300000014,
+  baselineAllRunsMs: [
+    166.39858300000014, 159.35662499999944, 161.62112499999967, 161.6359160000011, 161.4293749999997,
+    158.19895800000086, 160.98849999999948,
+  ],
+  baselineErrors: 0,
+  baselineClicks: 2,
+  baselineNavigations: 1,
+};
 
 interface BenchCaseResult {
   case: string;
@@ -523,9 +540,300 @@ async function runConfirmServiceCase(): Promise<BenchCaseResult> {
   }
 }
 
+async function seedWeeklyStore(demoFile: string): Promise<void> {
+  const { buildDemoDb } = await import("../src/lib/data/demo");
+  const db = buildDemoDb();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const dueAt = new Date(nowMs - HOUR_MS).toISOString();
+  for (let i = 0; i < WEEKLY_RUNS; i++) {
+    db.evidence.push({
+      id: `perf-followup-${i}`,
+      dedupeKey: `perf-weekly:${i}`,
+      churchId: "church-demo",
+      groupId: "group-demo",
+      kind: "follow_up",
+      source: { kind: "native", channel: "follow_up" },
+      occurredAt: nowIso,
+      createdAt: nowIso,
+      title: `Perf weekly follow-up ${i}`,
+      subject: `Perf Member ${i}`,
+      dueAt,
+      status: "open",
+      contactedAt: null,
+      completedAt: null,
+      shareWithPastor: false,
+      statusHistory: [],
+      outreachConfirmedAt: null,
+      consentVersion: null,
+    } as unknown as (typeof db.evidence)[number]);
+  }
+  fs.writeFileSync(demoFile, JSON.stringify(db));
+}
+
+function readStoredEvidence(demoFile: string): Array<Record<string, unknown>> {
+  const db = JSON.parse(fs.readFileSync(demoFile, "utf8")) as { evidence: Array<Record<string, unknown>> };
+  return db.evidence;
+}
+
+async function waitWeeklyHealth(): Promise<boolean> {
+  try {
+    const res = await fetch(`http://localhost:${WEEKLY_PORT}/api/health`);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function startWeeklyServer(demoFile: string): Promise<ChildProcess> {
+  const child = spawn("npx", ["next", "start", "-p", String(WEEKLY_PORT)], {
+    cwd: process.cwd(),
+    env: {
+      ...process.env,
+      DEMO_DATA_FILE: demoFile,
+      MOCK_AI: "1",
+      OPENAI_API_KEY: "",
+      NEXT_PUBLIC_SUPABASE_URL: "",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
+      SUPABASE_SERVICE_ROLE_KEY: "",
+    },
+    stdio: "ignore",
+  });
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (await waitWeeklyHealth()) return child;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  child.kill("SIGKILL");
+  throw new Error("weekly-inline server failed to start");
+}
+
+async function stopWeeklyServer(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null) return;
+  child.kill("SIGTERM");
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      resolve();
+    }, 3000);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+async function runWeeklyBrowser(mode: "baseline" | "candidate", demoFile: string) {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    const base = `http://localhost:${WEEKLY_PORT}`;
+    await page.goto(`${base}/`);
+    await page.getByTestId("demo-leader").click();
+    await page.waitForURL(/\/leader$/);
+    if (await page.getByTestId("consent-accept").count()) {
+      await page.getByTestId("consent-accept").click();
+      await page.getByTestId("consent-gate").waitFor({ state: "detached" });
+    }
+
+    const runsMs: number[] = [];
+    const warmupMs: number[] = [];
+    const clicksPerRun: number[] = [];
+    const navigationsPerRun: number[] = [];
+    let errors = 0;
+    let persistedCount = 0;
+    let workCount = 0;
+
+    for (let i = 0; i < WEEKLY_RUNS; i++) {
+      const id = `perf-followup-${i}`;
+      await page.goto(`${base}/leader`);
+      const row = page.getByTestId(`weekly-item-follow-up-${id}`);
+      await row.waitFor({ state: "visible" });
+      let clicks = 0;
+      let navigations = 0;
+      const t0 = performance.now();
+      if (mode === "baseline") {
+        await row.getByRole("link").click();
+        clicks++;
+        await page.waitForURL(/\/leader\/care\/group-demo$/);
+        navigations++;
+        await page.getByTestId(`follow-up-mark-contacted-${id}`).click();
+        clicks++;
+        await page.waitForFunction(
+          (testId) =>
+            (document.querySelector(`[data-testid="${testId}"]`)?.textContent ?? "").includes("Contacted"),
+          `follow-up-status-${id}`,
+          { timeout: 15_000 },
+        );
+      } else {
+        await page.getByTestId(`weekly-confirm-${id}`).click();
+        clicks++;
+        await page.waitForSelector(`[data-testid="weekly-outreach-confirmed-${id}"]`, {
+          state: "visible",
+          timeout: 15_000,
+        });
+        if (new URL(page.url()).pathname !== "/leader") errors++;
+        if (await page.getByTestId(`weekly-confirm-${id}`).count()) errors++;
+      }
+      const dt = performance.now() - t0;
+      const stored = readStoredEvidence(demoFile).find((e) => e.id === id);
+      const persisted =
+        mode === "baseline" ? stored?.status === "contacted" : typeof stored?.outreachConfirmedAt === "string";
+      if (persisted) persistedCount++;
+      else errors++;
+      if (i < WEEKLY_WARMUP) warmupMs.push(dt);
+      else {
+        runsMs.push(dt);
+        clicksPerRun.push(clicks);
+        navigationsPerRun.push(navigations);
+        workCount++;
+      }
+    }
+
+    return { runsMs, warmupMs, clicksPerRun, navigationsPerRun, errors, persistedCount, workCount };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runWeeklyInlineCase(mode: "baseline" | "candidate"): Promise<BenchCaseResult> {
+  const demoFile = path.join(os.tmpdir(), `m0-weekly-inline-${mode}-${process.pid}.json`);
+  fs.rmSync(demoFile, { force: true });
+  let child: ChildProcess | null = null;
+  try {
+    await seedWeeklyStore(demoFile);
+    execFileSync("npm", ["run", "build"], { cwd: process.cwd(), stdio: "pipe", maxBuffer: 100 * 1024 * 1024 });
+    child = await startWeeklyServer(demoFile);
+    const result = await runWeeklyBrowser(mode, demoFile);
+    const medianMs = median(result.runsMs);
+    const minMs = Math.min(...result.runsMs);
+    const maxMs = Math.max(...result.runsMs);
+    const measuredP95 = p95(result.runsMs);
+    const warmup = WEEKLY_WARMUP;
+    const iterations = result.runsMs.length;
+    const datasetRows = WEEKLY_RUNS;
+    const uptimeSeconds = os.uptime();
+    const cpuCount = os.cpus().length;
+
+    if (mode === "baseline") {
+      const baselineOut = {
+        baselineMedianMs: medianMs,
+        baselineMinMs: minMs,
+        baselineMaxMs: maxMs,
+        baselineAllRunsMs: result.runsMs,
+        baselineWarmupMs: result.warmupMs,
+        baselineP95Ms: measuredP95,
+        baselineClicks: Math.max(...result.clicksPerRun),
+        baselineNavigations: Math.max(...result.navigationsPerRun),
+        baselineErrors: result.errors,
+        baselinePersistedCount: result.persistedCount,
+        uptimeSeconds,
+        cpuCount,
+      };
+      fs.writeFileSync(WEEKLY_BASELINE_FILE, JSON.stringify(baselineOut, null, 2));
+      const pass =
+        result.errors === 0 &&
+        result.persistedCount === datasetRows &&
+        result.clicksPerRun.every((c) => c === 2) &&
+        result.navigationsPerRun.every((n) => n === 1);
+      return {
+        case: "weekly-inline-baseline",
+        claim:
+          "link-only weekly follow-up outreach flow from /leader: open group page then mark contacted, persisted server transition",
+        datasetRows,
+        workCount: result.workCount,
+        errors: result.errors,
+        iterations,
+        warmup,
+        medianMs,
+        minMs,
+        maxMs,
+        baselineMedianMs: 0,
+        pass,
+        limiter:
+          "Baseline pays a Next client navigation to the group page plus a full server action round-trip and revalidation; DemoRepo sync JSON save dominates the action.",
+        ...baselineOut,
+        clicksPerRun: result.clicksPerRun,
+        navigationsPerRun: result.navigationsPerRun,
+        uptimeSeconds,
+        shellUptime: commandOutput("uptime", []),
+        cpuCount,
+        sysctlHwNcpu: commandOutput("sysctl", ["-n", "hw.ncpu"]),
+        loadAverage: os.loadavg(),
+        nodeVersion: process.version,
+      };
+    }
+
+    const baselineFile = fs.existsSync(WEEKLY_BASELINE_FILE)
+      ? (JSON.parse(fs.readFileSync(WEEKLY_BASELINE_FILE, "utf8")) as typeof WEEKLY_BASELINE_FALLBACK)
+      : WEEKLY_BASELINE_FALLBACK;
+    const maxClicks = Math.max(...result.clicksPerRun);
+    const maxNavigations = Math.max(...result.navigationsPerRun);
+    const errors =
+      result.errors +
+      (result.persistedCount === datasetRows ? 0 : 1) +
+      (result.clicksPerRun.every((c) => c === 1) ? 0 : 1) +
+      (result.navigationsPerRun.every((n) => n === 0) ? 0 : 1);
+    const pass =
+      errors === 0 &&
+      baselineFile.baselineMedianMs > 0 &&
+      baselineFile.baselineErrors === 0 &&
+      medianMs <= baselineFile.baselineMedianMs &&
+      measuredP95 <= 2000;
+    const output: BenchCaseResult = {
+      case: "weekly-inline",
+      claim:
+        "weekly follow-up outreach confirmation from /leader completes inline in 1 click with zero navigation and persisted outreachConfirmedAt no slower than the 2-click link-only flow",
+      datasetRows,
+      workCount: result.workCount,
+      errors,
+      iterations,
+      warmup,
+      medianMs,
+      minMs,
+      maxMs,
+      baselineMedianMs: baselineFile.baselineMedianMs,
+      baselineMinMs: baselineFile.baselineMinMs,
+      baselineMaxMs: baselineFile.baselineMaxMs,
+      baselineAllRunsMs: baselineFile.baselineAllRunsMs,
+      allRunsMs: result.runsMs,
+      warmupMs: result.warmupMs,
+      p95Ms: measuredP95,
+      p95BudgetMs: 2000,
+      clicks: maxClicks,
+      navigations: maxNavigations,
+      clicksPerRun: result.clicksPerRun,
+      navigationsPerRun: result.navigationsPerRun,
+      baselineClicks: baselineFile.baselineClicks,
+      baselineNavigations: baselineFile.baselineNavigations,
+      persistedCount: result.persistedCount,
+      baselineErrors: baselineFile.baselineErrors,
+      pass,
+      limiter:
+        "Candidate waits for one server action round-trip (DemoRepo updateOutreachConfirmation plus sync JSON save) and RSC revalidation before inline confirmed state; baseline pays a Next client navigation to the group page plus a full server action round-trip and revalidation. DemoRepo sync JSON save dominates both paths.",
+      uptimeSeconds,
+      shellUptime: commandOutput("uptime", []),
+      cpuCount,
+      sysctlHwNcpu: commandOutput("sysctl", ["-n", "hw.ncpu"]),
+      loadAverage: os.loadavg(),
+      nodeVersion: process.version,
+    };
+    fs.mkdirSync(path.dirname(WEEKLY_REPORT_FILE), { recursive: true });
+    fs.writeFileSync(WEEKLY_REPORT_FILE, JSON.stringify(output, null, 2));
+    return output;
+  } finally {
+    if (child) await stopWeeklyServer(child);
+    fs.rmSync(demoFile, { force: true });
+  }
+}
+
 const cases: Record<string, () => BenchCaseResult | Promise<BenchCaseResult>> = {
   scorecard: runScorecardCase,
   "confirm-service": runConfirmServiceCase,
+  "weekly-inline-baseline": () => runWeeklyInlineCase("baseline"),
+  "weekly-inline": () => runWeeklyInlineCase("candidate"),
 };
 
 async function main() {

@@ -12,6 +12,42 @@ export function localized(text: LocalizedText, locale: CareLocale): string {
   return locale === "en" ? text.en : text.zh;
 }
 
+export function defaultCareRecordTitle(
+  kind: "care_note" | "follow_up",
+  locale: CareLocale,
+  nowIso: string,
+): string {
+  const date = new Intl.DateTimeFormat(locale === "en" ? "en-HK" : "zh-Hant-HK", {
+    timeZone: "Asia/Hong_Kong",
+    dateStyle: "medium",
+  }).format(new Date(nowIso));
+  const templates: Record<"care_note" | "follow_up", LocalizedText> = {
+    care_note: { en: `Care note (${date})`, zh: `關懷記錄（${date}）` },
+    follow_up: { en: `Follow-up (${date})`, zh: `跟進事項（${date}）` },
+  };
+  return localized(templates[kind], locale);
+}
+
+const SIGNAL_SCRIPT_KEY: Record<Signal["code"], string> = {
+  crisis: "outreachScript.signal.crisis",
+  support_request: "outreachScript.signal.support_request",
+  prayer_concern: "outreachScript.signal.prayer_concern",
+  contact_request: "outreachScript.signal.contact_request",
+  prayer_watch: "outreachScript.signal.prayer_watch",
+  low_trend: "outreachScript.signal.low_trend",
+  leader_capacity: "outreachScript.signal.leader_capacity",
+  attendance_drop: "outreachScript.signal.attendance_drop",
+  overdue_follow_ups: "outreachScript.signal.overdue_follow_ups",
+};
+
+export function outreachScriptKey(
+  target: { kind: "follow_up" } | { kind: "support_request" } | { kind: "signal"; code: Signal["code"] },
+): string {
+  if (target.kind === "follow_up") return "outreachScript.followUp";
+  if (target.kind === "support_request") return "outreachScript.supportRequest";
+  return SIGNAL_SCRIPT_KEY[target.code];
+}
+
 export function buildCareSummary(
   input: Pick<CareAnalysis, "severity" | "signals" | "stats">,
 ): LocalizedText {

@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { getRepo } from "@/lib/data";
+import { getLocale } from "@/i18n/locale";
+import { defaultCareRecordTitle } from "@/lib/care/text";
+import { weekRange } from "@/lib/pilot/scorecard";
 import {
   confirmOutreachForFlag,
   createCareNote,
@@ -154,7 +157,8 @@ export async function createFollowUpAction(groupId: string, input: unknown) {
   try {
     const repo = getRepo();
     const user = await requireUser(repo);
-    const result = await createFollowUp(groupId, user, input, "leader", repo);
+    const defaultTitle = defaultCareRecordTitle("follow_up", await getLocale(), new Date().toISOString());
+    const result = await createFollowUp(groupId, user, input, "leader", repo, { defaultTitle });
     if (result.ok) revalidateGroup(groupId);
     return result;
   } catch {
@@ -173,11 +177,48 @@ export async function createCareNoteAction(groupId: string, input: unknown) {
   try {
     const repo = getRepo();
     const user = await requireUser(repo);
-    const result = await createCareNote(groupId, user, input, "leader", repo);
+    const defaultTitle = defaultCareRecordTitle("care_note", await getLocale(), new Date().toISOString());
+    const result = await createCareNote(groupId, user, input, "leader", repo, { defaultTitle });
     if (result.ok) revalidateGroup(groupId);
     return result;
   } catch {
     return { ok: false, error: "invalid" };
+  }
+}
+
+const guidedFollowUpSchema = z.object({
+  groupId: z.string().trim().min(1).max(128),
+  itemKey: z.string().trim().min(1).max(200),
+  kind: z.enum(["signal", "support_request"]),
+  code: z.string().trim().max(64).optional(),
+});
+
+export type GuidedFollowUpActionResult =
+  | { ok: true; created: boolean }
+  | { ok: false; error: "unauthorized" | "forbidden" | "invalid" | "failed" };
+
+export async function createWeeklyGuidedFollowUpAction(input: unknown): Promise<GuidedFollowUpActionResult> {
+  const parsed = guidedFollowUpSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { groupId, itemKey } = parsed.data;
+  try {
+    const repo = getRepo();
+    const user = await repo.getCurrentUser();
+    if (!user) return { ok: false, error: "unauthorized" };
+    if (user.role !== "leader") return { ok: false, error: "forbidden" };
+    const now = new Date().toISOString();
+    const defaultTitle = defaultCareRecordTitle("follow_up", await getLocale(), now);
+    const result = await createFollowUp(groupId, user, {}, "leader", repo, {
+      defaultTitle,
+      dedupeKey: `weekly-guided-follow-up:${groupId}:${itemKey}:${weekRange(now).weekStart}`,
+    });
+    if (!result.ok) return { ok: false, error: "invalid" };
+    revalidateGroup(groupId);
+    return { ok: true, created: true };
+  } catch (err) {
+    if (err instanceof AccessError) return { ok: false, error: "forbidden" };
+    console.error("createWeeklyGuidedFollowUpAction failed");
+    return { ok: false, error: "failed" };
   }
 }
 

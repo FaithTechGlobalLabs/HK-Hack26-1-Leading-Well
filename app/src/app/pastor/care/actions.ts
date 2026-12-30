@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getLocale } from "@/i18n/locale";
 import { createFollowUp, createManualHubRecord, importConnectorCsv, resolveSupportRequest, setFollowUpStatus } from "@/lib/care/service";
+import { defaultCareRecordTitle } from "@/lib/care/text";
 import type { RowError } from "@/lib/care/connectors";
 import type { FollowUpStatus, ImportConnectorId } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
@@ -57,6 +59,7 @@ export async function importConnectorAction(_prev: ImportState, form: FormData):
 export async function createHubFollowUpAction(form: FormData): Promise<void> {
   const { repo, user } = await requirePastor();
   const groupId = String(form.get("groupId") ?? "");
+  const defaultTitle = defaultCareRecordTitle("follow_up", await getLocale(), new Date().toISOString());
   await createFollowUp(
     groupId,
     user,
@@ -68,6 +71,7 @@ export async function createHubFollowUpAction(form: FormData): Promise<void> {
     },
     "pastor",
     repo,
+    { defaultTitle },
   );
   revalidateAll(groupId);
 }
@@ -134,12 +138,14 @@ export async function createHubFollowUpStateAction(_prev: FormActionState, form:
   try {
     const { repo, user } = await requirePastor();
     const groupId = String(form.get("groupId") ?? "");
+    const defaultTitle = defaultCareRecordTitle("follow_up", await getLocale(), new Date().toISOString());
     const result = await createFollowUp(
       groupId,
       user,
       { title: v.title, subject: v.subject, dueAt: v.due_at, shareWithPastor: form.get("share_with_pastor") === "on" },
       "pastor",
       repo,
+      { defaultTitle },
     );
     if (!result?.ok) return { ok: false, error: "invalid", values: v };
     revalidateAll(groupId);

@@ -4,7 +4,7 @@ import type { ProjectedEvidence } from "./privacy";
 import type { CareAnalysis, Signal } from "./types";
 
 export type WeeklyDigestItem =
-  | { kind: "follow_up"; id: string; title: string; status: "open" | "contacted"; dueAt: string }
+  | { kind: "follow_up"; id: string; title: string; status: "open" | "contacted"; dueAt: string; outreachConfirmedAt: string | null }
   | { kind: "support_request"; id: string; body: string; occurredAt: string }
   | { kind: "signal"; code: Signal["code"]; level: Signal["level"] };
 
@@ -46,6 +46,7 @@ export function buildWeeklyDigest(
         title: evidence.title,
         status: evidence.status,
         dueAt: evidence.dueAt,
+        outreachConfirmedAt: evidence.outreachConfirmedAt ?? null,
       });
     } else if (evidence.kind === "support_request") {
       if (evidence.status !== "open") continue;
