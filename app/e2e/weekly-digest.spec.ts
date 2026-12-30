@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import en from "../messages/en.json";
+import zh from "../messages/zh-Hant.json";
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
@@ -356,8 +358,11 @@ test("weekly digest: copy produces an English privacy-safe summary for every gro
     lastIndex = index;
   }
 
-  expect(copied).toContain("Check in with Ben after two missed meetings (Open, Due ");
-  expect(copied).toContain("I feel under-equipped to support a member walking through grief. (");
+  expect(copied).toContain(`${en.care.kinds.follow_up} (`);
+  expect(copied).toContain(`${en.care.kinds.support_request} (`);
+  expect(copied).toContain("/leader/care/group-demo");
+  expect(copied).not.toContain("Check in with Ben after two missed meetings");
+  expect(copied).not.toContain("I feel under-equipped to support a member walking through grief.");
   expect(copied).toContain("- Safety concern");
   expect(copied).not.toContain("ev-");
   for (const secret of [
@@ -373,7 +378,7 @@ test("weekly digest: copy produces an English privacy-safe summary for every gro
   }
 });
 
-test("weekly digest: copied summary stays English under the Traditional Chinese UI", async ({ page, context }) => {
+test("weekly digest: copies weekly digest using zh-Hant labels without raw text", async ({ page, context }) => {
   await context.addCookies([{ name: "locale", value: "zh-Hant", url: "http://localhost" }]);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -385,13 +390,20 @@ test("weekly digest: copied summary stays English under the Traditional Chinese 
   await expect(page.getByTestId("copy-weekly-digest-status")).toHaveText("已複製");
 
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("Leading Well weekly care summary");
-  expect(copied).toContain("Check in with Ben after two missed meetings (Open, Due ");
-  expect(copied).toContain("- Safety concern");
-  expect(copied).toMatch(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}\b/);
-  for (const chinese of ["待處理", "安全關注", "支援請求", "已複製"]) {
-    expect(copied).not.toContain(chinese);
-  }
+  const rangeLabel = zh.leader.weeklyRange.replace("{start}", "").replace("{end}", "").trim();
+  expect(rangeLabel).not.toBe("");
+  expect(zh.leader.weeklySummaryTitle).not.toBe(en.leader.weeklySummaryTitle);
+  expect(zh.care.kinds.follow_up).not.toBe(en.care.kinds.follow_up);
+  expect(zh.care.kinds.support_request).not.toBe(en.care.kinds.support_request);
+  expect(copied).toContain(zh.leader.weeklySummaryTitle);
+  expect(copied).toContain(rangeLabel);
+  expect(copied).toContain(zh.care.kinds.follow_up);
+  expect(copied).toContain(zh.care.kinds.support_request);
+  expect(copied).toContain(`- ${zh.care.signals.crisis}`);
+  expect(copied).toContain("/leader/care/group-demo");
+  expect(copied).not.toContain("Check in with Ben after two missed meetings");
+  expect(copied).not.toContain("I feel under-equipped to support a member walking through grief.");
+  expect(copied).not.toContain("ev-");
 });
 
 test("weekly digest: clipboard rejection falls back to textarea copy", async ({ page, context }) => {

@@ -94,6 +94,7 @@ export function buildWeeklyDigest(
 }
 
 export interface WeeklyDigestTextGroup {
+  groupId: string;
   groupName: string;
   digest: WeeklyDigest;
 }
@@ -104,25 +105,23 @@ export interface WeeklyDigestTextLabels {
   empty: string;
   due: (date: string) => string;
   status: Record<"open" | "contacted", string>;
-  supportFallback: string;
+  categories: { follow_up: string; support_request: string };
   signal: (code: Signal["code"]) => string;
-}
-
-function singleLine(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
 }
 
 function formatDigestItem(
   item: WeeklyDigestItem,
+  groupId: string,
   formatDate: (iso: string) => string,
   labels: WeeklyDigestTextLabels,
+  formatGroupLink: (groupId: string) => string,
 ): string {
+  const link = formatGroupLink(groupId);
   if (item.kind === "follow_up") {
-    return `${singleLine(item.title)} (${labels.status[item.status]}, ${labels.due(formatDate(item.dueAt))})`;
+    return `${labels.categories.follow_up} (${labels.status[item.status]}, ${labels.due(formatDate(item.dueAt))}): ${link}`;
   }
   if (item.kind === "support_request") {
-    const body = singleLine(item.body) || labels.supportFallback;
-    return `${body} (${formatDate(item.occurredAt)})`;
+    return `${labels.categories.support_request} (${formatDate(item.occurredAt)}): ${link}`;
   }
   return labels.signal(item.code);
 }
@@ -131,6 +130,7 @@ export function formatWeeklyDigestText(
   groups: readonly WeeklyDigestTextGroup[],
   formatDate: (iso: string) => string,
   labels: WeeklyDigestTextLabels,
+  formatGroupLink: (groupId: string) => string,
 ): string {
   if (groups.length === 0) return "";
   const first = groups[0].digest;
@@ -141,14 +141,14 @@ export function formatWeeklyDigestText(
       formatDate(new Date(Date.parse(first.weekEnd) - 1).toISOString()),
     ),
   ];
-  for (const { groupName, digest } of groups) {
+  for (const { groupId, groupName, digest } of groups) {
     lines.push("", groupName);
     if (digest.items.length === 0) {
       lines.push(labels.empty);
       continue;
     }
     for (const item of digest.items) {
-      lines.push(`- ${formatDigestItem(item, formatDate, labels)}`);
+      lines.push(`- ${formatDigestItem(item, groupId, formatDate, labels, formatGroupLink)}`);
     }
   }
   return lines.join("\n");
