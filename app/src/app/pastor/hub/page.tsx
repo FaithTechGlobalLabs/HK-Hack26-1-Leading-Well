@@ -246,7 +246,7 @@ export default async function HubPage() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="manual-title">{t("manualTitleLabel")}</Label>
-                  <Input id="manual-title" name="title" required maxLength={120} />
+                  <Input id="manual-title" name="title" maxLength={120} />
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="manual-subject">{t("manualSubject")}</Label>

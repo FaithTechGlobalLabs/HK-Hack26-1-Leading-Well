@@ -1,0 +1,76 @@
+{
+  "case": "weekly-inline",
+  "claim": "weekly follow-up outreach confirmation from /leader completes inline in 1 click with zero navigation and persisted outreachConfirmedAt no slower than the 2-click link-only flow",
+  "datasetRows": 10,
+  "workCount": 7,
+  "errors": 0,
+  "iterations": 7,
+  "warmup": 3,
+  "medianMs": 60.11912500000017,
+  "minMs": 55.135291999999936,
+  "maxMs": 70.53704199999993,
+  "baselineMedianMs": 161.4293749999997,
+  "baselineMinMs": 158.19895800000086,
+  "baselineMaxMs": 166.39858300000014,
+  "baselineAllRunsMs": [
+    166.39858300000014,
+    159.35662499999944,
+    161.62112499999967,
+    161.6359160000011,
+    161.4293749999997,
+    158.19895800000086,
+    160.98849999999948
+  ],
+  "allRunsMs": [
+    56.93345800000043,
+    55.135291999999936,
+    70.53704199999993,
+    60.11912500000017,
+    60.12316699999974,
+    57.654875000000175,
+    62.345917000000554
+  ],
+  "warmupMs": [
+    65.81920799999989,
+    58.71012500000052,
+    63.34358299999985
+  ],
+  "p95Ms": 70.53704199999993,
+  "p95BudgetMs": 2000,
+  "clicks": 1,
+  "navigations": 0,
+  "clicksPerRun": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "navigationsPerRun": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "baselineClicks": 2,
+  "baselineNavigations": 1,
+  "persistedCount": 10,
+  "baselineErrors": 0,
+  "pass": true,
+  "limiter": "Candidate waits for one server action round-trip (DemoRepo updateOutreachConfirmation plus sync JSON save) and RSC revalidation before inline confirmed state; baseline pays a Next client navigation to the group page plus a full server action round-trip and revalidation. DemoRepo sync JSON save dominates both paths.",
+  "uptimeSeconds": 134782,
+  "shellUptime": "23:23  up 1 day, 13:26, 1 user, load averages: 8.02 4.01 3.03",
+  "cpuCount": 10,
+  "sysctlHwNcpu": "10",
+  "loadAverage": [
+    8.02490234375,
+    4.01220703125,
+    3.029296875
+  ],
+  "nodeVersion": "v26.15.1"
+}

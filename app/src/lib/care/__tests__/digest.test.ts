@@ -147,6 +147,7 @@ describe("buildWeeklyDigest", () => {
         title: "Check in with Ben",
         status: "contacted",
         dueAt: daysAgo(2),
+        outreachConfirmedAt: null,
       },
       {
         kind: "follow_up",
@@ -154,6 +155,7 @@ describe("buildWeeklyDigest", () => {
         title: "Check in with Ben",
         status: "open",
         dueAt: WEEK_END,
+        outreachConfirmedAt: null,
       },
     ]);
   });
@@ -336,7 +338,7 @@ describe("buildWeeklyDigest", () => {
     const followUpItem = digest.items.find((item) => item.kind === "follow_up");
     const supportItem = digest.items.find((item) => item.kind === "support_request");
     const signalItem = digest.items.find((item) => item.kind === "signal");
-    expect(Object.keys(followUpItem ?? {}).sort()).toEqual(["dueAt", "id", "kind", "status", "title"]);
+    expect(Object.keys(followUpItem ?? {}).sort()).toEqual(["dueAt", "id", "kind", "outreachConfirmedAt", "status", "title"]);
     expect(Object.keys(supportItem ?? {}).sort()).toEqual(["body", "id", "kind", "occurredAt"]);
     expect(Object.keys(signalItem ?? {}).sort()).toEqual(["code", "kind", "level"]);
     expect(supportItem).toEqual({
@@ -385,6 +387,7 @@ describe("formatWeeklyDigestText", () => {
               title: "Check in with Ben",
               status: "contacted" as const,
               dueAt: "2026-12-18T08:00:00.000Z",
+              outreachConfirmedAt: null,
             },
             {
               kind: "support_request" as const,
@@ -501,6 +504,7 @@ describe("getLeaderGroupSnapshots", () => {
       title: seededFollowUp.title,
       status: "open",
       dueAt: seededFollowUp.dueAt,
+      outreachConfirmedAt: null,
     });
     expect(items.some((item) => item.kind === "follow_up" && item.id === "ev-followup-2")).toBe(false);
     expect(items.some((item) => item.kind === "follow_up" && item.id === "ev-followup-g2-1")).toBe(false);

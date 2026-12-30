@@ -14,6 +14,7 @@ import { analyzeCare, PRAYER_SEVERITY_DAYS, weeklyPulse } from "./engine";
 import { buildGroupJourney, type GroupJourney } from "./journey";
 import { visibleAnalysisEvidence, visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
 import { keywordSeverity, maxPrayerSeverity } from "./severity";
+import { defaultCareRecordTitle } from "./text";
 import { buildAttentionQueue, type AttentionQueueItem, type TriageGroupInput } from "./triage";
 import { FOLLOW_UP_STATUSES, prayerSeverityOf } from "./types";
 import type {
@@ -201,17 +202,23 @@ const prayerSchema = z.object({
   consentVersion: z.string().trim().max(64).optional().default(""),
 });
 
+const careRecordTitleSchema = z
+  .string()
+  .max(120)
+  .optional()
+  .refine((title) => title === undefined || title === "" || title.trim() !== "", { message: "title required" });
+
 const careNoteSchema = z.object({
-  title: z.string().trim().min(1).max(120),
-  body: z.string().trim().min(1).max(2000),
+  title: careRecordTitleSchema,
+  body: z.string().max(2000).optional().default(""),
   subject: z.string().trim().max(60).optional().default(""),
   shareWithPastor: z.boolean().optional().default(false),
 });
 
 const followUpSchema = z.object({
-  title: z.string().trim().min(1).max(120),
+  title: careRecordTitleSchema,
   subject: z.string().trim().max(60).optional().default(""),
-  dueAt: z.string().trim().min(1),
+  dueAt: z.string().max(64).optional(),
   shareWithPastor: z.boolean().optional().default(false),
 });
 
@@ -247,6 +254,27 @@ function parseDate(value: string): string | null {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00.000Z`) : new Date(v);
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
+}
+
+export interface CreateCareRecordOptions {
+  defaultTitle?: string;
+  defaultDueAt?: string;
+  dedupeKey?: string;
+}
+
+async function appendCareEvidence(
+  care: CareRepo,
+  item: NewEvidence,
+  deterministicKey: boolean,
+): Promise<{ inserted: number; skipped: number }> {
+  try {
+    return await care.appendEvidence([item]);
+  } catch (err) {
+    if (deterministicKey && (err as { code?: string } | null)?.code === "23505") {
+      return { inserted: 0, skipped: 1 };
+    }
+    throw err;
+  }
 }
 
 async function activeLink(token: string, repo: Repo): Promise<ActiveLink | null> {
@@ -508,28 +536,35 @@ export async function createCareNote(
   raw: unknown,
   role: "leader" | "pastor",
   repo: Repo = getRepo(),
+  opts: CreateCareRecordOptions = {},
 ): Promise<{ ok: boolean; error?: "invalid" }> {
   const care = requireCareRepo(repo);
   const parsed = careNoteSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const group = role === "pastor" ? await accessibleGroup(user, groupId, repo) : await ownedGroup(user, groupId, repo);
   const input = parsed.data;
+  const now = nowIso();
   const id = randomUUID();
+  const title =
+    input.title && input.title.trim() !== ""
+      ? input.title.trim()
+      : (opts.defaultTitle ?? defaultCareRecordTitle("care_note", "en", now));
+  const body = input.body.trim();
   const item: NewEvidence = {
     kind: "care_note",
-    dedupeKey: `care_note:${id}`,
+    dedupeKey: opts.dedupeKey ?? `care_note:${id}`,
     churchId: group.church_id,
     groupId: group.id,
-    occurredAt: nowIso(),
+    occurredAt: now,
     source: { kind: "native", channel: "care_note" },
-    title: scrubPII(input.title).text,
-    body: scrubPII(input.body).text,
+    title: scrubPII(title).text,
+    body: body ? scrubPII(body).text : "",
     subject: input.subject.trim() || null,
     authorId: user.id,
     authorName: displayNameOf(user) || null,
     shareWithPastor: role === "pastor" ? true : input.shareWithPastor,
   };
-  await care.appendEvidence([item]);
+  await appendCareEvidence(care, item, opts.dedupeKey !== undefined);
   return { ok: true };
 }
 
@@ -539,23 +574,33 @@ export async function createFollowUp(
   raw: unknown,
   role: "leader" | "pastor",
   repo: Repo = getRepo(),
+  opts: CreateCareRecordOptions = {},
 ): Promise<{ ok: boolean; error?: "invalid" }> {
   const care = requireCareRepo(repo);
   const parsed = followUpSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const input = parsed.data;
-  const dueAt = parseDate(input.dueAt);
+  const now = nowIso();
+  const dueRaw =
+    input.dueAt && input.dueAt.trim() !== ""
+      ? input.dueAt
+      : (opts.defaultDueAt ?? new Date(Date.parse(now) + 48 * 3600 * 1000).toISOString());
+  const dueAt = parseDate(dueRaw);
   if (!dueAt) return { ok: false, error: "invalid" };
   const group = role === "pastor" ? await accessibleGroup(user, groupId, repo) : await ownedGroup(user, groupId, repo);
   const id = randomUUID();
+  const title =
+    input.title && input.title.trim() !== ""
+      ? input.title.trim()
+      : (opts.defaultTitle ?? defaultCareRecordTitle("follow_up", "en", now));
   const item: NewEvidence = {
     kind: "follow_up",
-    dedupeKey: `follow_up:${id}`,
+    dedupeKey: opts.dedupeKey ?? `follow_up:${id}`,
     churchId: group.church_id,
     groupId: group.id,
-    occurredAt: nowIso(),
+    occurredAt: now,
     source: { kind: "native", channel: "follow_up" },
-    title: scrubPII(input.title).text,
+    title: scrubPII(title).text,
     subject: input.subject.trim() || null,
     dueAt,
     status: "open",
@@ -564,7 +609,7 @@ export async function createFollowUp(
     shareWithPastor: role === "pastor" ? true : input.shareWithPastor,
     statusHistory: [],
   };
-  await care.appendEvidence([item]);
+  await appendCareEvidence(care, item, opts.dedupeKey !== undefined);
   return { ok: true };
 }
 

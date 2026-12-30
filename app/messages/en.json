@@ -150,7 +150,27 @@
     "confirmErrUnauthorized": "Sign in again to confirm outreach.",
     "confirmErrForbidden": "You do not have permission to confirm outreach for this item.",
     "confirmErrNotConfirmable": "This item cannot be marked for outreach confirmation.",
-    "confirmErrFailed": "Outreach could not be saved. Please try again."
+    "confirmErrFailed": "Outreach could not be saved. Please try again.",
+    "outreachScriptLabel": "Outreach script",
+    "outreachScriptCopy": "Copy script",
+    "guidedCreateLabel": "Create follow-up",
+    "guidedCreated": "Follow-up created",
+    "guidedCreateFailed": "Follow-up could not be created. Please try again.",
+    "outreachScript": {
+      "followUp": "Hi! Just checking in to see how you are doing this week. Is there a good time for a short call or coffee? I would love to hear how things are going.",
+      "supportRequest": "Hi Pastor, I would like to ask for support with our group this week. Could we find a time to talk and pray together about how best to care for our group?",
+      "signal": {
+        "crisis": "Hi, I wanted to check in with our group this week. If you or someone you know needs support right away, please call Samaritan Befrienders HK at 2389 2222, or call 999 if you are in immediate danger. Your pastor and I are here to listen and pray with you.",
+        "support_request": "Hi Pastor, I would like to ask for support with our group this week. Could we find a time to talk and pray together about how best to care for our group?",
+        "prayer_concern": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "contact_request": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "prayer_watch": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "low_trend": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "leader_capacity": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "attendance_drop": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen.",
+        "overdue_follow_ups": "Hi everyone, I wanted to check in with our group this week. If you would like to talk, pray, or meet for a short call or coffee, please let me know. I am here to listen."
+      }
+    }
   },
   "season": {
     "responsesCount": "{n, plural, =0 {No responses yet} one {# response} other {# responses}}",
