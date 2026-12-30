@@ -2,11 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
+import { ZodError } from "zod";
 import { getRepo } from "@/lib/data";
 import {
+  confirmOutreachForFlag,
   createCareNote,
   createFollowUp,
   createPrayerReachOut,
+  OutreachNotConfirmableError,
   requestSupport,
   resolveSupportRequest,
   setFollowUpStatus,
@@ -16,7 +19,7 @@ import {
   toggleLeaderPrayerReaction,
 } from "@/lib/care/service";
 import { keywordCrisis } from "@/lib/engine/pii";
-import { requireUser } from "@/lib/services";
+import { AccessError, requireUser } from "@/lib/services";
 import type { FollowUpStatus } from "@/lib/care/types";
 
 function revalidateGroup(groupId: string) {
@@ -25,6 +28,33 @@ function revalidateGroup(groupId: string) {
   revalidatePath("/pastor/care");
   revalidatePath(`/pastor/care/${groupId}`);
   revalidatePath("/pastor/hub");
+  revalidatePath("/pastor/scorecard");
+  revalidatePath("/ops/pilot");
+}
+
+export type ConfirmOutreachActionResult =
+  | { ok: true; outreachConfirmedAt: string }
+  | { ok: false; error: "unauthorized" | "forbidden" | "not_confirmable" | "failed" };
+
+export async function confirmOutreachAction(evidenceId: string): Promise<ConfirmOutreachActionResult> {
+  try {
+    const repo = getRepo();
+    const user = await repo.getCurrentUser();
+    if (!user) return { ok: false, error: "unauthorized" };
+    const result = await confirmOutreachForFlag(user, evidenceId, repo);
+    revalidatePath("/leader/care/[groupId]", "page");
+    revalidatePath("/leader");
+    revalidatePath("/pastor/scorecard");
+    revalidatePath("/ops/pilot");
+    return { ok: true, outreachConfirmedAt: result.outreachConfirmedAt };
+  } catch (err) {
+    if (err instanceof AccessError) return { ok: false, error: "forbidden" };
+    if (err instanceof OutreachNotConfirmableError || err instanceof ZodError) {
+      return { ok: false, error: "not_confirmable" };
+    }
+    console.error("confirmOutreachAction failed");
+    return { ok: false, error: "failed" };
+  }
 }
 
 function noteFallback(input: unknown, key: string): boolean {
