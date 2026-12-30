@@ -1,0 +1,311 @@
+{
+  "claim": "HK Monday-to-Monday parallel cycle side-by-side (offline synthetic scenario via real service writes and real export endpoints)",
+  "timezone": "Asia/Hong_Kong",
+  "weekStartIso": "2026-12-27T16:00:00.000Z",
+  "weekEndIso": "2027-01-03T16:00:00.000Z",
+  "queryWindow": {
+    "start": "2026-12-28",
+    "end": "2027-01-03"
+  },
+  "startOfWindowSnapshot": {
+    "pastorSummary": {
+      "header": [
+        "section",
+        "invitedLeaders",
+        "beforeCount",
+        "afterCount",
+        "matchedPairs",
+        "matchedRate",
+        "legacyContactRate48h",
+        "legacyFlagsMet48h",
+        "legacyFlagCount",
+        "leaderConfirmedContactRate48h",
+        "leaderConfirmedMet48h",
+        "reachableFlagCount",
+        "openInvitationCount",
+        "legacyOnlyMetCount",
+        "supportResolvedRate48h",
+        "metricBasis"
+      ],
+      "row": {
+        "section": "survey",
+        "invitedLeaders": "2",
+        "beforeCount": "0",
+        "afterCount": "0",
+        "matchedPairs": "0",
+        "matchedRate": "0",
+        "legacyContactRate48h": "1",
+        "legacyFlagsMet48h": "8",
+        "legacyFlagCount": "8",
+        "leaderConfirmedContactRate48h": "0",
+        "leaderConfirmedMet48h": "0",
+        "reachableFlagCount": "7",
+        "openInvitationCount": "2",
+        "legacyOnlyMetCount": "8",
+        "supportResolvedRate48h": "0.3333",
+        "metricBasis": "leader-confirmed"
+      }
+    },
+    "opsSummary": {
+      "header": [
+        "section",
+        "invitedLeaders",
+        "beforeCount",
+        "afterCount",
+        "matchedPairs",
+        "matchedRate",
+        "legacyContactRate48h",
+        "legacyFlagsMet48h",
+        "legacyFlagCount",
+        "leaderConfirmedContactRate48h",
+        "leaderConfirmedMet48h",
+        "reachableFlagCount",
+        "openInvitationCount",
+        "legacyOnlyMetCount",
+        "supportResolvedRate48h",
+        "metricBasis"
+      ],
+      "row": {
+        "section": "survey",
+        "invitedLeaders": "2",
+        "beforeCount": "0",
+        "afterCount": "0",
+        "matchedPairs": "0",
+        "matchedRate": "0",
+        "legacyContactRate48h": "1",
+        "legacyFlagsMet48h": "8",
+        "legacyFlagCount": "8",
+        "leaderConfirmedContactRate48h": "0",
+        "leaderConfirmedMet48h": "0",
+        "reachableFlagCount": "7",
+        "openInvitationCount": "2",
+        "legacyOnlyMetCount": "8",
+        "supportResolvedRate48h": "0.3333",
+        "metricBasis": "leader-confirmed"
+      }
+    },
+    "legacy": {
+      "flagCount": 8,
+      "flagsMet48h": 8,
+      "contactRate48h": 1,
+      "openFlags": 0
+    },
+    "outreach": {
+      "metricLabel": "leader-confirmed",
+      "reachableCount": 7,
+      "met48hCount": 0,
+      "unconfirmedCount": 7,
+      "contactRate48h": 0,
+      "openInvitationCount": 2,
+      "legacyOnlyMetCount": 8,
+      "flagCount": 7
+    },
+    "supportResponse": {
+      "count": 3,
+      "resolvedWithin48h": 1,
+      "rate48h": 0.3333,
+      "medianHoursToResolve": 35
+    },
+    "topLevelLegacy": {
+      "flagsMet48h": 8,
+      "contactRate48h": 1
+    },
+    "independent": {
+      "reachableCount": 7,
+      "met48hCount": 0,
+      "openInvitationCount": 2
+    }
+  },
+  "endOfWindowSnapshot": {
+    "pastorSummary": {
+      "header": [
+        "section",
+        "invitedLeaders",
+        "beforeCount",
+        "afterCount",
+        "matchedPairs",
+        "matchedRate",
+        "legacyContactRate48h",
+        "legacyFlagsMet48h",
+        "legacyFlagCount",
+        "leaderConfirmedContactRate48h",
+        "leaderConfirmedMet48h",
+        "reachableFlagCount",
+        "openInvitationCount",
+        "legacyOnlyMetCount",
+        "supportResolvedRate48h",
+        "metricBasis"
+      ],
+      "row": {
+        "section": "survey",
+        "invitedLeaders": "2",
+        "beforeCount": "0",
+        "afterCount": "0",
+        "matchedPairs": "0",
+        "matchedRate": "0",
+        "legacyContactRate48h": "1",
+        "legacyFlagsMet48h": "8",
+        "legacyFlagCount": "8",
+        "leaderConfirmedContactRate48h": "0.4286",
+        "leaderConfirmedMet48h": "3",
+        "reachableFlagCount": "7",
+        "openInvitationCount": "2",
+        "legacyOnlyMetCount": "8",
+        "supportResolvedRate48h": "0.3333",
+        "metricBasis": "leader-confirmed"
+      }
+    },
+    "opsSummary": {
+      "header": [
+        "section",
+        "invitedLeaders",
+        "beforeCount",
+        "afterCount",
+        "matchedPairs",
+        "matchedRate",
+        "legacyContactRate48h",
+        "legacyFlagsMet48h",
+        "legacyFlagCount",
+        "leaderConfirmedContactRate48h",
+        "leaderConfirmedMet48h",
+        "reachableFlagCount",
+        "openInvitationCount",
+        "legacyOnlyMetCount",
+        "supportResolvedRate48h",
+        "metricBasis"
+      ],
+      "row": {
+        "section": "survey",
+        "invitedLeaders": "2",
+        "beforeCount": "0",
+        "afterCount": "0",
+        "matchedPairs": "0",
+        "matchedRate": "0",
+        "legacyContactRate48h": "1",
+        "legacyFlagsMet48h": "8",
+        "legacyFlagCount": "8",
+        "leaderConfirmedContactRate48h": "0.4286",
+        "leaderConfirmedMet48h": "3",
+        "reachableFlagCount": "7",
+        "openInvitationCount": "2",
+        "legacyOnlyMetCount": "8",
+        "supportResolvedRate48h": "0.3333",
+        "metricBasis": "leader-confirmed"
+      }
+    },
+    "legacy": {
+      "flagCount": 8,
+      "flagsMet48h": 8,
+      "contactRate48h": 1,
+      "openFlags": 0
+    },
+    "outreach": {
+      "metricLabel": "leader-confirmed",
+      "reachableCount": 7,
+      "met48hCount": 3,
+      "unconfirmedCount": 2,
+      "contactRate48h": 0.4286,
+      "openInvitationCount": 2,
+      "legacyOnlyMetCount": 8,
+      "flagCount": 7
+    },
+    "supportResponse": {
+      "count": 3,
+      "resolvedWithin48h": 1,
+      "rate48h": 0.3333,
+      "medianHoursToResolve": 35
+    },
+    "topLevelLegacy": {
+      "flagsMet48h": 8,
+      "contactRate48h": 1
+    },
+    "independent": {
+      "reachableCount": 7,
+      "met48hCount": 3,
+      "openInvitationCount": 2
+    }
+  },
+  "guardrails": [
+    "leader-confirmed rate is self-report by the group leader.",
+    "openInvitationCount is aggregate only: unshared member crisis/contact check-ins receive zero person-closure credit.",
+    "Non-opt-in anonymous crisis flags still route to pastors under projectForViewer and are never closed by leader taps.",
+    "Late confirmations (>48h) and pre-flag timestamps earn zero 48h credit; pre-flag timestamps are treated as unconfirmed.",
+    "Legacy columns/rates are not retired in M0; retiring them needs owner sign-off after reviewing parallel deltas."
+  ],
+  "csvHeaders": {
+    "pastor": [
+      "section",
+      "invitedLeaders",
+      "beforeCount",
+      "afterCount",
+      "matchedPairs",
+      "matchedRate",
+      "legacyContactRate48h",
+      "legacyFlagsMet48h",
+      "legacyFlagCount",
+      "leaderConfirmedContactRate48h",
+      "leaderConfirmedMet48h",
+      "reachableFlagCount",
+      "openInvitationCount",
+      "legacyOnlyMetCount",
+      "supportResolvedRate48h",
+      "metricBasis"
+    ],
+    "ops": [
+      "section",
+      "invitedLeaders",
+      "beforeCount",
+      "afterCount",
+      "matchedPairs",
+      "matchedRate",
+      "legacyContactRate48h",
+      "legacyFlagsMet48h",
+      "legacyFlagCount",
+      "leaderConfirmedContactRate48h",
+      "leaderConfirmedMet48h",
+      "reachableFlagCount",
+      "openInvitationCount",
+      "legacyOnlyMetCount",
+      "supportResolvedRate48h",
+      "metricBasis"
+    ]
+  },
+  "csvAggregateRows": {
+    "pastor": {
+      "section": "survey",
+      "invitedLeaders": "2",
+      "beforeCount": "0",
+      "afterCount": "0",
+      "matchedPairs": "0",
+      "matchedRate": "0",
+      "legacyContactRate48h": "1",
+      "legacyFlagsMet48h": "8",
+      "legacyFlagCount": "8",
+      "leaderConfirmedContactRate48h": "0.4286",
+      "leaderConfirmedMet48h": "3",
+      "reachableFlagCount": "7",
+      "openInvitationCount": "2",
+      "legacyOnlyMetCount": "8",
+      "supportResolvedRate48h": "0.3333",
+      "metricBasis": "leader-confirmed"
+    },
+    "ops": {
+      "section": "survey",
+      "invitedLeaders": "2",
+      "beforeCount": "0",
+      "afterCount": "0",
+      "matchedPairs": "0",
+      "matchedRate": "0",
+      "legacyContactRate48h": "1",
+      "legacyFlagsMet48h": "8",
+      "legacyFlagCount": "8",
+      "leaderConfirmedContactRate48h": "0.4286",
+      "leaderConfirmedMet48h": "3",
+      "reachableFlagCount": "7",
+      "openInvitationCount": "2",
+      "legacyOnlyMetCount": "8",
+      "supportResolvedRate48h": "0.3333",
+      "metricBasis": "leader-confirmed"
+    }
+  }
+}
