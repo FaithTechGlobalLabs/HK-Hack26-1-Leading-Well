@@ -7,6 +7,7 @@ import { signOut } from "@/app/auth/actions";
 import { LanguageToggle } from "./language-toggle";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
+import { staffBaseLinks } from "./staff-nav-links";
 import { Button } from "./ui/button";
 
 export async function SiteHeader() {
@@ -15,21 +16,13 @@ export async function SiteHeader() {
   const user = await repo.getCurrentUser();
   const operator = await getOperatorSession(repo);
   const isOperator = Boolean(operator || (user?.email && isOperatorEmail(user.email)));
-  const baseLinks =
-    user?.role === "pastor"
-      ? [
-          { href: "/pastor/care", label: t("careOverview") },
-          { href: "/assistant", label: t("assistant") },
-          { href: "/pastor/hub", label: t("hub") },
-          { href: "/pastor", label: t("catalog") },
-        ]
-      : user
-        ? [
-            { href: "/leader", label: t("groups") },
-            { href: "/assistant", label: t("assistant") },
-          ]
-        : [];
-  const navLinks = isOperator ? [...baseLinks, { href: "/ops/pilot", label: t("operations") }] : baseLinks;
+  const navLinks = staffBaseLinks(user?.role === "pastor" ? "pastor" : user ? "leader" : null, isOperator, {
+    careOverview: t("careOverview"),
+    hub: t("hub"),
+    catalog: t("catalog"),
+    groups: t("groups"),
+    operations: t("operations"),
+  });
   const showNav = navLinks.length > 0;
   const showSignOut = Boolean(user || operator);
 
