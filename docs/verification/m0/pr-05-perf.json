@@ -1,0 +1,172 @@
+{
+  "claim": "Removing the standalone assistant link from primary staff header keeps click-to-route commit non-regressing (<=20% median regression gate) and 320px/390px layouts free of horizontal overflow",
+  "workCount": 7,
+  "errors": 0,
+  "iterations": 7,
+  "warmup": 3,
+  "medianMs": 55.89,
+  "minMs": 54.68,
+  "maxMs": 57.34,
+  "baselineMedianMs": 55.63,
+  "baselineMinMs": 54.86,
+  "baselineMaxMs": 57.16,
+  "medianRatio": 1.0047,
+  "medianChangePercent": 0.47,
+  "rangesOverlap": true,
+  "overflowEntries": [],
+  "verdict": "pass",
+  "limiter": "Client-to-server RSC navigation round trip and dynamic server page render dominate click-to-route commit: removing half the leader primary links (2 to 1) shifted the median by less than half a millisecond (+0.47%), far inside run spread, ruling out client link construction and DOM count as the limiter.",
+  "environment": {
+    "cpuCount": 10,
+    "nodeVersion": "v26.15.1",
+    "chromiumVersion": "159.0.8154.6",
+    "baselineUptime": "21:37  up 1 day, 11:41, 1 user, load averages: 2.63 2.18 2.05",
+    "candidateUptime": "21:39  up 1 day, 11:43, 1 user, load averages: 3.13 2.43 2.16"
+  },
+  "baseline": {
+    "samplesMs": [
+      55.45,
+      55.23,
+      56.25,
+      55.82,
+      55.63,
+      57.16,
+      54.86
+    ],
+    "layout": {
+      "leader": {
+        "320": {
+          "primaryNavDomCount": 2,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        "390": {
+          "primaryNavDomCount": 2,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "1280": {
+          "primaryNavDomCount": 2,
+          "visibleHeaderNavLinks": 2,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "overflow": false
+        }
+      },
+      "pastor": {
+        "320": {
+          "primaryNavDomCount": 4,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        "390": {
+          "primaryNavDomCount": 4,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "1280": {
+          "primaryNavDomCount": 4,
+          "visibleHeaderNavLinks": 4,
+          "assistantNavDomCount": 1,
+          "allHeaderAssistantLinkCount": 2,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "overflow": false
+        }
+      }
+    },
+    "baseUrl": "http://localhost:3116",
+    "measuredAt": "2026-12-30T13:37:55.154Z"
+  },
+  "candidate": {
+    "samplesMs": [
+      54.7,
+      56.01,
+      55.08,
+      57.34,
+      57.24,
+      54.68,
+      55.89
+    ],
+    "layout": {
+      "leader": {
+        "320": {
+          "primaryNavDomCount": 1,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        "390": {
+          "primaryNavDomCount": 1,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "1280": {
+          "primaryNavDomCount": 1,
+          "visibleHeaderNavLinks": 1,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "overflow": false
+        }
+      },
+      "pastor": {
+        "320": {
+          "primaryNavDomCount": 3,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 320,
+          "clientWidth": 320,
+          "overflow": false
+        },
+        "390": {
+          "primaryNavDomCount": 3,
+          "visibleHeaderNavLinks": 0,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "overflow": false
+        },
+        "1280": {
+          "primaryNavDomCount": 3,
+          "visibleHeaderNavLinks": 3,
+          "assistantNavDomCount": 0,
+          "allHeaderAssistantLinkCount": 0,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "overflow": false
+        }
+      }
+    },
+    "baseUrl": "http://localhost:3116",
+    "measuredAt": "2026-12-30T13:39:33.033Z"
+  }
+}
