@@ -65,7 +65,7 @@ export default async function LeaderPage() {
   );
   const digestGroups = data.flatMap(({ group }) => {
     const digest = snapshotByGroup.get(group.id)?.digest;
-    return digest ? [{ groupName: group.name, digest }] : [];
+    return digest ? [{ groupId: group.id, groupName: group.name, digest }] : [];
   });
 
   return (
