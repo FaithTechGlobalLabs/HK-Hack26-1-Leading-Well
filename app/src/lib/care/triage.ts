@@ -74,12 +74,26 @@ function compareFollowUps(a: ActiveFollowUp, b: ActiveFollowUp, nowMs: number): 
   return a.title.localeCompare(b.title) || a.id.localeCompare(b.id);
 }
 
+function queueSignals(analysis: CareAnalysis): Signal[] {
+  return analysis.signals.filter((s) => s.code !== "prayer_concern");
+}
+
+function queueSeverity(signals: readonly Signal[]): Severity {
+  let best: Severity = "ok";
+  for (const s of signals) {
+    if (SEVERITY_RANK[s.level] > SEVERITY_RANK[best]) best = s.level;
+  }
+  return best;
+}
+
 export function buildAttentionQueue(
   groups: readonly TriageGroupInput[],
   now: string,
 ): AttentionQueueItem[] {
   const nowMs = Date.parse(now);
   const ranked = groups.map((group) => {
+    const signals = queueSignals(group.analysis);
+    const severity = queueSeverity(signals);
     const activeFollowUps = group.followUps.filter(isActiveFollowUp);
     let oldestOverdueDays = 0;
     for (const followUp of activeFollowUps) {
@@ -88,11 +102,11 @@ export function buildAttentionQueue(
       const days = Math.floor((nowMs - ms) / DAY);
       if (days > oldestOverdueDays) oldestOverdueDays = days;
     }
-    return { group, activeFollowUps, oldestOverdueDays };
+    return { group, signals, severity, activeFollowUps, oldestOverdueDays };
   });
 
   ranked.sort((a, b) => {
-    const severity = SEVERITY_RANK[b.group.analysis.severity] - SEVERITY_RANK[a.group.analysis.severity];
+    const severity = SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity];
     if (severity) return severity;
 
     const crisisFlags = b.group.analysis.stats.crisisFlags - a.group.analysis.stats.crisisFlags;
@@ -109,14 +123,14 @@ export function buildAttentionQueue(
     return a.group.groupName.localeCompare(b.group.groupName) || a.group.groupId.localeCompare(b.group.groupId);
   });
 
-  return ranked.flatMap(({ group, activeFollowUps }) => {
-    const topSignal = group.analysis.signals[0];
+  return ranked.flatMap(({ group, signals, severity, activeFollowUps }) => {
+    const topSignal = signals[0];
     const groupItem: AttentionQueueItem = {
       kind: "group",
       id: `group:${group.groupId}`,
       groupId: group.groupId,
       groupName: group.groupName,
-      severity: group.analysis.severity,
+      severity,
       reason: topSignal ? { kind: "signal", code: topSignal.code } : { kind: "steady" },
     };
 
@@ -130,7 +144,7 @@ export function buildAttentionQueue(
           id: followUp.id,
           groupId: group.groupId,
           groupName: group.groupName,
-          severity: group.analysis.severity,
+          severity,
           title: followUp.title,
           status: followUp.status,
           dueAt: followUp.dueAt,

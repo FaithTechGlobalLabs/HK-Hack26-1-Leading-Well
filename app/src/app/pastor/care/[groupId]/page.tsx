@@ -6,7 +6,6 @@ import { ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
 import { GroupJourney } from "@/components/care/group-journey";
 import { PulseTrend } from "@/components/care/pulse-trend";
-import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { getPastorGroupCare } from "@/lib/care/service";
-import { prayerSeverityOf, type FollowUpStatus, type FollowUpStatusChange } from "@/lib/care/types";
+import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -278,7 +277,6 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                         </li>
                       );
                     }
-                    const prayerTier = e.kind === "prayer" ? prayerSeverityOf(e) : "none";
                     return (
                       <li key={e.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -290,16 +288,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                           {e.kind === "follow_up" && <span className="text-compact font-medium text-primary">{statusLabel(e.status)}</span>}
                         </div>
                         {e.kind === "checkin" && p.body && <p className="text-ink">{p.body}</p>}
-                        {e.kind === "prayer" && (
-                          <>
-                            {prayerTier !== "none" && (
-                              <div>
-                                <SeverityBadge severity={prayerTier} />
-                              </div>
-                            )}
-                            <p className="text-ink">{p.body}</p>
-                          </>
-                        )}
+                        {e.kind === "prayer" && <p className="text-ink">{p.body}</p>}
                         {e.kind === "care_note" && (
                           <>
                             <p className="font-medium text-ink">{e.title}</p>

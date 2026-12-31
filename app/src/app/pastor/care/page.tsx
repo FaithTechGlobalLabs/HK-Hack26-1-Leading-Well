@@ -12,7 +12,6 @@ import { PageMasthead } from "@/components/ui/page-masthead";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { getPastorCareOverview } from "@/lib/care/service";
 import { localized } from "@/lib/care/text";
-import { prayerSeverityOf } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -155,9 +154,6 @@ export default async function PastorCarePage() {
                     [tc("stats.checkins"), item.analysis.stats.checkins],
                     [tc("stats.overdueFollowUps"), item.analysis.stats.overdueFollowUps],
                     [tc("stats.openPrayers"), item.analysis.stats.openPrayers],
-                    [tc("stats.watchPrayers"), item.analysis.stats.watchPrayers],
-                    [tc("stats.concernPrayers"), item.analysis.stats.concernPrayers],
-                    [tc("stats.crisisPrayers"), item.analysis.stats.crisisPrayers],
                   ].map(([label, value]) => (
                     <div key={label} className="flex items-baseline justify-between gap-2 border-paper-deep pt-1 first:border-0 sm:border-t">
                       <dt className="sr-only">{label}</dt>
@@ -231,9 +227,7 @@ export default async function PastorCarePage() {
               <p className="text-body text-ink-soft">{t("prayersEmpty")}</p>
             ) : (
               <ul className="flex flex-col divide-y divide-rule text-body">
-                {prayerItems.map(({ group, p }) => {
-                  const severity = p.evidence.kind === "prayer" ? prayerSeverityOf(p.evidence) : "none";
-                  return (
+                {prayerItems.map(({ group, p }) => (
                     <li key={p.evidence.id} className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
                       <div className="flex items-start gap-3">
                         <span
@@ -250,18 +244,13 @@ export default async function PastorCarePage() {
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-compact text-ink-soft">
                             <span className="font-medium text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
                             <span>{group.name}</span>
-                            {severity !== "none" && <SeverityBadge severity={severity} />}
                             <span className="tabular-nums">{fmtDate(p.evidence.occurredAt)}</span>
                           </div>
                           <p className="mt-1 text-ink">{p.body}</p>
-                          <span className="mt-0.5 block text-compact text-ink-soft">
-                            {tc("prayer.prayedCount", { n: p.evidence.kind === "prayer" ? p.evidence.prayedCount : 0 })}
-                          </span>
                         </div>
                       </div>
                     </li>
-                  );
-                })}
+                  ))}
               </ul>
             )}
           </CardContent>

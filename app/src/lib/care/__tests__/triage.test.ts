@@ -50,9 +50,6 @@ function analysisOf(signals: Signal[] = [], opts: AnalysisOpts = {}): CareAnalys
       latestAttendanceRate: null,
       hubRecords: 0,
       crisisFlags: 0,
-      watchPrayers: 0,
-      concernPrayers: 0,
-      crisisPrayers: 0,
       ...statOverrides,
     },
     suppressed: false,
@@ -71,8 +68,6 @@ function signal(code: Signal["code"], level: Signal["level"], evidenceIds: strin
       return { code, level: "concern", evidenceIds, count: evidenceIds.length };
     case "contact_request":
       return { code, level: "watch", evidenceIds };
-    case "prayer_watch":
-      return { code, level: "watch", evidenceIds, count: evidenceIds.length };
     case "low_trend":
       return { code, level: "concern", evidenceIds, recentAvg: 2, priorAvg: null, recentCount: 3, lowRatio: 1 };
     case "leader_capacity":
@@ -229,9 +224,9 @@ describe("buildAttentionQueue", () => {
     const items = buildAttentionQueue(
       [
         groupInput("g-ok", { name: "A", analysis: analysisOf([], { severity: "ok" }) }),
-        groupInput("g-watch", { name: "A", analysis: analysisOf([], { severity: "watch" }) }),
-        groupInput("g-concern", { name: "A", analysis: analysisOf([], { severity: "concern" }) }),
-        groupInput("g-crisis", { name: "A", analysis: analysisOf([], { severity: "crisis" }) }),
+        groupInput("g-watch", { name: "A", analysis: analysisOf([signal("contact_request", "watch")], { severity: "watch" }) }),
+        groupInput("g-concern", { name: "A", analysis: analysisOf([signal("support_request", "concern")], { severity: "concern" }) }),
+        groupInput("g-crisis", { name: "A", analysis: analysisOf([signal("crisis", "crisis")], { severity: "crisis" }) }),
       ],
       NOW,
     );
@@ -566,7 +561,8 @@ describe("getPastorCareOverview", () => {
     expect(data.hub).toEqual({ linkedRecords: projectedLinked, connectorRuns: 4 });
   });
 
-  it("surfaces prayer concern as the group reason and counts unshared prayers without leaking content", async () => {
+  it("ignores unshared non-crisis concern prayers in pastor overview analysis and queue without leaking content", async () => {
+    const before = await getPastorCareOverview(PASTOR, demo);
     const probe: NewEvidence = {
       dedupeKey: "test:unshared-concern-prayer",
       churchId: "church-demo",
@@ -589,11 +585,13 @@ describe("getPastorCareOverview", () => {
     await demo.appendEvidence([probe]);
     const data = await getPastorCareOverview(PASTOR, demo);
     const summary = data.groups.find((g) => g.group.id === "group-demo-2");
-    expect(summary?.analysis.severity).toBe("concern");
-    expect(summary?.analysis.stats.concernPrayers).toBe(1);
-    expect(summary?.prayers.some((p) => p.body?.includes("Unshared"))).toBe(false);
-    const queueItem = data.queue.find((item) => item.kind === "group" && item.groupId === "group-demo-2");
-    expect(queueItem?.reason).toEqual({ kind: "signal", code: "prayer_concern" });
+    const beforeSummary = before.groups.find((g) => g.group.id === "group-demo-2");
+    expect(summary?.analysis.severity).toBe(beforeSummary?.analysis.severity);
+    expect(summary?.analysis.signals).toEqual(beforeSummary?.analysis.signals);
+    expect(summary?.analysis.suggestions).toEqual(beforeSummary?.analysis.suggestions);
+    expect(summary?.prayers.map((p) => p.evidence.id)).toEqual(beforeSummary?.prayers.map((p) => p.evidence.id));
+    expect(data.queue).toEqual(before.queue);
+    expect(data.hub.linkedRecords).toBe(before.hub.linkedRecords);
 
     const serialized = JSON.stringify(data);
     for (const secret of [
@@ -601,11 +599,56 @@ describe("getPastorCareOverview", () => {
       "Secret Person",
       "secretTheme",
       "test:unshared-concern-prayer",
-      "Unshared",
     ]) {
       expect(serialized).not.toContain(secret);
     }
-    expect(serialized).toContain("prayer_concern");
+  });
+
+  it("buildAttentionQueue ignores prayer_concern-only groups for rank, severity and reason", () => {
+    const withConcern = groupInput("g-concern-only", {
+      analysis: analysisOf([signal("prayer_concern", "concern")], { severity: "concern" }),
+    });
+    const baseline = buildAttentionQueue([withConcern], NOW);
+    expect(baseline).toHaveLength(1);
+    expect(baseline[0]).toMatchObject({ kind: "group", severity: "ok", reason: { kind: "steady" } });
+
+    const comparison = [
+      groupInput("g-steady", { name: "Alpha", analysis: analysisOf() }),
+      groupInput("g-concern", { name: "Beta", analysis: analysisOf([signal("prayer_concern", "concern")], { severity: "concern" }) }),
+      groupInput("g-watch", { name: "Gamma", analysis: analysisOf([signal("contact_request", "watch")], { severity: "watch" }) }),
+    ];
+    const withoutPrayerConcern = [
+      groupInput("g-steady", { name: "Alpha", analysis: analysisOf() }),
+      groupInput("g-concern", { name: "Beta", analysis: analysisOf() }),
+      groupInput("g-watch", { name: "Gamma", analysis: analysisOf([signal("contact_request", "watch")], { severity: "watch" }) }),
+    ];
+    expect(buildAttentionQueue(comparison, NOW)).toEqual(buildAttentionQueue(withoutPrayerConcern, NOW));
+    expect(JSON.stringify(buildAttentionQueue(comparison, NOW))).not.toContain("prayer_concern");
+  });
+
+  it("buildAttentionQueue falls back to remaining signals for severity and reason when prayer_concern is present", () => {
+    const mixed = groupInput("g-mixed", {
+      analysis: analysisOf(
+        [signal("prayer_concern", "concern"), signal("contact_request", "watch")],
+        { severity: "concern" },
+      ),
+    });
+    const items = buildAttentionQueue([mixed], NOW);
+    expect(items[0]).toMatchObject({
+      kind: "group",
+      severity: "watch",
+      reason: { kind: "signal", code: "contact_request" },
+    });
+    const withSharedFollowUp = buildAttentionQueue(
+      [
+        groupInput("g-follow", {
+          analysis: analysisOf([signal("prayer_concern", "concern")], { severity: "concern" }),
+          followUps: [queueFollowUp("fu-1", "Call member", "open", "2026-12-16T00:00:00.000Z")],
+        }),
+      ],
+      NOW,
+    );
+    expect(withSharedFollowUp.every((i) => i.severity === "ok")).toBe(true);
   });
 
   it("returns the seeded ranked queue with shared active follow-ups and without done or unshared items", async () => {

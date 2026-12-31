@@ -10,7 +10,7 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
   const format = await getFormatter();
   const weekLabel = (iso: string) => format.dateTime(new Date(iso), { month: "short", day: "numeric" });
   const checkinSeries = journey.weeks.map((week) => week.checkins);
-  const prayerSeries = journey.weeks.map((week) => week.prayersPosted + week.prayerReactions);
+  const prayerSeries = journey.weeks.map((week) => week.prayersPosted);
   const peak = Math.max(1, ...checkinSeries, ...prayerSeries);
   const activeWeeks = journey.weeks.filter((_, i) => checkinSeries[i] > 0 || prayerSeries[i] > 0).length;
 
@@ -81,10 +81,6 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                         [t("journey.avgPulse"), week.avgComposite == null ? "-" : week.avgComposite.toFixed(1)],
                         [t("journey.prayersPosted"), week.prayersPosted],
                         [t("journey.answered"), week.prayersAnswered],
-                        [t("journey.reactions"), week.prayerReactions],
-                        [t("journey.watch"), week.watchPrayers],
-                        [t("journey.concern"), week.concernPrayers],
-                        [t("journey.crisis"), week.crisisPrayers],
                       ] as [string, string | number][]
                     ).map(([label, value]) => (
                       <div key={label} className="flex items-baseline justify-between gap-2">
@@ -113,10 +109,6 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                     <th scope="col" className="px-3 py-2 font-medium">{t("journey.avgPulse")}</th>
                     <th scope="col" className="px-3 py-2 font-medium">{t("journey.prayersPosted")}</th>
                     <th scope="col" className="px-3 py-2 font-medium">{t("journey.answered")}</th>
-                    <th scope="col" className="px-3 py-2 font-medium">{t("journey.reactions")}</th>
-                    <th scope="col" className="px-3 py-2 font-medium">{t("journey.watch")}</th>
-                    <th scope="col" className="px-3 py-2 font-medium">{t("journey.concern")}</th>
-                    <th scope="col" className="px-3 py-2 font-medium">{t("journey.crisis")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -134,10 +126,6 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                       </td>
                       <td className="px-3 py-2 tabular-nums">{week.prayersPosted}</td>
                       <td className="px-3 py-2 tabular-nums">{week.prayersAnswered}</td>
-                      <td className="px-3 py-2 tabular-nums">{week.prayerReactions}</td>
-                      <td className="px-3 py-2 tabular-nums">{week.watchPrayers}</td>
-                      <td className="px-3 py-2 tabular-nums">{week.concernPrayers}</td>
-                      <td className="px-3 py-2 tabular-nums">{week.crisisPrayers}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -175,15 +163,12 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                         </svg>
                       </span>
                       <div className="flex min-w-0 flex-col gap-1">
-                        <div className="flex flex-wrap items-center gap-2 text-compact text-ink-soft">
-                          <span className="font-medium text-ink">{milestone.displayName ?? t("prayer.anonymousAuthor")}</span>
-                          <span className="tabular-nums">
-                            {t("journey.answeredOn", {
-                              date: format.dateTime(new Date(milestone.answeredAt), { dateStyle: "medium" }),
-                            })}
-                          </span>
-                        </div>
                         {milestone.body && <p className="text-ink">{milestone.body}</p>}
+                        <span className="text-compact tabular-nums text-ink-soft">
+                          {t("journey.answeredOn", {
+                            date: format.dateTime(new Date(milestone.answeredAt), { dateStyle: "medium" }),
+                          })}
+                        </span>
                       </div>
                     </li>
                   ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeCare, weeklyPulse } from "../engine";
+import { PRAYER_SEVERITY_DAYS, SIGNAL_ORDER, analyzeCare, weeklyPulse } from "../engine";
 import type { Evidence } from "../types";
 import {
   NOW,
@@ -217,89 +217,94 @@ describe("care early-warning engine", () => {
     expect(weeks[2].avg).toBeNull();
   });
 
-  it("emits deterministic prayer severity signals with stats and suggestions", () => {
-    const concern = analyzeCare([prayer("p-concern", 1, { severity: "concern" })], opts());
-    expect(concern.signals.find((s) => s.code === "prayer_concern")).toMatchObject({
-      level: "concern",
-      count: 1,
-      evidenceIds: ["p-concern"],
-    });
+  it("emits one concern-level prayer_concern signal for recent concern prayers with member_contact", () => {
+    const concern = analyzeCare(
+      [
+        prayer("p-concern", 1, { severity: "concern" }),
+        prayer("p-concern-2", PRAYER_SEVERITY_DAYS - 1, { severity: "concern" }),
+      ],
+      opts(),
+    );
+    const signals = concern.signals.filter((s) => s.code === "prayer_concern");
+    expect(signals).toEqual([
+      { code: "prayer_concern", level: "concern", count: 2, evidenceIds: ["p-concern", "p-concern-2"] },
+    ]);
     expect(concern.severity).toBe("concern");
     expect(concern.suggestions).toContain("member_contact");
-    expect(concern.stats.concernPrayers).toBe(1);
+    expect(concern.summary.en.length).toBeGreaterThan(0);
+  });
 
-    const watch = analyzeCare([prayer("p-watch", 1, { severity: "watch" })], opts());
-    expect(watch.severity).toBe("watch");
-    expect(watch.signals.find((s) => s.code === "prayer_watch")).toMatchObject({
-      level: "watch",
-      count: 1,
-      evidenceIds: ["p-watch"],
-    });
-    expect(watch.signals.some((s) => s.code === "prayer_concern")).toBe(false);
+  it("never emits prayer_watch and leaves watch-only prayers at ok severity", () => {
+    const watch = analyzeCare(
+      [prayer("p-watch", 1, { severity: "watch" }), prayer("p-watch-2", 2, { severity: "watch" })],
+      opts(),
+    );
+    expect(watch.severity).toBe("ok");
+    expect(watch.signals).toEqual([]);
+    expect(watch.signals.some((s) => s.code === ("prayer_watch" as never))).toBe(false);
     expect(watch.suggestions).not.toContain("member_contact");
-    expect(watch.stats.watchPrayers).toBe(1);
+  });
+
+  it("uses a 14-day window for prayer_concern and excludes crisis prayers from it", () => {
+    const old = analyzeCare(
+      [prayer("p-old-c", PRAYER_SEVERITY_DAYS + 1, { severity: "concern" })],
+      opts(),
+    );
+    expect(old.signals.some((s) => s.code === "prayer_concern")).toBe(false);
+    expect(old.severity).toBe("ok");
+
+    const boundary = analyzeCare(
+      [prayer("p-edge", PRAYER_SEVERITY_DAYS - 0.01, { severity: "concern" })],
+      opts(),
+    );
+    expect(boundary.signals.find((s) => s.code === "prayer_concern")).toMatchObject({ count: 1 });
 
     const crisis = analyzeCare([prayer("p-crisis", 1, { severity: "crisis", crisis: true })], opts());
     expect(crisis.severity).toBe("crisis");
     expect(crisis.signals.map((s) => s.code)).toEqual(["crisis"]);
-    expect(crisis.stats.crisisPrayers).toBe(1);
+    expect(crisis.signals.some((s) => s.code === "prayer_concern")).toBe(false);
     expect(crisis.stats.crisisFlags).toBe(1);
   });
 
-  it("ignores old severity signals and counts tiers in the 28-day stats window", () => {
-    const old = analyzeCare(
-      [prayer("p-old-c", 20, { severity: "concern" }), prayer("p-old-w", 20, { severity: "watch" })],
-      opts(),
-    );
-    expect(old.signals.some((s) => s.code === "prayer_concern" || s.code === "prayer_watch")).toBe(false);
-    expect(old.severity).toBe("ok");
-    expect(old.stats.concernPrayers).toBe(1);
-    expect(old.stats.watchPrayers).toBe(1);
+  it("orders contact_request ahead of prayer_concern in fixed SIGNAL_ORDER and sorts level-first", () => {
+    expect(Object.keys(SIGNAL_ORDER)).toHaveLength(8);
+    expect(SIGNAL_ORDER.contact_request).toBeLessThan(SIGNAL_ORDER.prayer_concern);
+    expect("prayer_watch" in SIGNAL_ORDER).toBe(false);
 
-    const ancient = analyzeCare([prayer("p-ancient", 40, { severity: "concern" })], opts());
-    expect(ancient.stats.concernPrayers).toBe(0);
-  });
-
-  it("orders new prayer signals after support and contact signals at the same level", () => {
-    const a = analyzeCare(
+    const equalLevel = analyzeCare(
       [
         supportRequest("s1", 1),
         prayer("p-concern", 1, { severity: "concern" }),
         checkin("c1", 1, { wantsContact: true }),
-        prayer("p-watch", 1, { severity: "watch" }),
       ],
       opts(),
     );
-    expect(a.signals.map((s) => s.code)).toEqual([
+    expect(equalLevel.signals.map((s) => s.code)).toEqual([
       "support_request",
       "prayer_concern",
       "contact_request",
-      "prayer_watch",
     ]);
+
+    const watchOnlyContact = analyzeCare(
+      [checkin("c2", 1, { wantsContact: true }), prayer("p-watch", 1, { severity: "watch" })],
+      opts(),
+    );
+    expect(watchOnlyContact.signals.map((s) => s.code)).toEqual(["contact_request"]);
+    expect(watchOnlyContact.severity).toBe("watch");
   });
 
-  it("counts aggregate-only prayer placeholders without exposing identifiers", () => {
-    const placeholder = {
-      ...prayer("aggregate:hash", 1, {
-        severity: "concern",
-        body: "",
-        author: { role: "member" as const, displayName: null },
-      }),
-      id: "aggregate:hash",
-      aggregateOnly: true,
-      themes: {},
-      shareWithPastor: false,
-      visibility: "leaders" as const,
-    };
-    const a = analyzeCare([placeholder], opts("pastor"));
+  it("computes concern prayers from projected rows deterministically without placeholders", () => {
+    const rows = [
+      prayer("shared-c", 2, { severity: "concern", shareWithPastor: true, visibility: "group" }),
+      prayer("unshared-c", 2, { severity: "concern", shareWithPastor: false, visibility: "leaders" }),
+    ];
+    const pastorVisible = rows.filter((p) => p.shareWithPastor);
+    const a = analyzeCare(pastorVisible, opts("pastor"));
     expect(a.signals.find((s) => s.code === "prayer_concern")).toMatchObject({
       level: "concern",
       count: 1,
-      evidenceIds: [],
+      evidenceIds: ["shared-c"],
     });
-    expect(a.stats.concernPrayers).toBe(1);
-    expect(a.severity).toBe("concern");
-    expect(JSON.stringify(a)).not.toContain("aggregate:hash");
-    expect(analyzeCare([placeholder], opts("pastor"))).toEqual(a);
+    expect(analyzeCare(pastorVisible, opts("pastor"))).toEqual(a);
   });
 });

@@ -196,8 +196,18 @@ describe("leader care sorted board, alerts and reach-out", () => {
     const pastorData = await getPastorGroupCare(PASTOR, "group-demo", demo);
     expect(pastorData.journey.weeks).toHaveLength(12);
     expect(pastorData.journey.hasActivity).toBe(true);
-    const concernTotal = pastorData.journey.weeks.reduce((n, w) => n + w.concernPrayers, 0);
-    expect(concernTotal).toBeGreaterThanOrEqual(1);
+    const postedTotal = pastorData.journey.weeks.reduce((n, w) => n + w.prayersPosted, 0);
+    expect(postedTotal).toBeGreaterThanOrEqual(1);
+    for (const w of pastorData.journey.weeks) {
+      expect(Object.keys(w).sort()).toEqual([
+        "avgComposite",
+        "checkins",
+        "prayersAnswered",
+        "prayersPosted",
+        "weekEnd",
+        "weekStart",
+      ]);
+    }
     expect(JSON.stringify(pastorData.journey)).not.toContain("wrestling with doubt");
   });
 });

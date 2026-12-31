@@ -1,11 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type {
-  CareRepo,
-  FollowUpStatusUpdate,
-  PrayerEngagement,
-  ReactionEvent,
-  TogglePrayerReactionResult,
-} from "../care/repo";
+import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
 import type { CareLink, ConnectorRun, Evidence, NewEvidence } from "../care/types";
 import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard, type PilotScorecard } from "../pilot/scorecard";
@@ -63,7 +57,7 @@ function toRecommendation(row: any): RecommendationRow {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 function carePayload(e: NewEvidence): Record<string, unknown> {
-  const { dedupeKey: _d, churchId: _c, kind: _k, occurredAt: _o, source: _s, groupId: _g, consentVersion: _cv, aggregateOnly: _ao, ...payload } = e as any;
+  const { dedupeKey: _d, churchId: _c, kind: _k, occurredAt: _o, source: _s, groupId: _g, consentVersion: _cv, ...payload } = e as any;
   return payload;
 }
 
@@ -91,7 +85,6 @@ function toCareRow(e: NewEvidence) {
     resolved_at: e.kind === "support_request" ? e.resolvedAt : null,
     prayed_count: e.kind === "prayer" ? e.prayedCount : 0,
     consent_version: e.consentVersion ?? null,
-    severity: e.kind === "prayer" ? e.severity ?? null : null,
   };
 }
 
@@ -115,11 +108,9 @@ function toEvidence(row: any): Evidence {
   if (row.kind === "prayer") {
     evidence.prayedCount = Number(row.prayed_count ?? evidence.prayedCount ?? 0);
     evidence.status = row.status ?? evidence.status ?? "open";
-    const severity = row.severity ?? payload.severity;
+    const severity = payload.severity ?? row.severity;
     if (severity === "watch" || severity === "concern" || severity === "crisis") evidence.severity = severity;
     else delete evidence.severity;
-    if (payload.aggregateOnly === true) evidence.aggregateOnly = true;
-    else delete evidence.aggregateOnly;
   }
   if (row.kind === "checkin" || row.kind === "follow_up") {
     if (typeof payload.outreachConfirmedAt === "string") evidence.outreachConfirmedAt = payload.outreachConfirmedAt;
@@ -249,7 +240,12 @@ export class SupabaseCareRepo implements CareRepo {
         if (res.error) {
           if ((res.error as any).code === "23505") skipped++;
           else throw new Error(res.error.message ?? String(res.error));
-        } else inserted++;
+        } else {
+          inserted++;
+          if (item.severity && res.data) {
+            await this.mutatePayload(String(res.data), {}, { severity: item.severity });
+          }
+        }
       } else if (opts?.token && item.kind === "checkin" && item.author.role === "member") {
         const res = await svc.rpc("submit_care_checkin", { p_token: opts.token, p_payload: item as any });
         if (res.error) {
@@ -306,100 +302,20 @@ export class SupabaseCareRepo implements CareRepo {
     await this.mutatePayload(id, { status }, { status, answeredAt });
   }
 
-  private parseToggle(data: unknown): TogglePrayerReactionResult {
-    const row = (data ?? {}) as Record<string, unknown>;
-    if (row.ok === false) return { ok: false };
-    return { ok: true, reacted: Boolean(row.reacted), count: Number(row.count ?? 0) };
-  }
-
-  async togglePrayerReaction(
-    prayerId: string,
-    actorRef: string,
-    opts?: { token?: string },
-  ): Promise<TogglePrayerReactionResult> {
-    try {
-      if (opts?.token) {
-        const data = check(
-          await createSupabaseServiceClient().rpc("toggle_member_prayer_reaction", {
-            p_prayer_id: prayerId,
-            p_token: opts.token,
-            p_actor_ref: actorRef,
-          }),
-        );
-        return this.parseToggle(data);
-      }
-      const sb = await this.client();
-      const data = check(
-        await sb.rpc("toggle_leader_prayer_reaction", { p_prayer_id: prayerId, p_actor_ref: actorRef }),
-      );
-      return this.parseToggle(data);
-    } catch {
-      return { ok: false };
-    }
-  }
-
-  async recordPrayerViews(prayerIds: readonly string[], actorRef: string, opts: { token: string }): Promise<number> {
-    const data = check(
-      await createSupabaseServiceClient().rpc("record_member_prayer_views", {
-        p_token: opts.token,
-        p_actor_ref: actorRef,
-        p_prayer_ids: [...prayerIds],
-      }),
+  async incrementPrayerSupport(prayerId: string): Promise<number> {
+    const svc = createSupabaseServiceClient();
+    const row = check(
+      await svc.from("care_evidence").select("kind, payload, prayed_count").eq("id", prayerId).maybeSingle(),
+    ) as any;
+    if (!row || row.kind !== "prayer") throw new Error("Prayer not found");
+    const next = Number(row.prayed_count ?? row.payload?.prayedCount ?? 0) + 1;
+    check(
+      await svc
+        .from("care_evidence")
+        .update({ prayed_count: next, payload: { ...(row.payload ?? {}), prayedCount: next } })
+        .eq("id", prayerId),
     );
-    return Number((data as unknown as number) ?? 0);
-  }
-
-  async getPrayerEngagement(
-    prayerIds: readonly string[],
-    actorRef: string | null,
-    opts: { token?: string; groupId?: string } = {},
-  ): Promise<Record<string, PrayerEngagement>> {
-    const ids = new Set(prayerIds);
-    const mapRows = (rows: any[] | null) => {
-      const out: Record<string, PrayerEngagement> = {};
-      for (const row of rows ?? []) {
-        if (!ids.has(row.evidence_id)) continue;
-        out[row.evidence_id] = {
-          count: Number(row.prayed_count ?? 0),
-          reacted: Boolean(row.reacted),
-          seenCount: Number(row.seen_count ?? 0),
-        };
-      }
-      return out;
-    };
-    if (opts.token) {
-      const rows = check(
-        await createSupabaseServiceClient().rpc("get_member_prayer_engagement", {
-          p_token: opts.token,
-          p_actor_ref: actorRef,
-        }),
-      ) as any[];
-      return mapRows(rows);
-    }
-    if (opts.groupId) {
-      const sb = await this.client();
-      const rows = check(
-        await sb.rpc("get_leader_prayer_engagement", {
-          p_group_id: opts.groupId,
-          p_actor_ref: actorRef ?? "",
-        }),
-      ) as any[];
-      return mapRows(rows);
-    }
-    return {};
-  }
-
-  async listReactionEvents(opts: { groupId?: string; churchId?: string }): Promise<ReactionEvent[]> {
-    const sb = await this.client();
-    let rows: any[];
-    if (opts.groupId) {
-      rows = (check(await sb.rpc("group_reaction_events", { p_group_id: opts.groupId })) as any[]) ?? [];
-    } else if (opts.churchId) {
-      rows = (check(await sb.rpc("church_reaction_events", { p_church_id: opts.churchId })) as any[]) ?? [];
-    } else {
-      return [];
-    }
-    return rows.map((row) => ({ groupId: row.group_id, occurredAt: row.occurred_at }));
+    return next;
   }
 
   async resolveSupportRequest(id: string, resolvedAt: string): Promise<void> {

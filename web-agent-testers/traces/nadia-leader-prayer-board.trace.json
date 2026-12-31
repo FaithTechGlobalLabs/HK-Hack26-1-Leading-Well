@@ -1,0 +1,1090 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-leader-prayer-board",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/007.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Sign in as a leader to inspect leader prayer board and Group journey",
+      "evidence": {
+        "screen": "runs/nadia/008.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "open-care-hub"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open the Tuesday Night Care Group care page",
+      "evidence": {
+        "screen": "runs/nadia/009.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/010.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/011.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/012.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/013.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/014.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/015.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/016.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/017.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/019.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/020.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Start follow-up",
+          "nth": 0
+        }
+      },
+      "checkpoints": [],
+      "intent": "Check the action offered on a concern prayer alert",
+      "evidence": {
+        "screen": "runs/nadia/021.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Prayer board"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Jump to leader Prayer board section",
+      "evidence": {
+        "screen": "runs/nadia/022.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/023.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "click",
+        "target": {
+          "text": "5",
+          "nth": 1
+        }
+      },
+      "checkpoints": [],
+      "intent": "Jump to Group journey to check weekly prayer counts and pulse suppression",
+      "evidence": {
+        "screen": "runs/nadia/024.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/025.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Group journey"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Jump to Group journey section",
+      "evidence": {
+        "screen": "runs/nadia/026.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/027.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/028.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/029.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/030.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/031.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/032.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/033.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/034.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/035.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/036.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/037.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/038.png"
+      }
+    },
+    {
+      "id": "s32",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/039.png"
+      }
+    },
+    {
+      "id": "s33",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/040.png"
+      }
+    },
+    {
+      "id": "s34",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/041.png"
+      }
+    },
+    {
+      "id": "s35",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/042.png"
+      }
+    },
+    {
+      "id": "s36",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/043.png"
+      }
+    },
+    {
+      "id": "s37",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/044.png"
+      }
+    },
+    {
+      "id": "s38",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/045.png"
+      }
+    },
+    {
+      "id": "s39",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/046.png"
+      }
+    },
+    {
+      "id": "s40",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/047.png"
+      }
+    },
+    {
+      "id": "s41",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/048.png"
+      }
+    },
+    {
+      "id": "s42",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/049.png"
+      }
+    },
+    {
+      "id": "s43",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/050.png"
+      }
+    },
+    {
+      "id": "s44",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/051.png"
+      }
+    },
+    {
+      "id": "s45",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/052.png"
+      }
+    },
+    {
+      "id": "s46",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/053.png"
+      }
+    },
+    {
+      "id": "s47",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/054.png"
+      }
+    },
+    {
+      "id": "s48",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/055.png"
+      }
+    },
+    {
+      "id": "s49",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/056.png"
+      }
+    },
+    {
+      "id": "s50",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/057.png"
+      }
+    },
+    {
+      "id": "s51",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/058.png"
+      }
+    },
+    {
+      "id": "s52",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/059.png"
+      }
+    },
+    {
+      "id": "s53",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/060.png"
+      }
+    },
+    {
+      "id": "s54",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/061.png"
+      }
+    },
+    {
+      "id": "s55",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/062.png"
+      }
+    },
+    {
+      "id": "s56",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/063.png"
+      }
+    },
+    {
+      "id": "s57",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/064.png"
+      }
+    },
+    {
+      "id": "s58",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/065.png"
+      }
+    },
+    {
+      "id": "s59",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/066.png"
+      }
+    },
+    {
+      "id": "s60",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/067.png"
+      }
+    },
+    {
+      "id": "s61",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/068.png"
+      }
+    },
+    {
+      "id": "s62",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/069.png"
+      }
+    },
+    {
+      "id": "s63",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/070.png"
+      }
+    },
+    {
+      "id": "s64",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/071.png"
+      }
+    },
+    {
+      "id": "s65",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/072.png"
+      }
+    },
+    {
+      "id": "s66",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/073.png"
+      }
+    },
+    {
+      "id": "s67",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/075.png"
+      }
+    },
+    {
+      "id": "s68",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Prayer board"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Jump to Prayer board section to focus element below Weekly breakdown",
+      "evidence": {
+        "screen": "runs/nadia/076.png"
+      }
+    },
+    {
+      "id": "s69",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-button"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Focus Copy button below Group journey",
+      "evidence": {
+        "screen": "runs/nadia/077.png"
+      }
+    },
+    {
+      "id": "s70",
+      "action": {
+        "kind": "press",
+        "key": "Shift+Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/078.png"
+      }
+    },
+    {
+      "id": "s71",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [],
+      "intent": "Expand Weekly breakdown with keyboard",
+      "evidence": {
+        "screen": "runs/nadia/079.png"
+      }
+    },
+    {
+      "id": "s72",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s72-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Prayers posted",
+              "nth": 12
+            }
+          }
+        },
+        {
+          "id": "s72-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Thank you - my job interview went well!",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s72-notVisible-3",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Seen"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/080.png"
+      }
+    },
+    {
+      "id": "s73",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/081.png"
+      }
+    },
+    {
+      "id": "s74",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Weekly tools & group pulse"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Inspect Weekly tools and group pulse section for Reach out action",
+      "evidence": {
+        "screen": "runs/nadia/082.png"
+      }
+    },
+    {
+      "id": "s75",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/083.png"
+      }
+    },
+    {
+      "id": "s76",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/084.png"
+      }
+    },
+    {
+      "id": "s77",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/085.png"
+      }
+    },
+    {
+      "id": "s78",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/086.png"
+      }
+    },
+    {
+      "id": "s79",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/087.png"
+      }
+    },
+    {
+      "id": "s80",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/088.png"
+      }
+    },
+    {
+      "id": "s81",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/089.png"
+      }
+    },
+    {
+      "id": "s82",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/090.png"
+      }
+    },
+    {
+      "id": "s83",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/091.png"
+      }
+    },
+    {
+      "id": "s84",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s84-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "role": "link",
+              "name": "Privacy notice"
+            }
+          },
+          "observed": "failed"
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/092.png"
+      }
+    },
+    {
+      "id": "s85",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/094.png"
+      }
+    },
+    {
+      "id": "s86",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [
+        {
+          "id": "s86-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Prayer alerts"
+            }
+          }
+        },
+        {
+          "id": "s86-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "A prayer needs follow-up",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s86-notVisible-3",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Viewed"
+            }
+          }
+        },
+        {
+          "id": "s86-notVisible-4",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Seen"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/095.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T13:49:26.400Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

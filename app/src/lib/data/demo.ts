@@ -15,13 +15,7 @@ import type { GroupNeedProfile } from "../engine/needs";
 import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard } from "../pilot/scorecard";
-import type {
-  CareRepo,
-  FollowUpStatusUpdate,
-  PrayerEngagement,
-  ReactionEvent,
-  TogglePrayerReactionResult,
-} from "../care/repo";
+import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
 import type {
   AttendanceEvidence,
   CareLink,
@@ -74,12 +68,9 @@ interface DemoDb {
   careLinks: CareLink[];
   pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
   leaderSurveys: LeaderSurveyResponse[];
-  prayerReactions: { evidenceId: string; actorRef: string; createdAt: string }[];
-  prayerViews: { evidenceId: string; actorRef: string; seenAt: string }[];
 }
 
-const DB_VERSION = 7;
-const LEGACY_REACTION_CAP = 100;
+const DB_VERSION = 8;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -328,24 +319,6 @@ export function buildDemoDb(): DemoDb {
     }),
   );
 
-  const seededPrayers = evidence.filter((e): e is PrayerEvidence => e.kind === "prayer");
-  const prayerReactions = seededPrayers.flatMap((p) =>
-    Array.from({ length: Math.min(p.prayedCount, LEGACY_REACTION_CAP) }, (_, i) => ({
-      evidenceId: p.id,
-      actorRef: `legacy:${i + 1}`,
-      createdAt: p.occurredAt,
-    })),
-  );
-  const prayerViews = seededPrayers
-    .filter((p) => p.visibility === "group" && !p.crisis)
-    .flatMap((p) =>
-      Array.from({ length: p.prayedCount + 1 }, (_, i) => ({
-        evidenceId: p.id,
-        actorRef: `legacy-view:${i + 1}`,
-        seenAt: p.occurredAt,
-      })),
-    );
-
   const hubBase = (id: string, groupId: string | null, days: number, source: Evidence["source"]) => ({
     id,
     dedupeKey: `seed:${id}`,
@@ -508,8 +481,6 @@ export function buildDemoDb(): DemoDb {
     careLinks,
     pilotConsents: [],
     leaderSurveys,
-    prayerReactions,
-    prayerViews,
   };
 }
 
@@ -802,97 +773,12 @@ export class DemoRepo implements Repo, CareRepo {
     item.answeredAt = answeredAt;
     save();
   }
-  async togglePrayerReaction(prayerId: string, actorRef: string, opts?: { token?: string }): Promise<TogglePrayerReactionResult> {
-    const db = load();
-    const item = db.evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === prayerId);
-    if (!item) return { ok: false };
-    if (opts?.token) {
-      const link = db.careLinks.find((l) => l.token === opts.token && l.active);
-      if (
-        !link ||
-        item.groupId !== link.groupId ||
-        item.visibility !== "group" ||
-        item.crisis ||
-        item.severity === "crisis"
-      ) {
-        return { ok: false };
-      }
-    }
-    const existing = db.prayerReactions.findIndex((r) => r.evidenceId === prayerId && r.actorRef === actorRef);
-    if (existing >= 0) {
-      db.prayerReactions.splice(existing, 1);
-      item.prayedCount = Math.max(0, item.prayedCount - 1);
-      save();
-      return { ok: true, reacted: false, count: item.prayedCount };
-    }
-    db.prayerReactions.push({ evidenceId: prayerId, actorRef, createdAt: now() });
+  async incrementPrayerSupport(prayerId: string): Promise<number> {
+    const item = load().evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === prayerId);
+    if (!item) throw new Error("Prayer not found");
     item.prayedCount += 1;
     save();
-    return { ok: true, reacted: true, count: item.prayedCount };
-  }
-
-  async recordPrayerViews(prayerIds: readonly string[], actorRef: string, opts: { token: string }): Promise<number> {
-    const db = load();
-    const link = db.careLinks.find((l) => l.token === opts.token && l.active);
-    if (!link) return 0;
-    let recorded = 0;
-    for (const id of new Set(prayerIds)) {
-      const item = db.evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === id);
-      if (
-        !item ||
-        item.groupId !== link.groupId ||
-        item.visibility !== "group" ||
-        item.crisis ||
-        item.severity === "crisis"
-      ) {
-        continue;
-      }
-      if (db.prayerViews.some((v) => v.evidenceId === id && v.actorRef === actorRef)) continue;
-      db.prayerViews.push({ evidenceId: id, actorRef, seenAt: now() });
-      recorded++;
-    }
-    if (recorded) save();
-    return recorded;
-  }
-
-  async getPrayerEngagement(
-    prayerIds: readonly string[],
-    actorRef: string | null,
-    opts: { token?: string; groupId?: string } = {},
-  ): Promise<Record<string, PrayerEngagement>> {
-    const db = load();
-    const ids = new Set(prayerIds);
-    const link = opts.token ? db.careLinks.find((l) => l.token === opts.token && l.active) : undefined;
-    const out: Record<string, PrayerEngagement> = {};
-    for (const item of db.evidence) {
-      if (item.kind !== "prayer" || !ids.has(item.id)) continue;
-      if (link && (item.groupId !== link.groupId || item.visibility !== "group" || item.crisis || item.severity === "crisis")) {
-        continue;
-      }
-      if (opts.groupId && item.groupId !== opts.groupId) continue;
-      out[item.id] = {
-        count: item.prayedCount,
-        reacted: actorRef != null && db.prayerReactions.some((r) => r.evidenceId === item.id && r.actorRef === actorRef),
-        seenCount: db.prayerViews.filter((v) => v.evidenceId === item.id).length,
-      };
-    }
-    return out;
-  }
-
-  async listReactionEvents(opts: { groupId?: string; churchId?: string }): Promise<ReactionEvent[]> {
-    const db = load();
-    const prayers = new Map(
-      db.evidence.filter((e): e is PrayerEvidence => e.kind === "prayer").map((p) => [p.id, p]),
-    );
-    const out: ReactionEvent[] = [];
-    for (const reaction of db.prayerReactions) {
-      const prayer = prayers.get(reaction.evidenceId);
-      if (!prayer) continue;
-      if (opts.groupId && prayer.groupId !== opts.groupId) continue;
-      if (opts.churchId && prayer.churchId !== opts.churchId) continue;
-      out.push({ groupId: prayer.groupId, occurredAt: reaction.createdAt });
-    }
-    return out;
+    return item.prayedCount;
   }
   async resolveSupportRequest(id: string, resolvedAt: string) {
     const item = load().evidence.find((e): e is SupportRequestEvidence => e.kind === "support_request" && e.id === id);

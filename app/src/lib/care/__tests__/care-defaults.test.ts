@@ -27,9 +27,8 @@ const leader: AppUser = {
 const SIGNALS: Signal["code"][] = [
   "crisis",
   "support_request",
-  "prayer_concern",
   "contact_request",
-  "prayer_watch",
+  "prayer_concern",
   "low_trend",
   "leader_capacity",
   "attendance_drop",
@@ -212,7 +211,7 @@ describe("zero-typing care defaults", () => {
       outreachScriptKey({ kind: "support_request" }),
       ...SIGNALS.map((code) => outreachScriptKey({ kind: "signal", code })),
     ]);
-    expect(keys.size).toBe(11);
+    expect(keys.size).toBe(10);
     for (const key of keys) {
       for (const catalog of [en, zh]) {
         const value = resolveKey(catalog.leader as Record<string, unknown>, key);
@@ -268,9 +267,6 @@ describe("zero-typing care defaults", () => {
         latestAttendanceRate: null,
         hubRecords: 0,
         crisisFlags: 0,
-        watchPrayers: 0,
-        concernPrayers: 0,
-        crisisPrayers: 0,
       },
       suppressed: false,
       summary: { en: "Summary.", zh: "摘要。" },

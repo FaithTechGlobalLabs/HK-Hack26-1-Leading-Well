@@ -33,7 +33,6 @@ const SIGNAL_SCRIPT_KEY: Record<Signal["code"], string> = {
   support_request: "outreachScript.signal.support_request",
   prayer_concern: "outreachScript.signal.prayer_concern",
   contact_request: "outreachScript.signal.contact_request",
-  prayer_watch: "outreachScript.signal.prayer_watch",
   low_trend: "outreachScript.signal.low_trend",
   leader_capacity: "outreachScript.signal.leader_capacity",
   attendance_drop: "outreachScript.signal.attendance_drop",
@@ -72,10 +71,6 @@ export function buildCareSummary(
       case "contact_request":
         en.push("A member asked their leader to reach out.");
         zh.push("有組員希望組長主動聯絡。");
-        break;
-      case "prayer_watch":
-        en.push(`${signal.count} prayer${signal.count === 1 ? "" : "s"} is worth watching in the last 14 days.`);
-        zh.push(`過去 14 日有 ${signal.count} 項代禱值得留意。`);
         break;
       case "low_trend": {
         const lowCount = Math.round(signal.lowRatio * signal.recentCount);

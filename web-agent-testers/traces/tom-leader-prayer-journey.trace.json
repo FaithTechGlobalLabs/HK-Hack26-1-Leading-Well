@@ -1,0 +1,206 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-leader-prayer-journey",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Find out what the site offers and how to get in touch, in under two minutes.",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/086.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Continue as a leader",
+      "evidence": {
+        "screen": "runs/tom/087.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/088.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "open-care-hub"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open Tuesday Night Care Group care page",
+      "evidence": {
+        "screen": "runs/tom/089.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s5-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Prayer alerts"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/090.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo#prayer"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/091.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s7-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Mark answered",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/092.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo#journey"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/093.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/094.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "press",
+        "key": "Tab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/095.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [
+        {
+          "id": "s11-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Answered Dec 27, 2026"
+            }
+          }
+        },
+        {
+          "id": "s11-zoom-2",
+          "check": {
+            "kind": "zoom"
+          },
+          "observed": "failed"
+        },
+        {
+          "id": "s11-textContrast-3",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "role": "button",
+              "name": "EN"
+            }
+          },
+          "observed": "failed"
+        }
+      ],
+      "intent": "Expand weekly breakdown",
+      "evidence": {
+        "screen": "runs/tom/096.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T13:50:44.827Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

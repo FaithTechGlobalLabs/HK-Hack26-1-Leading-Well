@@ -71,8 +71,6 @@ export interface PrayerEvidence extends EvidenceBase, GroupScoped {
   prayedCount: number;
   crisis: boolean;
   severity?: PrayerSeverity;
-  /** Set only on contentless projection placeholders used for analysis and journey counts. */
-  aggregateOnly?: boolean;
 }
 
 /** Legacy prayers without a stored tier fall back to the crisis flag, otherwise none. */
@@ -149,9 +147,6 @@ export type Evidence =
   | AttendanceEvidence
   | FollowUpEvidence;
 
-/** Evidence accepted by analysis and journey builders; may include aggregate-only prayer placeholders. */
-export type AnalyzedEvidence = Evidence;
-
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export type NewEvidence = DistributiveOmit<Evidence, "id" | "createdAt">;
 
@@ -181,9 +176,8 @@ export type SignalLevel = Exclude<Severity, "ok">;
 export type Signal =
   | { code: "crisis"; level: "crisis"; evidenceIds: string[] }
   | { code: "support_request"; level: "concern"; evidenceIds: string[] }
-  | { code: "prayer_concern"; level: "concern"; evidenceIds: string[]; count: number }
   | { code: "contact_request"; level: "watch"; evidenceIds: string[] }
-  | { code: "prayer_watch"; level: "watch"; evidenceIds: string[]; count: number }
+  | { code: "prayer_concern"; level: "concern"; evidenceIds: string[]; count: number }
   | {
       code: "low_trend";
       level: "concern";
@@ -226,9 +220,6 @@ export interface CareStats {
   latestAttendanceRate: number | null;
   hubRecords: number;
   crisisFlags: number;
-  watchPrayers: number;
-  concernPrayers: number;
-  crisisPrayers: number;
 }
 
 export interface CareAnalysis {

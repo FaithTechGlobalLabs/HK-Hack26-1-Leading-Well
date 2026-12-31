@@ -39,6 +39,15 @@ describe("pilot preflight", () => {
     for (const key of REQUIRED_ENV) expect(typeof checks.find((c) => c.id === `env:${key}`)?.ok).toBe("boolean");
   });
 
+  it("passes without the unapplied 20261228000000 prayer board migration", () => {
+    const versions = REQUIRED_MIGRATIONS.map((m) => m.version);
+    expect(versions.map(String)).not.toContain("20261228000000");
+    const applied = versions.filter((v) => String(v) !== "20261228000000");
+    const checks = runPreflight(snapshot({ appliedMigrations: applied }));
+    expect(checks.filter((c) => c.id.startsWith("migration:") && !c.ok)).toEqual([]);
+    expect(preflightOk(checks)).toBe(true);
+  });
+
   it("fails for a missing migration with its timestamp", () => {
     const applied = REQUIRED_MIGRATIONS.map((m) => m.version).filter((v) => v !== "20261218050000");
     const checks = runPreflight(snapshot({ appliedMigrations: applied }));

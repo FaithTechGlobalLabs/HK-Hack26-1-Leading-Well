@@ -38,11 +38,6 @@ export async function CareBriefCard({
     { label: t("stats.attendanceLatest"), value: attendance, Icon: Users, tone: "bg-accent text-primary" },
     { label: t("stats.hubRecords"), value: stats.hubRecords, Icon: Database, tone: "bg-paper-deep text-ink-soft" },
   ];
-  const prayerTriage: [string, number][] = [
-    [t("stats.watchPrayers"), stats.watchPrayers],
-    [t("stats.concernPrayers"), stats.concernPrayers],
-    [t("stats.crisisPrayers"), stats.crisisPrayers],
-  ];
 
   return (
     <Card data-testid="care-brief" className="overflow-hidden">
@@ -77,15 +72,6 @@ export async function CareBriefCard({
             icon: <Icon className="size-4" />,
           }))}
         />
-
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-compact text-ink-soft">
-          {prayerTriage.map(([label, value]) => (
-            <span key={label} className="tabular-nums">
-              {label}{locale === "en" ? ": " : "："}
-              <span className="font-semibold text-ink">{value}</span>
-            </span>
-          ))}
-        </p>
 
         {!compact && (
           <>

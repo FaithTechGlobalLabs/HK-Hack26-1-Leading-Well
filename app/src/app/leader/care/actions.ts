@@ -19,7 +19,7 @@ import {
   setPrayerStatus,
   submitLeaderCheckin,
   submitLeaderPrayer,
-  toggleLeaderPrayerReaction,
+  incrementLeaderPrayerSupport,
 } from "@/lib/care/service";
 import { keywordCrisis } from "@/lib/engine/pii";
 import { AccessError, requireUser } from "@/lib/services";
@@ -94,7 +94,7 @@ export async function prayForGroupRequestAction(groupId: string, prayerId: strin
   try {
     const repo = getRepo();
     const user = await requireUser(repo);
-    const result = await toggleLeaderPrayerReaction(groupId, prayerId, user, repo);
+    const result = await incrementLeaderPrayerSupport(groupId, prayerId, user, repo);
     if (result.ok) revalidateGroup(groupId);
     return result;
   } catch {

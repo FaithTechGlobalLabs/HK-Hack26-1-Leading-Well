@@ -4,22 +4,15 @@ import { MemberDock } from "@/components/care/member-dock";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { PrayButton } from "@/components/care/pray-button";
 import { PrayerForm } from "@/components/care/prayer-form";
-import { PrayerViewTracker } from "@/components/care/prayer-view-tracker";
 import { PulseForm } from "@/components/care/pulse-form";
 import { CrisisResources } from "@/components/survey/crisis-resources";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { readMemberActorRef } from "@/lib/care/actor-ref";
 import { getMemberCarePage } from "@/lib/care/service";
 import { getRepo } from "@/lib/data";
 import { copyFor } from "@/lib/pilot/consent";
-import {
-  recordPrayerViewsAction,
-  submitMemberCheckinAction,
-  submitMemberPrayerAction,
-  togglePrayerReactionAction,
-} from "./actions";
+import { incrementPrayerSupportAction, submitMemberCheckinAction, submitMemberPrayerAction } from "./actions";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -36,8 +29,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
   const { token } = await params;
   const repo = getRepo();
   if (!repo.care) return <CareUnavailable />;
-  const actorRef = await readMemberActorRef();
-  const data = await getMemberCarePage(token, repo, actorRef);
+  const data = await getMemberCarePage(token, repo);
   const t = await getTranslations("member");
   const tc = await getTranslations("care");
   const locale = await getLocale();
@@ -54,10 +46,9 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
 
   const prayers = data.prayers.flatMap((p) => {
     if (p.evidence.kind !== "prayer") return [];
-    const engagement = data.engagement[p.evidence.id];
-    const count = engagement?.count ?? p.evidence.prayedCount;
+    const count = p.evidence.prayedCount;
     const band = p.evidence.status === "answered" ? "answered" : count > 0 ? "praying" : "new";
-    return [{ ...p, evidence: p.evidence, engagement, count, band }];
+    return [{ ...p, evidence: p.evidence, count, band }];
   });
   const columns = [
     { key: "new" as const, title: t("boardNew"), empty: t("boardEmptyNew"), dot: "bg-primary", tint: "text-primary", head: "bg-accent/50" },
@@ -93,11 +84,6 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
           </a>
         </nav>
       </div>
-
-      <PrayerViewTracker
-        prayerIds={data.prayers.flatMap((p) => (p.evidence.kind === "prayer" ? [p.evidence.id] : []))}
-        action={recordPrayerViewsAction.bind(null, token)}
-      />
 
       <CrisisResources prominent={false} locale={locale} />
 
@@ -221,9 +207,7 @@ export default async function MemberCarePage({ params }: { params: Promise<{ tok
                         <div className="flex flex-wrap items-end gap-2 pt-0.5">
                           <PrayButton
                             count={p.count}
-                            reacted={p.engagement?.reacted ?? false}
-                            seenCount={p.engagement?.seenCount ?? 0}
-                            action={togglePrayerReactionAction.bind(null, token, p.evidence.id)}
+                            action={incrementPrayerSupportAction.bind(null, token, p.evidence.id)}
                           />
                         </div>
                       </li>

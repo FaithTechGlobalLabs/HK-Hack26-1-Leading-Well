@@ -329,7 +329,6 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                     {data.prayerBoard.map((p) => {
                       if (p.evidence.kind !== "prayer") return null;
                       const severity = prayerSeverityOf(p.evidence);
-                      const engagement = data.engagement[p.evidence.id];
                       return (
                         <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -357,12 +356,12 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                           </div>
                           <p className="text-prose leading-relaxed text-ink">{p.body}</p>
                           <div className="flex flex-wrap items-start gap-2">
-                            <PrayButton
-                              count={engagement?.count ?? p.evidence.prayedCount}
-                              reacted={engagement?.reacted ?? false}
-                              seenCount={engagement?.seenCount ?? 0}
-                              action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
-                            />
+                            {severity !== "crisis" && (
+                              <PrayButton
+                                count={p.evidence.prayedCount}
+                                action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
+                              />
+                            )}
                             <ActionButton
                               action={setPrayerStatusStateAction.bind(null, groupId, p.evidence.id, p.evidence.status === "open" ? "answered" : "open")}
                               label={p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
