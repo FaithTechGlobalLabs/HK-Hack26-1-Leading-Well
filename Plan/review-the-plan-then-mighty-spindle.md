@@ -1,3 +1,5 @@
+Status: superseded / landed — see Plan/MASTER-REMAINING-ROADMAP.md
+
 # Production Implementation Plan: Prayer Board Engagement, Severity Triage and Group Journey
 
 ## Context

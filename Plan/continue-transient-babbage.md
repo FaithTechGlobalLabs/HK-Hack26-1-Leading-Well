@@ -1,3 +1,5 @@
+Status: superseded / landed — see Plan/MASTER-REMAINING-ROADMAP.md
+
 # Post-remediation PR addressing plan (Context7-informed)
 
 ## Context

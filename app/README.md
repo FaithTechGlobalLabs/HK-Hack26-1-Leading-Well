@@ -24,6 +24,19 @@ To try it, use the buttons on the landing page or open a route directly:
 - Original member survey: `/s/demo`.
 - "Reset demo data" restores the seeded state.
 
+## Demo on Vercel
+
+A hosted Vercel deployment is intended for a **guided pitch demo**, not durable multi-instance care records.
+
+- **Ephemeral state per warm instance:** with `VERCEL=1` set automatically by Vercel and `DEMO_DATA_FILE` unset, the demo JSON store is written to `os.tmpdir()/demo-db.json` inside each warm serverless instance. Mutations (check-ins, prayers, outreach confirmations, WhatsApp demo bindings) are visible to later requests on that warm instance, are **not shared across separate warm instances**, and are **reset on cold start** (a missing or stale-version file is reseeded from built-in fixtures at current `DB_VERSION`). Clicking **"Reset demo data"** on the home page (`/`) calls `resetDemoDb()` and restores fresh seed fixtures immediately on the instance serving the request. Local non-Vercel runs keep using `.data/demo-db.json` (or `DEMO_DATA_FILE` when set).
+- **Vercel project settings:** Root Directory = `app`; Framework Preset = Next.js; no `app/vercel.json` is required (Next.js defaults work). `package.json` has no `engines` field; local verification ran on Node `v26.15.1`. Confirm or choose a supported Node version in Vercel's project **Node.js Version** setting and keep Preview/Production consistent.
+- **Environment variables for pure demo:**
+  - Set `MOCK_AI=1`.
+  - Leave `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY` unset (with Supabase env unset the app selects `DemoRepo` and demo cookie sign-in).
+  - Leave `THESYS_API_KEY` unset unless you want to demo the assistant chat: `/assistant` is absent from the primary staff header navigation (PR-05), the page shell renders when visited directly, and `/api/assistant` returns a clean HTTP 503 without a key instead of crashing.
+  - Leave `WHATSAPP_*` variables unset for pure demo: `GET` and `POST` `/api/webhooks/whatsapp` both return HTTP 503 JSON `{ "ok": false, "reason": "not_configured" }` with zero outbound network calls; `/api/health` stays green (`{"ok":true,"storage":"demo","ai":"mock"}`); `/pastor/hub` shows the WhatsApp card as not configured (never CSV upload) and the leader Link WhatsApp panel (`/leader/care/group-demo`) shows group code and one-time link codes without `wa.me` links (`WHATSAPP_BOT_PHONE` unset) and clean not-configured copy.
+- **Live WhatsApp on Vercel is an operator gate:** live delivery requires (1) applying `20261231000000_whatsapp_leader_bindings.sql` to the target Supabase DB with explicit owner approval (service-role-only access; never `20261228000000_prayer_board_journey.sql`), (2) `SUPABASE_SERVICE_ROLE_KEY` for webhook service-role access, (3) real `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (and optional `WHATSAPP_GROUP_CODE_SALT` and `WHATSAPP_BOT_PHONE` for pre-filled `wa.me` links), and (4) subscribing `https://<vercel-domain>/api/webhooks/whatsapp` in the Meta developer console and testing on one real leader phone. Never commit real secrets.
+
 ## Scripts
 
 | Command | Purpose |

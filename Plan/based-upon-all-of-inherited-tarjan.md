@@ -1,3 +1,5 @@
+Status: superseded / landed — see Plan/MASTER-REMAINING-ROADMAP.md
+
 # Plan: Modern Web Guidance remediation — Batches A–D (`app/`)
 
 ## Context

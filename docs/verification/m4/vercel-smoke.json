@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "health": {
+        "ok": true,
+        "storage": "demo",
+        "ai": "mock"
+      }
+    },
+    {
+      "memberCheckIn": true,
+      "evidenceAfterMember": 41,
+      "piiScrubbedInStore": true
+    },
+    {
+      "weeklyOutreachConfirmed": "weekly-confirm-ev-followup-1",
+      "digestCopiedChars": 361
+    },
+    {
+      "resourceCards": 42
+    },
+    {
+      "url": "/leader/care/group-demo",
+      "noOverflow390": true
+    },
+    {
+      "linkPanelVisible": true,
+      "waStatusText": "WhatsApp inbound is not configured on this server. You can still view group codes and generate a link code here; saving from WhatsApp starts once the WhatsApp server settings are added.",
+      "mainNavLinks": 2
+    },
+    {
+      "url": "/leader",
+      "noOverflow390": true
+    },
+    {
+      "url": "/leader/resources",
+      "noOverflow390": true
+    },
+    {
+      "assistantWithoutKeyStatus": 503
+    },
+    {
+      "url": "/pastor/care",
+      "noOverflow390": true
+    },
+    {
+      "url": "/pastor/hub",
+      "noOverflow390": true
+    },
+    {
+      "hubWaStatus": "Not configured in this environment",
+      "webhookGet": 503,
+      "webhookPost": 503,
+      "webhookBody": {
+        "ok": false,
+        "reason": "not_configured"
+      }
+    },
+    {
+      "beforeResetEvidence": 41,
+      "afterResetEvidence": 40,
+      "resetRestoredSeed": true
+    }
+  ],
+  "errors": [],
+  "baseEvidenceCount": 40,
+  "storeInTmp": true,
+  "pastorMainNavLinks": 6,
+  "coldStartSecondInstance": {
+    "reseededGroupIds": [
+      "group-demo",
+      "group-demo-2"
+    ],
+    "version": 9
+  }
+}

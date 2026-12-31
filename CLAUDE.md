@@ -78,7 +78,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - `app/` — the Next.js 16 (App Router) + React 19 application. Run all commands from this directory.
 - `app/README.md` — current product and architecture documentation for **Leading Well** (Care Hub + original Care Group Planner). Read the Care hub, privacy, and connector sections before changing those areas. The root `README.md` is the older, narrower Care Group Planner overview.
 - `PRD.md` / `PRD.zh-TW.md` and the statechart PDFs — product background and state transitions.
-- `Plan/continue-transient-babbage.md` — 3-church pilot execution plan (PR-01…PR-13 with operator gates). It is not implemented in the app; treat it as backlog unless the user asks to execute it.
+- `Plan/continue-transient-babbage.md` — post-remediation PR-addressing plan for design batches F1–F5 (GitHub PRs #17–#21), whose code is already merged in `origin/main`; see `Plan/MASTER-REMAINING-ROADMAP.md` for current closeout status.
 - `.claude/skills/verify-pii-scrub/SKILL.md` — verification protocol for any change touching anonymity/PII scrubbing.
 - `app/verify/` — standalone PII scrub verifier, baseline, and screenshots. Excluded from `tsconfig.json`; run directly with Node.
 
@@ -106,7 +106,7 @@ Environment (`app/.env.example`): with `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_S
 
 - `src/lib/data/index.ts#getRepo()` returns `SupabaseRepo` when Supabase is configured, otherwise `DemoRepo`. Both implement the `Repo` interface in `src/lib/data/types.ts`.
 - `DemoRepo` (`src/lib/data/demo.ts`) persists JSON at `DEMO_DATA_FILE` or `.data/demo-db.json` (`os.tmpdir()` on Vercel). It is seeded (DB version 3) with two groups — `Tuesday Night Care Group` (crisis flag, declining pulse, support request, overdue follow-up, attendance drop) and `Friday Women's Group` (steady) — care links `demo-care` / `demo-care-2`, survey token `demo`, and synthetic responses. `"Reset demo data"` restores it. Demo auth is the `demo_user` cookie set by `demoSignIn` in `src/app/auth/actions.ts`.
-- The Care hub uses a separate `CareRepo` interface (`src/lib/care/repo.ts`) exposed as `Repo.care`. Only `DemoRepo` implements it; `SupabaseRepo` does not. `requireCareRepo()` in `src/lib/care/service.ts` throws `CareUnavailableError`, and care pages render `components/care/unavailable.tsx` in hosted mode. Survey/planning flows work in Supabase mode.
+- The Care hub uses a separate `CareRepo` interface (`src/lib/care/repo.ts`) exposed as `Repo.care`, implemented by both `DemoRepo` and `SupabaseRepo` (`SupabaseCareRepo`). `requireCareRepo()` in `src/lib/care/service.ts` throws `CareUnavailableError` only when `repo.care` is absent; hosted Supabase care still enforces RLS, staff consent, and migration preconditions (`CareUnavailable` renders where `repo.care` is unavailable, e.g. assistant guard).
 - Server code in Supabase mode uses `src/lib/supabase/server.ts` (cookie-bound client, RLS applies) or `src/lib/supabase/admin.ts` (service-role client; server-only, bypasses RLS; required for survey submissions because `submit_survey_response` is locked to `service_role`).
 - Auth: Supabase magic link with `/auth/callback`, onboarding creates/joins a church. `src/lib/page-auth.ts#pageUser` redirects unauthenticated requests to `/` (or `/onboarding` in Supabase mode). Domain-level authorization lives in `src/lib/services.ts` (`requireUser`, `requireSeason`, `requireGroup`, `AccessError`) and in `src/lib/care/service.ts` (`ownedGroup`, `accessibleGroup`, `requirePastor`, `activeLink`).
 
@@ -127,7 +127,7 @@ Routes: `/care/[token]` (member, no login; capability token), `/leader` and `/le
 - `src/lib/engine/` — pure algorithms: `needs.ts` (member/group need profiles with Beta-shrunk quiz accuracy), `recommend.ts` (filter → tag overlap + vector search merged by RRF → weighted score → MMR selection), `pii.ts` (`scrubPII`, `keywordCrisis`), `text.ts` (offline keyword tagging and mock embeddings), `synthetic.ts` (synthetic survey answers for demos/tests).
 - `src/lib/ai/` — OpenAI structured outputs (`index.ts`) with deterministic fallbacks (`mock.ts`). `aiEnabled()` is false without `OPENAI_API_KEY` or with `MOCK_AI=1`.
 - `src/lib/catalog/` — catalog seed loading/parsing; `src/lib/survey/questions.ts` and `src/lib/taxonomy.ts` define survey questions and the fixed need-tag taxonomy.
-- `supabase/migrations/` — `20261114000000_init.sql` (tables, RLS, pgvector RPCs `get_survey`, `submit_survey_response`, `match_resources`, `create_church`, `join_church`) and `20261114010000_lock_submit_rpc.sql` (locks survey submission RPC to `service_role`). No care-hub tables exist yet; adding schema/RLS/migrations is a high-impact change.
+- `supabase/migrations/` — append-only migrations including `20261114000000_init.sql`, `20261114010000_lock_submit_rpc.sql`, and care-hub migrations `20261218*` (schema, RLS, consent, provisioning, leader surveys), plus `20261220000000_care_hub_contacted_status.sql`, `20261228000000_prayer_board_journey.sql` (never to be applied), and unapplied `20261231000000_whatsapp_leader_bindings.sql`. Applying migrations or changing schema/RLS/RPCs is a human approval gate.
 
 ### i18n
 
