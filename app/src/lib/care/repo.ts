@@ -40,6 +40,7 @@ export interface CareRepo {
   listChurchEvidence(churchId: string): Promise<Evidence[]>;
   appendEvidence(items: NewEvidence[], opts?: { token?: string }): Promise<{ inserted: number; skipped: number }>;
   updateFollowUp(id: string, update: FollowUpStatusUpdate): Promise<void>;
+  updateOutreachConfirmation(id: string, outreachConfirmedAt: string): Promise<string>;
   updatePrayerStatus(id: string, status: "open" | "answered", answeredAt: string | null): Promise<void>;
   togglePrayerReaction(prayerId: string, actorRef: string, opts?: { token?: string }): Promise<TogglePrayerReactionResult>;
   recordPrayerViews(prayerIds: readonly string[], actorRef: string, opts: { token: string }): Promise<number>;

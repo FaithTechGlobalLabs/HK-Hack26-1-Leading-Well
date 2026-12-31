@@ -29,7 +29,9 @@ const pastor: AppUser = { id: "user-pastor", email: "pastor@example.org", role: 
 const adminState = vi.hoisted(() => ({
   id: "sb-shared-followup",
   row: { payload: { title: "Existing payload title" } as Record<string, unknown> },
+  store: {} as Record<string, any>,
   patches: [] as Record<string, unknown>[],
+  updateCalls: 0,
   rpcHandler: null as null | ((name: string, args: any) => Promise<{ data: any; error: any }> | { data: any; error: any }),
 }));
 
@@ -43,16 +45,29 @@ vi.mock("../../supabase/admin", () => ({
         select: () => ({
           eq: (column: string, id: string) => ({
             maybeSingle: async () => ({
-              data: column === "id" && adminState.id === id ? { payload: { ...adminState.row.payload } } : null,
+              data:
+                column === "id"
+                  ? adminState.store[id]
+                    ? { payload: { ...adminState.store[id].payload } }
+                    : adminState.id === id
+                      ? { payload: { ...adminState.row.payload } }
+                      : null
+                  : null,
               error: null,
             }),
           }),
         }),
         update: (patch: Record<string, unknown>) => ({
           eq: async (column: string, id: string) => {
+            adminState.updateCalls++;
             adminState.patches.push(patch);
-            if (column === "id" && adminState.id === id && patch.payload && typeof patch.payload === "object") {
-              adminState.row.payload = { ...(patch.payload as Record<string, unknown>) };
+            if (column === "id" && patch.payload && typeof patch.payload === "object") {
+              if (adminState.store[id]) {
+                adminState.store[id].payload = { ...(patch.payload as Record<string, unknown>) };
+              }
+              if (adminState.id === id) {
+                adminState.row.payload = { ...(patch.payload as Record<string, unknown>) };
+              }
             }
             return { data: null, error: null };
           },
@@ -619,6 +634,126 @@ describe("SupabaseCareRepo parity with DemoRepo", () => {
       contactedAt: finalPayload.contactedAt,
       completedAt: finalPayload.completedAt,
       statusHistory: finalPayload.statusHistory,
+    });
+  });
+
+  describe("updateOutreachConfirmation", () => {
+    const t1 = "2026-12-20T01:00:00.000Z";
+    const t2 = "2026-12-20T02:00:00.000Z";
+
+    function resetOutreachStore() {
+      adminState.store = {};
+      adminState.patches.length = 0;
+      adminState.updateCalls = 0;
+    }
+
+    it("merges payload only, keeps first timestamp with zero second updates, and reads back on both list paths", async () => {
+      resetOutreachStore();
+      const fuRow = sqlRow(followUp("outreach-fu", 1), { role: "leader", userId: leader.id, groupId: "group-demo" }, false, false);
+      fuRow.id = "sb-outreach-fu";
+      const ciRow = sqlRow(
+        checkin("outreach-ci", 1, {
+          wantsContact: true,
+          author: { role: "member", displayName: "Ka Yan", shareWithLeader: true, shareWithPastor: false },
+        }),
+        { role: "leader", userId: leader.id, groupId: "group-demo" },
+        false,
+        false,
+      );
+      ciRow.id = "sb-outreach-ci";
+      adminState.store[fuRow.id] = fuRow;
+      adminState.store[ciRow.id] = ciRow;
+      const rows = [fuRow, ciRow];
+      const supabase = new SupabaseCareRepo(async () => mockClient(rows) as any, async () => leader);
+
+      expect(await supabase.updateOutreachConfirmation(fuRow.id, t1)).toBe(t1);
+      expect(adminState.patches).toHaveLength(1);
+      expect(Object.keys(adminState.patches[0])).toEqual(["payload"]);
+      expect(adminState.patches[0]).not.toHaveProperty("status");
+      expect(adminState.patches[0]).not.toHaveProperty("completed_at");
+      expect(fuRow.status).toBe("open");
+      expect(fuRow.completed_at).toBeNull();
+      expect(fuRow.payload.title).toBeTruthy();
+      const originalTitle = fuRow.payload.title;
+      expect(fuRow.payload.status).toBe("open");
+      expect(fuRow.payload.title).toBe(originalTitle);
+      const callsAfterFirst = adminState.updateCalls;
+      expect(await supabase.updateOutreachConfirmation(fuRow.id, t2)).toBe(t1);
+      expect(adminState.updateCalls).toBe(callsAfterFirst);
+      expect(adminState.patches).toHaveLength(1);
+      expect(fuRow.payload.outreachConfirmedAt).toBe(t1);
+
+      expect(await supabase.updateOutreachConfirmation(ciRow.id, t1)).toBe(t1);
+      for (const list of [
+        await supabase.listGroupEvidence("group-demo"),
+        await supabase.listChurchEvidence("church-demo"),
+      ]) {
+        const fu = list.find((e) => e.id === fuRow.id);
+        const ci = list.find((e) => e.id === ciRow.id);
+        expect(fu && "outreachConfirmedAt" in fu ? fu.outreachConfirmedAt : undefined).toBe(t1);
+        expect(ci && "outreachConfirmedAt" in ci ? ci.outreachConfirmedAt : undefined).toBe(t1);
+        expect(fu && fu.kind === "follow_up" ? fu.status : undefined).toBe("open");
+        expect(fu && fu.kind === "follow_up" ? fu.completedAt : undefined).toBeNull();
+      }
+
+      const patchesBeforeMissing = adminState.patches.length;
+      await expect(supabase.updateOutreachConfirmation("sb-missing-outreach", t1)).rejects.toThrow();
+      expect(adminState.patches).toHaveLength(patchesBeforeMissing);
+    });
+
+    it("produces identical projected outreachConfirmedAt sequences on DemoRepo and mocked SupabaseCareRepo", async () => {
+      resetOutreachStore();
+      resetDemoDb();
+      const demo = new DemoRepo();
+      await demo.appendEvidence([
+        checkin("parity-oc-ci", 1, {
+          wantsContact: true,
+          author: { role: "member", displayName: "Ka Yan", shareWithLeader: true, shareWithPastor: false },
+        }) as NewEvidence,
+        followUp("parity-oc-fu", 1, { shareWithPastor: false }) as NewEvidence,
+      ]);
+      const demoRows = (await demo.listGroupEvidence("group-demo")).filter((e) =>
+        e.dedupeKey === "test:parity-oc-ci" || e.dedupeKey === "test:parity-oc-fu",
+      );
+      expect(demoRows).toHaveLength(2);
+
+      const sbRows = demoRows.map((e) => {
+        const row = sqlRow(e, { role: "leader", userId: leader.id, groupId: "group-demo" }, false, false);
+        row.id = e.id;
+        adminState.store[row.id] = row;
+        return row;
+      });
+      const supabase = new SupabaseCareRepo(async () => mockClient(sbRows) as any, async () => leader);
+      const ciId = demoRows.find((e) => e.dedupeKey === "test:parity-oc-ci")!.id;
+      const fuId = demoRows.find((e) => e.dedupeKey === "test:parity-oc-fu")!.id;
+
+      const demoSeq = [
+        await demo.updateOutreachConfirmation(ciId, t1),
+        await demo.updateOutreachConfirmation(ciId, t2),
+        await demo.updateOutreachConfirmation(fuId, t2),
+      ];
+      const sbSeq = [
+        await supabase.updateOutreachConfirmation(ciId, t1),
+        await supabase.updateOutreachConfirmation(ciId, t2),
+        await supabase.updateOutreachConfirmation(fuId, t2),
+      ];
+      expect(sbSeq).toEqual(demoSeq);
+      expect(demoSeq).toEqual([t1, t1, t2]);
+      expect(adminState.patches).toHaveLength(2);
+      for (const patch of adminState.patches) expect(Object.keys(patch)).toEqual(["payload"]);
+
+      const demoGroup = await demo.listGroupEvidence("group-demo");
+      const sbGroup = await supabase.listGroupEvidence("group-demo");
+      const demoChurch = await demo.listChurchEvidence("church-demo");
+      const sbChurch = await supabase.listChurchEvidence("church-demo");
+      const viewer: CareViewer = { role: "leader", userId: leader.id, groupId: "group-demo" };
+      const onlyPair = new Set(["test:parity-oc-ci", "test:parity-oc-fu"]);
+      expect(normalize(viewer, sbGroup, onlyPair)).toEqual(normalize(viewer, demoGroup, onlyPair));
+      expect(normalize(viewer, sbChurch, onlyPair)).toEqual(normalize(viewer, demoChurch, onlyPair));
+
+      const patchesBeforeMissing = adminState.patches.length;
+      await expect(demo.updateOutreachConfirmation("missing-demo-outreach", t1)).rejects.toThrow();
+      expect(adminState.patches).toHaveLength(patchesBeforeMissing);
     });
   });
 });

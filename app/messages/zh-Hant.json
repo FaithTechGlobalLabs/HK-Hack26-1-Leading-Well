@@ -143,7 +143,14 @@
     "weeklyDue": "截止 {date}",
     "weeklyOpen": "開啟小組關顧",
     "weeklyCopy": "複製每週摘要",
-    "weeklySummaryTitle": "Leading Well 每週關顧摘要"
+    "weeklySummaryTitle": "Leading Well 每週關顧摘要",
+    "confirmOutreach": "Confirm outreach",
+    "confirmLogOutreach": "Log outreach",
+    "confirmConfirmed": "Outreach confirmed",
+    "confirmErrUnauthorized": "Sign in again to confirm outreach.",
+    "confirmErrForbidden": "You do not have permission to confirm outreach for this item.",
+    "confirmErrNotConfirmable": "This item cannot be marked for outreach confirmation.",
+    "confirmErrFailed": "Outreach could not be saved. Please try again."
   },
   "season": {
     "responsesCount": "{n, plural, =0 {仍未有回應} other {# 份回應}}",

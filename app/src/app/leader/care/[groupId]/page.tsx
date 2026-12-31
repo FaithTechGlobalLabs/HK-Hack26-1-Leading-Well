@@ -14,6 +14,7 @@ import { PulseTrend } from "@/components/care/pulse-trend";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
+import { OutreachConfirmButton } from "@/components/care/outreach-confirm-button";
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -248,12 +249,26 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               ) : (
                 <ul className="flex flex-col divide-y divide-rule text-body">
                   {data.sharedMemberCheckins.map((p) => (
-                    <li key={p.evidence.id} className="py-3 first:pt-0 last:pb-0">
+                    <li
+                      key={p.evidence.id}
+                      className="py-3 first:pt-0 last:pb-0"
+                      data-testid={`member-checkin-row-${p.evidence.id}`}
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-ink">{p.displayName ?? t("anonymousName")}</span>
                         <span className="tabular-nums text-compact text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                       </div>
                       {p.body && <p className="mt-1">{p.body}</p>}
+                      {p.redacted === false &&
+                        p.evidence.kind === "checkin" &&
+                        p.evidence.author.role === "member" && (
+                          <OutreachConfirmButton
+                            evidenceId={p.evidence.id}
+                            outreachConfirmedAt={p.evidence.outreachConfirmedAt ?? null}
+                            crisis={p.evidence.crisis}
+                            className="mt-2"
+                          />
+                        )}
                     </li>
                   ))}
                 </ul>
@@ -427,6 +442,12 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                                 }}
                               />
                             </div>
+                            {p.redacted === false && (
+                              <OutreachConfirmButton
+                                evidenceId={e.id}
+                                outreachConfirmedAt={e.outreachConfirmedAt ?? null}
+                              />
+                            )}
                             {e.statusHistory.length > 0 && (
                               <div
                                 data-testid={`follow-up-trail-${e.id}`}

@@ -787,6 +787,14 @@ export class DemoRepo implements Repo, CareRepo {
     item.statusHistory = [...update.statusHistory];
     save();
   }
+  async updateOutreachConfirmation(id: string, outreachConfirmedAt: string): Promise<string> {
+    const item = load().evidence.find((e) => e.id === id);
+    if (!item || (item.kind !== "checkin" && item.kind !== "follow_up")) throw new Error("Care evidence not found");
+    if (typeof item.outreachConfirmedAt === "string") return item.outreachConfirmedAt;
+    item.outreachConfirmedAt = outreachConfirmedAt;
+    save();
+    return outreachConfirmedAt;
+  }
   async updatePrayerStatus(id: string, status: PrayerEvidence["status"], answeredAt: string | null) {
     const item = load().evidence.find((e): e is PrayerEvidence => e.kind === "prayer" && e.id === id);
     if (!item) return;

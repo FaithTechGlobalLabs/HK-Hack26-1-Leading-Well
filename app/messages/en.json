@@ -143,7 +143,14 @@
     "weeklyDue": "Due {date}",
     "weeklyOpen": "Open group care",
     "weeklyCopy": "Copy weekly summary",
-    "weeklySummaryTitle": "Leading Well weekly care summary"
+    "weeklySummaryTitle": "Leading Well weekly care summary",
+    "confirmOutreach": "Confirm outreach",
+    "confirmLogOutreach": "Log outreach",
+    "confirmConfirmed": "Outreach confirmed",
+    "confirmErrUnauthorized": "Sign in again to confirm outreach.",
+    "confirmErrForbidden": "You do not have permission to confirm outreach for this item.",
+    "confirmErrNotConfirmable": "This item cannot be marked for outreach confirmation.",
+    "confirmErrFailed": "Outreach could not be saved. Please try again."
   },
   "season": {
     "responsesCount": "{n, plural, =0 {No responses yet} one {# response} other {# responses}}",
