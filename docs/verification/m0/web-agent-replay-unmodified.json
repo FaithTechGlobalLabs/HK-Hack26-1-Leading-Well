@@ -1,0 +1,93 @@
+{
+  "target": "http://127.0.0.1:3125 fresh store, integration build with PR-03 head aea4653",
+  "config": "replay.config.cjs (workers 1, timeout 60000, no forced browserName), specs unmodified, staff consent pre-accepted via real UI clicks before run",
+  "stats": {
+    "expected": 9,
+    "unexpected": 3,
+    "duration": 22379.742000000002
+  },
+  "specs": [
+    {
+      "file": "arjun-weekly-digest-copy.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    },
+    {
+      "file": "arjun-weekly-header-overflow-checks.spec.ts",
+      "status": "expected",
+      "annotations": [
+        "s4-zoom-2 is still there"
+      ],
+      "error": ""
+    },
+    {
+      "file": "arjun-weekly-outreach-fast-path.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    },
+    {
+      "file": "nadia-leader-weekly-inline.spec.ts",
+      "status": "expected",
+      "annotations": [
+        "s3-targetSize-1 now holds: record it as held in the trace"
+      ],
+      "error": ""
+    },
+    {
+      "file": "nadia-timeline-outreach-confirm.spec.ts",
+      "status": "unexpected",
+      "annotations": [],
+      "error": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed"
+    },
+    {
+      "file": "nadia-weekly-digest-copy.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    },
+    {
+      "file": "paul-pastor-scorecard.spec.ts",
+      "status": "unexpected",
+      "annotations": [
+        "s8-targetSize-1 is still there"
+      ],
+      "error": "Error: page.goto: Navigation to \"http://127.0.0.1:3125/\" is interrupted by another navigation to \"http://127.0.0.1:3125/pastor/scorecard\""
+    },
+    {
+      "file": "paul-sign-in.spec.ts",
+      "status": "expected",
+      "annotations": [
+        "s8-targetSize-1 is still there"
+      ],
+      "error": ""
+    },
+    {
+      "file": "paul-staff-header-nav.spec.ts",
+      "status": "unexpected",
+      "annotations": [
+        "s8-targetSize-1 is still there"
+      ],
+      "error": "Error: page.goto: Navigation to \"http://127.0.0.1:3125/pastor/care\" is interrupted by another navigation to \"http://127.0.0.1:3125/pastor/scorecard\""
+    },
+    {
+      "file": "tom-mobile-staff-header-menu.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    },
+    {
+      "file": "tom-outreach-confirm-timeline.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    },
+    {
+      "file": "tom-sign-in.spec.ts",
+      "status": "expected",
+      "annotations": [],
+      "error": ""
+    }
+  ]
+}

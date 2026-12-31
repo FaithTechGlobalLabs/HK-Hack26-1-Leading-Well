@@ -1,0 +1,21 @@
+[1] reset
+cleared cookies and last URL
+    URL: http://127.0.0.1:3318/
+[2] goto /
+    URL: http://127.0.0.1:3318/
+[3] click --testid demo-leader
+    URL: http://127.0.0.1:3318/
+[4] wait --url /leader$
+    URL: http://127.0.0.1:3318/leader
+[5] click --testid consent-accept --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3318/leader
+[6] goto /leader
+    URL: http://127.0.0.1:3318/leader
+[7] wait --testid group-card
+    URL: http://127.0.0.1:3318/leader
+[8] count --selector '[data-testid^="weekly-digest-"]'
+1
+    URL: http://127.0.0.1:3318/leader
+[9] click --testid copy-weekly-digest
+    URL: http://127.0.0.1:3318/leader

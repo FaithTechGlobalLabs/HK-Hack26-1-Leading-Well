@@ -1,0 +1,101 @@
+npm notice run care-group-planner@0.1.0 e2e
+npm notice run playwright test
+[WebServer] npm notice run care-group-planner@0.1.0 build
+[WebServer] npm notice run next build
+[WebServer] npm notice run care-group-planner@0.1.0 npx
+[WebServer] npm notice run 'next' start -p 3100
+
+Running 89 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/attention-queue.spec.ts:24:1 › attention queue: seeded items, reasons, links, ordering and redaction (828ms)
+  ✓   2 [chromium] › e2e/attention-queue.spec.ts:105:1 › attention queue: shared follow-up appears, unshared stays hidden, and suppressed group exposes no stats (1.5s)
+  -   3 [chromium] › e2e/benchmark-screenshots.spec.ts:17:1 › capture benchmark screenshots
+  -   4 [chromium] › e2e/care-hub-hosted.spec.ts:51:3 › hosted care hub › hosted member care link loads the group board and prayer form
+  -   5 [chromium] › e2e/care-hub-hosted.spec.ts:59:3 › hosted care hub › hosted member posts a prayer with the consent version stored
+  -   6 [chromium] › e2e/care-hub-hosted.spec.ts:86:3 › hosted care hub › migration ledger includes all nine migrations
+  -   7 [chromium] › e2e/care-hub-hosted.spec.ts:93:3 › hosted care hub › anon client cannot read care evidence
+  -   8 [chromium] › e2e/care-hub-hosted.spec.ts:99:3 › hosted care hub › signed-out staff and operator routes are denied
+  -   9 [chromium] › e2e/care-hub-hosted.spec.ts:109:3 › hosted care hub › leader consent gate and church-scoped group care
+  -  10 [chromium] › e2e/care-hub-hosted.spec.ts:121:3 › hosted care hub › pastor scorecard and CSV export render own-church data
+  -  11 [chromium] › e2e/care-hub-hosted.spec.ts:136:3 › hosted care hub › verify:rls passes every cross-church assertion
+  ✓  12 [chromium] › e2e/care-hub.spec.ts:6:1 › care hub: member care link, leader care, pastor warning and hub import (3.4s)
+  ✓  13 [chromium] › e2e/checkbox-targets.spec.ts:26:1 › checkbox targets are at least 24x24 on member, survey and staff forms (3.5s)
+  ✓  14 [chromium] › e2e/follow-up-lifecycle.spec.ts:3:1 › leader follow-up lifecycle: open -> contacted -> done -> open with status trail (1.1s)
+  ✓  15 [chromium] › e2e/follow-up-lifecycle.spec.ts:78:1 › pastor group care follow-up lifecycle: open -> contacted -> done -> open with status trail (1.0s)
+  ✓  16 [chromium] › e2e/follow-up-lifecycle.spec.ts:161:1 › pastor hub follow-up lifecycle: open -> contacted -> done with persisted trail (1.2s)
+  ✓  17 [chromium] › e2e/frontend-quality.spec.ts:29:3 › frontend quality › scale and choice controls work from the keyboard (864ms)
+  ✓  18 [chromium] › e2e/frontend-quality.spec.ts:63:3 › frontend quality › above-the-fold text is at least 13px on landing, member care and survey (3.8s)
+  ✓  19 [chromium] › e2e/frontend-quality.spec.ts:81:3 › frontend quality › rendered copy has no prose dashes (3.0s)
+  ✓  20 [chromium] › e2e/frontend-quality.spec.ts:101:3 › frontend quality › staff workspaces keep calm surfaces, fewer badges and 13px text (913ms)
+  ✓  21 [chromium] › e2e/frontend-quality.spec.ts:155:3 › frontend quality › scorecard tables scroll from the keyboard and localize headers (1.1s)
+  ✓  22 [chromium] › e2e/frontend-quality.spec.ts:193:3 › frontend quality › reduced motion disables transitions and animations (462ms)
+  ✓  23 [chromium] › e2e/frontend-quality.spec.ts:217:3 › frontend quality › member name sharing requires a name and staff form failures keep input (968ms)
+  ✓  24 [chromium] › e2e/member-care-mobile.spec.ts:4:3 › member care mobile › 390x844: single language control and support visible before scroll (315ms)
+  ✓  25 [chromium] › e2e/member-care-mobile.spec.ts:21:3 › member care mobile › 320x568: support visible before scroll, forms before board, no horizontal scroll (313ms)
+  ✓  26 [chromium] › e2e/member-care-mobile.spec.ts:51:3 › member care mobile › 390x844 /s/demo: intro has one EN/繁中 pair (282ms)
+  ✓  27 [chromium] › e2e/modernization-a.spec.ts:55:1 › text-scale metadata is present on public and staff surfaces (881ms)
+  ✓  28 [chromium] › e2e/modernization-a.spec.ts:65:1 › controls keep flexible heights and no horizontal overflow across viewports (2.5s)
+  ✓  29 [chromium] › e2e/modernization-a.spec.ts:125:1 › 200% root text scaling keeps controls visible with no horizontal overflow (1.1s)
+  ✓  30 [chromium] › e2e/modernization-a.spec.ts:180:1 › fluid heading sizes stay within their clamp bounds (1.5s)
+  ✓  31 [chromium] › e2e/modernization-a.spec.ts:229:1 › meter and survey progress animate with transforms and respect reduced motion (1.0s)
+  ✓  32 [chromium] › e2e/modernization-b.spec.ts:72:1 › survey name validation waits for interaction and syncs ARIA state (1.1s)
+  ✓  33 [chromium] › e2e/modernization-b.spec.ts:120:1 › prayer name validation waits for interaction and tracks submit state (809ms)
+  ✓  34 [chromium] › e2e/modernization-b.spec.ts:164:1 › pulse share-name keeps immediate guidance and turns it into an error after interaction (482ms)
+  ✓  35 [chromium] › e2e/modernization-b.spec.ts:225:1 › mobile navigation uses a popover at 320 and 390 in en and zh-Hant (2.5s)
+  ✓  36 [chromium] › e2e/modernization-b.spec.ts:314:1 › mobile navigation falls back to details when popover is unavailable (563ms)
+  ✓  37 [chromium] › e2e/modernization-b.spec.ts:351:1 › details disclosures open, close, stay reachable, and honor reduced motion (2.1s)
+  ✓  38 [chromium] › e2e/modernization-c.spec.ts:88:1 › container queries adapt stat strip, care brief, chart plate, and attention queue (3.7s)
+  ✓  39 [chromium] › e2e/modernization-c.spec.ts:204:1 › season dashboard chart plate adapts at 1280 and 390 with pine and ochre bars (859ms)
+  ✓  40 [chromium] › e2e/modernization-c.spec.ts:238:1 › long timelines and catalog defer rendering while keeping rows reachable (3.8s)
+  ✓  41 [chromium] › e2e/modernization-d.spec.ts:79:1 › textareas auto-grow within their cap and fall back to scrolling (2.5s)
+  ✓  42 [chromium] › e2e/modernization-d.spec.ts:155:1 › select controls use base-select progressively across surfaces and locales (7.8s)
+  ✓  43 [chromium] › e2e/navigation.spec.ts:32:1 › landing opens into a single-column entry with one primary action (341ms)
+  ✓  44 [chromium] › e2e/navigation.spec.ts:54:1 › header stays on one row at 320px signed out and signed in (377ms)
+  ✓  45 [chromium] › e2e/navigation.spec.ts:73:1 › demo operator entry opens the ops view and signs out (410ms)
+  ✓  46 [chromium] › e2e/navigation.spec.ts:85:1 › desktop staff nav stays on one line and resource page has one h1 (561ms)
+  ✓  47 [chromium] › e2e/navigation.spec.ts:112:3 › locale cookies › uses supported locale cookies and ignores invalid ones (469ms)
+  ✓  48 [chromium] › e2e/navigation.spec.ts:125:3 › Accept-Language fallback › maps an unsupported cookie to a supported browser locale (305ms)
+  ✓  49 [chromium] › e2e/navigation.spec.ts:132:1 › auth callback failure returns to the landing alert (326ms)
+  ✓  50 [chromium] › e2e/outreach-confirmation.spec.ts:29:1 › leader confirms outreach on non-redacted flags, persists across reload, and keeps crisis visibility (2.6s)
+  ✓  51 [chromium] › e2e/prayer-board-journey.spec.ts:14:3 › prayer board engagement, severity triage and group journey › member board toggles one reaction, records unique seen counts and shows the browser reference notice (911ms)
+  ✓  52 [chromium] › e2e/prayer-board-journey.spec.ts:57:3 › prayer board engagement, severity triage and group journey › leader board sorts and badges severity, alerts crisis and concern, records engagement and creates a reach-out follow-up (1.1s)
+  ✓  53 [chromium] › e2e/prayer-board-journey.spec.ts:116:3 › prayer board engagement, severity triage and group journey › pastor sees aggregate severity counts and journey buckets without unshared prayer content (1.3s)
+  ✓  54 [chromium] › e2e/prayer-board-journey.spec.ts:203:3 › prayer board engagement, severity triage and group journey › leader group journey shows the empty state for a group with no evidence (521ms)
+  ✓  55 [chromium] › e2e/season-privacy.spec.ts:5:1 › leader season results show aggregates only, never member names or comments (1.9s)
+  ✓  56 [chromium] › e2e/smoke.spec.ts:5:1 › survey submit → leader dashboard → recommendations → session plan (1.4s)
+  ✓  57 [chromium] › e2e/staff-navigation.spec.ts:41:5 › leader staff navigation › desktop primary nav has at most 4 links and no assistant link at 1280px (406ms)
+  ✓  58 [chromium] › e2e/staff-navigation.spec.ts:57:5 › leader staff navigation › phone mobile menu has at most 4 links and no assistant link at 390px (410ms)
+  ✓  59 [chromium] › e2e/staff-navigation.spec.ts:81:5 › leader staff navigation › care KPI strips carry zero prayer seen or reaction counters (846ms)
+  ✓  60 [chromium] › e2e/staff-navigation.spec.ts:107:5 › leader staff navigation › standalone /assistant still renders on direct navigation (577ms)
+  ✓  61 [chromium] › e2e/staff-navigation.spec.ts:117:5 › leader staff navigation › zero uncaught page errors and zero horizontal overflow at 390px and 320px (567ms)
+  ✓  62 [chromium] › e2e/staff-navigation.spec.ts:41:5 › pastor staff navigation › desktop primary nav has at most 4 links and no assistant link at 1280px (393ms)
+  ✓  63 [chromium] › e2e/staff-navigation.spec.ts:57:5 › pastor staff navigation › phone mobile menu has at most 4 links and no assistant link at 390px (426ms)
+  ✓  64 [chromium] › e2e/staff-navigation.spec.ts:81:5 › pastor staff navigation › care KPI strips carry zero prayer seen or reaction counters (594ms)
+  ✓  65 [chromium] › e2e/staff-navigation.spec.ts:107:5 › pastor staff navigation › standalone /assistant still renders on direct navigation (583ms)
+  ✓  66 [chromium] › e2e/staff-navigation.spec.ts:117:5 › pastor staff navigation › zero uncaught page errors and zero horizontal overflow at 390px and 320px (552ms)
+  ✓  67 [chromium] › e2e/weekly-digest.spec.ts:81:1 › weekly digest: per-group sections, rows, links, ordering, suppression and redaction (518ms)
+  ✓  68 [chromium] › e2e/weekly-digest.spec.ts:177:1 › weekly digest: long text wraps and refreshes after leader follow-up and support changes (3.1s)
+  ✓  69 [chromium] › e2e/weekly-digest.spec.ts:284:1 › weekly digest: pastor follow-up and support mutations refresh the leader list (1.7s)
+  ✓  70 [chromium] › e2e/weekly-digest.spec.ts:330:1 › weekly digest: copy produces an English privacy-safe summary for every group (791ms)
+  ✓  71 [chromium] › e2e/weekly-digest.spec.ts:381:1 › weekly digest: copies weekly digest using zh-Hant labels without raw text (818ms)
+  ✓  72 [chromium] › e2e/weekly-digest.spec.ts:409:1 › weekly digest: clipboard rejection falls back to textarea copy (758ms)
+  ✓  73 [chromium] › e2e/weekly-digest.spec.ts:437:1 › weekly digest: copy failure exposes selectable text and announces guidance (792ms)
+  ✓  74 [chromium] › e2e/weekly-digest.spec.ts:474:1 › weekly digest: throwing clipboard getter falls back to successful copy (750ms)
+  ✓  75 [chromium] › e2e/weekly-digest.spec.ts:499:1 › weekly digest: throwing clipboard getter and failing fallback show failure guidance (768ms)
+  ✓  76 [chromium] › e2e/weekly-digest.spec.ts:524:1 › weekly digest: throwing execCommand keeps one fallback textarea focused and selected (788ms)
+  ✓  77 [chromium] › e2e/weekly-digest.spec.ts:566:1 › weekly digest: keyboard fallback success keeps focus on the copy control (410ms)
+  ✓  78 [chromium] › e2e/weekly-digest.spec.ts:591:1 › weekly digest: keyboard copy failure moves focus to the fallback textarea (413ms)
+  ✓  79 [chromium] › e2e/weekly-inline-actions.spec.ts:82:5 › mobile 390x844 › inline follow-up confirmation is one click, zero typing, no navigation, and persists (1.2s)
+  ✓  80 [chromium] › e2e/weekly-inline-actions.spec.ts:122:5 › mobile 390x844 › guided follow-up creation from signal and support rows is labelled create follow-up and dedupes (754ms)
+  ✓  81 [chromium] › e2e/weekly-inline-actions.spec.ts:160:5 › mobile 390x844 › outreach script opens in one click and copies without any member name (1.1s)
+  ✓  82 [chromium] › e2e/weekly-inline-actions.spec.ts:196:5 › mobile 390x844 › crisis signal row keeps its styling and helpline script after guided creation (869ms)
+  ✓  83 [chromium] › e2e/weekly-inline-actions.spec.ts:224:5 › mobile 390x844 › zero page errors and no horizontal overflow on the leader page (629ms)
+  ✓  84 [chromium] › e2e/weekly-inline-actions.spec.ts:82:5 › desktop 1280x800 › inline follow-up confirmation is one click, zero typing, no navigation, and persists (1.2s)
+  ✓  85 [chromium] › e2e/weekly-inline-actions.spec.ts:122:5 › desktop 1280x800 › guided follow-up creation from signal and support rows is labelled create follow-up and dedupes (782ms)
+  ✓  86 [chromium] › e2e/weekly-inline-actions.spec.ts:160:5 › desktop 1280x800 › outreach script opens in one click and copies without any member name (1.1s)
+  ✓  87 [chromium] › e2e/weekly-inline-actions.spec.ts:196:5 › desktop 1280x800 › crisis signal row keeps its styling and helpline script after guided creation (869ms)
+  ✓  88 [chromium] › e2e/weekly-inline-actions.spec.ts:224:5 › desktop 1280x800 › zero page errors and no horizontal overflow on the leader page (661ms)
+  ✓  89 [chromium] › e2e/weekly-inline-actions.spec.ts:243:1 › blank care note and follow-up forms save with generated default titles (806ms)
+
+  9 skipped
+  80 passed (1.7m)

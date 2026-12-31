@@ -1,0 +1,149 @@
+{
+  "base": "http://127.0.0.1:3318",
+  "totalChecks": 19,
+  "failedCount": 0,
+  "errorCount": 0,
+  "errors": [],
+  "checks": [
+    {
+      "name": "member care page no overflow 1280",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "crisis screen shows HK helplines before thank-you",
+      "pass": true,
+      "detail": {
+        "phoneIdx": 293,
+        "thanksIdx": 487
+      }
+    },
+    {
+      "name": "crisis member screen 0 horizontal overflow at 390",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "leader header has 0 /assistant links",
+      "pass": true
+    },
+    {
+      "name": "weekly list has confirmable follow-up rows",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "inline weekly confirm 1 click / 0 typed / no navigation",
+      "pass": true,
+      "detail": {
+        "before": "http://127.0.0.1:3318/leader",
+        "after": "http://127.0.0.1:3318/leader"
+      }
+    },
+    {
+      "name": "weekly row still has exactly 1 anchor",
+      "pass": true
+    },
+    {
+      "name": "EN digest copy has category label + group link, no item ids",
+      "pass": true,
+      "detail": {
+        "nonEmpty": true,
+        "hasGroupLink": true,
+        "hasLabel": true,
+        "noItemIds": true
+      }
+    },
+    {
+      "name": "zh-Hant digest copy uses zh labels and group link, no raw ids",
+      "pass": true,
+      "detail": "Leading Well 每週關顧摘要\n2026年12月28日 至 2027年1月3日\n\nTuesday Night Care Group\n- 跟進 (待處理, 截止 2026年12月22日): http://127.0.0.1:3318/leader/care/group-demo\n- 支援請求 (2026年12月29日): http://127.0.0.1:3318/leader/care/group-demo\n- 安全關注\n- 組長請求支援\n- 代禱反映需要關注\n- 代"
+    },
+    {
+      "name": "group care 0 overflow at 390",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "seed contains redacted member flags for check",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "redacted row note not rendered on leader page (ev-checkin-anon-1)",
+      "pass": true
+    },
+    {
+      "name": "redacted rows have zero outreach confirm controls",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile nav panel has 0 /assistant links",
+      "pass": true,
+      "detail": [
+        "/leader"
+      ]
+    },
+    {
+      "name": "timeline has non-redacted confirm buttons",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "timeline confirm persists after reload",
+      "pass": true
+    },
+    {
+      "name": "pastor desktop header nav <=4 links and no /assistant",
+      "pass": true,
+      "detail": [
+        "/pastor/care",
+        "/pastor/hub",
+        "/pastor"
+      ]
+    },
+    {
+      "name": "scorecard legacy & leader-confirmed labels are distinct",
+      "pass": true
+    },
+    {
+      "name": "pastor scorecard 0 overflow at 390",
+      "pass": true,
+      "detail": 0
+    }
+  ],
+  "results": {
+    "memberCrisis": {
+      "order": {
+        "phoneIdx": 293,
+        "thanksIdx": 487
+      },
+      "helplinesVisible": true
+    },
+    "weeklyConfirmCountBefore": 1,
+    "digestSampleZhFirstLines": [
+      "Leading Well 每週關顧摘要",
+      "2026年12月28日 至 2027年1月3日",
+      "",
+      "Tuesday Night Care Group",
+      "- 跟進 (待處理, 截止 2026年12月22日): http://127.0.0.1:3318/leader/care/group-demo",
+      "- 支援請求 (2026年12月29日): http://127.0.0.1:3318/leader/care/group-demo"
+    ],
+    "digestSampleEnFirstLines": [
+      "Leading Well weekly care summary",
+      "Dec 28, 2026 to Jan 3, 2027",
+      "",
+      "Tuesday Night Care Group",
+      "- Follow-up (Open, Due Dec 22, 2026): http://127.0.0.1:3318/leader/care/group-demo"
+    ],
+    "timelineConfirmCount": 1,
+    "pastorScorecard": {
+      "legacy": "0%",
+      "leaderConfirmed": "0%",
+      "outreachLine": "Leader-confirmed outreach on reachable member flags: 0 of 2 confirmed within 48h, 0 unconfirmed, 0 legacy-only met.",
+      "openInv": "Open invitations from unshared member flags: 1. Aggregate count only, no person-outreach credit.",
+      "supportLine": "Leader support requests: 0 of 1 resolved within 48h, median Not available."
+    }
+  }
+}

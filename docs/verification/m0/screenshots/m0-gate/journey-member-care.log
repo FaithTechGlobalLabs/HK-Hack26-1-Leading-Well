@@ -1,0 +1,126 @@
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3318/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3318/care/demo-care
+[3] text --testid member-care-page
+Tuesday Night Care Group
+
+Share a prayer request or a one-minute check-in. You choose what your leader and pastor can see.
+
+Share a prayer
+One-minute check-in
+
+If you need someone to talk to
+
+These Hong Kong support lines are free and confidential.
+
+2389 2222
+The Samaritan Befrienders Hong Kong (24h)
+2896 0000
+The Samaritans Hong Kong (24h, multilingual)
+2382 0000
+Suicide Prevention Services (24h)
+999
+Emergency services
+Open Up · WhatsApp 9101 2012
+Pilot privacy notice
+⌄
+Share a prayer request
+
+Anonymous by default. Names and contact details are removed automatically from free text.
+
+Prayer request
+Who can see this?
+Group board
+Leaders only
+Also share with my pastor
+Post anonymously
+I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above.
+
+Required before posting a prayer or check-in.
+
+Post prayer
+One-minute check-in
+
+How are you really doing? This helps your leader care well.
+
+1 = Struggling
+5 = Thriving
+Walking with God
+1
+2
+3
+4
+5
+Prayer life
+1
+2
+3
+4
+5
+Fellowship
+1
+2
+3
+4
+5
+Peace
+1
+2
+3
+4
+5
+
+Your check-in counts in group totals. Your name and text stay hidden unless you choose to share.
+
+Anything you'd like to share? (optional)
+Share my name with my leader
+Share this check-in with my pastor
+I'd like my leader to reach out
+I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above.
+
+Required before posting a prayer or check-in.
+
+Submit check-in
+Group prayer board
+
+Pray for one another and celebrate answered prayers.
+
+New requests
+0
+
+No new requests right now.
+
+Share a prayer
+Being prayed for
+3
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+Pray · 4
+7 members saw this
+LD
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+Pray · 5
+8 members saw this
+Anonymous
+
+Please pray for my family relationships.
+
+Pray · 2
+5 members saw this
+Answered
+1
+KY
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+Pray · 7
+10 members saw this
+    URL: http://127.0.0.1:3318/care/demo-care

@@ -1,0 +1,25 @@
+[1] reset
+cleared cookies and last URL
+    URL: http://127.0.0.1:3318/leader
+[2] goto /
+    URL: http://127.0.0.1:3318/
+[3] click --testid demo-pastor
+    URL: http://127.0.0.1:3318/
+[4] wait --url /pastor/care$
+    URL: http://127.0.0.1:3318/pastor/care
+[5] click --testid consent-accept --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3318/pastor/care
+[6] goto /pastor/scorecard
+    URL: http://127.0.0.1:3318/pastor/scorecard
+[7] wait --testid scorecard-legacy-rate
+    URL: http://127.0.0.1:3318/pastor/scorecard
+[8] text --testid scorecard-legacy-rate
+0%
+    URL: http://127.0.0.1:3318/pastor/scorecard
+[9] text --testid scorecard-leader-confirmed-rate
+0%
+    URL: http://127.0.0.1:3318/pastor/scorecard
+[10] text --testid scorecard-outreach-line
+Leader-confirmed outreach on reachable member flags: 0 of 2 confirmed within 48h, 0 unconfirmed, 0 legacy-only met.
+    URL: http://127.0.0.1:3318/pastor/scorecard

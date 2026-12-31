@@ -1,0 +1,43 @@
+# Persona Testing Report — Leading Well M0 Integration
+
+Site: http://127.0.0.1:3119 (Leading Well M0 integration build, offline demo mode, shared demo store) · Date: 2026-12-30 · Personas: `nadia` (Desktop Chrome, Chromium, 1280px), `paul` (Desktop Safari profile, WebKit, dark mode, keyboard-only), `tom` (iPhone SE profile, WebKit, 320x568 CSS px), `arjun` (Galaxy S24 profile, Chromium, 360x780 CSS px, increased contrast). Persona `ines` (Firefox) was excluded because Firefox failed `wat setup --check` (`Could not find profile folder`).
+
+Shared-demo caveat: all four personas ran concurrently against one demo store, so rows confirmed by one tester appeared confirmed to others. Generated specs were replayed with no model afterwards against the final build (`aea4653` merged) on a separate fresh store (see `docs/verification/m0/final-gate.md` for exact replay numbers).
+
+## Problems (merged, most serious first)
+
+All M0 core flow predicates passed; the items below are non-blocking polish / pre-existing observations, not M0 flow blockers. No verified user-facing blocker remained that required an M0 scope-expanding fix. Two small M0-side items were addressed or verified during testing; the rest are recorded here for operator review.
+
+1. **Outreach script `<summary>` toggle touch target height 18.8px (<24px)** — seen by `arjun` (246x18.8, `runs/arjun/005.png`) and `nadia` (671.3x18.8, `runs/nadia/092.png`) on `/leader`. Certainty: sure (browser-measured). **Status: fixed on M0 branch** (`weekly-item-actions.tsx` `py-1.5`, PR #26 commit `aea4653`); on replay the known-bug check `s3-targetSize-1` reports `bug fixed` / `now holds`.
+2. **Guided "Create follow-up" button state resets on reload (data dedupe holds)** — seen by `arjun` on `/leader` (`runs/arjun/012.png` after reload vs `007.png` right after create; certain). After one tap it shows "Follow-up created" and creates the follow-up row; after reload the button shows "Create follow-up" again because `created` is local component state only. Re-tapping does NOT create duplicates (dedupe key holds, open count stays unchanged). Non-blocking operator-review note for PR-03 follow-up (persisting a server-derived "already created for this week" flag would require extending the locked `WeeklyDigestItem` shape).
+3. **Group-timeline member check-in confirm buttons sit inside collapsed mobile section far down the page** — seen by `tom` (`runs/tom/005.png`, `038.png`; certain). On `/leader/care/group-demo` at 320px, `outreach-confirm-*` for member check-ins are in "Members who shared" inside collapsed `MobileCollapse` "Weekly tools & group pulse", ~25 viewport scrolls down, and the section collapses again after reload. Confirm itself works in 1 tap / 0 typing and persists. Placement follows pre-existing page layout; non-blocking discoverability note for operator review.
+4. **Pre-existing in-page buttons reported with no visible focus ring by keyboard WebKit user** — seen by `paul` on `Continue as a leader` / `Continue as a pastor` (`runs/paul/024.png`), consent `Accept and continue` (`runs/paul/027.png`), scorecard `Apply` (`runs/paul/071.png`). Confidence: reported with screenshots by tester (unverified whether dark-mode ring contrast or WebKit `:focus-visible` behavior); these files/components are unchanged by M0 and header links / Export CSV / Sign out / language buttons DID show clear focus rings. Recorded as a pre-existing accessibility review item outside M0 PR scope.
+5. **Small target: pre-existing footer / consent "Privacy notice" link (~86x19px)** — seen by `tom`, `nadia`, `paul` (`runs/paul/026.png`, certain). Recorded as `known bug` annotation in `paul`'s and `nadia`'s tests (s8-targetSize-1). Pre-existing footer element untouched by M0.
+6. **200% zoom simulation at 180x390 CSS px produces text overlaps** — seen by `arjun` via `wat bug zoom` (`runs/arjun/024.png`, known bug `s4-zoom-2`, measured/reproduced in Playwright; tester notes simulated half-viewport resize rather than native browser zoom). WCAG reflow minimum is 320 CSS px and the repo's own `modernization-a` 320px / 390px tests pass. Non-blocking note (`s4-zoom-2 is still there` annotation).
+7. **Minor cosmetic / copy / form notes** (all non-blocking, none M0 flow blockers):
+   - Sign-out icon wraps onto its own second row at 360px header width (`arjun`, `runs/arjun/003.png`, certain, cosmetic header layout).
+   - Leader crisis banner copy says "keep support lines close" without listing HK phone numbers on the leader page (`tom`, `runs/tom/006.png`, certain; pre-existing leader copy — member crisis screens DO render HK helplines before thank-you copy, verified separately).
+   - Empty support request message can be submitted with one click ("Ask for support" message field is explicitly optional), creating a blank support request in demo (`nadia`, `runs/nadia/076.png`; pre-existing optional-message form behavior).
+   - Scorecard summary line `0 of 2 confirmed within 48h, 1 unconfirmed` does not spell out late (>48h) vs never-confirmed counts in one phrase (`paul`, minor wording note); null median hours renders "median Not available" (`final-gate.md` copy note).
+
+## What works well
+
+- Leader weekly inline outreach confirm is 1 click/tap, 0 typing, stays on `/leader`, survives reload, and resists rapid double-taps (seen by `arjun`, `nadia`).
+- Group timeline outreach confirm on non-redacted member rows is 1 tap, 0 typing, persists after reload, and never appears on redacted/anonymous rows (which expose neither names/notes nor confirm buttons — seen by `nadia` and `tom`, 320px and desktop).
+- Weekly digest copy shows localized labels (English and 繁中 verified, including `- 跟進 (待處理, 截止 ...): <group link>` and `- 支援請求 (...)`) and group care links, with zero raw follow-up titles, support bodies, or `ev-` item IDs (`nadia`, `arjun`).
+- Pastor scorecard shows both labeled rates (Legacy notes/tasks vs leader-confirmed) and open-invitation/no-credit copy; zoom containment and `wat axe` pass (`paul`); header nav has <=4 links and zero `/assistant` on desktop and mobile (`nadia`, `paul`, `tom`, `arjun`); pastor scorecard has 0 horizontal page overflow and `/assistant` direct URL still renders.
+
+## Tests (12 generated specs in `tests/`)
+
+- `arjun-weekly-digest-copy.spec.ts` — leader digest copy feedback and clipboard redaction/no-id checks. Known bugs reported: none.
+- `arjun-weekly-header-overflow-checks.spec.ts` — 360px overflow check and no-Assistant header check. Known bugs: `s4-zoom-2` (simulated 180px zoom overlap).
+- `arjun-weekly-outreach-fast-path.spec.ts` — weekly inline confirm, guided crisis follow-up create and no-duplicate reload check (hardened by tester `arjun` for shared store). Known bugs: target-size check in trace (`s4-targetSize-3` on `<summary>`, addressed by `py-1.5` fix).
+- `nadia-leader-weekly-inline.spec.ts` — script open/copy and confirmed-state persistence. Known bugs: `s3-targetSize-1` (`<summary>` height — now reports `bug fixed` on fixed build).
+- `nadia-timeline-outreach-confirm.spec.ts` — group timeline confirmed badges, reload persistence, and redaction privacy text. Known limitation: asserts pre-confirmed badges without clicking (state assumption).
+- `nadia-weekly-digest-copy.spec.ts` — EN and 繁中 digest copy button and locale switch. Known bugs: none reported (does not assert clipboard string itself).
+- `paul-pastor-scorecard.spec.ts` — scorecard dual rates/copy, zoom containment, keyboard steps and Export CSV. Known bugs: `s8-targetSize-1` (`Privacy notice` small target). Trace weakness: non-navigation-specific `Sign out` assertion after `Enter` races next `page.goto` (passes on WebKit when `waitForURL` added in diagnostic copy).
+- `paul-sign-in.spec.ts` — keyboard demo pastor sign-in and consent. Known bugs: `s8-targetSize-1` (`Privacy notice` target size).
+- `paul-staff-header-nav.spec.ts` — keyboard navigation through header links and scorecard Export CSV focus. Known bugs: `s8-targetSize-1`. Needs WebKit (`Alt+Tab` / Option+Tab trace); passes on WebKit.
+- `tom-mobile-staff-header-menu.spec.ts` — iPhone mobile menu links, no Assistant link, navigation to `/leader`. Known bugs: none.
+- `tom-outreach-confirm-timeline.spec.ts` — phone timeline outreach confirm and persistence. Known limitations: long scroll path (~90 steps), specific check-in ID selectors; needs pre-accepted consent and unconfirmed row on fresh seed (passes on fresh store once consent pre-accepted).
+- `tom-sign-in.spec.ts` — demo leader sign-in landing check. Known bugs: none; assumes server-side staff consent already accepted (true after any prior leader session in store).
