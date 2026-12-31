@@ -108,7 +108,8 @@ describe("aggregate prayer support and legacy cookie retirement", () => {
 
   it("bumps the demo db version and drops retired reaction and view fields", () => {
     const db = buildDemoDb() as unknown as Record<string, unknown>;
-    expect(db.version).toBe(8);
+    expect(db.version).toBe(9);
+    expect(db.whatsappBindings).toEqual([]);
     expect("prayerReactions" in db).toBe(false);
     expect("prayerViews" in db).toBe(false);
     expect(JSON.stringify(db)).not.toContain("lw_care_ref");

@@ -900,7 +900,7 @@
       },
       "whatsapp": {
         "label": "WhatsApp",
-        "hint": "Planned: bring group check-ins from WhatsApp."
+        "hint": "Leader quick notes and concern flags by WhatsApp message."
       },
       "church_management": {
         "label": "Church management",
@@ -968,7 +968,12 @@
       "inserted": "Inserted",
       "skipped": "Skipped",
       "errors": "Errors"
-    }
+    },
+    "whatsappInboundBadge": "Inbound WhatsApp",
+    "whatsappStatusConfigured": "Configured on this server",
+    "whatsappStatusNotConfigured": "Not configured in this environment",
+    "whatsappSetup": "Leaders link their WhatsApp number from their own group care page with a one-time link code. Only linked leaders can write, and only into groups they lead.",
+    "whatsappTemplate": "Message format: NOTE [groupCode] [text] (or 記錄) and FLAG [groupCode] [text] (or 關注). Each group care page shows its group code and pre-filled WhatsApp template links. This connector never imports CSV files."
   },
   "privacy": {
     "help": "If you have questions about your data, contact your church administrator."
@@ -1036,5 +1041,38 @@
         "description": "Biblical companionship for grief, loss and suffering in a group."
       }
     }
+  },
+  "whatsapp": {
+    "saved": "Saved to your group. Review: {url}",
+    "alreadyRecorded": "Already recorded from this message. Review: {url}",
+    "crisisHeader": "Hong Kong crisis support lines (call now if anyone is in danger):",
+    "crisisGuidance": "If someone may harm themselves or others, call 999 or a support line now and tell your pastor.",
+    "crisisSaved": "This safety concern was sent to your pastor as an open support request.",
+    "crisisAlreadyRecorded": "This safety concern was already sent to your pastor.",
+    "unbound": "This WhatsApp number is not linked to a leader account. Open your leader care page in Leading Well and choose Link WhatsApp first. Format: NOTE [groupCode] [text] (or 記錄) or FLAG [groupCode] [text] (or 關注).",
+    "formatHint": "Use NOTE [groupCode] [text] (or 記錄 [groupCode] [text]) for a group note, or FLAG [groupCode] [text] (or 關注 [groupCode] [text]) to flag a concern to your pastor. Up to 1000 characters. Please do not paste member chat logs.",
+    "groupRefused": "That group code is not available for your account. Check the group code on your own leader care page and try again.",
+    "linkSuccess": "Your WhatsApp number is now linked to your leader account. Send NOTE [groupCode] [text] or FLAG [groupCode] [text] to start.",
+    "linkInvalid": "That link code is invalid, already used, or expired. Generate a new link code on your leader care page and send LINK [code] within 10 minutes.",
+    "unlinkSuccess": "Your WhatsApp number has been unlinked. Messages from this number will not be saved."
+  },
+  "whatsappLink": {
+    "title": "Link WhatsApp",
+    "hint": "Send group notes and concern flags from WhatsApp. Personal contact details are removed before a record is saved.",
+    "notConfigured": "WhatsApp inbound is not configured on this server. You can still view group codes and generate a link code here; saving from WhatsApp starts once the WhatsApp server settings are added.",
+    "configured": "WhatsApp inbound is configured on this server.",
+    "groupCodeLabel": "Group code",
+    "startLink": "Generate one-time link code",
+    "regenerateLink": "Generate a fresh link code",
+    "pendingLabel": "Your one-time link code (valid for 10 minutes)",
+    "expiresAt": "Expires at {time}",
+    "sendLinkInstruction": "From the WhatsApp number you want to link, send: LINK {code}",
+    "openWhatsAppLink": "Open LINK in WhatsApp",
+    "noteTemplateLabel": "Open NOTE template in WhatsApp",
+    "flagTemplateLabel": "Open FLAG template in WhatsApp",
+    "waUnavailable": "One-tap WhatsApp links appear once the bot WhatsApp number is set in server settings. You can still type the commands above.",
+    "boundLabel": "Linked number: {phone}",
+    "revoke": "Unlink WhatsApp",
+    "commandHint": "Send NOTE {code} [text] or FLAG {code} [text] from this number. The commands 記錄 and 關注 also work."
   }
 }

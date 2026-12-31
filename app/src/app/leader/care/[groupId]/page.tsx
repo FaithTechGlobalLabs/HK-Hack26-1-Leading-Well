@@ -23,7 +23,7 @@ import { SectionNav } from "@/components/ui/section-nav";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
-import { getLeaderGroupCare } from "@/lib/care/service";
+import { getLeaderGroupCare, getWhatsAppLinkPanelData } from "@/lib/care/service";
 import { prayerSeverityOf, type FollowUpStatus, type FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { siteOrigin } from "@/lib/page-auth";
@@ -43,6 +43,8 @@ import {
   setPrayerStatusStateAction,
   submitLeaderCheckinAction,
   submitLeaderPrayerAction,
+  startWhatsAppLinkFormAction,
+  revokeWhatsAppLinkFormAction,
 } from "../actions";
 
 function initials(name: string) {
@@ -72,6 +74,8 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
     if (e instanceof AccessError) notFound();
     throw e;
   });
+  const whatsappPanel = await getWhatsAppLinkPanelData(user, groupId, repo);
+  const tWhatsapp = await getTranslations("whatsappLink");
   const t = await getTranslations("leaderHub");
   const tResources = await getTranslations("resourceLibrary");
   const tc = await getTranslations("care");
@@ -146,6 +150,104 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
       <div id="journey" className="scroll-mt-28">
         <GroupJourney journey={data.journey} />
       </div>
+
+      <Card data-testid="whatsapp-link-panel" className="scroll-mt-28">
+        <CardHeader>
+          <CardTitle>{tWhatsapp("title")}</CardTitle>
+          <CardDescription>{tWhatsapp("hint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p data-testid="whatsapp-link-status" className="rounded-[10px] bg-paper-deep px-3 py-2 text-body text-ink">
+            {whatsappPanel.configured ? tWhatsapp("configured") : tWhatsapp("notConfigured")}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-compact font-medium text-ink-soft">{tWhatsapp("groupCodeLabel")}</span>
+            <code data-testid="whatsapp-group-code" className="rounded-[8px] bg-paper-deep px-3 py-1.5 font-mono text-title font-semibold tracking-wider text-ink">
+              {whatsappPanel.groupCode}
+            </code>
+            <CopyButton
+              value={whatsappPanel.groupCode}
+              label={tCommon("copy")}
+              copiedLabel={tCommon("copied")}
+              failedLabel={tCommon("copyFailed")}
+              textareaLabel={tCommon("copyText")}
+            />
+          </div>
+          <p className="text-body text-ink-soft">{tWhatsapp("commandHint", { code: whatsappPanel.groupCode })}</p>
+
+          {whatsappPanel.activePhone && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-paper-deep/50 p-3 ring-1 ring-rule/70">
+              <p className="text-body font-medium text-ink" data-testid="whatsapp-bound-phone">
+                {tWhatsapp("boundLabel", { phone: whatsappPanel.activePhone })}
+              </p>
+              <form action={revokeWhatsAppLinkFormAction.bind(null, groupId)}>
+                <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })} data-testid="whatsapp-revoke">
+                  {tWhatsapp("revoke")}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {whatsappPanel.pending && (
+            <div data-testid="whatsapp-pending-code" className="flex flex-col gap-2 rounded-[12px] bg-accent/40 p-3 ring-1 ring-rule">
+              <p className="text-compact font-medium text-ink-soft">{tWhatsapp("pendingLabel")}</p>
+              <code className="break-all font-mono text-heading font-semibold text-ink">{whatsappPanel.pending.code}</code>
+              <p className="text-compact tabular-nums text-ink-soft">
+                {tWhatsapp("expiresAt", {
+                  time: format.dateTime(new Date(whatsappPanel.pending.expiresAt), { hour: "2-digit", minute: "2-digit" }),
+                })}
+              </p>
+              <p className="text-body text-ink">{tWhatsapp("sendLinkInstruction", { code: whatsappPanel.pending.code })}</p>
+              {whatsappPanel.botPhoneDigits && (
+                <div>
+                  <a
+                    href={`https://wa.me/${whatsappPanel.botPhoneDigits}?text=${encodeURIComponent(`LINK ${whatsappPanel.pending.code}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    data-testid="whatsapp-link-wa-href"
+                  >
+                    {tWhatsapp("openWhatsAppLink")}
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div>
+            <form action={startWhatsAppLinkFormAction.bind(null, groupId)}>
+              <button type="submit" className={buttonVariants({ variant: "secondary" })} data-testid="whatsapp-link-start">
+                {whatsappPanel.pending ? tWhatsapp("regenerateLink") : tWhatsapp("startLink")}
+              </button>
+            </form>
+          </div>
+
+          {whatsappPanel.botPhoneDigits ? (
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={`https://wa.me/${whatsappPanel.botPhoneDigits}?text=${encodeURIComponent(`NOTE ${whatsappPanel.groupCode} `)}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+                data-testid="whatsapp-note-template-link"
+              >
+                {tWhatsapp("noteTemplateLabel")}
+              </a>
+              <a
+                href={`https://wa.me/${whatsappPanel.botPhoneDigits}?text=${encodeURIComponent(`FLAG ${whatsappPanel.groupCode} `)}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+                data-testid="whatsapp-flag-template-link"
+              >
+                {tWhatsapp("flagTemplateLabel")}
+              </a>
+            </div>
+          ) : (
+            <p className="text-compact text-ink-soft">{tWhatsapp("waUnavailable")}</p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start">
         <MobileCollapse title={t("moreTools")} className="order-2 scroll-mt-28 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1">

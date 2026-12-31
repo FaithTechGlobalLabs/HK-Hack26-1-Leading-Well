@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
-import type { CareLink, ConnectorRun, Evidence, NewEvidence } from "../care/types";
+import type { CareLink, ConnectorRun, Evidence, NewEvidence, WhatsAppLeaderBinding } from "../care/types";
 import { scrubSurveyComment, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard, type PilotScorecard } from "../pilot/scorecard";
 import type { CatalogEntry, ResourceTag } from "../engine/recommend";
@@ -166,6 +166,21 @@ function toLeaderSurvey(row: any): LeaderSurveyResponse {
     submittedAt: row.submitted_at,
   };
 }
+
+function toWhatsAppBinding(row: any): WhatsAppLeaderBinding {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    churchId: String(row.church_id),
+    phoneE164: row.phone_e164 ?? null,
+    verifiedAt: row.verified_at ?? null,
+    revokedAt: row.revoked_at ?? null,
+    pendingCode: row.pending_code ?? null,
+    pendingExpiresAt: row.pending_expires_at ?? null,
+  };
+}
+
+const WHATSAPP_BINDINGS_TABLE = "whatsapp_leader_bindings";
 
 export class SupabaseCareRepo implements CareRepo {
   constructor(
@@ -342,6 +357,80 @@ export class SupabaseCareRepo implements CareRepo {
         errors: run.errors,
       }),
     );
+  }
+
+  async getActiveWhatsAppBindingByPhone(phoneE164: string): Promise<WhatsAppLeaderBinding | null> {
+    const svc = createSupabaseServiceClient();
+    const row = check(
+      await svc.from(WHATSAPP_BINDINGS_TABLE).select("*").eq("phone_e164", phoneE164).is("revoked_at", null).maybeSingle(),
+    );
+    return row && row.verified_at ? toWhatsAppBinding(row) : null;
+  }
+
+  async getWhatsAppBindingStateForUser(userId: string, now: string = new Date().toISOString()) {
+    const svc = createSupabaseServiceClient();
+    const rows = (check(
+      await svc.from(WHATSAPP_BINDINGS_TABLE).select("*").eq("user_id", userId).is("revoked_at", null),
+    ) ?? []) as any[];
+    const active = rows.find((r) => r.phone_e164 && r.verified_at) ?? null;
+    const pending =
+      rows
+        .filter((r) => r.pending_code && r.pending_expires_at && Date.parse(r.pending_expires_at) > Date.parse(now))
+        .sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")))[0] ?? null;
+    return {
+      active: active ? toWhatsAppBinding(active) : null,
+      pending: pending ? { code: String(pending.pending_code), expiresAt: String(pending.pending_expires_at) } : null,
+    };
+  }
+
+  async savePendingWhatsAppCode(input: { userId: string; churchId: string; code: string; expiresAt: string; now: string }): Promise<void> {
+    const svc = createSupabaseServiceClient();
+    check(
+      await svc.from(WHATSAPP_BINDINGS_TABLE).update({ revoked_at: input.now }).eq("user_id", input.userId).is("revoked_at", null).is("phone_e164", null),
+    );
+    check(
+      await svc.from(WHATSAPP_BINDINGS_TABLE).insert({
+        user_id: input.userId,
+        church_id: input.churchId,
+        phone_e164: null,
+        verified_at: null,
+        revoked_at: null,
+        pending_code: input.code,
+        pending_expires_at: input.expiresAt,
+      }),
+    );
+  }
+
+  async completeWhatsAppLink(input: { code: string; phoneE164: string; now: string }): Promise<boolean> {
+    const svc = createSupabaseServiceClient();
+    const row = check(
+      await svc.from(WHATSAPP_BINDINGS_TABLE).select("*").eq("pending_code", input.code).is("revoked_at", null).maybeSingle(),
+    );
+    if (!row || row.phone_e164 || row.verified_at || !row.pending_expires_at || Date.parse(row.pending_expires_at) <= Date.parse(input.now)) {
+      return false;
+    }
+    check(await svc.from(WHATSAPP_BINDINGS_TABLE).update({ revoked_at: input.now }).eq("user_id", row.user_id).is("revoked_at", null));
+    check(await svc.from(WHATSAPP_BINDINGS_TABLE).update({ revoked_at: input.now }).eq("phone_e164", input.phoneE164).is("revoked_at", null));
+    const updated = check(
+      await svc
+        .from(WHATSAPP_BINDINGS_TABLE)
+        .update({
+          phone_e164: input.phoneE164,
+          verified_at: input.now,
+          pending_code: null,
+          pending_expires_at: null,
+          revoked_at: null,
+        })
+        .eq("id", row.id)
+        .eq("pending_code", input.code)
+        .select("id"),
+    ) as any[];
+    return (updated?.length ?? 0) === 1;
+  }
+
+  async revokeWhatsAppBindingsForUser(userId: string, now: string): Promise<void> {
+    const svc = createSupabaseServiceClient();
+    check(await svc.from(WHATSAPP_BINDINGS_TABLE).update({ revoked_at: now }).eq("user_id", userId).is("revoked_at", null));
   }
 }
 
@@ -598,6 +687,20 @@ export class SupabaseRepo implements Repo {
     const sb = await this.db();
     const row = check(await sb.from("pilot_consents").select("id").eq("user_id", user.id).eq("consent_version", version).maybeSingle());
     return !!row;
+  }
+
+  async getUserById(userId: string): Promise<AppUser | null> {
+    const svc = createSupabaseServiceClient();
+    const profile = check(await svc.from("profiles").select("*").eq("user_id", userId).maybeSingle()) as any;
+    if (!profile || (profile.role !== "pastor" && profile.role !== "leader")) return null;
+    return {
+      id: String(profile.user_id),
+      email: null,
+      role: profile.role,
+      church_id: profile.church_id,
+      display_name: profile.display_name ?? null,
+      locale: profile.locale === "zh-Hant" ? "zh-Hant" : "en",
+    };
   }
 
   async acceptStaffConsent(user: AppUser, version: string): Promise<void> {

@@ -178,6 +178,7 @@ export interface Repo {
 
   getStaffConsent?(user: AppUser, version: string): Promise<boolean>;
   acceptStaffConsent?(user: AppUser, version: string): Promise<void>;
+  getUserById?(userId: string): Promise<AppUser | null>;
 
   getLeaderSurvey?(leaderId: string, phase: SurveyPhase, cycleKey: string): Promise<LeaderSurveyResponse | null>;
   upsertLeaderSurvey?(draft: LeaderSurveyDraft): Promise<LeaderSurveyResponse>;

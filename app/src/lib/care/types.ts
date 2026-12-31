@@ -10,7 +10,18 @@ export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export type LocalizedText = { en: string; zh: string };
 
 export type ImportConnectorId = "care_notes" | "events" | "attendance" | "follow_ups" | "teaching_resources";
-export type PlannedConnectorId = "google_sheets" | "whatsapp" | "church_management";
+export type PlannedConnectorId = "google_sheets" | "church_management";
+
+export interface WhatsAppLeaderBinding {
+  id: string;
+  userId: string;
+  churchId: string;
+  phoneE164: string | null;
+  verifiedAt: string | null;
+  revokedAt: string | null;
+  pendingCode: string | null;
+  pendingExpiresAt: string | null;
+}
 
 export type EvidenceSource =
   | { kind: "native"; channel: "checkin" | "prayer" | "care_note" | "support_request" | "follow_up" | "event" | "attendance" }

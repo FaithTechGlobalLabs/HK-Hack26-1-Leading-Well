@@ -47,6 +47,15 @@ export interface PlannedConnector {
   status: "planned";
 }
 
+/** Inbound webhook capture, never a CSV upload target. Kept separate from IMPORT_CONNECTORS and PLANNED_CONNECTORS. */
+export interface InboundConnector {
+  id: "whatsapp";
+  labelKey: string;
+  hintKey: string;
+  transport: "webhook";
+  status: "inbound_capture";
+}
+
 interface CsvRow {
   row: number;
   values: Record<string, string>;
@@ -418,7 +427,6 @@ export const IMPORT_CONNECTORS: readonly ImportConnector[] = [
 
 export const PLANNED_CONNECTORS: readonly PlannedConnector[] = [
   { id: "google_sheets", labelKey: "connectors.google_sheets.label", hintKey: "connectors.google_sheets.hint", transport: "oauth", status: "planned" },
-  { id: "whatsapp", labelKey: "connectors.whatsapp.label", hintKey: "connectors.whatsapp.hint", transport: "webhook", status: "planned" },
   {
     id: "church_management",
     labelKey: "connectors.church_management.label",
@@ -427,6 +435,16 @@ export const PLANNED_CONNECTORS: readonly PlannedConnector[] = [
     status: "planned",
   },
 ];
+
+export const WHATSAPP_INBOUND_CONNECTOR: InboundConnector = {
+  id: "whatsapp",
+  labelKey: "connectors.whatsapp.label",
+  hintKey: "connectors.whatsapp.hint",
+  transport: "webhook",
+  status: "inbound_capture",
+};
+
+export { isWhatsAppConfigured } from "./whatsapp";
 
 export const TEACHING_RESOURCES = {
   id: "teaching_resources" as const,

@@ -20,6 +20,8 @@ import {
   submitLeaderCheckin,
   submitLeaderPrayer,
   incrementLeaderPrayerSupport,
+  issueWhatsAppLinkCode,
+  revokeWhatsAppLink,
 } from "@/lib/care/service";
 import { keywordCrisis } from "@/lib/engine/pii";
 import { AccessError, requireUser } from "@/lib/services";
@@ -261,6 +263,28 @@ export async function createCareNoteFormAction(groupId: string, form: FormData):
 
 export async function requestSupportFormAction(groupId: string, form: FormData): Promise<void> {
   await requestSupportAction(groupId, { message: String(form.get("message") ?? "") });
+}
+
+export async function startWhatsAppLinkFormAction(groupId: string, _form: FormData): Promise<void> {
+  try {
+    const repo = getRepo();
+    const user = await requireUser(repo);
+    await issueWhatsAppLinkCode(user, groupId, repo);
+    revalidateGroup(groupId);
+  } catch (err) {
+    if (!(err instanceof AccessError)) console.error("whatsappLinkStartAction failed");
+  }
+}
+
+export async function revokeWhatsAppLinkFormAction(groupId: string, _form: FormData): Promise<void> {
+  try {
+    const repo = getRepo();
+    const user = await requireUser(repo);
+    await revokeWhatsAppLink(user, groupId, repo);
+    revalidateGroup(groupId);
+  } catch (err) {
+    if (!(err instanceof AccessError)) console.error("whatsappLinkRevokeAction failed");
+  }
 }
 
 export async function setFollowUpStatusFormAction(

@@ -23,7 +23,7 @@ Read-only review of `app/supabase/migrations/` found leader SELECT is already al
 - Staff header primary nav stays at 1 link (leader: My groups) and 3 links (pastor: Care overview, Hub, Catalog).
 - All 7 curated shelves pass the >= 3 real seed threshold on enabled demo catalog (minimum 12 matches). Shelves under 3 are pruned from curated display and filter chips and never padded.
 - Crisis/help surfaces (`/care/demo-care` helpline box, leader `safety-alert`) render zero library cards or shelves. Member help box keeps all five HK support lines.
-- Full findings and dispositions are in `web-agent-testers/REPORT.md`.
+- Full findings and dispositions are preserved in `REPORT.md` in this folder (also mirrored at `web-agent-testers/REPORT.md` during M2).
 
 ## Model-free Playwright replay of generated tests
 

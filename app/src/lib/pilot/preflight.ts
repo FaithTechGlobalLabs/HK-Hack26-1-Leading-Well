@@ -14,6 +14,7 @@ export const REQUIRED_MIGRATIONS = [
   { version: "20261218041000", file: "20261218041000_pilot_provisioning.sql" },
   { version: "20261218050000", file: "20261218050000_pilot_leader_surveys.sql" },
   { version: "20261220000000", file: "20261220000000_care_hub_contacted_status.sql" },
+  { version: "20261231000000", file: "20261231000000_whatsapp_leader_bindings.sql" },
 ] as const;
 
 export interface PreflightChurch {

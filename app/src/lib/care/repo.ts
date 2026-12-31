@@ -5,6 +5,7 @@ import type {
   FollowUpStatus,
   FollowUpStatusChange,
   NewEvidence,
+  WhatsAppLeaderBinding,
 } from "./types";
 
 export interface FollowUpStatusUpdate {
@@ -12,6 +13,11 @@ export interface FollowUpStatusUpdate {
   contactedAt: string | null;
   completedAt: string | null;
   statusHistory: FollowUpStatusChange[];
+}
+
+export interface WhatsAppBindingUserState {
+  active: WhatsAppLeaderBinding | null;
+  pending: { code: string; expiresAt: string } | null;
 }
 
 export interface CareRepo {
@@ -28,4 +34,16 @@ export interface CareRepo {
   resolveSupportRequest(id: string, resolvedAt: string): Promise<void>;
   listConnectorRuns(churchId: string): Promise<ConnectorRun[]>;
   recordConnectorRun(run: ConnectorRun): Promise<void>;
+  getActiveWhatsAppBindingByPhone(phoneE164: string): Promise<WhatsAppLeaderBinding | null>;
+  getWhatsAppBindingStateForUser(userId: string, now?: string): Promise<WhatsAppBindingUserState>;
+  savePendingWhatsAppCode(input: {
+    userId: string;
+    churchId: string;
+    code: string;
+    expiresAt: string;
+    now: string;
+  }): Promise<void>;
+  /** Atomically consumes a pending code once and activates it for phoneE164. False when invalid, expired or already used. */
+  completeWhatsAppLink(input: { code: string; phoneE164: string; now: string }): Promise<boolean>;
+  revokeWhatsAppBindingsForUser(userId: string, now: string): Promise<void>;
 }

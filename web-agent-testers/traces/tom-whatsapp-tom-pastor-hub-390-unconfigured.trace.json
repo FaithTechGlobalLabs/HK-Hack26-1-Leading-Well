@@ -1,0 +1,463 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-whatsapp-tom-pastor-hub-390-unconfigured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Check pastor hub WhatsApp card on 390px phone",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone 14",
+      "browser": "chromium"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/231.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor/care"
+          }
+        }
+      ],
+      "intent": "Sign in as pastor on unconfigured 3322",
+      "evidence": {
+        "screen": "runs/tom/232.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/hub"
+      },
+      "checkpoints": [],
+      "intent": "Open pastor hub to find WhatsApp card and CSV connectors",
+      "evidence": {
+        "screen": "runs/tom/233.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to data sources connectors",
+      "evidence": {
+        "screen": "runs/tom/234.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to data sources connectors",
+      "evidence": {
+        "screen": "runs/tom/235.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp connector card on pastor hub",
+      "evidence": {
+        "screen": "runs/tom/236.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "See rest of WhatsApp card and planned connectors",
+      "evidence": {
+        "screen": "runs/tom/237.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Review full connector list including planned connectors",
+      "evidence": {
+        "screen": "runs/tom/238.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Check connectors above Care notes",
+      "evidence": {
+        "screen": "runs/tom/239.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Find planned connectors near top of Data sources",
+      "evidence": {
+        "screen": "runs/tom/240.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/241.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/242.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/243.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/244.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/245.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/246.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/247.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Search page for planned connectors Google Sheets and church management",
+      "evidence": {
+        "screen": "runs/tom/248.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/hub"
+      },
+      "checkpoints": [],
+      "intent": "Reset pastor hub scroll to top",
+      "evidence": {
+        "screen": "runs/tom/249.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/250.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/251.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/252.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/253.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/254.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s25-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Google Sheets"
+            }
+          }
+        },
+        {
+          "id": "s25-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Google Sheets"
+            }
+          }
+        },
+        {
+          "id": "s25-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Church management"
+            }
+          }
+        },
+        {
+          "id": "s25-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Not configured in this environment"
+            }
+          }
+        }
+      ],
+      "intent": "Reach planned connectors at 2388px",
+      "evidence": {
+        "screen": "runs/tom/256.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Back to CSV connector cards",
+      "evidence": {
+        "screen": "runs/tom/257.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Back to CSV connector cards",
+      "evidence": {
+        "screen": "runs/tom/258.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Back to CSV connector cards",
+      "evidence": {
+        "screen": "runs/tom/259.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Back to CSV connector cards",
+      "evidence": {
+        "screen": "runs/tom/260.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Back to CSV connector cards",
+      "evidence": {
+        "screen": "runs/tom/262.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Reveal Events CSV connector button",
+      "evidence": {
+        "screen": "runs/tom/263.png"
+      }
+    },
+    {
+      "id": "s32",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Events Services, workshops, classes and group meetings."
+        }
+      },
+      "checkpoints": [],
+      "intent": "Verify CSV connector cards still switch the CSV import form",
+      "evidence": {
+        "screen": "runs/tom/264.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3322"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:04:41.517Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

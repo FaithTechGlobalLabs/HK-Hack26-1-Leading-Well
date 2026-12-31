@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   IMPORT_CONNECTORS,
+  PLANNED_CONNECTORS,
+  WHATSAPP_INBOUND_CONNECTOR,
   getImportConnector,
+  isWhatsAppConfigured,
   parseConnectorCsv,
   type ImportContext,
 } from "../connectors";
@@ -17,6 +20,36 @@ const ctx: ImportContext = {
 };
 
 describe("connector registry", () => {
+  it("keeps exactly the four CSV connectors and moves whatsapp out of planned connectors", () => {
+    expect(IMPORT_CONNECTORS.map((c) => c.id)).toEqual(["care_notes", "events", "attendance", "follow_ups"]);
+    expect(PLANNED_CONNECTORS.map((c) => c.id)).toEqual(["google_sheets", "church_management"]);
+    for (const c of PLANNED_CONNECTORS) expect(c.status).toBe("planned");
+    expect(WHATSAPP_INBOUND_CONNECTOR).toMatchObject({
+      id: "whatsapp",
+      transport: "webhook",
+      status: "inbound_capture",
+    });
+    expect(IMPORT_CONNECTORS.some((c) => c.id === ("whatsapp" as never))).toBe(false);
+    expect(getImportConnector("whatsapp")).toBeUndefined();
+  });
+
+  it("reports whatsapp configured only when all four webhook env vars are non-empty", () => {
+    const env = {
+      WHATSAPP_VERIFY_TOKEN: "vt",
+      WHATSAPP_APP_SECRET: "as",
+      WHATSAPP_ACCESS_TOKEN: "at",
+      WHATSAPP_PHONE_NUMBER_ID: "pnid",
+    };
+    expect(isWhatsAppConfigured(env)).toBe(true);
+    for (const key of Object.keys(env)) {
+      expect(isWhatsAppConfigured({ ...env, [key]: "" })).toBe(false);
+      const partial: Record<string, string | undefined> = { ...env };
+      delete partial[key];
+      expect(isWhatsAppConfigured(partial)).toBe(false);
+    }
+    expect(isWhatsAppConfigured({})).toBe(false);
+  });
+
   it("parses each sample with zero errors and the expected kind", () => {
     const expected: Record<string, string> = {
       care_notes: "care_note",

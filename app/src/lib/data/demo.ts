@@ -15,8 +15,7 @@ import type { GroupNeedProfile } from "../engine/needs";
 import { mergeEvidence } from "../care/ingest";
 import { upsertLeaderSurveyRow, type LeaderSurveyDraft, type LeaderSurveyResponse, type SurveyPhase } from "../pilot/survey";
 import { buildPilotScorecard } from "../pilot/scorecard";
-import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";
-import type {
+import type { CareRepo, FollowUpStatusUpdate } from "../care/repo";import type {
   AttendanceEvidence,
   CareLink,
   CareNoteEvidence,
@@ -30,6 +29,7 @@ import type {
   PrayerEvidence,
   Rating,
   SupportRequestEvidence,
+  WhatsAppLeaderBinding,
 } from "../care/types";
 import type {
   AppUser,
@@ -68,9 +68,10 @@ interface DemoDb {
   careLinks: CareLink[];
   pilotConsents: { user_id: string; church_id: string; role: string; consent_version: string; accepted_at: string }[];
   leaderSurveys: LeaderSurveyResponse[];
+  whatsappBindings: WhatsAppLeaderBinding[];
 }
 
-const DB_VERSION = 8;
+const DB_VERSION = 9;
 const now = () => new Date().toISOString();
 
 function dbFile(): string {
@@ -481,6 +482,15 @@ export function buildDemoDb(): DemoDb {
     careLinks,
     pilotConsents: [],
     leaderSurveys,
+    whatsappBindings: [],
+  };
+}
+
+export function normalizeDemoDb(parsed: DemoDb): DemoDb {
+  return {
+    ...parsed,
+    version: DB_VERSION,
+    whatsappBindings: Array.isArray(parsed.whatsappBindings) ? parsed.whatsappBindings : [],
   };
 }
 
@@ -492,9 +502,11 @@ function load(): DemoDb {
   const file = dbFile();
   try {
     const parsed = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8")) as DemoDb;
-    if (parsed.version === DB_VERSION) {
-      cache = parsed;
-      return parsed;
+    if (typeof parsed.version === "number" && parsed.version <= DB_VERSION && Array.isArray(parsed.groups) && Array.isArray(parsed.evidence)) {
+      const normalized = normalizeDemoDb(parsed);
+      cache = normalized;
+      if (parsed.version !== DB_VERSION || !Array.isArray(parsed.whatsappBindings)) save();
+      return normalized;
     }
   } catch {
     // fall through to seeding
@@ -795,6 +807,73 @@ export class DemoRepo implements Repo, CareRepo {
   async recordConnectorRun(run: ConnectorRun) {
     load().connectorRuns.push(run);
     save();
+  }
+  async getUserById(userId: string): Promise<AppUser | null> {
+    return load().users.find((u) => u.id === userId) ?? null;
+  }
+  async getActiveWhatsAppBindingByPhone(phoneE164: string): Promise<WhatsAppLeaderBinding | null> {
+    const found = load().whatsappBindings.find(
+      (b) => b.phoneE164 === phoneE164 && b.verifiedAt !== null && b.revokedAt === null,
+    );
+    return found ? { ...found } : null;
+  }
+  async getWhatsAppBindingStateForUser(userId: string, at: string = now()) {
+    const rows = load().whatsappBindings.filter((b) => b.userId === userId && b.revokedAt === null);
+    const active = rows.find((b) => b.phoneE164 !== null && b.verifiedAt !== null) ?? null;
+    const pending = rows.find(
+      (b) => b.pendingCode !== null && b.pendingExpiresAt !== null && Date.parse(b.pendingExpiresAt) > Date.parse(at),
+    ) ?? null;
+    return {
+      active: active ? { ...active } : null,
+      pending: pending && pending.pendingCode && pending.pendingExpiresAt
+        ? { code: pending.pendingCode, expiresAt: pending.pendingExpiresAt }
+        : null,
+    };
+  }
+  async savePendingWhatsAppCode(input: { userId: string; churchId: string; code: string; expiresAt: string; now: string }) {
+    const db = load();
+    for (const b of db.whatsappBindings) {
+      if (b.userId === input.userId && b.phoneE164 === null && b.revokedAt === null) b.revokedAt = input.now;
+    }
+    db.whatsappBindings.push({
+      id: randomUUID(),
+      userId: input.userId,
+      churchId: input.churchId,
+      phoneE164: null,
+      verifiedAt: null,
+      revokedAt: null,
+      pendingCode: input.code,
+      pendingExpiresAt: input.expiresAt,
+    });
+    save();
+  }
+  async completeWhatsAppLink(input: { code: string; phoneE164: string; now: string }): Promise<boolean> {
+    const db = load();
+    const target = db.whatsappBindings.find(
+      (b) => b.pendingCode === input.code && b.phoneE164 === null && b.revokedAt === null,
+    );
+    if (!target || !target.pendingExpiresAt || Date.parse(target.pendingExpiresAt) <= Date.parse(input.now)) return false;
+    for (const b of db.whatsappBindings) {
+      if (b.revokedAt === null && b.id !== target.id && (b.userId === target.userId || b.phoneE164 === input.phoneE164)) {
+        b.revokedAt = input.now;
+      }
+    }
+    target.phoneE164 = input.phoneE164;
+    target.verifiedAt = input.now;
+    target.pendingCode = null;
+    target.pendingExpiresAt = null;
+    save();
+    return true;
+  }
+  async revokeWhatsAppBindingsForUser(userId: string, at: string): Promise<void> {
+    let changed = false;
+    for (const b of load().whatsappBindings) {
+      if (b.userId === userId && b.revokedAt === null) {
+        b.revokedAt = at;
+        changed = true;
+      }
+    }
+    if (changed) save();
   }
   async getStaffConsent(user: AppUser, version: string) {
     return load().pilotConsents.some((c) => c.user_id === user.id && c.consent_version === version);

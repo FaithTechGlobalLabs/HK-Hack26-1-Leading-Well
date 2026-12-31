@@ -1,0 +1,275 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-whatsapp-tom-link-panel-390-unconfigured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Check the WhatsApp link panel and hub card on a 390px phone",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone 14",
+      "browser": "chromium"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/193.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader"
+          }
+        }
+      ],
+      "intent": "Sign in as demo leader to check the WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/194.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "intent": "Open leader care page for group-demo",
+      "evidence": {
+        "screen": "runs/tom/195.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/196.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/197.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/198.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/199.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/200.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Find WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/201.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "intent": "Bring full WhatsApp link panel into view",
+      "evidence": {
+        "screen": "runs/tom/203.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll down to WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/204.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s12-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Link WhatsApp"
+            }
+          }
+        },
+        {
+          "id": "s12-targetSize-2",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-link-start"
+            }
+          }
+        },
+        {
+          "id": "s12-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "role": "button",
+              "name": "Copy"
+            }
+          }
+        }
+      ],
+      "intent": "Show full WhatsApp link panel",
+      "evidence": {
+        "screen": "runs/tom/205.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "whatsapp-link-start"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Generate one-time WhatsApp link code",
+      "evidence": {
+        "screen": "runs/tom/209.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s14-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Your one-time link code (valid for 10 minutes)"
+            }
+          }
+        },
+        {
+          "id": "s14-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-link-start"
+            }
+          }
+        },
+        {
+          "id": "s14-notVisible-4",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "wa.me"
+            }
+          }
+        },
+        {
+          "id": "s14-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-pending-code"
+            }
+          }
+        }
+      ],
+      "intent": "See pending link code block below generate button",
+      "evidence": {
+        "screen": "runs/tom/210.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3322"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:02:32.312Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

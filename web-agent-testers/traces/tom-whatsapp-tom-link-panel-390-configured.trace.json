@@ -1,0 +1,260 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-whatsapp-tom-link-panel-390-configured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Check configured WhatsApp link panel on 390px phone",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone 14",
+      "browser": "chromium"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/213.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader"
+          }
+        }
+      ],
+      "intent": "Sign in as leader on configured server 3324",
+      "evidence": {
+        "screen": "runs/tom/214.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "intent": "Open group-demo leader care page on 3324",
+      "evidence": {
+        "screen": "runs/tom/215.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/216.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/217.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/218.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/219.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/220.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/221.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s10-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-link-status"
+            }
+          }
+        },
+        {
+          "id": "s10-targetSize-2",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "role": "button",
+              "name": "Copy"
+            }
+          }
+        },
+        {
+          "id": "s10-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-note-template-link"
+            }
+          }
+        },
+        {
+          "id": "s10-targetSize-4",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-flag-template-link"
+            }
+          }
+        }
+      ],
+      "intent": "Scroll to WhatsApp link panel on 3324",
+      "evidence": {
+        "screen": "runs/tom/223.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "whatsapp-link-start"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Generate pending code on configured server to check LINK wa.me template",
+      "evidence": {
+        "screen": "runs/tom/227.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s12-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-link-wa-href"
+            }
+          }
+        },
+        {
+          "id": "s12-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-link-wa-href"
+            }
+          }
+        },
+        {
+          "id": "s12-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-note-template-link"
+            }
+          }
+        },
+        {
+          "id": "s12-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-flag-template-link"
+            }
+          }
+        }
+      ],
+      "intent": "Inspect LINK template link and bottom of configured WhatsApp panel",
+      "evidence": {
+        "screen": "runs/tom/228.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3324"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:03:13.197Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-whatsapp-nadia-link-panel-configured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/187.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader"
+          }
+        }
+      ],
+      "intent": "Sign in as demo leader on the configured WhatsApp server",
+      "evidence": {
+        "screen": "runs/nadia/188.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "intent": "Open group care page on configured server",
+      "evidence": {
+        "screen": "runs/nadia/189.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to Link WhatsApp panel",
+      "evidence": {
+        "screen": "runs/nadia/190.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to Link WhatsApp panel",
+      "evidence": {
+        "screen": "runs/nadia/191.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to Link WhatsApp panel",
+      "evidence": {
+        "screen": "runs/nadia/192.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to Link WhatsApp panel",
+      "evidence": {
+        "screen": "runs/nadia/193.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to Link WhatsApp panel",
+      "evidence": {
+        "screen": "runs/nadia/194.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "whatsapp-link-start"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s10-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "WhatsApp inbound is configured on this server."
+            }
+          }
+        },
+        {
+          "id": "s10-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-link-wa-href"
+            }
+          }
+        },
+        {
+          "id": "s10-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-note-template-link"
+            }
+          }
+        },
+        {
+          "id": "s10-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-flag-template-link"
+            }
+          }
+        },
+        {
+          "id": "s10-targetSize-5",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "whatsapp-link-wa-href"
+            }
+          }
+        }
+      ],
+      "intent": "Click Generate one-time link code now that it is on screen",
+      "evidence": {
+        "screen": "runs/nadia/196.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3323"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:03:13.583Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

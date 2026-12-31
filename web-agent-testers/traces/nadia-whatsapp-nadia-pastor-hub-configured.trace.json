@@ -1,0 +1,127 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-whatsapp-nadia-pastor-hub-configured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/206.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor/care"
+          }
+        }
+      ],
+      "intent": "Sign in as demo pastor on configured server",
+      "evidence": {
+        "screen": "runs/nadia/207.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/hub"
+      },
+      "checkpoints": [],
+      "intent": "Open pastor hub on configured server",
+      "evidence": {
+        "screen": "runs/nadia/208.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll toward WhatsApp card",
+      "evidence": {
+        "screen": "runs/nadia/209.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s5-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-hub-status"
+            }
+          }
+        },
+        {
+          "id": "s5-textContrast-2",
+          "check": {
+            "kind": "textContrast",
+            "target": {
+              "testId": "whatsapp-hub-status"
+            }
+          }
+        },
+        {
+          "id": "s5-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Coming soon",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "intent": "Scroll to WhatsApp card on configured server",
+      "evidence": {
+        "screen": "runs/nadia/210.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3323"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:04:03.009Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

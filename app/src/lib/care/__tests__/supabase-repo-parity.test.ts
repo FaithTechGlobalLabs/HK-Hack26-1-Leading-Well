@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import os from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { analyzeCare } from "../engine";
 import { buildGroupJourney } from "../journey";
 import { DemoRepo, resetDemoDb } from "../../data/demo";
@@ -37,13 +37,59 @@ const adminState = vi.hoisted(() => ({
   upserted: {} as Record<string, any>,
   upsertCalls: [] as { key: string; onConflict?: string; ignoreDuplicates?: boolean }[],
   rpcHandler: null as null | ((name: string, args: any) => Promise<{ data: any; error: any }> | { data: any; error: any }),
+  bindingRows: [] as Record<string, any>[],
+  bindingSeq: 0,
 }));
 
-vi.mock("../../supabase/admin", () => ({
+vi.mock("../../supabase/admin", () => {
+  function bindingQuery() {
+    const filters: Array<(r: Record<string, any>) => boolean> = [];
+    let mode: "select" | "update" | "insert" = "select";
+    let patch: Record<string, any> = {};
+    let rowIn: Record<string, any> = {};
+    let returnIds = false;
+    const exec = () => {
+      if (mode === "insert") {
+        adminState.bindingRows.push({
+          id: `wb-${++adminState.bindingSeq}`,
+          created_at: "2026-12-31T00:00:00.000Z",
+          ...rowIn,
+        });
+        return { data: null, error: null };
+      }
+      const rows = adminState.bindingRows.filter((r) => filters.every((f) => f(r)));
+      if (mode === "update") {
+        for (const r of rows) Object.assign(r, patch);
+        return { data: returnIds ? rows.map((r) => ({ id: r.id })) : null, error: null };
+      }
+      return { data: rows.map((r) => ({ ...r })), error: null };
+    };
+    const q: Record<string, any> = {
+      select: (cols?: string) => {
+        if (mode === "update" && cols === "id") returnIds = true;
+        return q;
+      },
+      update: (p: Record<string, any>) => { mode = "update"; patch = p; return q; },
+      insert: (r: Record<string, any>) => { mode = "insert"; rowIn = r; return q; },
+      eq: (col: string, val: unknown) => { filters.push((r) => r[col] === val); return q; },
+      is: (col: string, val: unknown) => { filters.push((r) => (r[col] ?? null) === val); return q; },
+      maybeSingle: async () => {
+        const res = exec();
+        const arr = Array.isArray(res.data) ? res.data : [];
+        if (arr.length > 1) return { data: null, error: { message: "more than one row" } };
+        return { data: arr[0] ?? null, error: null };
+      },
+      then: (onF: (v: unknown) => unknown, onR?: (e: unknown) => unknown) =>
+        Promise.resolve().then(() => exec()).then(onF, onR),
+    };
+    return q;
+  }
+  return {
   createSupabaseServiceClient: () => ({
     rpc: async (name: string, args: any) =>
       adminState.rpcHandler ? adminState.rpcHandler(name, args) : { data: null, error: null },
     from: (table: string) => {
+      if (table === "whatsapp_leader_bindings") return bindingQuery();
       if (table !== "care_evidence") throw new Error(`unexpected table: ${table}`);
       const rowFor = (id: string) => {
         if (adminState.store[id]) {
@@ -98,7 +144,8 @@ vi.mock("../../supabase/admin", () => ({
       };
     },
   }),
-}));
+  };
+});
 
 function fixtures(): Evidence[] {
   return [
@@ -696,5 +743,86 @@ describe("SupabaseCareRepo parity with DemoRepo", () => {
     expect(typeof sbRow.payload.title).toBe("string");
     expect(sbRow.payload.title.length).toBeGreaterThan(0);
     expect(sbRow.payload.title).not.toContain("Ben");
+  });
+});
+
+describe("WhatsApp binding repo parity (DemoRepo vs mocked service-role SupabaseCareRepo)", () => {
+  const phoneA = "+85291112222";
+  const phoneB = "+85293334444";
+  const t0 = "2026-12-31T00:00:00.000Z";
+  const t5 = "2026-12-31T00:05:00.000Z";
+  const t10 = "2026-12-31T00:10:00.000Z";
+
+  const shape = (b: import("../types").WhatsAppLeaderBinding | null) =>
+    b
+      ? {
+          userId: b.userId,
+          churchId: b.churchId,
+          phoneE164: b.phoneE164,
+          verifiedAt: b.verifiedAt,
+          revokedAt: b.revokedAt,
+          pendingCode: b.pendingCode,
+          pendingExpiresAt: b.pendingExpiresAt,
+        }
+      : null;
+
+  beforeEach(() => {
+    resetDemoDb();
+    adminState.bindingRows = [];
+    adminState.bindingSeq = 0;
+  });
+
+  it("runs pending, expiry, one-time consume, phone switch, phone collision and revoke identically on both repos via service role only", async () => {
+    const demo = new DemoRepo();
+    // Cookie-bound client throws: binding methods must only use the service-role admin client.
+    const sb = new SupabaseCareRepo(async () => { throw new Error("cookie client must not be used"); }, async () => null);
+
+    for (const repo of [demo.care, sb]) {
+      expect(await repo.getActiveWhatsAppBindingByPhone(phoneA)).toBeNull();
+      expect(await repo.getWhatsAppBindingStateForUser("user-leader", t0)).toEqual({ active: null, pending: null });
+
+      await repo.savePendingWhatsAppCode({ userId: "user-leader", churchId: "church-demo", code: "CODE1111", expiresAt: t10, now: t0 });
+      await repo.savePendingWhatsAppCode({ userId: "user-leader", churchId: "church-demo", code: "CODE2222", expiresAt: t10, now: t0 });
+      // Issuing a newer pending code invalidates the previous one.
+      expect(await repo.completeWhatsAppLink({ code: "CODE1111", phoneE164: phoneA, now: t5 })).toBe(false);
+      // Expiry boundary (now === expiresAt) is expired.
+      expect(await repo.completeWhatsAppLink({ code: "CODE2222", phoneE164: phoneA, now: t10 })).toBe(false);
+
+      expect(await repo.completeWhatsAppLink({ code: "CODE2222", phoneE164: phoneA, now: t5 })).toBe(true);
+      // One-time: replaying the consumed code on another phone fails and changes nothing.
+      expect(await repo.completeWhatsAppLink({ code: "CODE2222", phoneE164: phoneB, now: t5 })).toBe(false);
+      expect(await repo.getActiveWhatsAppBindingByPhone(phoneB)).toBeNull();
+      expect(await repo.getWhatsAppBindingStateForUser("user-leader", t5)).toMatchObject({
+        active: { phoneE164: phoneA },
+        pending: null,
+      });
+
+      // Second pending code while an active binding exists keeps the active row visible until link completes.
+      await repo.savePendingWhatsAppCode({ userId: "user-leader", churchId: "church-demo", code: "CODE3333", expiresAt: t10, now: t5 });
+      expect(await repo.getWhatsAppBindingStateForUser("user-leader", t5)).toMatchObject({
+        active: { phoneE164: phoneA },
+        pending: { code: "CODE3333" },
+      });
+      expect(await repo.completeWhatsAppLink({ code: "CODE3333", phoneE164: phoneB, now: t5 })).toBe(true);
+      expect(await repo.getActiveWhatsAppBindingByPhone(phoneA)).toBeNull();
+      expect((await repo.getActiveWhatsAppBindingByPhone(phoneB))?.userId).toBe("user-leader");
+
+      // Another user claiming phoneB revokes user-leader's active row for phoneB.
+      await repo.savePendingWhatsAppCode({ userId: "user-leader-2", churchId: "church-demo", code: "CODE4444", expiresAt: t10, now: t5 });
+      expect(await repo.completeWhatsAppLink({ code: "CODE4444", phoneE164: phoneB, now: t5 })).toBe(true);
+      expect((await repo.getActiveWhatsAppBindingByPhone(phoneB))?.userId).toBe("user-leader-2");
+      expect((await repo.getWhatsAppBindingStateForUser("user-leader", t5)).active).toBeNull();
+
+      await repo.revokeWhatsAppBindingsForUser("user-leader-2", "2026-12-31T00:06:00.000Z");
+      expect(await repo.getActiveWhatsAppBindingByPhone(phoneB)).toBeNull();
+      expect(await repo.completeWhatsAppLink({ code: "CODE4444", phoneE164: phoneB, now: t5 })).toBe(false);
+    }
+
+    const dState = await demo.care.getWhatsAppBindingStateForUser("user-leader-2", t10);
+    expect(dState.active).toBeNull();
+    expect(dState.pending).toBeNull();
+    expect(shape(await demo.care.getActiveWhatsAppBindingByPhone(phoneA))).toEqual(shape(await sb.getActiveWhatsAppBindingByPhone(phoneA)));
+    expect(await demo.care.getActiveWhatsAppBindingByPhone(phoneB)).toEqual(await sb.getActiveWhatsAppBindingByPhone(phoneB));
+    expect(adminState.bindingRows.filter((r) => r.revoked_at === null && r.phone_e164 !== null)).toHaveLength(0);
   });
 });

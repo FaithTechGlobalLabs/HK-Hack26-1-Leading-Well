@@ -57,6 +57,16 @@ describe("pilot preflight", () => {
     });
   });
 
+  it("tracks the whatsapp leader bindings migration and fails when it is not applied", () => {
+    expect(REQUIRED_MIGRATIONS.map((m) => m.file)).toContain("20261231000000_whatsapp_leader_bindings.sql");
+    const applied = REQUIRED_MIGRATIONS.map((m) => m.version).filter((v) => v !== "20261231000000");
+    const checks = runPreflight(snapshot({ appliedMigrations: applied }));
+    expect(checks.find((c) => c.id === "migration:20261231000000")).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("20261231000000_whatsapp_leader_bindings.sql"),
+    });
+  });
+
   it("fails when the catalog has zero rows", () => {
     const checks = runPreflight(snapshot({ catalogResourceCount: 0 }));
     expect(checks.find((c) => c.id === "catalog")?.ok).toBe(false);

@@ -1,0 +1,176 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-whatsapp-tom-pastor-hub-390-configured",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Check configured pastor hub WhatsApp card on 390px phone",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone 14",
+      "browser": "chromium"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/266.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor/care"
+          }
+        }
+      ],
+      "intent": "Sign in as pastor on configured 3324",
+      "evidence": {
+        "screen": "runs/tom/267.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/hub"
+      },
+      "checkpoints": [],
+      "intent": "Open pastor hub on configured 3324",
+      "evidence": {
+        "screen": "runs/tom/268.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp hub card",
+      "evidence": {
+        "screen": "runs/tom/269.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll to WhatsApp hub card",
+      "evidence": {
+        "screen": "runs/tom/270.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s6-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "testId": "whatsapp-hub-status"
+            }
+          }
+        }
+      ],
+      "intent": "Scroll to WhatsApp hub card",
+      "evidence": {
+        "screen": "runs/tom/272.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Check planned connectors below configured WhatsApp card",
+      "evidence": {
+        "screen": "runs/tom/273.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "intent": "Scroll toward planned connectors",
+      "evidence": {
+        "screen": "runs/tom/274.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s9-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Google Sheets"
+            }
+          }
+        },
+        {
+          "id": "s9-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Church management"
+            }
+          }
+        }
+      ],
+      "intent": "Reach planned connectors",
+      "evidence": {
+        "screen": "runs/tom/275.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3324"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T15:05:01.400Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

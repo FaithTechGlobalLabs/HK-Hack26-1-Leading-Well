@@ -1,9 +1,12 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { createTranslator } from "next-intl";
+import enMessages from "../../../messages/en.json";
 import { analyseCareFreeText, analyseFreeText, polishCareSummary } from "../ai";
 import { parseCsv } from "../csv";
 import { getRepo, type AppUser, type Church, type Group, type Repo, type Season } from "../data";
 import { keywordCrisis, scrubPII } from "../engine/pii";
+import { HELPLINES } from "../helplines";
 import { PILOT_CONSENT_VERSION } from "../pilot/consent";
 import { AccessError } from "../services";
 import type { CareRepo } from "./repo";
@@ -14,6 +17,15 @@ import { buildGroupJourney, type GroupJourney } from "./journey";
 import { visiblePrayerBoard, visibleTimeline, projectForViewer, type CareViewer, type ProjectedEvidence } from "./privacy";
 import { keywordSeverity, maxPrayerSeverity } from "./severity";
 import { defaultCareRecordTitle } from "./text";
+import {
+  constantTimeEquals,
+  groupCodeForId,
+  isWhatsAppConfigured,
+  normalizePhoneE164,
+  parseLeaderCommand,
+  WHATSAPP_LINK_CODE_TTL_MS,
+  whatsappBotPhoneDigits,
+} from "./whatsapp";
 import { buildAttentionQueue, type AttentionQueueItem, type TriageGroupInput } from "./triage";
 import { FOLLOW_UP_STATUSES, prayerSeverityOf } from "./types";
 import type {
@@ -143,6 +155,7 @@ export interface HubPageData {
   groups: Group[];
   timeline: ProjectedEvidence[];
   connectorRuns: ConnectorRun[];
+  whatsappConfigured: boolean;
   stats: { linkedRecords: number; connectorRuns: number; openFollowUps: number; teachingResources: number };
 }
 
@@ -1099,6 +1112,7 @@ export async function getHubPageData(user: AppUser, repo: Repo = getRepo()): Pro
     groups,
     timeline,
     connectorRuns: runs,
+    whatsappConfigured: isWhatsAppConfigured(),
     stats: {
       linkedRecords: timeline.length,
       connectorRuns: runs.length,
@@ -1161,4 +1175,218 @@ export async function createManualHubRecord(
     repo,
   );
   return result.ok ? { ok: true } : { ok: false, error: "invalid" };
+}
+
+const LINK_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+const whatsappInboundSchema = z.object({
+  messageId: z.string().trim().min(1).max(200),
+  fromPhoneE164: z.string().min(1).max(32),
+  text: z.string().min(1).max(10_000),
+});
+
+export interface WhatsAppLinkCode {
+  code: string;
+  expiresAt: string;
+}
+
+export interface WhatsAppLinkPanelData {
+  groupCode: string;
+  configured: boolean;
+  botPhoneDigits: string | null;
+  activePhone: string | null;
+  pending: WhatsAppLinkCode | null;
+}
+
+export type WhatsAppIngestOutcome = "linked" | "unlinked" | "note" | "flag" | "crisis" | "duplicate" | "refused";
+
+export interface WhatsAppIngestResult {
+  accepted: boolean;
+  outcome: WhatsAppIngestOutcome;
+  reply: string;
+}
+
+function whatsappTranslator() {
+  return createTranslator({ locale: "en", messages: enMessages, namespace: "whatsapp" });
+}
+
+async function hasStaffConsent(user: AppUser, repo: Repo): Promise<boolean> {
+  if (!repo.getStaffConsent) return true;
+  return repo.getStaffConsent(user, PILOT_CONSENT_VERSION);
+}
+
+function generateLinkCode(): string {
+  let code = "";
+  for (let i = 0; i < 8; i++) code += LINK_CODE_ALPHABET[randomInt(LINK_CODE_ALPHABET.length)];
+  return code;
+}
+
+export async function issueWhatsAppLinkCode(
+  user: AppUser,
+  groupId: string,
+  repo: Repo = getRepo(),
+  opts: { now?: string } = {},
+): Promise<WhatsAppLinkCode> {
+  if (user.role !== "leader") throw new AccessError("Leader role required");
+  const group = await ownedGroup(user, groupId, repo);
+  if (group.church_id !== user.church_id) throw new AccessError("Group not found");
+  if (!(await hasStaffConsent(user, repo))) throw new AccessError("Staff consent required");
+  const care = requireCareRepo(repo);
+  const now = opts.now ?? nowIso();
+  const code = generateLinkCode();
+  const expiresAt = new Date(Date.parse(now) + WHATSAPP_LINK_CODE_TTL_MS).toISOString();
+  await care.savePendingWhatsAppCode({ userId: user.id, churchId: group.church_id, code, expiresAt, now });
+  return { code, expiresAt };
+}
+
+export async function getWhatsAppLinkPanelData(
+  user: AppUser,
+  groupId: string,
+  repo: Repo = getRepo(),
+  opts: { now?: string } = {},
+): Promise<WhatsAppLinkPanelData> {
+  if (user.role !== "leader") throw new AccessError("Leader role required");
+  const group = await ownedGroup(user, groupId, repo);
+  const care = requireCareRepo(repo);
+  const state = await care.getWhatsAppBindingStateForUser(user.id, opts.now ?? nowIso());
+  return {
+    groupCode: groupCodeForId(group.id),
+    configured: isWhatsAppConfigured(),
+    botPhoneDigits: whatsappBotPhoneDigits(),
+    activePhone: state.active?.phoneE164 ?? null,
+    pending: state.pending,
+  };
+}
+
+export async function revokeWhatsAppLink(
+  user: AppUser,
+  groupId: string,
+  repo: Repo = getRepo(),
+): Promise<void> {
+  if (user.role !== "leader") throw new AccessError("Leader role required");
+  await ownedGroup(user, groupId, repo);
+  await requireCareRepo(repo).revokeWhatsAppBindingsForUser(user.id, nowIso());
+}
+
+function crisisReplyLines(confirmation: string, guidance: string, reviewUrl: string, header: string): string {
+  return [
+    header,
+    ...HELPLINES.map((h) => `${h.name_en}: ${h.phone}`),
+    confirmation,
+    guidance,
+    reviewUrl,
+  ].join("\n");
+}
+
+function whatsappReviewUrl(groupId: string): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  const origin = configured || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
+  return `${origin}/leader/care/${groupId}`;
+}
+
+export async function ingestWhatsAppLeaderMessage(
+  raw: unknown,
+  repo: Repo = getRepo(),
+  opts: { now?: string } = {},
+): Promise<WhatsAppIngestResult> {
+  const t = whatsappTranslator();
+  const parsed = whatsappInboundSchema.safeParse(raw);
+  if (!parsed.success) return { accepted: false, outcome: "refused", reply: t("formatHint") };
+  const phone = normalizePhoneE164(parsed.data.fromPhoneE164);
+  if (!phone) return { accepted: false, outcome: "refused", reply: t("formatHint") };
+  const care = requireCareRepo(repo);
+  const now = opts.now ?? nowIso();
+  const cmd = parseLeaderCommand(parsed.data.text);
+
+  if (cmd?.kind === "link") {
+    const linked = await care.completeWhatsAppLink({ code: cmd.code, phoneE164: phone, now });
+    return linked
+      ? { accepted: true, outcome: "linked", reply: t("linkSuccess") }
+      : { accepted: false, outcome: "refused", reply: t("linkInvalid") };
+  }
+
+  const binding = await care.getActiveWhatsAppBindingByPhone(phone);
+  if (!binding) return { accepted: false, outcome: "refused", reply: t("unbound") };
+
+  if (cmd?.kind === "unlink") {
+    await care.revokeWhatsAppBindingsForUser(binding.userId, now);
+    return { accepted: true, outcome: "unlinked", reply: t("unlinkSuccess") };
+  }
+
+  if (!cmd || (cmd.kind !== "note" && cmd.kind !== "flag")) {
+    return { accepted: false, outcome: "refused", reply: t("formatHint") };
+  }
+
+  const user = repo.getUserById ? await repo.getUserById(binding.userId) : null;
+  if (!user || user.role !== "leader" || user.church_id !== binding.churchId || !(await hasStaffConsent(user, repo))) {
+    return { accepted: false, outcome: "refused", reply: t("unbound") };
+  }
+
+  const owned = (await repo.listGroups(user)).filter((g) => g.leader_id === user.id && g.church_id === user.church_id);
+  const matched = owned.find((g) => constantTimeEquals(groupCodeForId(g.id), cmd.groupCode));
+  if (!matched) return { accepted: false, outcome: "refused", reply: t("groupRefused") };
+  const group = await ownedGroup(user, matched.id, repo).catch(() => null);
+  if (!group || group.church_id !== binding.churchId) {
+    return { accepted: false, outcome: "refused", reply: t("groupRefused") };
+  }
+
+  const isCrisis = keywordCrisis(cmd.text);
+  const scrubbed = scrubPII(cmd.text).text.slice(0, 1000);
+  const dedupeKey = `whatsapp:${parsed.data.messageId}`;
+
+  let item: NewEvidence;
+  if (isCrisis || cmd.kind === "flag") {
+    item = {
+      kind: "support_request",
+      dedupeKey,
+      churchId: group.church_id,
+      groupId: group.id,
+      occurredAt: now,
+      source: { kind: "native", channel: "support_request" },
+      leaderId: user.id,
+      leaderName: displayNameOf(user),
+      message: scrubbed || null,
+      status: "open",
+      resolvedAt: null,
+      consentVersion: PILOT_CONSENT_VERSION,
+    };
+  } else {
+    item = {
+      kind: "care_note",
+      dedupeKey,
+      churchId: group.church_id,
+      groupId: group.id,
+      occurredAt: now,
+      source: { kind: "native", channel: "care_note" },
+      title: defaultCareRecordTitle("care_note", user.locale, now),
+      body: scrubbed,
+      subject: null,
+      authorId: user.id,
+      authorName: displayNameOf(user) || null,
+      shareWithPastor: false,
+      consentVersion: PILOT_CONSENT_VERSION,
+    };
+  }
+
+  const res = await appendCareEvidence(care, item, true);
+  const reviewUrl = whatsappReviewUrl(group.id);
+
+  if (isCrisis) {
+    const header = t("crisisHeader");
+    const guidance = t("crisisGuidance");
+    if (res.inserted === 1) {
+      return { accepted: true, outcome: "crisis", reply: crisisReplyLines(t("crisisSaved"), guidance, reviewUrl, header) };
+    }
+    return { accepted: false, outcome: "duplicate", reply: crisisReplyLines(t("crisisAlreadyRecorded"), guidance, reviewUrl, header) };
+  }
+
+  if (res.inserted !== 1) {
+    return { accepted: false, outcome: "duplicate", reply: t("alreadyRecorded", { url: reviewUrl }) };
+  }
+  return {
+    accepted: true,
+    outcome: cmd.kind === "flag" ? "flag" : "note",
+    reply: t("saved", { url: reviewUrl }),
+  };
 }

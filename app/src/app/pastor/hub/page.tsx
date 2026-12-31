@@ -47,7 +47,6 @@ const CONNECTOR_ICONS = {
 
 const PLANNED_ICONS = {
   google_sheets: FileSpreadsheet,
-  whatsapp: MessageCircle,
   church_management: Landmark,
 } as const;
 
@@ -180,6 +179,34 @@ export default async function HubPage() {
                 />
               );
             })}
+            <Card data-testid="connector-whatsapp">
+              <CardHeader className="p-4 pb-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span
+                      aria-hidden
+                      className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent text-primary"
+                    >
+                      <MessageCircle className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <CardTitle>{t("connectors.whatsapp.label")}</CardTitle>
+                      <CardDescription>{t("connectors.whatsapp.hint")}</CardDescription>
+                    </div>
+                  </div>
+                  <Badge variant={data.whatsappConfigured ? "success" : "secondary"}>{t("whatsappInboundBadge")}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <div data-testid="whatsapp-hub-card" className="flex flex-col gap-2">
+                  <p data-testid="whatsapp-hub-status" className="text-body font-semibold text-ink">
+                    {data.whatsappConfigured ? t("whatsappStatusConfigured") : t("whatsappStatusNotConfigured")}
+                  </p>
+                  <p className="text-body text-ink-soft">{t("whatsappSetup")}</p>
+                  <p className="text-compact text-ink-soft">{t("whatsappTemplate")}</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
