@@ -1,0 +1,41 @@
+# Proposal: Interactive WhatsApp leader quick notes and concern flags
+
+## Why
+
+Leaders process group life on the way home inside WhatsApp, not inside another web form. The owner explicitly asked for leaders to drop quick notes on group process and flag concerns interactively over WhatsApp (P4 and P5 revised 2026-12-30). Today the WhatsApp connector is only a planned card and wa.me links are outbound-only, so leader observations get lost or must be retyped later. This proposal delivers a safe, deterministic, non-LLM inbound WhatsApp slice with verified leader sender binding, strict webhook signature checks, webhook-retry dedupe and pastor crisis routing, while keeping LLM parsing of WhatsApp text blocked behind PII scrub gates.
+
+## What Changes
+
+- **Live inbound WhatsApp webhook connector**: add route handlers for WhatsApp Business Cloud API webhook verification (`GET`) and message delivery (`POST`) protected by `X-Hub-Signature-256` HMAC-SHA256 checks via Node built-in `crypto` (zero new npm packages). Graduate `whatsapp` in the hub UI from a planned non-upload card to an inbound capture connector whose configuration state is shown honestly (not configured in demo mode; `google_sheets` and `church_management` stay planned). CSV upload rules for the four CSV connectors are unchanged.
+- **Verified leader sender binding**: a signed-in, consenting leader links their WhatsApp phone number from their own group care page by sending a one-time signed link code to the official bot number. Only bound leader phone numbers can write records into that leader's owned groups; group ownership is re-checked server-side on every message. Sender bindings persist in a small additive table `whatsapp_leader_bindings` (or equivalent append-only store) covered by `DemoRepo` and `SupabaseRepo` parity tests.
+- **Deterministic non-LLM command grammar (no LLM in intake)**:
+  - `NOTE <groupCode> <text>` (and bilingual alias) logs a group-process `care_note` in that owned group with server-derived title, `scrubPII`-scrubbed body and leader author metadata. Visibility is decided by `projectForViewer` (default `shareWithPastor` false unless explicit share keyword used).
+  - `FLAG <groupCode> <text>` (and bilingual alias) creates an open leader `support_request` for pastors and church staff, scrubbed with `scrubPII` via existing request-support logic, never a private leader-only to-do.
+  - Any text with `keywordCrisis` match on the original unscrubbed input is treated as crisis-related: it MUST become an open pastor-visible `support_request` escalation (even if sent under `NOTE`) and the webhook reply MUST list Hong Kong support lines before confirmation copy and advise urgent help where relevant. Engine `analyzeCare` thresholds and signals are NOT modified.
+- **Webhook retry idempotency**: dedupe key is `whatsapp:<messageId>` using the existing unique `(church_id, dedupe_key)` index and `appendEvidence` inserted/skipped semantics. Replayed webhook deliveries create zero duplicate rows and return a consistent already-recorded reply without writing again.
+- **Confirmation, redaction and LLM block**: every accepted message replies with a short confirmation (or already-recorded notice) and an authenticated app link to review. Unstructured text without a valid command, forwards of third-party chat logs, and LLM extraction of WhatsApp text are never persisted or sent to OpenAI. Any future LLM parsing proposal is blocked until `scrubPII` reaches 0 of 12 CJK red-team leaks and 0 phone/email/handle baseline failures, with separate approval.
+- **i18n and copy**: command reply strings and hub labels exist in `en.json` and `zh-Hant.json` with identical key trees (English mirrored into `zh-Hant` per milestone rule). Command keywords accept fixed English and Chinese tokens without relying on AI.
+
+## Capabilities
+
+### New Capabilities
+
+- `whatsapp-leader-capture`: verified WhatsApp webhook intake and leader binding, deterministic NOTE and FLAG commands with scrubbing and keyword-crisis escalation to pastors and staff, webhook retry dedupe and LLM/unstructured input refusal, and bilingual reply copy.
+
+### Modified Capabilities
+
+- `care-hub-imports`: `whatsapp` moves from planned non-upload connectors to an inbound webhook connector (never a CSV upload target) with explicit configuration status, while four CSV connectors and remaining planned connectors behave as before.
+
+## Impact
+
+- **Principles and goals**: serves revised P4 (interactive WhatsApp capture and bridge), P5 (mobile zero-clerical-tax capture with friendly web UI), P2 (crisis and pastor-level concern routed to pastors/staff), P1 (privacy projection and scrubbing boundaries), P7 (deterministic command parsing and human-authored records, no AI severity or auto-extraction), and G3 (care data entry without clerical re-typing and safe WhatsApp bridge).
+- **Requirement trace and `.planning` scope supersession**: adjacent to `.planning/REQUIREMENTS.md` v2 deferred DIGEST-07 and FOLLOW-10 (channel communications), but those concern outbound digest/reminder delivery which remains out of scope here. `.planning/REQUIREMENTS.md` Out of Scope currently lists "Live connectors (... WhatsApp Business API ...)" as excluded; the product owner's explicit 2026-12-30 instruction to support interactive WhatsApp leader note capture supersedes that row ONLY for inbound leader-authored `NOTE`/`FLAG` capture. Bulk member chat-thread ingestion, outbound WhatsApp digests and LLM paste-in remain out of scope. `.planning/` files are not edited. Roadmap trace: no existing roadmap phase covers live connectors (`.planning/ROADMAP.md` Phases 1-5 cover follow-up, digest, pastor queue and quality gate); extends the quality bar of Phase 5.
+- **Layers touched**: new `app/src/app/api/webhooks/whatsapp/route.ts`, pure parser and signature helpers in `app/src/lib/care/whatsapp.ts`, `app/src/lib/care/service.ts` (`ingestWhatsAppLeaderMessage`, binding link/unlink actions, optional `dedupeKey` support), `app/src/lib/care/repo.ts` and `app/src/lib/data/demo.ts` plus `supabase.ts` for leader binding persistence and binding lookup, hub connector status view in `connectors.ts` and hub components, message catalogs, and append-only migration + RLS for `whatsapp_leader_bindings`.
+- **Demo and Supabase impact**: when WhatsApp env vars are unset (default demo mode and `npm run e2e`), the webhook route responds safely (503/405 disabled configuration without leaking secrets) and `/api/health` and app boot are unaffected. `DemoRepo` stores bindings in its versioned JSON store (bumping `DB_VERSION` cleanly with empty default bindings on older seed files) and dedupes via `dedupeKey`. `SupabaseRepo` uses service-role table access for webhook lookup of verified bindings while all group ownership checks run in `service.ts` and all read views still come from `projectForViewer`.
+- **Human approval gates before implementation**:
+  - **Migration and RLS gate**: creating `whatsapp_leader_bindings` requires an explicit human-approved append-only SQL migration with deny-default RLS (no direct client SELECT/INSERT/UPDATE/DELETE; service-role only) and `REQUIRED_MIGRATIONS` preflight entry.
+  - **Secrets and environment gate**: setting `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (and any binding HMAC secret) requires explicit human approval; agents must never invent or commit real values.
+  - **External account setup gate**: Meta WhatsApp Business account, phone number ID, system token and webhook subscription configuration must be completed or authorized by the product owner before hosted live testing. Implementation and offline tests use signature-verified local fixtures only.
+  - **LLM and PII gate**: no `pii.ts` edits and no LLM WhatsApp parsing are included in this change.
+- **i18n copy impact**: all UI labels and bot reply templates are added to both message catalogs with identical trees and English mirrored into `zh-Hant.json` per milestone convention, passing `messages.test.ts` and `copy.test.ts`.
+- **Dependencies**: zero new runtime dependencies; HMAC uses Node built-in `node:crypto` and webhook calls use platform `fetch`. Meta Cloud API per-conversation pricing for owner review is noted as an ops cost, not a code dependency.

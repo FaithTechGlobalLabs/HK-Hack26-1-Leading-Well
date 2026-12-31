@@ -1,9 +1,12 @@
 import OpenAI from "openai";
 import { z } from "zod";
 import { generateSystemPrompt, type LibrarySpec } from "@openuidev/lang-core";
+import { getLocale } from "@/i18n/locale";
 import { ASSISTANT_TOOLS, runAssistantTool } from "@/lib/care/assistant";
 import { getRepo } from "@/lib/data";
+import { scrubPII } from "@/lib/engine/pii";
 import spec from "@/lib/openui.spec.json";
+import { PILOT_CONSENT_VERSION } from "@/lib/pilot/consent";
 import { promptOptions } from "@/lib/prompt-options";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +90,9 @@ export async function POST(request: Request) {
   if (!repo.care) {
     return Response.json({ error: "Care hub data is not available in this deployment." }, { status: 503 });
   }
+  if (repo.getStaffConsent && !(await repo.getStaffConsent(user, PILOT_CONSENT_VERSION))) {
+    return Response.json({ error: "Consent required" }, { status: 403 });
+  }
   const apiKey = process.env.THESYS_API_KEY;
   if (!apiKey) return Response.json({ error: "The assistant is not configured." }, { status: 503 });
 
@@ -111,9 +117,29 @@ export async function POST(request: Request) {
   }
   const messages = parseMessages(payload);
   if (!messages) return Response.json({ error: "Invalid request" }, { status: 400 });
+  const locale = await getLocale();
 
   const gateway = new OpenAI({ apiKey, baseURL: GATEWAY_URL });
   const encoder = new TextEncoder();
+  const history: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...messages.map((m) => (m.role === "user" ? { ...m, content: scrubPII(m.content).text } : m)),
+  ];
+  const createCompletion = () =>
+    gateway.chat.completions.create(
+      { model: MODEL, messages: history, tools: ASSISTANT_TOOLS, stream: true },
+      { signal: request.signal },
+    );
+
+  let firstCompletion: Awaited<ReturnType<typeof createCompletion>>;
+  try {
+    firstCompletion = await createCompletion();
+  } catch (error) {
+    console.error("[assistant] initial request failed", error instanceof OpenAI.APIError ? error.status : "unknown");
+    const status =
+      error instanceof OpenAI.APIError && error.status >= 400 && error.status < 600 ? error.status : 502;
+    return Response.json({ error: errorInfo(error).message }, { status });
+  }
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -134,17 +160,11 @@ export async function POST(request: Request) {
         controller.close();
       };
 
-      const history: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...messages,
-      ];
-
       try {
+        let pending: Awaited<ReturnType<typeof createCompletion>> | null = firstCompletion;
         for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
-          const completion = await gateway.chat.completions.create(
-            { model: MODEL, messages: history, tools: ASSISTANT_TOOLS, stream: true },
-            { signal: request.signal },
-          );
+          const completion = pending ?? (await createCompletion());
+          pending = null;
 
           let content = "";
           let sawToolCalls = false;
@@ -172,7 +192,7 @@ export async function POST(request: Request) {
           if (calls.length > 0) {
             history.push({ role: "assistant", content: content || null, tool_calls: calls });
             for (const call of calls) {
-              const result = await runAssistantTool(call.function.name, call.function.arguments, user, repo);
+              const result = await runAssistantTool(call.function.name, call.function.arguments, user, repo, locale);
               history.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
             }
             continue;

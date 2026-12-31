@@ -99,7 +99,7 @@ function evidenceForModel(entry: ProjectedEvidence) {
   }
 }
 
-async function listGroups(user: AppUser, repo: Repo) {
+async function listGroups(user: AppUser, repo: Repo, locale: AppUser["locale"]) {
   if (user.role === "pastor") {
     const overview = await getPastorCareOverview(user, repo);
     return {
@@ -109,7 +109,7 @@ async function listGroups(user: AppUser, repo: Repo) {
         groupId: item.group.id,
         name: item.group.name,
         leaderName: item.leaderName,
-        ...analysisForModel(item.analysis, user.locale),
+        ...analysisForModel(item.analysis, locale),
         openPrayers: item.prayers.length,
         openSupportRequests: item.supportRequests.length,
         timelineCount: item.timelineCount,
@@ -125,20 +125,20 @@ async function listGroups(user: AppUser, repo: Repo) {
     groups: snapshots.map((item) => ({
       groupId: item.groupId,
       name: groupName.get(item.groupId) ?? item.groupId,
-      ...analysisForModel(item.analysis, user.locale),
+      ...analysisForModel(item.analysis, locale),
       digest: item.digest,
     })),
   };
 }
 
-async function groupCare(user: AppUser, groupId: string, repo: Repo) {
+async function groupCare(user: AppUser, groupId: string, repo: Repo, locale: AppUser["locale"]) {
   if (user.role === "pastor") {
     const data = await getPastorGroupCare(user, groupId, repo);
     return {
       groupId: data.group.id,
       name: data.group.name,
       leaderName: data.leaderName,
-      ...analysisForModel(data.analysis, user.locale),
+      ...analysisForModel(data.analysis, locale),
       pulseTrend: trendForModel(data.trend),
       recentEvidence: data.timeline.slice(0, RECENT_EVIDENCE_LIMIT).map(evidenceForModel),
       resourceStats: data.resourceStats,
@@ -149,7 +149,7 @@ async function groupCare(user: AppUser, groupId: string, repo: Repo) {
     groupId: data.group.id,
     name: data.group.name,
     leaderName: data.leaderName,
-    ...analysisForModel(data.analysis, user.locale),
+    ...analysisForModel(data.analysis, locale),
     pulseTrend: trendForModel(data.trend),
     recentEvidence: data.timeline.slice(0, RECENT_EVIDENCE_LIMIT).map(evidenceForModel),
     prayerAlerts: data.prayerAlerts.map(evidenceForModel),
@@ -169,9 +169,10 @@ export async function runAssistantTool(
   rawArguments: string,
   user: AppUser,
   repo: Repo,
+  locale: AppUser["locale"] = user.locale,
 ): Promise<unknown> {
   try {
-    if (name === "list_care_groups") return await listGroups(user, repo);
+    if (name === "list_care_groups") return await listGroups(user, repo, locale);
     if (name === "get_group_care") {
       let raw: unknown;
       try {
@@ -181,7 +182,7 @@ export async function runAssistantTool(
       }
       const parsed = groupCareArgs.safeParse(raw);
       if (!parsed.success) return { error: "invalid_arguments" };
-      return await groupCare(user, parsed.data.groupId, repo);
+      return await groupCare(user, parsed.data.groupId, repo, locale);
     }
     return { error: "unknown_tool" };
   } catch (error) {

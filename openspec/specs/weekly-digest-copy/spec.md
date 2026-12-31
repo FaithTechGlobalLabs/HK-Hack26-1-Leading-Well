@@ -78,33 +78,19 @@ Copy success and failure SHALL be announced through an `aria-live` status region
 - **WHEN** the leader activates the copy control twice while both paths fail
 - **THEN** exactly one fallback text area remains visible and focused
 
-### Requirement: DIGEST-05 English summary content matches the on-screen digest
-
-The copied summary SHALL be English regardless of the selected UI locale and SHALL include the week range, each owned group name in page order, and each group's actions in the same order as the on-screen digest, or its empty-state line when the group has none.
-
-#### Scenario: Summary is English in a Traditional Chinese UI
-
-- **WHEN** the UI locale is Traditional Chinese and the leader copies the weekly digest
-- **THEN** the copied text and all of its labels are in English
-
-#### Scenario: Summary covers every owned group in page order
-
-- **WHEN** the leader owns multiple groups
-- **THEN** the copied text contains the week range and each group name in page order, with that group's action items matching the on-screen list or its empty-state line
-
-#### Scenario: Item lines match the on-screen digest
-
-- **WHEN** a group has due or overdue follow-ups, open support requests and active warning signals
-- **THEN** follow-up lines show title, status and due date, support request lines show the body or the support-request fallback label and date, signal lines show the localized label, and no item is added, removed or reordered
-
 ### Requirement: DIGEST-05 Privacy-safe copied summary
 
-The copied summary SHALL be derived only from privacy-projected digest items. Redacted or anonymous rows MUST never reveal names, notes, prayer bodies, themes, subjects, contact state or raw evidence identifiers in the copied text.
+The copied summary SHALL be derived only from privacy-projected digest items and MUST NOT embed raw free-text follow-up titles or support-request bodies, using localized category labels and group deep links instead. Redacted or anonymous rows never reveal names, notes, prayer bodies, themes, subjects, contact state or raw evidence identifiers, and visibility comes from projection.
 
 #### Scenario: Redacted and hidden details never appear in copied text
 
 - **WHEN** a group has an unshared anonymous crisis check-in or prayer, a non-projected care note or prayer, or a follow-up subject
-- **THEN** the copied text contains none of the member name, note, prayer body, themes, subject or raw evidence identifiers, and surfaces only the generic localized warning signal where the on-screen digest does
+- **THEN** the copied text contains none of the member name, note, prayer body, themes, subject, contact state or raw evidence identifiers and surfaces only the generic localized warning signal where the on-screen digest does
+
+#### Scenario: Free-text titles and support bodies are omitted
+
+- **WHEN** a follow-up title contains a member name or a support request body contains personal details
+- **THEN** the copied text contains none of that raw free text and shows localized category labels and group links instead
 
 ### Requirement: Copy control copy exists in both message catalogs
 
@@ -119,3 +105,22 @@ New copy-control labels, confirmation and fallback messages SHALL exist in both 
 
 - **WHEN** the UI locale is Traditional Chinese
 - **THEN** the copied summary uses English catalog wording for its title, week range, statuses, dates and labels
+
+### Requirement: DIGEST-05 Copied summary uses active viewer locale labels
+
+The copied summary SHALL resolve fixed labels from the active viewer locale message catalog and MUST include the Hong Kong Monday 00:00 to next Monday 00:00 week range, each owned group name in page order, and each group's items in the same order as the on-screen digest, or its localized empty-state line when the group has none.
+
+#### Scenario: Traditional Chinese UI copies Traditional Chinese labels
+
+- **WHEN** the UI locale is `zh-Hant` with translated digest labels present and the leader copies the digest
+- **THEN** fixed digest labels resolve from the `zh-Hant` catalog and never come from hardcoded English translations
+
+#### Scenario: Summary covers every owned group in page order
+
+- **WHEN** the leader owns multiple groups in the current Hong Kong week
+- **THEN** the copied text contains the week range and each group name in page order, with that group's items matching the on-screen list or its localized empty-state line
+
+#### Scenario: Item lines match the on-screen order
+
+- **WHEN** a group has due or overdue follow-ups, open support requests and active warning signals
+- **THEN** copied item lines follow the on-screen order using localized category labels, status and due date or generic signal labels, and no item is added, removed or reordered
