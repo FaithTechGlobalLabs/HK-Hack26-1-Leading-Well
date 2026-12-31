@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { ActionState } from "./action-form";
 
+function defaultDueDate(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(
+    new Date(Date.now() + 48 * 3600 * 1000),
+  );
+}
+
 export function ReachOut({
   action,
   prayerId,
@@ -16,7 +22,7 @@ export function ReachOut({
   const t = useTranslations("leaderHub");
   const tc = useTranslations("common");
   const [state, formAction, pending] = useActionState(action, {});
-  const [dueAt, setDueAt] = useState("");
+  const [dueAt, setDueAt] = useState(defaultDueDate);
 
   if (state.ok) {
     return (
@@ -44,7 +50,6 @@ export function ReachOut({
           id={`reach-out-due-${prayerId}`}
           name="due_at"
           type="date"
-          required
           value={dueAt}
           onChange={(e) => setDueAt(e.target.value)}
           className="h-10 min-h-10 w-auto"

@@ -27,6 +27,12 @@ import { AccessError } from "@/lib/services";
 import { tagLabel } from "@/lib/taxonomy";
 import { createHubFollowUpStateAction, setHubFollowUpStatusStateAction } from "../actions";
 
+function hkDateAfter48Hours(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(
+    new Date(Date.now() + 48 * 3600 * 1000),
+  );
+}
+
 export default async function PastorGroupCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
   const repo = getRepo();
@@ -42,6 +48,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
   const t = await getTranslations("pastorCare");
   const tc = await getTranslations("care");
   const format = await getFormatter();
+  const defaultFollowUpDue = hkDateAfter48Hours();
   const statusLabel = (status: FollowUpStatus) => {
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
@@ -205,11 +212,11 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                 <input type="hidden" name="groupId" value={data.group.id} />
                 <p className="text-body font-medium text-ink">{t("addFollowUp")}</p>
                 <Label htmlFor="pastor-fu-title">{t("followUpTitle")}</Label>
-                <Input id="pastor-fu-title" name="title" required maxLength={120} />
+                <Input id="pastor-fu-title" name="title" maxLength={120} />
                 <Label htmlFor="pastor-fu-subject">{t("followUpSubject")}</Label>
                 <Input id="pastor-fu-subject" name="subject" maxLength={60} />
                 <Label htmlFor="pastor-fu-due">{t("followUpDue")}</Label>
-                <Input id="pastor-fu-due" name="due_at" type="date" required />
+                <Input id="pastor-fu-due" name="due_at" type="date" defaultValue={defaultFollowUpDue} />
                 <label className="flex min-h-11 items-center gap-2 text-body">
                   <Checkbox name="share_with_pastor" defaultChecked />
                   {t("sharePastor")}

@@ -183,7 +183,7 @@ export async function GroupJourney({ journey }: { journey: GroupJourneyData }) {
                             })}
                           </span>
                         </div>
-                        <p className="text-ink">{milestone.body}</p>
+                        {milestone.body && <p className="text-ink">{milestone.body}</p>}
                       </div>
                     </li>
                   ))}

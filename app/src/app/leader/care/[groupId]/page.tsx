@@ -54,6 +54,12 @@ function initials(name: string) {
     .join("");
 }
 
+function hkDateAfter48Hours(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" }).format(
+    new Date(Date.now() + 48 * 3600 * 1000),
+  );
+}
+
 export default async function LeaderCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
   const repo = getRepo();
@@ -71,6 +77,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
   const tCommon = await getTranslations("common");
   const locale = await getLocale();
   const format = await getFormatter();
+  const defaultFollowUpDue = hkDateAfter48Hours();
   const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   const statusLabel = (status: FollowUpStatus) => {
     if (status === "done") return t("done");
@@ -409,7 +416,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                         {e.kind === "care_note" && (
                           <>
                             <p className="font-medium text-ink">{e.title}</p>
-                            <p className="text-ink">{p.body}</p>
+                            {p.body && <p className="text-ink">{p.body}</p>}
                             {p.displayName && <p className="text-ink-soft">{p.displayName}</p>}
                           </>
                         )}
@@ -517,11 +524,11 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                 >
                   <p className="text-body font-medium text-ink">{t("addFollowUp")}</p>
                   <Label htmlFor="fu-title">{t("followUpTitle")}</Label>
-                  <Input id="fu-title" name="title" required maxLength={120} />
+                  <Input id="fu-title" name="title" maxLength={120} />
                   <Label htmlFor="fu-subject">{t("followUpSubject")}</Label>
                   <Input id="fu-subject" name="subject" maxLength={60} />
                   <Label htmlFor="fu-due">{t("followUpDue")}</Label>
-                  <Input id="fu-due" name="due_at" type="date" required />
+                  <Input id="fu-due" name="due_at" type="date" defaultValue={defaultFollowUpDue} />
                   <label className="flex min-h-11 items-center gap-2 text-body">
                     <Checkbox name="share_with_pastor" />
                     {t("sharePastor")}
@@ -538,11 +545,11 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                 >
                   <p className="text-body font-medium text-ink">{t("addCareNote")}</p>
                   <Label htmlFor="note-title">{t("noteTitle")}</Label>
-                  <Input id="note-title" name="title" required maxLength={120} />
+                  <Input id="note-title" name="title" maxLength={120} />
                   <Label htmlFor="note-subject">{t("noteSubject")}</Label>
                   <Input id="note-subject" name="subject" maxLength={60} />
                   <Label htmlFor="note-body">{t("noteBody")}</Label>
-                  <Textarea id="note-body" name="body" required maxLength={2000} />
+                  <Textarea id="note-body" name="body" maxLength={2000} />
                   <label className="flex min-h-11 items-center gap-2 text-body">
                     <Checkbox name="share_with_pastor" />
                     {t("sharePastor")}

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AlertTriangle, CalendarCheck, ChevronRight, Heart, MessageSquareText, ShieldAlert, TrendingDown, Users } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { signalLabelKey } from "@/lib/care/text";
+import { outreachScriptKey, signalLabelKey } from "@/lib/care/text";
 import type { WeeklyDigest, WeeklyDigestItem } from "@/lib/care/digest";
 import { cn } from "@/lib/utils";
+import { WeeklyItemActions, type WeeklyActionItem } from "./weekly-item-actions";
 
 export async function WeeklyActionList({ groupId, digest }: { groupId: string; digest: WeeklyDigest }) {
   const t = await getTranslations("leader");
@@ -32,6 +33,14 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
     if (item.kind === "follow_up") return `weekly-item-follow-up-${item.id}`;
     if (item.kind === "support_request") return `weekly-item-support-${item.id}`;
     return `weekly-item-signal-${item.code}`;
+  };
+
+  const actionItem = (item: WeeklyDigestItem): WeeklyActionItem => {
+    if (item.kind === "follow_up") {
+      return { kind: "follow_up", id: item.id, outreachConfirmedAt: item.outreachConfirmedAt };
+    }
+    if (item.kind === "support_request") return { kind: "support_request", id: item.id };
+    return { kind: "signal", code: item.code };
   };
 
   const iconFor = (item: WeeklyDigestItem) => {
@@ -69,33 +78,39 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
             {digest.items.map((item) => {
               const meta = metaText(item);
               const { Icon, tone } = iconFor(item);
+              const action = actionItem(item);
               return (
                 <li
                   key={testId(item)}
                   data-testid={testId(item)}
-                  className="relative flex items-start gap-2.5 rounded-[10px] px-2 py-2.5 transition-colors duration-150 hover:bg-paper-deep/70"
+                  className="flex items-start gap-2.5 rounded-[10px] px-2 py-2.5 transition-colors duration-150 hover:bg-paper-deep/70"
                 >
                   <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-[8px] ${tone}`}>
                     <Icon className="size-4" />
                   </span>
-                  <div className="min-w-0 flex-1 pr-5">
-                    <p
-                      className={cn(
-                        "[overflow-wrap:anywhere] text-body text-ink",
-                        item.kind === "signal" && item.level === "crisis" && "font-medium text-destructive",
-                      )}
-                    >
-                      {primaryText(item)}
-                    </p>
-                    {meta && <p className="mt-0.5 text-compact text-ink-soft">{meta}</p>}
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex flex-col items-start gap-1">
+                      <div className="min-w-0">
+                        <p
+                          className={cn(
+                            "[overflow-wrap:anywhere] text-body text-ink",
+                            item.kind === "signal" && item.level === "crisis" && "font-medium text-destructive",
+                          )}
+                        >
+                          {primaryText(item)}
+                        </p>
+                        {meta && <p className="mt-0.5 text-compact text-ink-soft">{meta}</p>}
+                      </div>
+                      <Link
+                        href={`/leader/care/${groupId}`}
+                        className="inline-flex min-h-6 items-center gap-0.5 rounded-[6px] text-compact text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        {t("weeklyOpen")}
+                        <ChevronRight className="size-4" aria-hidden />
+                      </Link>
+                    </div>
+                    <WeeklyItemActions groupId={groupId} item={action} script={t(outreachScriptKey(action))} />
                   </div>
-                  <ChevronRight className="pointer-events-none absolute top-3 right-1.5 size-4 text-ink-soft" aria-hidden />
-                  <Link
-                    href={`/leader/care/${groupId}`}
-                    className="absolute inset-0 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-                  >
-                    <span className="sr-only">{t("weeklyOpen")}</span>
-                  </Link>
                 </li>
               );
             })}

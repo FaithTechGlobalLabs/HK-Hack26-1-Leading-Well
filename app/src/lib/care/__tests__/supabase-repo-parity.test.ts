@@ -7,8 +7,9 @@ import { DemoRepo, resetDemoDb } from "../../data/demo";
 import { SupabaseCareRepo } from "../../data/supabase";
 import { projectForViewer, visibleAnalysisEvidence, type CareViewer } from "../privacy";
 import type { FollowUpStatusUpdate } from "../repo";
-import type { AppUser } from "../../data/types";
+import type { AppUser, Repo } from "../../data/types";
 import type { Evidence, FollowUpEvidence, FollowUpStatus, FollowUpStatusChange, NewEvidence } from "../types";
+import { createFollowUp } from "../service";
 import {
   attendance,
   careNote,
@@ -32,6 +33,8 @@ const adminState = vi.hoisted(() => ({
   store: {} as Record<string, any>,
   patches: [] as Record<string, unknown>[],
   updateCalls: 0,
+  upserted: {} as Record<string, any>,
+  upsertCalls: [] as { key: string; onConflict?: string; ignoreDuplicates?: boolean }[],
   rpcHandler: null as null | ((name: string, args: any) => Promise<{ data: any; error: any }> | { data: any; error: any }),
 }));
 
@@ -72,6 +75,18 @@ vi.mock("../../supabase/admin", () => ({
             return { data: null, error: null };
           },
         }),
+        upsert: (rows: any[], opts?: { onConflict?: string; ignoreDuplicates?: boolean }) => {
+          const inserted: { id: string }[] = [];
+          for (const row of rows) {
+            const key = `${row.church_id}:${row.dedupe_key}`;
+            adminState.upsertCalls.push({ key, onConflict: opts?.onConflict, ignoreDuplicates: opts?.ignoreDuplicates });
+            if (!(key in adminState.upserted)) {
+              adminState.upserted[key] = row;
+              inserted.push({ id: `sb-${row.dedupe_key}` });
+            }
+          }
+          return { select: async () => ({ data: inserted, error: null }) };
+        },
       };
     },
   }),
@@ -755,5 +770,40 @@ describe("SupabaseCareRepo parity with DemoRepo", () => {
       await expect(demo.updateOutreachConfirmation("missing-demo-outreach", t1)).rejects.toThrow();
       expect(adminState.patches).toHaveLength(patchesBeforeMissing);
     });
+  });
+
+  it("creates at most one follow-up per guided dedupeKey on DemoRepo and mocked SupabaseCareRepo", async () => {
+    adminState.upserted = {};
+    adminState.upsertCalls = [];
+    resetDemoDb();
+    const dedupeKey = "weekly-guided-follow-up:group-demo:signal:crisis:2026-12-28T00:00:00.000Z";
+    const demo = new DemoRepo();
+    const supabase = new SupabaseCareRepo(async () => mockClient([]) as any, async () => leader);
+    const supabaseRepo = Object.assign(Object.create(demo), { care: supabase }) as Repo;
+
+    expect(await createFollowUp("group-demo", leader, {}, "leader", demo, { dedupeKey })).toEqual({ ok: true });
+    expect(await createFollowUp("group-demo", leader, {}, "leader", demo, { dedupeKey })).toEqual({ ok: true });
+    const demoRows = (await demo.listGroupEvidence("group-demo")).filter(
+      (e) => e.kind === "follow_up" && e.dedupeKey === dedupeKey,
+    );
+    expect(demoRows).toHaveLength(1);
+
+    expect(await createFollowUp("group-demo", leader, {}, "leader", supabaseRepo, { dedupeKey })).toEqual({
+      ok: true,
+    });
+    expect(await createFollowUp("group-demo", leader, {}, "leader", supabaseRepo, { dedupeKey })).toEqual({
+      ok: true,
+    });
+    expect(Object.keys(adminState.upserted)).toEqual([`church-demo:${dedupeKey}`]);
+    expect(adminState.upsertCalls).toEqual([
+      { key: `church-demo:${dedupeKey}`, onConflict: "church_id,dedupe_key", ignoreDuplicates: true },
+      { key: `church-demo:${dedupeKey}`, onConflict: "church_id,dedupe_key", ignoreDuplicates: true },
+    ]);
+    const sbRow = adminState.upserted[`church-demo:${dedupeKey}`];
+    expect(sbRow.kind).toBe("follow_up");
+    expect(sbRow.status).toBe("open");
+    expect(typeof sbRow.payload.title).toBe("string");
+    expect(sbRow.payload.title.length).toBeGreaterThan(0);
+    expect(sbRow.payload.title).not.toContain("Ben");
   });
 });
