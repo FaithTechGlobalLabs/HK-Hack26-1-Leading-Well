@@ -1,0 +1,128 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-library-pastor-access",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/138.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s2-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor/care"
+          }
+        }
+      ],
+      "intent": "Sign in as pastor to check resource library access and catalog boundary",
+      "evidence": {
+        "screen": "runs/nadia/139.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/resources"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/140.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Back"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s4-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor/care"
+          }
+        }
+      ],
+      "intent": "Check Back link from resource library for a pastor returns to pastor care",
+      "evidence": {
+        "screen": "runs/nadia/141.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Catalog"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s5-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/pastor"
+          }
+        },
+        {
+          "id": "s5-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Study catalog"
+            }
+          }
+        }
+      ],
+      "intent": "Check Catalog link goes to separate /pastor management page",
+      "evidence": {
+        "screen": "runs/nadia/142.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T14:17:09.888Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

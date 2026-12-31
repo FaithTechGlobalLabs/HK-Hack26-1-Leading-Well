@@ -46,3 +46,12 @@ Existing assets verified on 2026-12-30:
 ## Open questions
 
 - Which external catalogs (RightNow Chinese, BibleProject Chinese, local HK studies) the owner wants licensed into seeds later is deferrable content sourcing; UI works with existing seeds and records which shelves need content top-up.
+
+### Open notes: RLS read-only audit (verified 2026-12-31)
+
+- Policy check only; no SQL was applied or edited and no live Supabase was contacted.
+- `20261114000000_init.sql` (`resources_select`, line 266): `for select to authenticated using (church_id is null or church_id = public.my_church_id())`. Authenticated leaders can already SELECT enabled global (`church_id is null`) and same-church `resources` rows.
+- `20261114000000_init.sql` (`resource_tags_select`, line 272): `for select to authenticated using (true)`. Authenticated leaders can read tag rows.
+- `20261114000000_init.sql` (`catalog_select`, line 276): `on church_catalog for select using (church_id = public.my_church_id())`. Signed-in leaders of the church can SELECT their church's `church_catalog` rows, regardless of `status` and including `notes`.
+- Writes stay pastor-only: `catalog_write` (`init.sql` line 277) requires `my_role() = 'pastor'` for the same church; `20261218030000_harden_rls.sql` restricts `resources_write` and `resource_tags_write` to pastors and own-church resources.
+- Conclusion: Gate A RLS widening is **not needed** because existing SELECT policies already permit staff leader reads of global and same-church catalog rows. RLS does not restrict reads to `status = 'allowed'` or hide `notes` at the row level, so `getLeaderResourceLibrary` enforces `status === "allowed"` in the service, uses cookie-bound `Repo.listResources` / `Repo.listCatalog` (never service-role client), and serializes only public card fields (never `notes`, `priority` or embeddings).

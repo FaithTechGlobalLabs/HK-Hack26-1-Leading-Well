@@ -13,6 +13,7 @@ async function acceptPilotConsentAction() {
     await repo.acceptStaffConsent(user, PILOT_CONSENT_VERSION);
   }
   revalidatePath("/leader");
+  revalidatePath("/leader/resources");
   revalidatePath("/pastor/care");
   revalidatePath("/pastor/hub");
 }

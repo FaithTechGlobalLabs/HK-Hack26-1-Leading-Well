@@ -7,6 +7,10 @@ import { needsSummarySentence } from "./engine/text";
 import { QUIZ_QUESTIONS, type SurveyAnswers } from "./survey/questions";
 import { EMOTIONS, NEED_TAGS, SITUATIONS } from "./taxonomy";
 import { canAccessGroup, getRepo, type AppUser, type Group, type Locale, type Repo, type Season } from "./data";
+import { PILOT_CONSENT_VERSION } from "./pilot/consent";
+import { buildLeaderResourceLibrary, type LeaderResourceFilters, type LeaderResourceLibrary } from "./resource-library";
+
+export type { LeaderResourceCard, LeaderResourceFilters, LeaderResourceLibrary } from "./resource-library";
 
 export class AccessError extends Error {
   constructor(message = "Not allowed") {
@@ -179,4 +183,21 @@ export async function recordFeedback(
     rating: fb.rating == null ? null : Math.min(5, Math.max(1, Math.round(fb.rating))),
     comment: fb.comment?.slice(0, 1000) ?? null,
   });
+}
+
+/** Read-only staff view over cookie-bound catalog methods; no notes, writes or AI calls. */
+export async function getLeaderResourceLibrary(
+  user: AppUser,
+  filters: LeaderResourceFilters = {},
+  repo: Repo = getRepo(),
+): Promise<LeaderResourceLibrary> {
+  if (user.role !== "leader" && user.role !== "pastor") throw new AccessError("Staff role required");
+  if (repo.getStaffConsent && !(await repo.getStaffConsent(user, PILOT_CONSENT_VERSION))) {
+    throw new AccessError("Staff consent required");
+  }
+  const [resources, catalog] = await Promise.all([
+    repo.listResources(user.church_id),
+    repo.listCatalog(user.church_id),
+  ]);
+  return buildLeaderResourceLibrary(user.church_id, resources, catalog, filters);
 }

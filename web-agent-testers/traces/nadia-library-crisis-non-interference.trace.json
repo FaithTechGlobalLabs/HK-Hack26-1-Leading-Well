@@ -1,0 +1,277 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-library-crisis-non-interference",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/143.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "goto",
+        "path": "/care/demo-care"
+      },
+      "checkpoints": [
+        {
+          "id": "s2-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "role": "link",
+              "name": "2389 2222 The Samaritan Befrienders Hong Kong (24h)"
+            }
+          }
+        },
+        {
+          "id": "s2-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "role": "link",
+              "name": "2896 0000 The Samaritans Hong Kong (24h, multilingual)"
+            }
+          }
+        },
+        {
+          "id": "s2-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "role": "link",
+              "name": "2382 0000 Suicide Prevention Services (24h)"
+            }
+          }
+        },
+        {
+          "id": "s2-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "role": "link",
+              "name": "999 Emergency services"
+            }
+          }
+        },
+        {
+          "id": "s2-notVisible-5",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Curated shelves"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/144.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/145.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/146.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/147.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/148.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/149.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/150.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/151.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/152.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/153.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/154.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/155.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/157.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/158.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [
+        {
+          "id": "s16-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "2389 2222"
+            }
+          },
+          "observed": "failed"
+        },
+        {
+          "id": "s16-notVisible-2",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Curated shelves"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/159.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T14:18:32.739Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

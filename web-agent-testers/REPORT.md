@@ -1,34 +1,32 @@
-# Web-agent-testers M1 persona report
+# Web-agent-testers M2 persona report
 
-Site: http://127.0.0.1:3310 (Leading Well offline demo mode, fresh seed), 2026-12-31, personas: nadia (Desktop Chrome, Chromium) and tom (iPhone SE, WebKit). Note tom's device is 320px wide, so supplementary 390x844 checks are recorded in docs/verification/m1/.
+Site: http://127.0.0.1:3310 (Leading Well offline demo mode), 2026-12-31, personas: nadia (Desktop Chrome, Chromium) and tom (iPhone SE, WebKit; 320px phone viewport, plus orchestrator 390px checks in docs/verification/m2/).
 
 ## Problems
 
-1. **Group journey legend uses the same purple for both series, and x-axis labels wrap on phone** (tom, leader and pastor group pages). Pre-existing inline SVG legend styling in group-journey.tsx; M1 changed series data only, not legend colors or labels. Screenshot: web-agent-testers/runs/tom/042.png. Certain.
-2. **Weekly breakdown horizontal scroll region is not keyboard-focusable (axe scrollable-region-focusable)** (tom, leader and pastor). The 12-week breakdown table sits in a horizontal overflow strip (248px visible, 2720px scroll width on 320px phone) with no tabindex or region label. Screenshot: web-agent-testers/runs/tom/049.png. Certain.
-3. **Sticky header translucency lets scrolling text show behind header controls on scroll** (tom, leader and pastor). Pre-existing site-header styling, untouched by M1. Screenshot: web-agent-testers/runs/tom/036.png. Certain.
-4. **Small touch targets and minor contrast misses** (nadia and tom): footer Privacy notice link 85.5x18.8px (minimum 24px), Study catalog link 93.7x21px, EN button contrast 4.40:1, Crisis tag contrast 4.13:1. Pre-existing UI primitives and footer markup. Screenshot: web-agent-testers/runs/nadia/093.png. Certain.
-5. **Fixed member bottom bar overlaps footer at max scroll and 200% zoom clips text** (tom, member care link). Pre-existing member layout. Screenshot: web-agent-testers/runs/tom/. Reported via known-bug checks in tom-member-prayer-board.spec.ts. Certain.
+1. **Pre-existing: leader group crisis banner lacks Hong Kong helpline numbers** (nadia and tom, `/leader/care/group-demo`). The `safety-alert` banner says to "keep support lines close", and no helpline numbers render in the page DOM; member `/care/demo-care` does show all five HK support lines. Leader `safety-alert` markup predates M2 and `leader-care` spec requires member support lines to remain visible, not a leader banner list, so reported rather than changed in M2. Screenshots during run: `web-agent-testers/runs/tom/178.png` and `runs/nadia/147.png`. Recorded as known-bug check in both crisis traces.
+2. **Resource title links were 20px tall** (nadia and tom, `/leader/resources`). M2 code: fixed by adding `inline-flex min-h-6 items-center` on the card title link in `app/src/app/leader/resources/page.tsx`; orchestrator rebuild measured a 24px bounding-box height.
+3. **Shelf Browse all subtitle was generic** (tom). M2 code: fixed by adding `browseShelfHint` ("All enabled resources matching this shelf.") shown when `?browse=1&shelf=...` is active.
 
-## Not M1 regressions / tool artifacts
+## Observations (not changed in M2)
 
-- Weekly breakdown disclosure could not be clicked by wat by role/name: native summary element responds to keyboard Tab plus Enter (verified by nadia). Screen-reader announcement not separately verified.
-- Reach out label: leader prayer alert button is labelled Start follow-up and creates a follow-up titled Reach out after prayer alert. Pre-existing M0 label, unchanged by M1.
-- One unreproduced 4-to-7 count jump on tom's first tap: two persona browsers were exercising the same shared demo store concurrently; not reproduced on isolated replay.
+- Tag chips inside cards are non-interactive `li` badges (~20px); footer Privacy notice link is 18.8px (pre-existing across app).
+- `/leader/care/group-demo` `#resources` card and `/pastor` catalog have separate existing item rows; some RightNow items on non-library views may render as plain text where those views choose not to link. Every `/leader/resources` card renders an external link `<a target="_blank" rel="noreferrer">`.
 
 ## What works well
 
-- Member care board shows only Pray buttons and Answered status (no reaction palette, seen counts, or severity badges) and support tap increments the count without setting the lw_care_ref cookie; legacy lw_care_ref cookie is expired with Max-Age=0 on page GET.
-- Leader board and prayer alerts keep concern visibility and reach-out/follow-up action, remove seen/reaction counters, suppress group pulse under 3 check-ins (dash at 1 and 2 check-ins, 3.6 at 3), and show answered milestones without member names.
-- Pastor prayer rows show no severity badges or prayed counters, unshared non-crisis prayers produce no aggregate-only placeholder rows, and non-crisis prayer_concern does not change attention queue order or reasons.
+- One-tap entry from `/leader` (`leader-resources-entry`) opens `/leader/resources` in one click; group care `#resources` section also has a `Browse resource library` link. Both staff header navs remain <= 4 links (leader has "My groups", pastor has Care overview, Hub, Catalog).
+- All 7 curated shelves render with >= 3 real allowed matches (Bible big story 61, Gospels 55, Prayer 12, Rest and peace 15, Anxiety 12, Community 34, Grief 36 in the enabled catalog). Shelf filters isolate one shelf; shelf Browse all shows all matching items (e.g. 15 for Rest and peace).
+- Search and source filter compose on URL query params (`prayer` + BibleProject = 7 results, anxiety + BibleProject = 7, RightNow = 5); nonsense search shows a clean empty state and Browse all recovery link.
+- Pastor can open `/leader/resources` and Back returns to `/pastor/care`; `/pastor` catalog stays a separate pastor-only management page with allow/block/priority controls.
+- Zero horizontal overflow on phone across `/leader`, `/leader/resources` and its filtered states, `/leader/care/group-demo`, and `/care/demo-care`. Crisis/help surfaces contain zero library cards or shelves, and member help box keeps all five HK support lines.
 
-## Generated Playwright tests
+## Generated Playwright tests (M2 set)
 
-- web-agent-testers/tests/nadia-member-prayer-board.spec.ts (updated): member support tap and member board privacy/counter suppression. Known bugs: none.
-- web-agent-testers/tests/nadia-leader-prayer-board.spec.ts (new): leader sign-in, prayer alerts follow-up, pulse suppression, footer link size known bug, keyboard toggled breakdown. Known bug: Privacy notice target size.
-- web-agent-testers/tests/nadia-pastor-prayer-board.spec.ts (new): pastor prayer rows and attention queue invariance, group journey projection. Known bugs: none.
-- web-agent-testers/tests/tom-member-prayer-board.spec.ts (updated): phone member board support tap and layout/a11y known-bug checks. Known bugs: fixed bar overlap, zoom/contrast checks recorded by persona.
-- web-agent-testers/tests/tom-leader-prayer-journey.spec.ts (new): phone leader journey, pulse suppression, sticky header and breakdown scroll region known-bug checks. Known bugs: contrast/target/breakdown accessibility checks.
-- web-agent-testers/tests/tom-pastor-prayer-journey.spec.ts (new): phone pastor queue and journey projection. Known bugs: layout/contrast known-bug checks.
-
-Historical pre-existing traces and tests from Dec 26-28 (for example member-reaction or member-visit-counts paths) are left as historical artifacts and are outside the M1 replay set because they assert features retired by this change.
+- `web-agent-testers/tests/nadia-library-browse-and-shelves.spec.ts`: one-tap entry, shelf browse and Rest and peace filter. Known bugs: none.
+- `web-agent-testers/tests/nadia-library-search-and-filter.spec.ts`: search anxiety, BibleProject and RightNow source filters, group resources entry. Known bug recorded: title link target size (now fixed in app, shows bug fixed).
+- `web-agent-testers/tests/nadia-library-pastor-access.spec.ts`: pastor access to `/leader/resources`, Back to `/pastor/care`, Catalog link to `/pastor`. Trace fix: s2 URL wait and Back link role/name selector (aria-hidden arrow span), recompiled with `wat compile`. Known bugs: none.
+- `web-agent-testers/tests/nadia-library-crisis-non-interference.spec.ts`: member helplines and no shelves, leader crisis banner has no shelves. Known bug: missing helpline on leader banner (pre-existing).
+- `web-agent-testers/tests/tom-library-phone-shelves.spec.ts`: phone one-tap entry, shelf filter target size, Prayer shelf filter. Known bugs: none.
+- `web-agent-testers/tests/tom-library-phone-filters.spec.ts`: phone shelf filter, search + source filter (7 results), external new-tab link, empty state recovery. Known bug: title link target size (now fixed).
+- `web-agent-testers/tests/tom-library-phone-crisis.spec.ts`: phone group resources links and member helplines. Trace fix: s2 URL wait before goto to avoid server-action redirect race, recompiled with `wat compile`. Known bug: leader banner helplines (pre-existing).

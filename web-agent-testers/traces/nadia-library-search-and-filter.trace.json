@@ -1,0 +1,248 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-library-search-and-filter",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/123.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Sign in as leader for search and filter checks",
+      "evidence": {
+        "screen": "runs/nadia/124.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "leader-resources-entry"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open resource library",
+      "evidence": {
+        "screen": "runs/nadia/125.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "testId": "resource-search-input"
+        },
+        "text": "anxiety"
+      },
+      "checkpoints": [],
+      "intent": "Search resources for anxiety",
+      "evidence": {
+        "screen": "runs/nadia/126.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "press",
+        "key": "Enter"
+      },
+      "checkpoints": [
+        {
+          "id": "s5-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "12 resources"
+            }
+          }
+        },
+        {
+          "id": "s5-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Anxious for Nothing (Max Lucado)"
+            }
+          }
+        },
+        {
+          "id": "s5-targetSize-3",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "resource-link-rn-anxious-for-nothing"
+            }
+          },
+          "observed": "failed"
+        }
+      ],
+      "intent": "Submit search for anxiety",
+      "evidence": {
+        "screen": "runs/nadia/128.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "select",
+        "target": {
+          "testId": "resource-source-select"
+        },
+        "option": "BibleProject"
+      },
+      "checkpoints": [],
+      "intent": "Filter anxiety search results to BibleProject source",
+      "evidence": {
+        "screen": "runs/nadia/130.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-filter-submit"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s7-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "7 resources"
+            }
+          }
+        }
+      ],
+      "intent": "Apply source filter",
+      "evidence": {
+        "screen": "runs/nadia/132.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "select",
+        "target": {
+          "testId": "resource-source-select"
+        },
+        "option": "RightNow Media"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/133.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-filter-submit"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s9-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "5 resources"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/134.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "goto",
+        "path": "/leader/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/135.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Resources"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Verify secondary Resources link on group care page opens the resource library",
+      "evidence": {
+        "screen": "runs/nadia/136.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "leader-resources-entry-group-demo"
+        }
+      },
+      "checkpoints": [
+        {
+          "id": "s12-url-1",
+          "check": {
+            "kind": "url",
+            "path": "/leader/resources"
+          }
+        }
+      ],
+      "intent": "Open full resource library from group care Resources section",
+      "evidence": {
+        "screen": "runs/nadia/137.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T14:16:47.677Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

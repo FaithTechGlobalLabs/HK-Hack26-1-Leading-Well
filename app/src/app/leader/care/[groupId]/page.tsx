@@ -73,6 +73,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
     throw e;
   });
   const t = await getTranslations("leaderHub");
+  const tResources = await getTranslations("resourceLibrary");
   const tc = await getTranslations("care");
   const tCommon = await getTranslations("common");
   const locale = await getLocale();
@@ -308,6 +309,15 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                   ))}
                 </ul>
               )}
+              <div className="border-t border-rule pt-3">
+                <Link
+                  href="/leader/resources"
+                  className={buttonVariants({ variant: "outline" })}
+                  data-testid={`leader-resources-entry-${groupId}`}
+                >
+                  {tResources("groupEntryLabel")}
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>

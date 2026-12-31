@@ -972,5 +972,69 @@
   },
   "privacy": {
     "help": "如對你的資料有疑問，請聯絡教會管理員。"
+  },
+  "resourceLibrary": {
+    "title": "Resource library",
+    "subtitle": "Choose biblical studies, spiritual formation and group resources for your group.",
+    "back": "Back",
+    "entryLabel": "Resource library",
+    "groupEntryLabel": "Browse resource library",
+    "curatedTitle": "Curated shelves",
+    "curatedHint": "Matched by catalog tags. Only resources your church has allowed appear here.",
+    "allShelves": "All shelves",
+    "browseAll": "Browse all",
+    "browseTitle": "Browse enabled resources",
+    "browseHint": "All resources allowed for your church, including items outside curated shelves.",
+    "browseShelfHint": "All enabled resources matching this shelf.",
+    "matchingTags": "Matching tags",
+    "searchLabel": "Search resources",
+    "searchPlaceholder": "Search titles, topics or tags",
+    "sourceLabel": "Source",
+    "allSources": "All sources",
+    "sourceCustom": "Custom",
+    "filter": "Filter",
+    "clear": "Clear",
+    "showing": "{n} resources",
+    "emptyTitle": "No matching resources",
+    "emptyHint": "Try another search or clear the filters.",
+    "free": "Free",
+    "subscription": "Subscription",
+    "hasGuide": "Includes guide",
+    "unitsMinutes": "{units} × {minutes} min",
+    "formats": {
+      "video": "Video",
+      "discussion": "Discussion",
+      "reading": "Reading"
+    },
+    "shelves": {
+      "bibleStory": {
+        "title": "The Bible's big story",
+        "description": "From creation to new creation across the Old Testament and the whole Bible."
+      },
+      "gospels": {
+        "title": "Jesus and the Gospels",
+        "description": "Studies on the life, teaching and kingdom of Jesus."
+      },
+      "prayer": {
+        "title": "Prayer together",
+        "description": "Guided resources for building honest habits of prayer in your group."
+      },
+      "restPeace": {
+        "title": "Rest and peace",
+        "description": "Biblical reflections on sabbath, rest and peace in busy seasons."
+      },
+      "anxiety": {
+        "title": "Anxiety and worry",
+        "description": "Scripture-based studies that meet worry, fear and stress."
+      },
+      "community": {
+        "title": "Friendship and community",
+        "description": "Resources on Christian community, friendship and belonging for group life."
+      },
+      "grief": {
+        "title": "Grief and hardship",
+        "description": "Biblical companionship for grief, loss and suffering in a group."
+      }
+    }
   }
 }

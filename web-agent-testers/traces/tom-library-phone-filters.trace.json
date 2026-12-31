@@ -1,0 +1,479 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "tom-library-phone-filters",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "tom",
+    "profile": "Plumber, 46, checks websites on an old small iPhone between jobs, has little time.",
+    "goal": "Find out what the site offers and how to get in touch, in under two minutes.",
+    "locale": "en-GB",
+    "context": {
+      "device": "iPhone SE"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/tom/130.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Sign in as a leader via the demo button",
+      "evidence": {
+        "screen": "runs/tom/131.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Menu"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open the mobile header menu to check navigation links",
+      "evidence": {
+        "screen": "runs/tom/132.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Menu"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Close the mobile menu",
+      "evidence": {
+        "screen": "runs/tom/133.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "copy-weekly-digest"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Tap the one-tap Resource library entry",
+      "evidence": {
+        "screen": "runs/tom/134.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "leader-resources-entry"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Tap the Resource library one-tap link on /leader",
+      "evidence": {
+        "screen": "runs/tom/135.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/136.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s8-targetSize-1",
+          "check": {
+            "kind": "targetSize",
+            "target": {
+              "testId": "resource-link-bp-theme-blessing-and-curse"
+            }
+          },
+          "observed": "failed"
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/137.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/139.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/140.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/141.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-shelf-filter-anxiety"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Filter the library by the Anxiety and worry shelf",
+      "evidence": {
+        "screen": "runs/tom/142.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-browse-all"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Tap Browse all to clear the shelf filter",
+      "evidence": {
+        "screen": "runs/tom/143.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/144.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/145.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/146.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "testId": "resource-search-input"
+        },
+        "text": "prayer"
+      },
+      "checkpoints": [],
+      "intent": "Search for prayer resources",
+      "evidence": {
+        "screen": "runs/tom/147.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "select",
+        "target": {
+          "testId": "resource-source-select"
+        },
+        "option": "BibleProject"
+      },
+      "checkpoints": [],
+      "intent": "Filter results to BibleProject source",
+      "evidence": {
+        "screen": "runs/tom/148.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-filter-submit"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Submit the search filter",
+      "evidence": {
+        "screen": "runs/tom/149.png"
+      }
+    },
+    {
+      "id": "s20",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/150.png"
+      }
+    },
+    {
+      "id": "s21",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s21-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "7 resources"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/151.png"
+      }
+    },
+    {
+      "id": "s22",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-link-bp-how-to-read-book-of-psalms"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Open a resource title link to verify it works on phone",
+      "evidence": {
+        "screen": "runs/tom/152.png"
+      }
+    },
+    {
+      "id": "s23",
+      "action": {
+        "kind": "switchTab",
+        "tab": 2
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/153.png"
+      }
+    },
+    {
+      "id": "s24",
+      "action": {
+        "kind": "closeTab"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/154.png"
+      }
+    },
+    {
+      "id": "s25",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/155.png"
+      }
+    },
+    {
+      "id": "s26",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "testId": "resource-search-input"
+        },
+        "text": "zzzznotfound"
+      },
+      "checkpoints": [],
+      "intent": "Search for a nonsense string to check the empty state",
+      "evidence": {
+        "screen": "runs/tom/156.png"
+      }
+    },
+    {
+      "id": "s27",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "resource-filter-submit"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Submit the empty search",
+      "evidence": {
+        "screen": "runs/tom/157.png"
+      }
+    },
+    {
+      "id": "s28",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/tom/158.png"
+      }
+    },
+    {
+      "id": "s29",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s29-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No matching resources"
+            }
+          }
+        },
+        {
+          "id": "s29-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "role": "link",
+              "name": "Browse all",
+              "nth": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/tom/159.png"
+      }
+    },
+    {
+      "id": "s30",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "link",
+          "name": "Browse all",
+          "nth": 1
+        }
+      },
+      "checkpoints": [],
+      "intent": "Use the Browse all recovery link from the empty search state",
+      "evidence": {
+        "screen": "runs/tom/160.png"
+      }
+    },
+    {
+      "id": "s31",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Menu"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Check mobile menu nav link count on resource library",
+      "evidence": {
+        "screen": "runs/tom/161.png"
+      }
+    },
+    {
+      "id": "s32",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Menu"
+        }
+      },
+      "checkpoints": [],
+      "intent": "Close mobile menu",
+      "evidence": {
+        "screen": "runs/tom/162.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://127.0.0.1:3310"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-31T14:16:58.996Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

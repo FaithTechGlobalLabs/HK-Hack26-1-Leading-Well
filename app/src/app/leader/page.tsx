@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Users } from "lucide-react";
+import { Library, Plus, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SeverityBadge } from "@/components/care/severity-badge";
 import { WeeklyActionList } from "@/components/care/weekly-action-list";
@@ -50,6 +50,7 @@ export default async function LeaderPage() {
   const tc = await getTranslations("common");
   const tCare = await getTranslations("care");
   const tPilot = await getTranslations("pilot");
+  const tResources = await getTranslations("resourceLibrary");
   const locale = await getLocale();
   const church = await repo.getChurch(user.church_id);
   const surveyPhase = phaseFor(timingFromChurch(church), new Date().toISOString());
@@ -74,7 +75,19 @@ export default async function LeaderPage() {
         title={t("title")}
         lede={t("subtitle")}
         icon={<Users className="size-5" />}
-        actions={digestGroups.length > 0 ? <WeeklyDigestCopy groups={digestGroups} /> : undefined}
+        actions={
+          <>
+            <Link
+              href="/leader/resources"
+              className={buttonVariants({ variant: "outline" })}
+              data-testid="leader-resources-entry"
+            >
+              <Library className="size-4" aria-hidden />
+              {tResources("entryLabel")}
+            </Link>
+            {digestGroups.length > 0 && <WeeklyDigestCopy groups={digestGroups} />}
+          </>
+        }
       />
 
       {surveyPhase && (
