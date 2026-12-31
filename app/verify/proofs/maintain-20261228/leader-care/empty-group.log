@@ -1,0 +1,25 @@
+[1] goto /leader
+    URL: http://127.0.0.1:3310/leader
+[2] wait --testid group-card
+    URL: http://127.0.0.1:3310/leader
+[3] fill --selector '#group-name' --value "Verify Empty Group 1"
+    URL: http://127.0.0.1:3310/leader
+[4] click --role button --name "Create group"
+    URL: http://127.0.0.1:3310/leader
+[5] wait --text "Verify Empty Group 1"
+    URL: http://127.0.0.1:3310/leader
+[6] click --selector '[data-testid="group-card"]:has-text("Verify Empty Group 1") [data-testid="open-care-hub"]'
+    URL: http://127.0.0.1:3310/leader
+[7] wait --url /leader/care/
+    URL: http://127.0.0.1:3310/leader/care/70191d04-e0d5-46cb-b968-1b38378a1898
+[8] wait --testid group-journey
+    URL: http://127.0.0.1:3310/leader/care/70191d04-e0d5-46cb-b968-1b38378a1898
+[9] text --testid group-journey-empty
+No group activity in the last 12 weeks yet.
+    URL: http://127.0.0.1:3310/leader/care/70191d04-e0d5-46cb-b968-1b38378a1898
+[10] count --selector '[data-testid^="journey-week-"]'
+0
+    URL: http://127.0.0.1:3310/leader/care/70191d04-e0d5-46cb-b968-1b38378a1898
+[11] count --testid prayer-alert
+0
+    URL: http://127.0.0.1:3310/leader/care/70191d04-e0d5-46cb-b968-1b38378a1898

@@ -1,0 +1,296 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "nadia-new-group-empty-journey",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "nadia",
+    "profile": "Accountant, 41, on a laptop at work, compares offers carefully and reads the small print.",
+    "goal": "Understand what the site offers and its price, then do the main action end to end.",
+    "locale": "en-GB",
+    "context": {
+      "device": "Desktop Chrome"
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/nadia/333.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-leader"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/334.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/335.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/336.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/338.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "role": "textbox",
+          "name": "Group name"
+        },
+        "text": "Wednesday Prayer Circle"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/339.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Create group"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/340.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/341.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "open-care-hub",
+          "nth": 1
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/342.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s10-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No group activity in the last 12 weeks yet."
+            }
+          }
+        },
+        {
+          "id": "s10-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No care link is set up for this group yet."
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/343.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/344.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/345.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/346.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "up"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/348.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "click",
+        "target": {
+          "role": "button",
+          "name": "Sign out"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/349.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/350.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/351.png"
+      }
+    },
+    {
+      "id": "s18",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "attention-link-group-b0a15d51-a4fd-4fd1-8644-79bf6dc6730c"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/nadia/352.png"
+      }
+    },
+    {
+      "id": "s19",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s19-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No group activity in the last 12 weeks yet."
+            }
+          }
+        },
+        {
+          "id": "s19-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Not enough check-ins (0)",
+              "nth": 0
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/nadia/353.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3000"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-28T12:35:05.261Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

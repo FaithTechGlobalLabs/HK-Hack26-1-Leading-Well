@@ -1,0 +1,105 @@
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[3] click --selector '[data-testid="member-consent-notice"] summary'
+    URL: http://127.0.0.1:3310/care/demo-care
+[4] text --testid member-consent-notice
+Pilot privacy notice
+⌄
+
+Leading Well is running a short pilot with participating churches. This notice explains what we collect and who can see it.
+
+We collect survey answers, check-ins, prayer requests, care notes, follow-ups and records that link data, which you or your church team enter, plus the consent version and time you accepted it. An anonymous browser reference stored on this device supports prayer reactions and seen counts without identifying you.
+
+Members see group-visible prayers only. Leaders see their own group's care records and safety alerts with personal details hidden. Pastors see their own church's shared records. Anonymous crisis check-ins stay a flag only.
+
+The care scorecard uses group and church totals only. It shows response counts, 48-hour contact rates, weekly check-in and prayer activity, and leader survey totals. It never shows member names, prayer bodies or free text.
+    URL: http://127.0.0.1:3310/care/demo-care
+[5] check --testid prayer-consent
+    URL: http://127.0.0.1:3310/care/demo-care
+[6] fill --testid prayer-text --value "Please pray for my exam stress."
+    URL: http://127.0.0.1:3310/care/demo-care
+[7] select --testid prayer-visibility --value group
+    URL: http://127.0.0.1:3310/care/demo-care
+[8] click --testid prayer-submit
+    URL: http://127.0.0.1:3310/care/demo-care
+[9] wait --testid prayer-result
+    URL: http://127.0.0.1:3310/care/demo-care
+[10] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3310/care/demo-care
+[11] wait --testid pray-button --count 5
+    URL: http://127.0.0.1:3310/care/demo-care
+[12] text --testid pray-button --nth 0
+🙏
+Pray · 0
+    URL: http://127.0.0.1:3310/care/demo-care
+[13] text --testid prayer-seen-count --nth 0
+0 members saw this
+    URL: http://127.0.0.1:3310/care/demo-care
+[14] click --testid pray-button --nth 0
+    URL: http://127.0.0.1:3310/care/demo-care
+[15] wait --text "Prayed · 1"
+    URL: http://127.0.0.1:3310/care/demo-care
+[16] attr --testid pray-button --name aria-pressed --nth 0
+true
+    URL: http://127.0.0.1:3310/care/demo-care
+[17] click --testid pray-button --nth 0
+    URL: http://127.0.0.1:3310/care/demo-care
+[18] wait --text "Pray · 0"
+    URL: http://127.0.0.1:3310/care/demo-care
+[19] attr --testid pray-button --name aria-pressed --nth 0
+false
+    URL: http://127.0.0.1:3310/care/demo-care
+[1] goto /care/demo-care
+    URL: http://127.0.0.1:3310/care/demo-care
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care
+[3] wait --testid pray-button --count 5
+    URL: http://127.0.0.1:3310/care/demo-care
+[4] text --testid member-prayer-list --nth 0
+Anonymous
+
+Please pray for my exam stress.
+
+🙏
+Pray · 0
+1 member saw this
+Anonymous
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+🙏
+Pray · 4
+7 members saw this
+Leader Demo
+
+Pray for wisdom and rest as I shepherd this group.
+
+🙏
+Pray · 5
+8 members saw this
+Anonymous
+
+Please pray for my family relationships.
+
+🙏
+Pray · 2
+5 members saw this
+Ka Yan
+Answered
+
+Thank you - my job interview went well!
+
+🙏
+Pray · 7
+10 members saw this
+    URL: http://127.0.0.1:3310/care/demo-care
+[5] text --testid prayer-seen-count --nth 0
+1 member saw this
+    URL: http://127.0.0.1:3310/care/demo-care
+[6] click --testid pray-button --nth 0
+    URL: http://127.0.0.1:3310/care/demo-care
+[7] wait --text "Prayed · 1"
+    URL: http://127.0.0.1:3310/care/demo-care

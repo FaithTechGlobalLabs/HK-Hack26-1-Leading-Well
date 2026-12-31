@@ -1,0 +1,98 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo":
+    - /url: /
+  - button "Menu"
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+  - button "Sign out"
+- main:
+  - heading "My care groups" [level=1]
+  - text: See each group's care pulse, share the care link, and plan studies when the group is ready.
+  - button "Copy weekly summary"
+  - status
+  - heading "Leader check-in survey" [level=2]
+  - paragraph: A short check-in before the pilot starts. You can update your answer until the midpoint.
+  - link "Open survey":
+    - /url: /leader/pilot-survey
+  - heading "Tuesday Night Care Group" [level=2]
+  - paragraph: English · Has RightNow Media access
+  - text: Crisis
+  - link "Open care hub":
+    - /url: /leader/care/group-demo
+  - paragraph: A recent check-in or prayer raised a safety concern. Please follow up with care today. A group leader has asked for support in the last 14 days. 2 prayers raised a concern-level pastoral need in the last 14 days. 1 prayer is worth watching in the last 14 days. Leader capacity has been low in recent check-ins. Attendance dropped 37% over the last two gatherings. 1 follow-up is overdue.
+  - text: "Check-ins (28 days): 6 Open follow-ups: 1 Overdue follow-ups: 1"
+  - region "This week":
+    - heading "This week" [level=3]
+    - paragraph: Dec 28, 2026 to Jan 3, 2027
+    - list:
+      - listitem:
+        - paragraph: Check in with Ben after two missed meetings
+        - paragraph: Open · Due Dec 20, 2026
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: I feel under-equipped to support a member walking through grief.
+        - paragraph: Dec 27, 2026
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Safety concern
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Leader support request
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Prayer raised a concern
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Prayer to watch
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Leader capacity low
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+      - listitem:
+        - paragraph: Attendance dropped
+        - link "Open group care":
+          - /url: /leader/care/group-demo
+  - list:
+    - listitem:
+      - paragraph: Spring term
+      - paragraph: 6 weeks · 8 responses · Survey open
+      - link "Open":
+        - /url: /leader/seasons/season-demo
+  - text: New season
+  - textbox "New season":
+    - /placeholder: e.g. Spring 2026
+  - text: Weeks
+  - spinbutton "Weeks": "6"
+  - button "Create season"
+  - text: Language
+  - combobox "Language":
+    - option "繁體中文"
+    - option "English" [selected]
+  - checkbox "RightNow Media access" [checked]
+  - text: RightNow Media access
+  - button "Save"
+  - heading "New group" [level=2]
+  - text: Group name
+  - textbox "Group name"
+  - text: Language
+  - combobox "Language":
+    - option "繁體中文" [selected]
+    - option "English"
+  - checkbox "RightNow Media access"
+  - text: RightNow Media access
+  - button "Create group"
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

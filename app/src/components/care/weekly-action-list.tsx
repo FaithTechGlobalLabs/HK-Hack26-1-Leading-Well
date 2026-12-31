@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlertTriangle, CalendarCheck, ChevronRight, Heart, MessageSquareText, ShieldAlert, TrendingDown, Users } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { signalLabelKey } from "@/lib/care/text";
 import type { WeeklyDigest, WeeklyDigestItem } from "@/lib/care/digest";
@@ -33,6 +34,20 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
     return `weekly-item-signal-${item.code}`;
   };
 
+  const iconFor = (item: WeeklyDigestItem) => {
+    if (item.kind === "follow_up") return { Icon: CalendarCheck, tone: "bg-accent text-primary" };
+    if (item.kind === "support_request") return { Icon: MessageSquareText, tone: "bg-watch-wash text-warning" };
+    const tone = item.level === "crisis" ? "bg-crisis-wash text-destructive" : "bg-watch-wash text-warning";
+    const code = item.code ?? "";
+    if (code.includes("attendance")) return { Icon: TrendingDown, tone };
+    if (code.includes("prayer")) return { Icon: Heart, tone };
+    if (code.includes("follow")) return { Icon: CalendarCheck, tone };
+    if (code.includes("contact") || code.includes("support")) return { Icon: MessageSquareText, tone };
+    if (code.includes("capacity")) return { Icon: Users, tone };
+    if (item.level === "crisis") return { Icon: ShieldAlert, tone };
+    return { Icon: AlertTriangle, tone };
+  };
+
   return (
     <section aria-labelledby={headingId} data-testid={`weekly-digest-${groupId}`} className="flex flex-col gap-2">
       <h3 id={headingId} className="font-display text-title font-semibold leading-tight text-ink">
@@ -50,31 +65,36 @@ export async function WeeklyActionList({ groupId, digest }: { groupId: string; d
               end: date(new Date(Date.parse(digest.weekEnd) - 1).toISOString()),
             })}
           </p>
-          <ul data-testid={`weekly-list-${groupId}`} className="flex flex-col divide-y divide-rule">
+          <ul data-testid={`weekly-list-${groupId}`} className="-mx-2 flex flex-col">
             {digest.items.map((item) => {
               const meta = metaText(item);
+              const { Icon, tone } = iconFor(item);
               return (
                 <li
                   key={testId(item)}
                   data-testid={testId(item)}
-                  className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  className="relative flex items-start gap-2.5 rounded-[10px] px-2 py-2.5 transition-colors duration-150 hover:bg-paper-deep/70"
                 >
-                  <div className="min-w-0 flex-1">
+                  <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-[8px] ${tone}`}>
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1 pr-5">
                     <p
                       className={cn(
-                        "break-words text-body text-ink",
-                        item.kind === "signal" && item.level === "crisis" && "text-destructive",
+                        "[overflow-wrap:anywhere] text-body text-ink",
+                        item.kind === "signal" && item.level === "crisis" && "font-medium text-destructive",
                       )}
                     >
                       {primaryText(item)}
                     </p>
                     {meta && <p className="mt-0.5 text-compact text-ink-soft">{meta}</p>}
                   </div>
+                  <ChevronRight className="pointer-events-none absolute top-3 right-1.5 size-4 text-ink-soft" aria-hidden />
                   <Link
                     href={`/leader/care/${groupId}`}
-                    className="inline-flex min-h-10 shrink-0 items-center text-compact font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors duration-150 hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="absolute inset-0 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
-                    {t("weeklyOpen")}
+                    <span className="sr-only">{t("weeklyOpen")}</span>
                   </Link>
                 </li>
               );

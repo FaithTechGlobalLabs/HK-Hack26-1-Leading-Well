@@ -9,13 +9,15 @@
     "catalog": "Catalog",
     "signOut": "Sign out",
     "careOverview": "Care overview",
+    "assistant": "Assistant",
     "hub": "Hub",
     "language": "Language",
     "primaryNav": "Primary",
     "skipToContent": "Skip to content",
     "privacy": "Privacy notice",
     "operations": "Operations",
-    "helpHint": "Need help? Ask your church administrator."
+    "helpHint": "Need help? Ask your church administrator.",
+    "onThisPage": "On this page"
   },
   "common": {
     "language": "Language",
@@ -29,16 +31,23 @@
     "invalidPeriod": "That date range was not valid, so the default period is shown."
   },
   "landing": {
+    "previewNew": "New",
+    "previewPraying": "Praying",
+    "previewAnswered": "Answered",
+    "preview1": "Wisdom this week",
+    "preview2": "Healing for Mum",
+    "preview3": "Interview went well",
+    "eyebrow": "Church care workspace",
     "title": "Care for every group, all week long",
-    "subtitle": "Leading Well helps Hong Kong churches keep an ongoing pulse on group life. Members share a one-minute check-in and prayer requests, leaders get a care brief and prayer board, and pastors see early-warning signals and one hub for gathering care notes, events, attendance and follow-ups.",
+    "subtitle": "One calm care workspace for members, leaders, and pastors across every group.",
     "f1Title": "Weekly check-ins",
-    "f1Body": "A no-login care link lets members share how they are walking with God, in prayer, fellowship and peace, anonymous by default.",
+    "f1Body": "No-login check-ins and prayer requests, anonymous by default.",
     "f2Title": "Prayer board",
-    "f2Body": "Members and leaders post prayers, pray for one another and mark answers, with clear visibility controls.",
+    "f2Body": "Shared requests, pray counts, and answered milestones.",
     "f3Title": "Pastor early warning",
-    "f3Body": "Clear care signals help pastors notice crises, low trends, attendance drops and overdue follow-ups while private notes stay private.",
+    "f3Body": "Crisis, trend, and attendance signals ranked for you.",
     "f4Title": "Church care hub",
-    "f4Body": "Import care notes, events, attendance and follow-ups, and link teaching resources in one timeline.",
+    "f4Body": "Import notes, events, and attendance into one timeline.",
     "welcomeBack": "Welcome back",
     "goGroups": "Go to my groups",
     "goCatalog": "Manage catalog",
@@ -79,6 +88,31 @@
     "alreadyInChurch": "This email is already set up. Sign in to continue.",
     "genericError": "That did not work. Please check the details and try again.",
     "signOut": "Use a different email"
+  },
+  "assistant": {
+    "title": "Care hub assistant",
+    "subtitle": "Ask about your groups' care signals, check-ins, prayers and follow-ups; answers come back as cards, tables and next steps.",
+    "agentName": "Care hub assistant",
+    "starters": {
+      "1": {
+        "label": "Which groups need attention?",
+        "prompt": "Which groups need attention this week? Show the early-warning severity and signals for each group."
+      },
+      "2": {
+        "label": "Summarise my groups",
+        "prompt": "Give me a summary card for each group I can see, including recent check-ins and open follow-ups."
+      },
+      "3": {
+        "label": "What should I follow up on?",
+        "prompt": "List the open and overdue follow-ups across my groups, with due dates and suggested next steps."
+      },
+      "4": {
+        "label": "Show the weekly pulse trend",
+        "prompt": "Show the weekly pulse trend and attendance breakdown for my groups, with the busiest week called out."
+      }
+    },
+    "welcomeTitle": "What would you like to know?",
+    "welcomeHint": "Ask about early-warning signals, recent check-ins, prayers or follow-ups. Answers use only the care data you can see."
   },
   "leader": {
     "title": "My care groups",
@@ -214,7 +248,9 @@
       "mature": "Mature"
     },
     "feedbackCommentLabel": "Feedback comment",
-    "matchScore": "Match score {score} out of 100"
+    "matchScore": "Match score {score} out of 100",
+    "legendNeed": "Need",
+    "legendInterest": "Interest"
   },
   "pastor": {
     "title": "Study catalog",
@@ -229,6 +265,8 @@
     "importTitle": "Import resources (CSV)",
     "importHint": "Use the template for RightNow Media series or your own resources. Only metadata and links are stored; members open RightNow content with your church's subscription.",
     "csvFile": "CSV file",
+    "chooseCsvFile": "Drop or browse CSV",
+    "noFileChosen": "CSV, up to 512 KB",
     "csvPaste": "…or paste CSV",
     "source": "Source",
     "sourceCustom": "Church resource",
@@ -270,6 +308,7 @@
     "reviewTags": "Review tags",
     "priority": "Priority (0 to 1)",
     "notes": "Notes",
+    "moreOptions": "More options",
     "update": "Update",
     "add": "Add",
     "backToCatalog": "Back to catalog",
@@ -395,11 +434,15 @@
     "exportCsv": "Export CSV",
     "unavailable": "This church's scorecard is not available yet.",
     "summaryFlags": "Flags in period",
-    "summaryContact": "Contacted within 48h",
+    "summaryContact": "Outreach within 48h (leader-confirmed)",
+    "summaryLegacyContact": "Legacy contact rate (notes/tasks)",
     "summaryOpenFlags": "Open flags",
     "summaryMatched": "Matched survey pairs",
-    "flagsTitle": "Crisis and support flags",
-    "flagsHint": "Each crisis check-in and support request is one flag. First logged follow-up or care note closes the 48-hour clock.",
+    "outreachLine": "Leader-confirmed outreach on reachable member flags: {met} of {reachable} confirmed within 48h, {unconfirmed} unconfirmed, {legacyOnly} legacy-only met.",
+    "openInvitationLine": "Open invitations from unshared member flags: {count}. Aggregate count only, no person-outreach credit.",
+    "supportLine": "Leader support requests: {resolved} of {count} resolved within 48h, median {median}.",
+    "flagsTitle": "Legacy flags and support requests",
+    "flagsHint": "The table below lists legacy crisis check-in and support request flags using same-group note or task timestamps. The leader-confirmed rate counts only reachable member flags with an explicit outreach confirmation on that same flag within 48 hours. Care notes and task creation alone earn no leader-confirmed credit.",
     "colFlag": "Flag",
     "colGroup": "Group",
     "colCreated": "Created",
@@ -452,10 +495,13 @@
     "aggregateTitle": "Churches and aggregate",
     "aggregateRow": "All pilot churches",
     "colChurch": "Church",
-    "colFlags": "Flags",
-    "colMet": "Met 48h",
-    "colRate": "48h rate",
-    "colOpen": "Open",
+    "colFlags": "Legacy flags",
+    "colMet": "Legacy met 48h",
+    "colRate": "Legacy 48h rate (notes/tasks)",
+    "colLeaderConfirmedRate": "48h outreach rate (leader-confirmed)",
+    "colLeaderConfirmedMet": "Confirmed 48h / reachable (leader-confirmed)",
+    "colOpenInvitations": "Open invitations",
+    "colOpen": "Legacy open",
     "colMatched": "Matched pairs",
     "openFlagsTitle": "Open 48-hour flags across churches",
     "flagCrisis": "Crisis check-in",
@@ -494,7 +540,9 @@
       "low_trend": "Low or declining check-ins",
       "leader_capacity": "Leader capacity low",
       "attendance_drop": "Attendance dropped",
-      "overdue_follow_ups": "Overdue follow-ups"
+      "overdue_follow_ups": "Overdue follow-ups",
+      "prayer_concern": "Prayer raised a concern",
+      "prayer_watch": "Prayer to watch"
     },
     "suggestions": {
       "contact_today": "Reach out with care today and keep crisis resources close.",
@@ -515,7 +563,10 @@
       "overdueFollowUps": "Overdue follow-ups",
       "attendanceLatest": "Latest attendance",
       "hubRecords": "Hub records",
-      "notAvailable": "Not available"
+      "notAvailable": "Not available",
+      "watchPrayers": "Watch prayers",
+      "concernPrayers": "Concern prayers",
+      "crisisPrayers": "Crisis prayers"
     },
     "brief": {
       "title": "Care brief",
@@ -569,14 +620,17 @@
       "thanks": "Thank you. Your prayer request has been posted.",
       "errorInvalid": "Something went wrong. Please try again.",
       "errorUnavailable": "The care hub is unavailable right now.",
-      "iPrayed": "I prayed",
       "answered": "Answered",
       "markAnswered": "Mark answered",
       "markOpen": "Reopen",
       "sharedWithPastor": "Shared with pastor",
-      "prayedCount": "{n, plural, one {# person prayed} other {# people prayed}}"
+      "prayedCount": "{n, plural, one {# person prayed} other {# people prayed}}",
+      "reactLabel": "Pray",
+      "reactedLabel": "Prayed",
+      "seenCount": "{n, plural, one {# member saw this} other {# members saw this}}"
     },
     "trend": {
+      "building": "Weekly pulse appears once a week has at least 3 check-ins.",
       "checkins": "{n, plural, one {# check-in} other {# check-ins}}",
       "notEnough": "Not enough check-ins ({n})"
     },
@@ -589,7 +643,31 @@
       "attendance": "Attendance",
       "follow_up": "Follow-up"
     },
-    "prayError": "That did not save. Please try again."
+    "prayError": "That did not save. Please try again.",
+    "journey": {
+      "title": "Group journey",
+      "hint": "Weekly prayer and pulse activity over the last 12 weeks, with no member details.",
+      "empty": "No group activity in the last 12 weeks yet.",
+      "tableLabel": "Weekly group journey",
+      "breakdown": "Weekly breakdown",
+      "activityCaption": "Activity over the last 12 weeks",
+      "peakActivity": "Busiest week: {n}",
+      "week": "Week",
+      "checkins": "Check-ins",
+      "avgPulse": "Avg pulse",
+      "hidden": "Hidden",
+      "prayersPosted": "Prayers posted",
+      "answered": "Answered",
+      "reactions": "Reactions",
+      "watch": "Watch",
+      "concern": "Concern",
+      "crisis": "Crisis",
+      "milestonesTitle": "Answered prayers",
+      "milestonesEmpty": "No answered prayers to show in the last 12 weeks.",
+      "answeredOn": "Answered {date}",
+      "prayerActivity": "Prayer activity",
+      "starting": "Activity has just started. The full 12-week picture fills in as the group shares."
+    }
   },
   "member": {
     "notFoundTitle": "This care link is not available",
@@ -598,6 +676,12 @@
     "prayerTitle": "Group prayer board",
     "prayerHint": "Pray for one another and celebrate answered prayers.",
     "prayerEmpty": "No prayers have been shared yet.",
+    "boardNew": "New requests",
+    "boardPraying": "Being prayed for",
+    "boardAnswered": "Answered",
+    "boardEmptyNew": "No new requests right now.",
+    "boardEmptyPraying": "No one has started praying for a request yet.",
+    "boardEmptyAnswered": "Answered prayers will appear here.",
     "anonymous": "Anonymous",
     "addPrayerTitle": "Share a prayer request",
     "privacyNote": "Anonymous by default. Names and contact details are removed automatically from free text.",
@@ -610,6 +694,7 @@
   },
   "leaderHub": {
     "back": "My care groups",
+    "moreTools": "Weekly tools & group pulse",
     "leaderFallback": "Group leader",
     "planStudies": "Plan studies",
     "safetyTitle": "Someone may need care today",
@@ -665,7 +750,15 @@
     "noteBody": "Note",
     "resourcesTitle": "Resources",
     "resourcesHint": "Allowed teaching resources from your church catalog.",
-    "resourcesEmpty": "No allowed resources yet."
+    "resourcesEmpty": "No allowed resources yet.",
+    "prayerAlertsTitle": "Prayer alerts",
+    "prayerAlertsHint": "Crisis and concern prayers from the last 14 days. Watch prayers stay on the board only.",
+    "prayerAlertTitle": "A prayer needs follow-up",
+    "reachOutTitle": "Reach out after prayer alert",
+    "reachOutSubmit": "Start follow-up",
+    "reachOutPending": "Saving…",
+    "reachOutDone": "Follow-up created and added to the care hub timeline.",
+    "addRecords": "Add follow-up or care note"
   },
   "pastorCare": {
     "title": "Care overview",
@@ -708,6 +801,7 @@
     "openHub": "Open care hub",
     "catalogLink": "Study catalog",
     "back": "Care overview",
+    "moreTools": "Insights & follow-ups",
     "groupBriefTitle": "Group care brief",
     "trendTitle": "Pulse trend",
     "trendHint": "Weekly group averages over the last four weeks.",
@@ -800,6 +894,9 @@
     },
     "fileLabel": "CSV file",
     "pasteLabel": "…or paste CSV",
+    "pastePlaceholder": "Paste CSV rows here: header row, then data rows.",
+    "chooseFile": "Drop or browse CSV",
+    "noFileChosen": "CSV, up to 512 KB",
     "import": "Import",
     "importing": "Importing…",
     "importResult": "Imported {imported}, skipped {skipped}",
@@ -829,13 +926,14 @@
     "manualKind": "Kind",
     "manualTitleLabel": "Title",
     "manualSubject": "Person (optional)",
-    "manualDue": "Due date (for follow-ups)",
+    "manualDue": "Due date (optional)",
     "manualBody": "Details",
     "manualSharePastor": "Share with pastor",
     "manualSubmit": "Add record",
     "timelineTitle": "Unified timeline",
     "timelineHint": "Everything linked for the church, newest first.",
     "timelineEmpty": "No records yet.",
+    "weekOf": "Week of {date}",
     "churchWide": "Church-wide",
     "sourceNative": "Native",
     "sourceImport": "Import",

@@ -63,11 +63,11 @@ To try it, use the buttons on the landing page or open a route directly:
 
 | Route | Who | What it does |
 |---|---|---|
-| `/care/[token]` | Member (no login) | Public capability link. Group prayer board, check-in form, privacy choices and Hong Kong support lines. |
+| `/care/[token]` | Member (no login) | Public capability link. Group prayer board with one-per-browser emoji reactions and member seen counts, check-in form, privacy choices and Hong Kong support lines. |
 | `/leader` | Leader / pastor | Care-first group cards plus the original planning seasons and forms. |
-| `/leader/care/[groupId]` | Leader of the group | Share link + QR, leader check-in, support request, prayer board, group pulse, shared member check-ins, care hub timeline, follow-ups and resources. |
-| `/pastor/care` | Pastor | Early-warning overview sorted by severity, leader support requests, shared prayers and hub summary. |
-| `/pastor/care/[groupId]` | Pastor (same church) | Group care brief, weekly pulse trend, shared/redacted timeline, themes, follow-ups and teaching resources. |
+| `/leader/care/[groupId]` | Leader of the group | Share link + QR, leader check-in, support request, severity-sorted prayer board with reactions and seen counts, crisis/concern prayer alerts with reach-out follow-up, group journey, group pulse, shared member check-ins, care hub timeline, follow-ups and resources. |
+| `/pastor/care` | Pastor | Early-warning overview sorted by severity, aggregate prayer severity counts per group, leader support requests, shared prayers and hub summary. |
+| `/pastor/care/[groupId]` | Pastor (same church) | Group care brief, group journey, weekly pulse trend, shared/redacted timeline with prayer severity on shared rows, themes, follow-ups and teaching resources. |
 | `/pastor/hub` | Pastor | Connector cards, CSV import, templates, manual records, unified church timeline and connector runs. |
 | `/pastor` | Pastor | Existing study resource catalog and resource import. |
 | `/leader/seasons/[id]` | Leader / pastor | Existing planning dashboard, survey, recommendations and session plans. |
@@ -77,22 +77,25 @@ To try it, use the buttons on the landing page or open a route directly:
 The engine is deterministic; AI can polish wording but cannot change severity or signals.
 
 - **Crisis now:** any check-in or prayer with a safety flag in the last 14 days.
+- **Prayer severity:** each prayer is classified at intake as watch, concern or crisis from free-text analysis plus a deterministic bilingual keyword floor (the floor can only raise the tier). Within 14 days a concern prayer raises a concern-level `prayer_concern` signal and a watch prayer a watch-level `prayer_watch` signal; crisis-tier prayers feed only the crisis signal. Watch is a leader-board badge and sort order only; concern alerts the leader and contributes to the pastor as an aggregate count.
 - **Trend over time:** the last 28 days are split into two 14-day halves. A group is flagged when at least 3 recent check-ins exist and at least half are low (composite ≤ 2.0) or the recent average dropped by 0.75 and is at most 3.0.
 - **Explicit asks:** open leader support requests and member contact requests.
 - **Hub signals:** attendance drop across the last two gatherings for an event kind, and follow-ups open past their due date.
 - Low-capacity leader signals appear only on the leader's own view unless the leader chooses to share check-ins with the pastor.
 - Groups below 3 recent check-ins show counts instead of pulse averages.
+- **Group journey:** leaders and pastors see a deterministic 12-week group journey aligned to Hong Kong Monday 00:00 boundaries with check-ins and suppressed pulse averages, prayers posted, answered prayers, reaction totals, prayer severity counts and visible answered-prayer milestones. It carries no member identity, composite spiritual score, ranking or AI judgment.
 
 ### Privacy tiers
 
-- **Members** are anonymous by default. They choose whether to share a name with their leader, share a check-in with the pastor, post a prayer to the group board or leaders only, and share a request with the pastor.
-- **Leaders** see their own check-ins, member check-ins explicitly shared with them, and all prayers for their group. Anonymous crisis or contact check-ins appear only as a redacted safety flag; no note text, scores or name are carried in the redacted row.
-- **Pastors** see group aggregates and trends, safety flags (redacted unless shared), explicit support requests, and only the check-ins, prayers, care notes and follow-ups explicitly shared with them. Unshared items still count in aggregates.
+- **Members** are anonymous by default. They choose whether to share a name with their leader, share a check-in with the pastor, post a prayer to the group board or leaders only, and share a request with the pastor. Member prayer projections strip severity tiers and internal references. Reactions and seen counts use a random opaque browser reference stored in an httpOnly, Lax, `/care`-scoped cookie (Secure in production); it is never linked to a name or prayer text, and the member privacy notice describes it. Seen counts are recorded once per visible non-crisis group prayer from a client island calling a server action.
+- **Leaders** see their own check-ins, member check-ins explicitly shared with them, and all prayers for their group. Anonymous crisis or contact check-ins appear only as a redacted safety flag; no note text, scores or name are carried in the redacted row. Leaders can toggle one reaction per leader per non-crisis prayer and see member seen counts.
+- **Pastors** see group aggregates and trends, safety flags (redacted unless shared), explicit support requests, and only the check-ins, prayers, care notes and follow-ups explicitly shared with them. Unshared items still count in aggregates. Unshared non-crisis watch/concern prayers reach pastor analysis and journey counts only as contentless aggregate-only placeholders (group scope, severity and state; no name, body, themes, identifier, contact state or answer text) and never appear in lists, timelines, page props or milestones. `visibleAnalysisEvidence` in `src/lib/care/privacy.ts` is the only builder for those placeholders.
 - Free text is PII-scrubbed before storage and before any AI call. Prayer boards hide crisis-flagged requests from the public group board.
+- Reactions and seen records live in `care_prayer_reactions` and `care_prayer_views` (deny-default RLS, token-scoped or owned-group RPCs only); existing `prayed_count` baselines are backfilled into capped synthetic `legacy:<n>` reaction rows so counts stay equal to reaction rows.
 
 ### Hub connectors
 
-The hub is connector-shaped: CSV import and paste work today, and live connectors are represented as planned cards. A future Supabase migration can add `CareRepo`; no migration is included in this prototype.
+The hub is connector-shaped: CSV import and paste work today, and live connectors are represented as planned cards. Care hub tables, RLS and RPCs live in `supabase/migrations/20261218010000_care_hub.sql` and `20261218010100_care_hub_rls.sql`; prayer engagement, severity and aggregate-only pastor reads are added by the approval-gated `20261228000000_prayer_board_journey.sql`.
 
 | Connector | Required columns | Optional columns |
 |---|---|---|
@@ -148,7 +151,8 @@ The hub is connector-shaped: CSV import and paste work today, and live connector
 
 ## Known limitations / TODO
 
-- The care hub is implemented in both demo and Supabase modes (`SupabaseRepo` implements `CareRepo`). Hosted e2e, RLS and staging checks require `STAGING_SUPABASE_*` and the 8 hosted Playwright tests skip when it is unset; hosted staging verification remains an operator gate.
+- The care hub is implemented in both demo and Supabase modes (`SupabaseRepo` implements `CareRepo`). Hosted e2e, RLS and staging checks require `STAGING_SUPABASE_*` and the hosted Playwright tests skip when it is unset; hosted staging verification remains an operator gate. `20261228000000_prayer_board_journey.sql` must be applied only after explicit human approval; preflight reports it missing until then.
+- The anonymous browser reference is per browser, not per person: clearing cookies or using another browser counts as another anonymous member. Seen counts undercount when JavaScript is disabled.
 - The care hub AI summary uses the deterministic template in demo mode. The optional OpenAI wording path is wired but not exercised offline.
 - CSV group matching is exact; groups are never auto-created from imports.
 - Pastors can edit tags on global (shared) resources.

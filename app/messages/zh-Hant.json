@@ -9,13 +9,15 @@
     "catalog": "資源目錄",
     "signOut": "登出",
     "careOverview": "關顧總覽",
+    "assistant": "助理",
     "hub": "關顧中心",
     "language": "語言",
     "primaryNav": "主導覽",
     "skipToContent": "跳至主要內容",
     "privacy": "私隱通知",
     "operations": "營運",
-    "helpHint": "需要協助？請聯絡教會管理員。"
+    "helpHint": "需要協助？請聯絡教會管理員。",
+    "onThisPage": "本頁目錄"
   },
   "common": {
     "language": "語言",
@@ -29,16 +31,23 @@
     "invalidPeriod": "日期範圍無效，現顯示預設期間。"
   },
   "landing": {
+    "previewNew": "新",
+    "previewPraying": "代禱中",
+    "previewAnswered": "已應允",
+    "preview1": "求主賜智慧",
+    "preview2": "為媽媽求醫治",
+    "preview3": "面試順利感恩",
+    "eyebrow": "教會關顧工作台",
     "title": "全週持續關顧每個小組",
-    "subtitle": "Leading Well 幫助香港教會持續掌握小組的屬靈狀況。組員可以一分鐘簽到及分享代禱需要，組長得到關顧簡報和代禱板，牧者則看到預警訊號，並在一個中心匯集關顧筆記、活動、出席率和跟進事項。",
+    "subtitle": "一個沉穩的關顧工作台，讓組員、組長和牧者同行關顧每個小組。",
     "f1Title": "每週簽到",
-    "f1Body": "免登入關顧連結讓組員分享與神同行、禱告、團契和平安的狀況，預設匿名。",
+    "f1Body": "免登入簽到與代禱，預設匿名。",
     "f2Title": "代禱板",
-    "f2Body": "組員和組長可以張貼代禱、彼此代禱及標記蒙應允，並清楚控制可見範圍。",
+    "f2Body": "共享代禱、祈禱次數與已蒙應允記錄。",
     "f3Title": "牧者預警",
-    "f3Body": "清晰的關顧訊號幫助牧者留意危機、偏低趨勢、出席下跌及逾期跟進，同時保障私人記錄的私隱。",
+    "f3Body": "危機、趨勢與出席訊號，按急緩排序。",
     "f4Title": "教會關顧中心",
-    "f4Body": "匯入關顧筆記、活動、出席率和跟進事項，並連結教學資源於同一時間線。",
+    "f4Body": "匯入筆記、活動與出席，整合於同一時間線。",
     "welcomeBack": "歡迎回來",
     "goGroups": "前往我的小組",
     "goCatalog": "管理資源目錄",
@@ -80,6 +89,31 @@
     "genericError": "操作未能完成，請檢查資料後再試一次。",
     "signOut": "改用另一個電郵"
   },
+  "assistant": {
+    "title": "關顧中心助理",
+    "subtitle": "查詢小組的關顧訊號、簽到、代禱和跟進事項，回覆會以卡片、表格和下一步行動呈現。",
+    "agentName": "關顧中心助理",
+    "starters": {
+      "1": {
+        "label": "哪些小組需要關注？",
+        "prompt": "本週有哪些小組需要關注？請列出每個小組的預警程度和訊號。"
+      },
+      "2": {
+        "label": "總結我的小組",
+        "prompt": "為我能查看的每個小組提供摘要卡片，包括最近的簽到和未完成的跟進事項。"
+      },
+      "3": {
+        "label": "有哪些跟進事項？",
+        "prompt": "列出我小組中未完成和逾期的跟進事項，包括到期日和建議的下一步。"
+      },
+      "4": {
+        "label": "查看每週脈搏趨勢",
+        "prompt": "顯示我小組的每週脈搏趨勢和出席率分佈，並指出最活躍的一週。"
+      }
+    },
+    "welcomeTitle": "今天想了解哪方面的關顧？",
+    "welcomeHint": "可查詢預警訊號、近期簽到、代禱或跟進事項。回答只會使用你有權查看的關顧資料。"
+  },
   "leader": {
     "title": "我的關顧小組",
     "subtitle": "查看每個小組的關顧狀況、分享關顧連結，並在小組準備好時規劃查經。",
@@ -103,13 +137,13 @@
     "newGroup": "新小組",
     "groupName": "小組名稱",
     "createGroup": "建立小組",
-    "weeklyTitle": "This week",
-    "weeklyRange": "{start} to {end}",
-    "weeklyEmpty": "No actions this week.",
-    "weeklyDue": "Due {date}",
-    "weeklyOpen": "Open group care",
-    "weeklyCopy": "Copy weekly summary",
-    "weeklySummaryTitle": "Leading Well weekly care summary"
+    "weeklyTitle": "本週",
+    "weeklyRange": "{start} 至 {end}",
+    "weeklyEmpty": "本週沒有待辦行動。",
+    "weeklyDue": "截止 {date}",
+    "weeklyOpen": "開啟小組關顧",
+    "weeklyCopy": "複製每週摘要",
+    "weeklySummaryTitle": "Leading Well 每週關顧摘要"
   },
   "season": {
     "responsesCount": "{n, plural, =0 {仍未有回應} other {# 份回應}}",
@@ -214,7 +248,9 @@
       "mature": "成熟"
     },
     "feedbackCommentLabel": "回饋意見",
-    "matchScore": "配對分數 {score}／100"
+    "matchScore": "配對分數 {score}／100",
+    "legendNeed": "需要",
+    "legendInterest": "興趣"
   },
   "pastor": {
     "title": "查經資源目錄",
@@ -229,6 +265,8 @@
     "importTitle": "匯入資源（CSV）",
     "importHint": "使用範本匯入 RightNow Media 系列或教會自己的資源。系統只儲存資料及連結；組員以教會的訂閱開啟 RightNow 內容。",
     "csvFile": "CSV 檔案",
+    "chooseCsvFile": "拖放或選擇 CSV",
+    "noFileChosen": "CSV，上限 512 KB",
     "csvPaste": "……或貼上 CSV",
     "source": "來源",
     "sourceCustom": "教會資源",
@@ -270,6 +308,7 @@
     "reviewTags": "覆核標籤",
     "priority": "優先度（0 至 1）",
     "notes": "備註",
+    "moreOptions": "更多選項",
     "update": "更新",
     "add": "加入",
     "backToCatalog": "返回目錄",
@@ -395,11 +434,15 @@
     "exportCsv": "匯出 CSV",
     "unavailable": "此教會的評分表暫未提供。",
     "summaryFlags": "期內提示數目",
-    "summaryContact": "48 小時內聯絡",
+    "summaryContact": "Outreach within 48h (leader-confirmed)",
+    "summaryLegacyContact": "Legacy contact rate (notes/tasks)",
     "summaryOpenFlags": "未聯絡提示",
     "summaryMatched": "配對問卷",
-    "flagsTitle": "危機及支援提示",
-    "flagsHint": "每次危機簽到及支援請求各算一個提示。首次記錄的跟進或關顧記錄會停止 48 小時計時。",
+    "outreachLine": "Leader-confirmed outreach on reachable member flags: {met} of {reachable} confirmed within 48h, {unconfirmed} unconfirmed, {legacyOnly} legacy-only met.",
+    "openInvitationLine": "Open invitations from unshared member flags: {count}. Aggregate count only, no person-outreach credit.",
+    "supportLine": "Leader support requests: {resolved} of {count} resolved within 48h, median {median}.",
+    "flagsTitle": "Legacy flags and support requests",
+    "flagsHint": "The table below lists legacy crisis check-in and support request flags using same-group note or task timestamps. The leader-confirmed rate counts only reachable member flags with an explicit outreach confirmation on that same flag within 48 hours. Care notes and task creation alone earn no leader-confirmed credit.",
     "colFlag": "提示",
     "colGroup": "小組",
     "colCreated": "建立時間",
@@ -452,10 +495,13 @@
     "aggregateTitle": "教會及整體數字",
     "aggregateRow": "所有試行教會",
     "colChurch": "教會",
-    "colFlags": "提示",
-    "colMet": "48 小時達標",
-    "colRate": "48 小時比率",
-    "colOpen": "未聯絡",
+    "colFlags": "Legacy flags",
+    "colMet": "Legacy met 48h",
+    "colRate": "Legacy 48h rate (notes/tasks)",
+    "colLeaderConfirmedRate": "48h outreach rate (leader-confirmed)",
+    "colLeaderConfirmedMet": "Confirmed 48h / reachable (leader-confirmed)",
+    "colOpenInvitations": "Open invitations",
+    "colOpen": "Legacy open",
     "colMatched": "配對問卷",
     "openFlagsTitle": "跨教會未聯絡的 48 小時提示",
     "flagCrisis": "危機簽到",
@@ -478,8 +524,8 @@
     "unavailableShort": "關顧中心暫未在此提供。",
     "openCareHub": "開啟關顧中心",
     "staffRole": {
-      "leader": "Leader",
-      "pastor": "Pastor"
+      "leader": "組長",
+      "pastor": "牧者"
     },
     "severity": {
       "ok": "穩定",
@@ -494,7 +540,9 @@
       "low_trend": "簽到偏低或下跌",
       "leader_capacity": "組長狀態偏低",
       "attendance_drop": "出席人數下跌",
-      "overdue_follow_ups": "逾期跟進"
+      "overdue_follow_ups": "逾期跟進",
+      "prayer_concern": "代禱反映需要關注",
+      "prayer_watch": "代禱值得留意"
     },
     "suggestions": {
       "contact_today": "今日內以關懷聯絡，並讓危機資源保持就手。",
@@ -515,7 +563,10 @@
       "overdueFollowUps": "逾期跟進",
       "attendanceLatest": "最近出席率",
       "hubRecords": "中心紀錄",
-      "notAvailable": "未有資料"
+      "notAvailable": "未有資料",
+      "watchPrayers": "值得留意代禱",
+      "concernPrayers": "需要關注代禱",
+      "crisisPrayers": "危機代禱"
     },
     "brief": {
       "title": "關顧簡報",
@@ -569,14 +620,17 @@
       "thanks": "謝謝你，你的代禱事項已張貼。",
       "errorInvalid": "出現問題，請再試一次。",
       "errorUnavailable": "關顧中心現時未能使用。",
-      "iPrayed": "我已代禱",
       "answered": "已蒙應允",
       "markAnswered": "標記為已蒙應允",
       "markOpen": "重新開啟",
       "sharedWithPastor": "已與牧者分享",
-      "prayedCount": "{n, plural, other {# 人已代禱}}"
+      "prayedCount": "{n, plural, other {# 人已代禱}}",
+      "reactLabel": "祈禱",
+      "reactedLabel": "已祈禱",
+      "seenCount": "有 {n} 位組員看過"
     },
     "trend": {
+      "building": "每週收到至少 3 份簽到後，便會顯示每週脈搏。",
       "checkins": "{n, plural, other {# 次簽到}}",
       "notEnough": "簽到不足（{n} 次）"
     },
@@ -589,7 +643,31 @@
       "attendance": "出席",
       "follow_up": "跟進"
     },
-    "prayError": "未能儲存，請再試一次。"
+    "prayError": "未能儲存，請再試一次。",
+    "journey": {
+      "title": "小組歷程",
+      "hint": "過去 12 週每週代禱及脈搏活動，不包含組員個人資料。",
+      "empty": "過去 12 週暫無小組活動。",
+      "tableLabel": "每週小組歷程",
+      "breakdown": "每週明細",
+      "activityCaption": "過去 12 週的組內動態",
+      "peakActivity": "最活躍一週：{n}",
+      "week": "週",
+      "checkins": "簽到",
+      "avgPulse": "平均脈搏",
+      "hidden": "已隱藏",
+      "prayersPosted": "代禱數",
+      "answered": "已應允",
+      "reactions": "回應",
+      "watch": "留意",
+      "concern": "關注",
+      "crisis": "危機",
+      "milestonesTitle": "已蒙應允的代禱",
+      "milestonesEmpty": "過去 12 週暫無可顯示的已蒙應允代禱。",
+      "answeredOn": "已於 {date} 應允",
+      "prayerActivity": "代禱動態",
+      "starting": "組內動態剛開始，隨著小組分享，12 週的全貌會逐步呈現。"
+    }
   },
   "member": {
     "notFoundTitle": "此關顧連結未能使用",
@@ -598,6 +676,12 @@
     "prayerTitle": "小組代禱板",
     "prayerHint": "彼此代禱，並為蒙應允的禱告感恩。",
     "prayerEmpty": "暫未有人分享代禱。",
+    "boardNew": "新代禱",
+    "boardPraying": "代禱中",
+    "boardAnswered": "已蒙應允",
+    "boardEmptyNew": "暫時沒有新的代禱。",
+    "boardEmptyPraying": "暫未有人為代禱事項開始祈禱。",
+    "boardEmptyAnswered": "蒙應允的禱告會顯示在這裡。",
     "anonymous": "匿名",
     "addPrayerTitle": "分享代禱事項",
     "privacyNote": "預設匿名。姓名和聯絡資料會自動從自由文字中移除。",
@@ -610,6 +694,7 @@
   },
   "leaderHub": {
     "back": "我的關顧小組",
+    "moreTools": "每週工具與小組動態",
     "leaderFallback": "小組組長",
     "planStudies": "規劃查經",
     "safetyTitle": "今日可能有人需要關顧",
@@ -650,9 +735,9 @@
     "open": "待處理",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
-    "contacted": "Contacted",
-    "markContacted": "Mark contacted",
-    "statusHistory": "Status history",
+    "contacted": "已聯絡",
+    "markContacted": "標記為已聯絡",
+    "statusHistory": "狀態紀錄",
     "addFollowUp": "新增跟進",
     "followUpTitle": "標題",
     "followUpSubject": "對象（可選）",
@@ -665,7 +750,15 @@
     "noteBody": "內容",
     "resourcesTitle": "資源",
     "resourcesHint": "教會資源目錄中已批准的教學資源。",
-    "resourcesEmpty": "仍未有已批准的資源。"
+    "resourcesEmpty": "仍未有已批准的資源。",
+    "prayerAlertsTitle": "代禱提示",
+    "prayerAlertsHint": "過去 14 日的危機及關注代禱。值得留意的代禱只顯示於告示板。",
+    "prayerAlertTitle": "有代禱需要跟進",
+    "reachOutTitle": "代禱提示後續關心",
+    "reachOutSubmit": "建立跟進",
+    "reachOutPending": "儲存中…",
+    "reachOutDone": "已建立跟進，並已加入關顧中心時間線。",
+    "addRecords": "新增跟進或關顧筆記"
   },
   "pastorCare": {
     "title": "關顧總覽",
@@ -680,14 +773,14 @@
       "sharedPrayers": "已分享代禱"
     },
     "queue": {
-      "title": "Attention queue",
-      "hint": "Groups and shared follow-ups across your church, ranked by urgency with a deterministic reason for each item.",
-      "empty": "No groups or shared follow-ups to review.",
+      "title": "關注隊列",
+      "hint": "教會內各小組及共享跟進事項，按緊急程度排列，每項均列明原因。",
+      "empty": "暫無需要處理的小組或共享跟進事項。",
       "reasons": {
-        "steady": "No active warning signals",
-        "overdue_follow_up": "Overdue follow-up",
-        "open_follow_up": "Open follow-up",
-        "contacted_follow_up": "Contacted follow-up"
+        "steady": "沒有預警訊號",
+        "overdue_follow_up": "跟進已逾期",
+        "open_follow_up": "待完成跟進",
+        "contacted_follow_up": "已聯絡，待完成"
       }
     },
     "earlyWarning": "預警",
@@ -708,6 +801,7 @@
     "openHub": "開啟關顧中心",
     "catalogLink": "查經資源目錄",
     "back": "關顧總覽",
+    "moreTools": "洞察與跟進",
     "groupBriefTitle": "小組關顧簡報",
     "trendTitle": "狀態趨勢",
     "trendHint": "過去四星期的小組每週平均分。",
@@ -727,9 +821,9 @@
     "followUpsEmpty": "暫無已分享的跟進。",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
-    "contacted": "Contacted",
-    "markContacted": "Mark contacted",
-    "statusHistory": "Status history",
+    "contacted": "已聯絡",
+    "markContacted": "標記為已聯絡",
+    "statusHistory": "狀態紀錄",
     "addFollowUp": "新增跟進",
     "followUpTitle": "標題",
     "followUpSubject": "對象（可選）",
@@ -800,6 +894,9 @@
     },
     "fileLabel": "CSV 檔案",
     "pasteLabel": "……或貼上 CSV",
+    "pastePlaceholder": "在此貼上 CSV 資料：先標題列，再資料列。",
+    "chooseFile": "拖放或選擇 CSV",
+    "noFileChosen": "CSV，上限 512 KB",
     "import": "匯入",
     "importing": "匯入中……",
     "importResult": "已匯入 {imported}，略過 {skipped}",
@@ -829,13 +926,14 @@
     "manualKind": "類型",
     "manualTitleLabel": "標題",
     "manualSubject": "對象（可選）",
-    "manualDue": "到期日（用於跟進）",
+    "manualDue": "截止日期（選填）",
     "manualBody": "詳情",
     "manualSharePastor": "與牧者分享",
     "manualSubmit": "新增紀錄",
     "timelineTitle": "統一時間線",
     "timelineHint": "教會所有連結紀錄，最新在前。",
     "timelineEmpty": "仍未有紀錄。",
+    "weekOf": "{date} 該週",
     "churchWide": "全教會",
     "sourceNative": "原生",
     "sourceImport": "匯入",
@@ -844,9 +942,9 @@
     "open": "待處理",
     "markDone": "標記為完成",
     "reopen": "重新開啟",
-    "contacted": "Contacted",
-    "markContacted": "Mark contacted",
-    "statusHistory": "Status history",
+    "contacted": "已聯絡",
+    "markContacted": "標記為已聯絡",
+    "statusHistory": "狀態紀錄",
     "runsTitle": "最近匯入",
     "runsEmpty": "暫無匯入紀錄。",
     "runsCol": {

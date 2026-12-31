@@ -1,0 +1,56 @@
+[1] goto /care/demo-care-2
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[2] wait --testid member-care-page
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[3] check --testid prayer-consent
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[4] fill --testid prayer-text --value "Unique hospital probe for group two"
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[5] click --testid prayer-submit
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[6] wait --testid prayer-result
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[7] text --testid prayer-result
+Thank you. Your prayer request has been posted.
+    URL: http://127.0.0.1:3310/care/demo-care-2
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] click --testid demo-pastor
+    URL: http://127.0.0.1:3310/
+[3] wait --url /pastor/care$
+    URL: http://127.0.0.1:3310/pastor/care
+[4] click --testid consent-accept --optional
+absent (optional skip)
+    URL: http://127.0.0.1:3310/pastor/care
+[5] wait --testid pastor-care-page
+    URL: http://127.0.0.1:3310/pastor/care
+[6] text --testid attention-item-group-group-demo-2
+Concern
+
+Friday Women's Group
+
+Prayer raised a concern
+
+Open group care
+    URL: http://127.0.0.1:3310/pastor/care
+[7] text --selector '[data-testid="group-brief"]:has-text("Friday Women")'
+Friday Women's Group
+
+May Chan
+
+Concern
+
+1 prayer raised a concern-level pastoral need in the last 14 days.
+
+Prayer raised a concern
+Check-ins (28 days): 4
+Overdue follow-ups: 0
+Open prayers: 2
+Watch prayers: 0
+Concern prayers: 1
+Crisis prayers: 0
+Open group care
+    URL: http://127.0.0.1:3310/pastor/care
+[8] count --text "Unique hospital probe for group two"
+0
+    URL: http://127.0.0.1:3310/pastor/care

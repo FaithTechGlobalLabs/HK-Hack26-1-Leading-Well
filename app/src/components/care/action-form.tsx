@@ -18,6 +18,7 @@ export function ActionForm({
   children,
   submitLabel,
   pendingLabel,
+  submitAriaLabel,
   variant = "default",
   size = "default",
   className,
@@ -28,8 +29,9 @@ export function ActionForm({
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   children: React.ReactNode;
-  submitLabel: string;
-  pendingLabel?: string;
+  submitLabel: React.ReactNode;
+  pendingLabel?: React.ReactNode;
+  submitAriaLabel?: string;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   className?: string;
@@ -53,7 +55,17 @@ export function ActionForm({
     <form ref={formRef} action={formAction} className={cn(inline ? undefined : "flex flex-col gap-2", className)} data-testid={testId}>
       {children}
       <div className={cn(inline ? "contents" : "flex flex-wrap items-start gap-3")}>
-        <Button type="submit" variant={variant} size={size} disabled={pending} aria-busy={pending} className={submitClassName} data-testid={submitTestId}>
+        <Button
+          type="submit"
+          variant={variant}
+          size={size}
+          disabled={pending}
+          aria-busy={pending}
+          aria-label={submitAriaLabel}
+          title={submitAriaLabel}
+          className={submitClassName}
+          data-testid={submitTestId}
+        >
           {pending ? (pendingLabel ?? submitLabel) : submitLabel}
         </Button>
         {state.error && (
@@ -89,7 +101,7 @@ export function ActionButton({
   const t = useTranslations("common");
   const [state, formAction, pending] = useActionState(action, {});
   return (
-    <form action={formAction} className="flex flex-col gap-1">
+    <form action={formAction} className="inline-flex flex-col gap-1 self-start">
       {children}
       <Button type="submit" variant={variant} size={size} disabled={pending || disabled} aria-busy={pending} data-testid={testId}>
         {pending ? (pendingLabel ?? label) : label}

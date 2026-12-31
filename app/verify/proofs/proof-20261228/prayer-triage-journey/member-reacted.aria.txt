@@ -1,0 +1,160 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo mode":
+    - /url: /
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+- main:
+  - heading "Tuesday Night Care Group" [level=1]
+  - paragraph: Share a prayer request or a one-minute check-in. You choose what your leader and pastor can see.
+  - navigation "Quick actions":
+    - link "Share a prayer":
+      - /url: "#prayer-form"
+    - link "One-minute check-in":
+      - /url: "#checkin-form"
+  - paragraph: If you need someone to talk to
+  - paragraph: These Hong Kong support lines are free and confidential.
+  - list:
+    - listitem:
+      - link "2389 2222 The Samaritan Befrienders Hong Kong (24h)":
+        - /url: tel:23892222
+    - listitem:
+      - link "2896 0000 The Samaritans Hong Kong (24h, multilingual)":
+        - /url: tel:28960000
+    - listitem:
+      - link "2382 0000 Suicide Prevention Services (24h)":
+        - /url: tel:23820000
+    - listitem:
+      - link "999 Emergency services":
+        - /url: tel:999
+    - listitem:
+      - 'link "Open Up: openup.hk · WhatsApp 9101 2012"':
+        - /url: https://www.openup.hk
+  - group: Pilot privacy notice
+  - heading "Share a prayer request" [level=2]
+  - paragraph: Anonymous by default. Names and contact details are removed automatically from free text.
+  - text: Prayer request
+  - textbox "Prayer request":
+    - /placeholder: Share a prayer request in English or 繁體中文.
+  - text: Who can see this?
+  - combobox "Who can see this?":
+    - option "Group board" [selected]
+    - option "Leaders only"
+  - checkbox "Also share with my pastor"
+  - text: Also share with my pastor
+  - checkbox "Post anonymously" [checked]
+  - text: Post anonymously
+  - checkbox "I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above."
+  - text: I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above.
+  - paragraph: Required before posting a prayer or check-in.
+  - button "Post prayer" [disabled]
+  - heading "One-minute check-in" [level=2]
+  - paragraph: How are you really doing? This helps your leader care well.
+  - text: 1 = Struggling 5 = Thriving
+  - group "Walking with God":
+    - text: Walking with God
+    - 'radio "Walking with God: 1"'
+    - text: "1"
+    - 'radio "Walking with God: 2"'
+    - text: "2"
+    - 'radio "Walking with God: 3" [checked]'
+    - text: "3"
+    - 'radio "Walking with God: 4"'
+    - text: "4"
+    - 'radio "Walking with God: 5"'
+    - text: "5"
+  - group "Prayer life":
+    - text: Prayer life
+    - 'radio "Prayer life: 1"'
+    - text: "1"
+    - 'radio "Prayer life: 2"'
+    - text: "2"
+    - 'radio "Prayer life: 3" [checked]'
+    - text: "3"
+    - 'radio "Prayer life: 4"'
+    - text: "4"
+    - 'radio "Prayer life: 5"'
+    - text: "5"
+  - group "Fellowship":
+    - text: Fellowship
+    - 'radio "Fellowship: 1"'
+    - text: "1"
+    - 'radio "Fellowship: 2"'
+    - text: "2"
+    - 'radio "Fellowship: 3" [checked]'
+    - text: "3"
+    - 'radio "Fellowship: 4"'
+    - text: "4"
+    - 'radio "Fellowship: 5"'
+    - text: "5"
+  - group "Peace":
+    - text: Peace
+    - 'radio "Peace: 1"'
+    - text: "1"
+    - 'radio "Peace: 2"'
+    - text: "2"
+    - 'radio "Peace: 3" [checked]'
+    - text: "3"
+    - 'radio "Peace: 4"'
+    - text: "4"
+    - 'radio "Peace: 5"'
+    - text: "5"
+  - paragraph: Your check-in counts in group totals. Your name and text stay hidden unless you choose to share.
+  - text: Anything you'd like to share? (optional)
+  - textbox "Anything you'd like to share? (optional)":
+    - /placeholder: Names and contact details are removed automatically.
+  - checkbox "Share my name with my leader"
+  - text: Share my name with my leader
+  - checkbox "Share this check-in with my pastor"
+  - text: Share this check-in with my pastor
+  - checkbox "I'd like my leader to reach out"
+  - text: I'd like my leader to reach out
+  - checkbox "I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above."
+  - text: I have read the pilot privacy notice and consent to this prayer or check-in being stored and shared under the rules above.
+  - paragraph: Required before posting a prayer or check-in.
+  - button "Submit check-in" [disabled]
+  - heading "Group prayer board" [level=2]
+  - paragraph: Pray for one another and celebrate answered prayers.
+  - list:
+    - listitem:
+      - text: Anonymous
+      - paragraph: Please pray for my exam stress.
+      - button "Prayed · 1" [pressed]:
+        - text: Prayed · 1
+        - status
+      - text: 1 member saw this
+    - listitem:
+      - text: Anonymous
+      - paragraph: Please pray for my mother who is in hospital. I feel alone in this.
+      - button "Pray · 4":
+        - text: Pray · 4
+        - status
+      - text: 7 members saw this
+    - listitem:
+      - text: Leader Demo
+      - paragraph: Pray for wisdom and rest as I shepherd this group.
+      - button "Pray · 5":
+        - text: Pray · 5
+        - status
+      - text: 8 members saw this
+    - listitem:
+      - text: Anonymous
+      - paragraph: Please pray for my family relationships.
+      - button "Pray · 2":
+        - text: Pray · 2
+        - status
+      - text: 5 members saw this
+    - listitem:
+      - text: Ka Yan Answered
+      - paragraph: Thank you - my job interview went well!
+      - button "Pray · 7":
+        - text: Pray · 7
+        - status
+      - text: 10 members saw this
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

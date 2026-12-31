@@ -1,0 +1,228 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo mode":
+    - /url: /
+  - navigation "Primary":
+    - link "My groups":
+      - /url: /leader
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+  - button "Sign out"
+- main:
+  - link "Tuesday Night Care Group":
+    - /url: /leader
+  - heading "Spring term" [level=1]
+  - text: 9 responses · 6 weeks · Survey open
+  - heading "Share the survey" [level=2]
+  - paragraph: Send this link or QR code to your members. Responses are anonymous; leader results show group totals only, never individual answers.
+  - img "QR code for the survey link"
+  - code: http://127.0.0.1:3310/s/demo
+  - button "Copy"
+  - status
+  - button "Close survey"
+  - text: Weeks
+  - spinbutton "Weeks": "6"
+  - button "Save"
+  - region "Group needs":
+    - heading "Group needs" [level=2]
+    - term: Suggested depth
+    - definition: Growing
+    - term: Knowledge spread
+    - definition: Narrow
+    - term: Preferred format
+    - definition: Video 56% · Mixed 22% · Reading 11% · Discussion 11%
+    - term: Typical prep time
+    - definition: 15 min
+    - heading "Hidden needs" [level=2]
+    - paragraph: High need in the answers, but not something the group asked for or you expected.
+    - list:
+      - listitem: Suffering & hardship · Few members picked this as an interest
+      - listitem: Work & calling · Few members picked this as an interest
+      - listitem: Prayer · Few members picked this as an interest
+      - listitem: Rest, tiredness & burnout · Few members picked this as an interest
+      - listitem: The Bible's big story · Few members picked this as an interest
+      - listitem: Christian community · Few members picked this as an interest
+      - listitem: Acts & the early church · Few members picked this as an interest
+      - listitem: The Prophets · Few members picked this as an interest
+      - listitem: Hope · Few members picked this as an interest
+      - listitem: Revelation & end times · Few members picked this as an interest
+      - listitem: Serving others · Few members picked this as an interest
+      - listitem: Old Testament story & law · Few members picked this as an interest
+      - listitem: Sharing your faith · Few members picked this as an interest
+    - heading "Bible knowledge" [level=3]
+    - list:
+      - listitem:
+        - text: The Bible's big story 67% need this
+        - meter "The Bible's big story 67% need this"
+      - listitem:
+        - text: Acts & the early church 56% need this
+        - meter "Acts & the early church 56% need this"
+      - listitem:
+        - text: The Prophets 56% need this
+        - meter "The Prophets 56% need this"
+      - listitem:
+        - text: Revelation & end times 44% need this
+        - meter "Revelation & end times 44% need this"
+      - listitem:
+        - text: Old Testament story & law 44% need this
+        - meter "Old Testament story & law 44% need this"
+      - listitem:
+        - text: Paul's & other letters 33% need this · 33% interested
+        - meter "Paul's & other letters 33% need this"
+        - meter "Paul's & other letters 33% interested"
+      - listitem:
+        - text: Wisdom & poetry (Psalms, Proverbs…) 33% need this · 56% interested
+        - meter "Wisdom & poetry (Psalms, Proverbs…) 33% need this"
+        - meter "Wisdom & poetry (Psalms, Proverbs…) 56% interested"
+      - listitem:
+        - text: Jesus & the Gospels 22% need this · 11% interested
+        - meter "Jesus & the Gospels 22% need this"
+        - meter "Jesus & the Gospels 11% interested"
+    - heading "Spiritual practices" [level=3]
+    - list:
+      - listitem:
+        - text: Prayer 67% need this · 11% interested
+        - meter "Prayer 67% need this"
+        - meter "Prayer 11% interested"
+      - listitem:
+        - text: Christian community 44% need this
+        - meter "Christian community 44% need this"
+      - listitem:
+        - text: Serving others 33% need this
+        - meter "Serving others 33% need this"
+      - listitem:
+        - text: Sharing your faith 22% need this · 11% interested
+        - meter "Sharing your faith 22% need this"
+        - meter "Sharing your faith 11% interested"
+      - listitem:
+        - text: Reading the Bible 11% need this
+        - meter "Reading the Bible 11% need this"
+    - heading "Life & faith" [level=3]
+    - list:
+      - listitem:
+        - text: Anxiety & worry 89% need this · 44% interested
+        - meter "Anxiety & worry 89% need this"
+        - meter "Anxiety & worry 44% interested"
+      - listitem:
+        - text: Grief & loss 11% need this · 22% interested
+        - meter "Grief & loss 11% need this"
+        - meter "Grief & loss 22% interested"
+      - listitem:
+        - text: Suffering & hardship 11% need this
+        - meter "Suffering & hardship 11% need this"
+      - listitem:
+        - text: Work & calling 22% need this
+        - meter "Work & calling 22% need this"
+      - listitem:
+        - text: Rest, tiredness & burnout 56% need this
+        - meter "Rest, tiredness & burnout 56% need this"
+      - listitem:
+        - text: Hope 44% need this · 11% interested
+        - meter "Hope 44% need this"
+        - meter "Hope 11% interested"
+      - listitem:
+        - text: Peace (shalom) 22% need this
+        - meter "Peace (shalom) 22% need this"
+      - listitem:
+        - text: Loneliness 22% need this
+        - meter "Loneliness 22% need this"
+    - paragraph: Written answers are summarised without names and are not shown individually.
+  - group: Your observations
+  - region "Recommended studies":
+    - heading "Recommended studies" [level=2]
+    - button "Regenerate"
+    - text: RightNow Media Subscription Picked 70/100
+    - heading "Equipping Care" [level=2]:
+      - link "Equipping Care":
+        - /url: https://app.rightnowmedia.org/en/content/details/10002984
+    - paragraph: 4 × 13 min · Growing · Video · Leader guide
+    - paragraph: Chaplains share practical wisdom for caring well for people facing illness, crisis and loss.
+    - paragraph: Covers suffering & hardship (1 of 9 members) and rest, tiredness & burnout (5 of 9 members). 4 sessions, a moderate depth.
+    - paragraph: Suffering & hardship 11% · Rest, tiredness & burnout 56% · Grief & loss 11% · Serving others 33% · Wisdom & poetry (Psalms, Proverbs…) 33%
+    - group: Why this score?
+    - paragraph: RightNow Media (rightnowmedia.org). Requires your church's subscription.
+    - button "Pick & draft plan"
+    - button "Dismiss"
+    - combobox "Rating":
+      - option "Rating" [selected]
+      - option "★★★★★"
+      - option "★★★★"
+      - option "★★★"
+      - option "★★"
+      - option "★"
+    - textbox "Feedback comment":
+      - /placeholder: How did it go? (optional)
+    - button "Send feedback"
+    - text: RightNow Media Subscription 56/100
+    - heading "Anxious for Nothing (Max Lucado)" [level=2]:
+      - link "Anxious for Nothing (Max Lucado)":
+        - /url: https://www.rightnowmedia.org/
+    - paragraph: 5 × 20 min · Foundations · Video
+    - paragraph: Walks through Philippians 4 to show how prayer, gratitude and God's nearness can calm a worried heart.
+    - paragraph: Covers anxiety & worry (8 of 9 members) and prayer (6 of 9 members). 5 sessions, beginner-friendly.
+    - paragraph: Anxiety & worry 89% · Prayer 67% · Peace (shalom) 22% · Paul's & other letters 33%
+    - group: Why this score?
+    - paragraph: RightNow Media (rightnowmedia.org). Requires your church's subscription.
+    - button "Pick & draft plan"
+    - button "Dismiss"
+    - text: BibleProject 61/100
+    - heading "Isaiah 40-66 (Book Overview)" [level=2]:
+      - link "Isaiah 40-66 (Book Overview)":
+        - /url: https://bibleproject.com/videos/isaiah-40-66/
+    - paragraph: 1 × 8 min · Growing · Video · Leader guide
+    - paragraph: Explores comfort for exiles, the suffering servant and the hope of a renewed creation.
+    - paragraph: Covers the prophets (5 of 9 members) and suffering & hardship (1 of 9 members). 1 session, a moderate depth.
+    - paragraph: The Prophets 56% · Suffering & hardship 11% · Hope 44% · The Bible's big story 67%
+    - group: Why this score?
+    - paragraph: Video by BibleProject (bibleproject.com). Used under BibleProject's free-use terms; content unmodified.
+    - button "Pick & draft plan"
+    - button "Dismiss"
+    - text: BibleProject 48/100
+    - heading "Acts 1-12 (Book Overview)" [level=2]:
+      - link "Acts 1-12 (Book Overview)":
+        - /url: https://bibleproject.com/videos/acts-1-12/
+    - paragraph: 1 × 8 min · Foundations · Video · Leader guide
+    - paragraph: Shows the Holy Spirit forming the first Jesus community in Jerusalem and spreading the good news.
+    - paragraph: Covers acts & the early church (5 of 9 members) and christian community (4 of 9 members). 1 session, beginner-friendly.
+    - paragraph: Acts & the early church 56% · Christian community 44% · Sharing your faith 22% · Jesus & the Gospels 22%
+    - group: Why this score?
+    - paragraph: Video by BibleProject (bibleproject.com). Used under BibleProject's free-use terms; content unmodified.
+    - button "Pick & draft plan"
+    - button "Dismiss"
+  - region "Session plans":
+    - heading "Session plans" [level=2]
+    - heading "Equipping Care" [level=2]
+    - paragraph:
+      - link "Equipping Care":
+        - /url: https://app.rightnowmedia.org/en/content/details/10002984
+      - text: · English
+    - paragraph: Opener
+    - text: Describe your week in one word. Where have you noticed grief & loss and suffering & hardship in your life recently?
+    - paragraph: Scripture
+    - list:
+      - listitem: "John 11:17–44: A passage on grief & loss"
+      - listitem: "Romans 8:18–28: A passage on suffering & hardship"
+    - paragraph: Application
+    - text: Choose one concrete step this week to respond to what you've learned about grief & loss and suffering & hardship, and share how it went next time.
+    - paragraph: Prayer focus
+    - text: In pairs, pray for each other's needs around grief & loss and suffering & hardship.
+    - paragraph: Discussion questions
+    - paragraph: Beginner
+    - list:
+      - listitem: What stood out to you most from "Equipping Care"?
+      - listitem: In this passage, what does God do? What do people do?
+    - paragraph: Growing
+    - list:
+      - listitem: How does this passage reshape the way you think about grief & loss and suffering & hardship?
+      - listitem: Where does this passage challenge how you live right now?
+    - paragraph: Mature
+    - list:
+      - listitem: How does this passage fit into the Bible's big story?
+      - listitem: How would you explain this theme to a friend who doesn't follow Jesus?
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

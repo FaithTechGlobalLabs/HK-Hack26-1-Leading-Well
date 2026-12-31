@@ -1,0 +1,145 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[3] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[4] click --testid demo-leader
+    URL: http://127.0.0.1:3310/
+[5] wait --url /leader$
+    URL: http://127.0.0.1:3310/leader
+[6] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/leader
+[7] wait --testid group-card
+    URL: http://127.0.0.1:3310/leader
+[8] click --testid open-care-hub
+    URL: http://127.0.0.1:3310/leader
+[9] wait --url group-demo$
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[10] wait --testid care-brief
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[11] wait --testid group-journey
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[12] count --selector '[data-testid^="journey-week-"]'
+12
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[13] text --testid journey-milestone --nth 0
+Ka Yan
+Answered Dec 24, 2026
+
+Thank you - my job interview went well!
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[14] text --testid prayer-alert
+Prayer alerts
+
+Crisis and concern prayers from the last 14 days. Watch prayers stay on the board only.
+
+A prayer needs follow-up
+Concern
+2026-12-26
+
+Anonymous
+
+Due date
+Start follow-up
+A prayer needs follow-up
+Concern
+2026-12-25
+
+Anonymous
+
+Due date
+Start follow-up
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[15] count --selector '[data-testid^="prayer-alert-item-"]'
+2
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[16] text --testid prayer-alert-item-ev-prayer-1
+A prayer needs follow-up
+Concern
+2026-12-25
+
+Anonymous
+
+Due date
+Start follow-up
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[17] text --testid leader-prayer-list
+Anonymous
+Concern
+Leaders only
+
+I'm wrestling with doubt and finding it hard to pray.
+
+🙏
+Pray · 1
+0 members saw this
+Mark answered
+Anonymous
+Concern
+Group board
+Shared with pastor
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+🙏
+Pray · 4
+5 members saw this
+Mark answered
+Anonymous
+Watch
+Group board
+
+Please pray for my family relationships.
+
+🙏
+Pray · 2
+3 members saw this
+Mark answered
+Leader Demo
+Group board
+Shared with pastor
+
+Pray for wisdom and rest as I shepherd this group.
+
+🙏
+Pray · 5
+6 members saw this
+Mark answered
+Ka Yan
+Group board
+Answered
+
+Thank you - my job interview went well!
+
+🙏
+Pray · 7
+8 members saw this
+Reopen
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[1] fill --selector '[data-testid="prayer-reach-out-ev-prayer-1"] input[name="due_at"]' --value "2027-01-15"
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[2] click --selector '[data-testid="prayer-reach-out-ev-prayer-1"] button'
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[3] wait --testid reach-out-created-ev-prayer-1
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[4] text --testid reach-out-created-ev-prayer-1
+Follow-up created and added to the care hub timeline.
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[5] wait --testid leader-care-timeline
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[6] text --selector '[data-testid="leader-care-timeline"] li:has-text("Reach out after prayer alert")'
+
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[1] goto /leader/care/group-demo
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[2] wait --testid leader-care-timeline
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[3] text --testid follow-up-status-ev-followup-1
+Open
+    URL: http://127.0.0.1:3310/leader/care/group-demo
+[4] text --all --selector '[data-testid^="follow-up-status-"]'
+Open
+Open
+Done
+    URL: http://127.0.0.1:3310/leader/care/group-demo

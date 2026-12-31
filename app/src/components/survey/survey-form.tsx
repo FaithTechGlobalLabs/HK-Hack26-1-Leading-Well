@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Check, HeartHandshake } from "lucide-react";
 import { submitSurveyAction } from "@/app/s/[token]/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -258,39 +259,59 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
   const questions = step === "intro" ? [] : QUESTIONS.filter((q) => q.section === step);
 
   return (
-    <div className="mx-auto flex w-full max-w-[600px] flex-col gap-4 px-4 py-6">
-      <header className="page-enter flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-body text-ink-soft">{groupName}</p>
-            <p className="truncate font-display text-title font-semibold text-ink">{seasonName}</p>
+    <div className="mx-auto flex min-h-[calc(100svh-140px)] w-full max-w-[720px] flex-col justify-center px-4 py-6 sm:py-8">
+      <Card className="page-enter overflow-hidden">
+        <header className="flex flex-col gap-3 border-b border-rule bg-gradient-to-br from-accent/70 via-card to-card px-5 py-4 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                aria-hidden
+                className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-gradient-to-br from-primary to-[oklch(0.62_0.24_330)] text-primary-foreground shadow-[0_2px_6px_oklch(0.606_0.25_292/0.3)]"
+              >
+                <HeartHandshake className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-compact font-medium text-ink-soft">{groupName}</p>
+                <p className="truncate font-display text-title font-semibold tracking-[-0.01em] text-ink">{seasonName}</p>
+              </div>
+            </div>
+            <span
+              role="status"
+              aria-live="polite"
+              className="shrink-0 rounded-full bg-card px-2.5 py-1 text-compact font-medium tabular-nums text-primary ring-1 ring-primary/15"
+            >
+              {t("progress", { n: stepIdx + 1, total: STEPS.length })}
+            </span>
           </div>
-        </div>
 
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-paper-deep" aria-hidden>
-          <div
-            className="h-full w-full origin-left rounded-full bg-brass transition-transform duration-200"
-            style={{ transform: `scaleX(${stepIdx / (STEPS.length - 1)})` }}
-          />
-        </div>
-        <p role="status" aria-live="polite" className="text-compact text-ink-soft">
-          {t("progress", { n: stepIdx + 1, total: STEPS.length })}
-        </p>
-      </header>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-paper-deep" aria-hidden>
+            <div
+              className="h-full w-full origin-left rounded-full bg-gradient-to-r from-primary to-[oklch(0.62_0.24_330)] transition-transform duration-200"
+              style={{ transform: `scaleX(${(stepIdx + 1) / STEPS.length})` }}
+            />
+          </div>
+        </header>
 
-      <Card>
         <CardContent className={step === "intro" ? "flex flex-col gap-6 p-6 sm:p-8" : "flex flex-col gap-6 p-5 sm:p-7"}>
           {step !== "intro" && <h1 className="sr-only">{t("introTitle")}</h1>}
           {step === "intro" ? (
             <div className="flex flex-col gap-3" data-testid="survey-intro">
-              <h1 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-ink focus:outline-none sm:text-display">
+              <h1 ref={headingRef} tabIndex={-1} className="font-display text-heading font-semibold text-balance text-ink focus:outline-none sm:text-display">
                 {t("introTitle")}
               </h1>
               <p className="text-prose leading-relaxed text-ink">{t("introBody")}</p>
-              <ul className="list-disc space-y-1 pl-5 text-prose text-ink-soft marker:text-brass">
-                <li>{t("introNotTest")}</li>
-                <li>{t("introAnonymous")}</li>
-                <li>{t("introTime")}</li>
+              <ul className="mt-1 flex flex-col gap-2.5 text-body text-ink">
+                {[t("introNotTest"), t("introAnonymous"), t("introTime")].map((line) => (
+                  <li key={line} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden
+                      className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-steady-wash text-success"
+                    >
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           ) : (
@@ -341,22 +362,28 @@ export function SurveyForm({ token, groupName, seasonName }: { token: string; gr
             </>
           )}
         </CardContent>
-      </Card>
 
-      <div className="flex justify-between gap-2 pb-8">
-        <Button type="button" variant="outline" onClick={() => go(-1)} disabled={stepIdx === 0 || pending} className="min-h-11">
-          {t("back")}
-        </Button>
-        {isLast ? (
-          <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit" className="min-h-11">
-            {pending ? t("submitting") : t("submit")}
+        <div className="flex items-center justify-between gap-2 border-t border-rule bg-paper-deep/30 px-5 py-4 sm:px-7">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => go(-1)}
+            disabled={stepIdx === 0 || pending}
+            className={`min-h-11 ${stepIdx === 0 ? "invisible" : ""}`}
+          >
+            {t("back")}
           </Button>
-        ) : (
-          <Button type="button" onClick={() => go(1)} data-testid="survey-next" className="min-h-11">
-            {stepIdx === 0 ? t("start") : t("next")}
-          </Button>
-        )}
-      </div>
+          {isLast ? (
+            <Button type="button" onClick={submit} disabled={pending || (share && !displayName.trim())} aria-busy={pending} data-testid="survey-submit" className="min-h-11">
+              {pending ? t("submitting") : t("submit")}
+            </Button>
+          ) : (
+            <Button type="button" onClick={() => go(1)} data-testid="survey-next" className="min-h-11">
+              {stepIdx === 0 ? t("start") : t("next")}
+            </Button>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }

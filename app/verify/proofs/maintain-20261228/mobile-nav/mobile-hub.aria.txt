@@ -1,0 +1,262 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo":
+    - /url: /
+  - button "Menu"
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+  - button "Sign out"
+- main:
+  - link "Care overview":
+    - /url: /pastor/care
+  - heading "Care hub" [level=1]
+  - text: Bring scattered church data and resources into one place. Import what you have today; more data sources can plug in later.
+  - link "Study catalog":
+    - /url: /pastor
+  - term: Linked records
+  - definition: "28"
+  - term: Imports
+  - definition: "4"
+  - term: Open follow-ups
+  - definition: "1"
+  - term: Teaching resources
+  - definition: "214"
+  - heading "Data sources" [level=2]
+  - paragraph: Paste or upload a CSV. Each import is checked before anything is saved, and duplicates are skipped.
+  - heading "Care notes" [level=2]
+  - paragraph: Pastoral notes and follow-up conversations.
+  - link "Download template":
+    - /url: /api/care/template/care_notes
+  - text: Last import 2026-12-26
+  - group: CSV format fields
+  - text: CSV file
+  - button "CSV file"
+  - text: …or paste CSV
+  - textbox "…or paste CSV":
+    - /placeholder: "occurred_at,group,title,body,subject,share_with_pastor\n2026-12-10,Tuesday Night Care Group,After group chat,Ka Yan shared that work is stressful.,Ka Yan,true"
+  - button "Import"
+  - heading "Events" [level=2]
+  - paragraph: Services, workshops, classes and group meetings.
+  - link "Download template":
+    - /url: /api/care/template/events
+  - text: No imports yet
+  - group: CSV format fields
+  - text: CSV file
+  - button "CSV file"
+  - text: …or paste CSV
+  - textbox "…or paste CSV":
+    - /placeholder: "occurred_at,title,kind,group,location\n2026-12-12,Advent Prayer Workshop,workshop,,Church hall\n2026-12-09,Group meeting,group_meeting,Tuesday Night Care Group,Room 2"
+  - button "Import"
+  - heading "Attendance" [level=2]
+  - paragraph: Aggregate attendance counts by gathering.
+  - link "Download template":
+    - /url: /api/care/template/attendance
+  - text: Last import 2026-12-27
+  - group: CSV format fields
+  - text: CSV file
+  - button "CSV file"
+  - text: …or paste CSV
+  - textbox "…or paste CSV":
+    - /placeholder: "occurred_at,event,kind,attended,invited,group\n2026-11-29,Sunday Service,service,14,20,Tuesday Night Care Group\n2026-12-06,Sunday Service,service,13,20,Tuesday Night Care Group\n2026-12-13,Sunday Service,service,9,20,Tuesday Night Care Group\n2026-12-20,Sunday Service,service,8,20,Tuesday Night Care Group"
+  - button "Import"
+  - heading "Follow-ups" [level=2]
+  - paragraph: Open and completed care follow-ups.
+  - link "Download template":
+    - /url: /api/care/template/follow_ups
+  - text: Last import 2026-12-25
+  - group: CSV format fields
+  - text: CSV file
+  - button "CSV file"
+  - text: …or paste CSV
+  - textbox "…or paste CSV":
+    - /placeholder: "title,group,subject,due_at,status,external_id\nCheck in with Ka Yan about work,Tuesday Night Care Group,Ka Yan,2026-12-08,open,fu-ka-yan-1"
+  - button "Import"
+  - heading "Teaching resources" [level=2]
+  - paragraph: Study resources from the church catalog.
+  - paragraph: 214 teaching resources linked
+  - link "Manage teaching resources":
+    - /url: /pastor
+  - list:
+    - listitem:
+      - paragraph: Google Sheets
+      - paragraph: Sync attendance or notes from a shared sheet.
+      - text: Coming soon
+    - listitem:
+      - paragraph: WhatsApp
+      - paragraph: "Planned: bring group check-ins from WhatsApp."
+      - text: Coming soon
+    - listitem:
+      - paragraph: Church management
+      - paragraph: Connect your church management system later.
+      - text: Coming soon
+  - heading "Add a record manually" [level=2]
+  - paragraph: Add a care note, follow-up or church-wide event without a CSV.
+  - text: Group
+  - combobox "Group":
+    - option "Church-wide" [selected]
+    - option "Tuesday Night Care Group"
+    - option "Friday Women's Group"
+  - text: Kind
+  - combobox "Kind":
+    - option "Care note" [selected]
+    - option "Follow-up"
+    - option "Event"
+  - text: Title
+  - textbox "Title"
+  - text: Person (optional)
+  - textbox "Person (optional)"
+  - text: Due date (for follow-ups)
+  - textbox "Due date (for follow-ups)"
+  - text: Details
+  - textbox "Details"
+  - button "Add record"
+  - heading "Unified timeline" [level=2]
+  - paragraph: Everything linked for the church, newest first.
+  - list:
+    - listitem: Safety flag raised 2026-12-27 Tuesday Night Care Group
+    - listitem:
+      - text: 2026-12-27 Support request Tuesday Night Care Group Native
+      - paragraph: Leader Demo
+      - paragraph: I feel under-equipped to support a member walking through grief.
+    - listitem:
+      - text: 2026-12-27 Attendance Tuesday Night Care Group Native
+      - paragraph: Sunday Service
+      - text: 8 / 20
+    - listitem:
+      - text: 2026-12-26 Check-in Tuesday Night Care Group Native
+      - paragraph: Leader Demo
+      - paragraph: Carrying a lot and feeling under-equipped to shepherd through grief.
+    - listitem:
+      - text: 2026-12-26 Prayer Friday Women's Group Native
+      - paragraph: Please pray for my studies.
+    - listitem:
+      - text: 2026-12-26 Care note Tuesday Night Care Group Native
+      - paragraph: Ka Yan
+      - paragraph: Hospital visit follow-up
+      - paragraph: Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.
+    - listitem: 2026-12-25 Check-in Friday Women's Group Native
+    - listitem:
+      - text: 2026-12-25 Prayer Tuesday Night Care Group Native
+      - paragraph: Please pray for my mother who is in hospital. I feel alone in this.
+    - listitem:
+      - text: 2026-12-25 Prayer Friday Women's Group Native
+      - paragraph: May Chan
+      - paragraph: Pray for our group to grow in trust.
+    - listitem:
+      - text: 2026-12-25 Event Church-wide Native
+      - paragraph: Advent Prayer Workshop
+      - text: Church hall
+    - listitem:
+      - text: 2026-12-25 Care note Friday Women's Group Native
+      - paragraph: Prayer walk follow-up
+      - paragraph: Walked and prayed with two members after the workshop; both said they felt encouraged.
+    - listitem:
+      - text: 2026-12-24 Check-in Tuesday Night Care Group Native
+      - paragraph: Ben
+      - paragraph: Work has been stressful, but prayer is helping.
+    - listitem:
+      - text: 2026-12-24 Check-in Friday Women's Group Native
+      - paragraph: Grace
+    - listitem:
+      - text: 2026-12-24 Prayer Tuesday Night Care Group Native
+      - paragraph: Leader Demo
+      - paragraph: Pray for wisdom and rest as I shepherd this group.
+    - listitem:
+      - text: 2026-12-23 Check-in Tuesday Night Care Group Native
+      - paragraph: Ka Yan
+    - listitem:
+      - text: 2026-12-23 Check-in Friday Women's Group Native
+      - paragraph: May Chan
+    - listitem:
+      - text: 2026-12-23 Attendance Tuesday Night Care Group Native
+      - paragraph: Alpha course - week 3
+      - text: 3 / 5
+    - listitem:
+      - text: 2026-12-22 Check-in Tuesday Night Care Group Native
+      - paragraph: Leader Demo
+    - listitem:
+      - text: 2026-12-21 Event Tuesday Night Care Group Native
+      - paragraph: Sunday service
+      - text: Main hall
+    - listitem:
+      - text: 2026-12-21 Attendance Tuesday Night Care Group Native
+      - paragraph: Sunday Service
+      - text: 9 / 20
+    - listitem:
+      - text: 2026-12-21 Attendance Friday Women's Group Native
+      - paragraph: Sunday Service
+      - text: 6 / 6
+    - listitem:
+      - text: 2026-12-19 Follow-up Tuesday Night Care Group Native Open
+      - paragraph: Ben
+      - paragraph: Check in with Ben after two missed meetings
+      - text: 2026-12-20
+      - button "Mark contacted"
+      - button "Mark done"
+      - status
+    - listitem:
+      - text: 2026-12-17 Follow-up Friday Women's Group Native Done
+      - paragraph: Welcome call to new member
+      - text: 2026-12-18
+      - button "Reopen"
+      - status
+    - listitem:
+      - text: 2026-12-16 Check-in Tuesday Night Care Group Native
+      - paragraph: Leader Demo
+    - listitem:
+      - text: 2026-12-16 Check-in Friday Women's Group Native
+      - paragraph: May Chan
+    - listitem:
+      - text: 2026-12-14 Attendance Tuesday Night Care Group Native
+      - paragraph: Sunday Service
+      - text: 13 / 20
+    - listitem:
+      - text: 2026-12-14 Attendance Friday Women's Group Native
+      - paragraph: Sunday Service
+      - text: 6 / 6
+    - listitem:
+      - text: 2026-12-07 Attendance Tuesday Night Care Group Native
+      - paragraph: Sunday Service
+      - text: 14 / 20
+  - heading "Recent imports" [level=2]
+  - region "Recent imports":
+    - table:
+      - rowgroup:
+        - row "Data source Date Inserted Skipped Errors":
+          - columnheader "Data source"
+          - columnheader "Date"
+          - columnheader "Inserted"
+          - columnheader "Skipped"
+          - columnheader "Errors"
+      - rowgroup:
+        - row "Attendance 2026-12-27 5 0 0":
+          - cell "Attendance"
+          - cell "2026-12-27"
+          - cell "5"
+          - cell "0"
+          - cell "0"
+        - row "Care notes 2026-12-26 2 0 0":
+          - cell "Care notes"
+          - cell "2026-12-26"
+          - cell "2"
+          - cell "0"
+          - cell "0"
+        - row "Follow-ups 2026-12-25 2 0 0":
+          - cell "Follow-ups"
+          - cell "2026-12-25"
+          - cell "2"
+          - cell "0"
+          - cell "0"
+        - row "Teaching resources 2026-12-24 10 0 0":
+          - cell "Teaching resources"
+          - cell "2026-12-24"
+          - cell "10"
+          - cell "0"
+          - cell "0"
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

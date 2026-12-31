@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-30",
+  "branch": "m0/pr-01-scorecard-ledger",
+  "baseCommit": "caff1b81248010de61a2a158ac33a2b33cde38ad",
+  "preEditBaseline": {
+    "unitTests": {
+      "files": 34,
+      "tests": 243,
+      "failed": 0
+    },
+    "typecheck": {
+      "exitCode": 0
+    },
+    "piiScrubVerifier": {
+      "exitCode": 0,
+      "result": "30 known finding keys, 633/1493 cases leak (recorded 633). No new leaks."
+    },
+    "scorecardPerf": {
+      "claim": "pre-edit base commit buildPilotScorecard on 50,000-row fixture",
+      "baseCommit": "caff1b81248010de61a2a158ac33a2b33cde38ad",
+      "datasetRows": 50000,
+      "medianMs": 1521.2902079999994,
+      "minMs": 1516.3637499999995,
+      "maxMs": 1528.4940000000006,
+      "allRunsMs": [
+        1516.3637499999995,
+        1520.05775,
+        1520.5601669999996,
+        1521.2902079999994,
+        1524.2490829999997,
+        1526.7385409999988,
+        1528.4940000000006
+      ],
+      "load": "21:33  up 1 day, 11:37, 1 user, load averages: 2.14 2.22 2.03",
+      "cpus": 10,
+      "period": {
+        "start": "2026-12-01T16:00:00.000Z",
+        "end": "2026-12-29T16:00:00.000Z"
+      }
+    }
+  },
+  "perfProbe": {
+    "script": "app/verify/m0-perf.ts",
+    "command": "./node_modules/.bin/tsx verify/m0-perf.ts --case scorecard",
+    "result": {
+      "case": "scorecard",
+      "claim": "buildPilotScorecard parallel legacy + flag-bound leader-confirmed scorecard runs within base legacy budget on 50k rows",
+      "datasetRows": 50000,
+      "workCount": 13448,
+      "errors": 0,
+      "iterations": 7,
+      "warmup": 3,
+      "medianMs": 46.30195800000001,
+      "minMs": 45.77425000000005,
+      "maxMs": 47.97445800000003,
+      "baselineMedianMs": 1521.2902079999994,
+      "baselineMinMs": 1516.3637499999995,
+      "baselineMaxMs": 1528.4940000000006,
+      "baselineAllRunsMs": [
+        1516.3637499999995,
+        1520.05775,
+        1520.5601669999996,
+        1521.2902079999994,
+        1524.2490829999997,
+        1526.7385409999988,
+        1528.4940000000006
+      ],
+      "baseCommit": "caff1b81248010de61a2a158ac33a2b33cde38ad",
+      "period": {
+        "start": "2026-12-01T16:00:00.000Z",
+        "end": "2026-12-29T16:00:00.000Z"
+      },
+      "legacyContactOnly": {
+        "medianMs": 11.218499999999949,
+        "minMs": 11.046375000000012,
+        "maxMs": 13.22770899999989,
+        "allRunsMs": [
+          11.057332999999971,
+          11.199749999999995,
+          11.262042000000008,
+          11.218499999999949,
+          11.302124999999933,
+          11.046375000000012,
+          13.22770899999989
+        ]
+      },
+      "nonLegacyShareOfMedianPct": 75.8,
+      "expectedCounts": {
+        "reachableCount": 7552,
+        "outreachMet48h": 1526,
+        "openInvitationCount": 40,
+        "legacyFlagsMet48h": 2984
+      },
+      "allRunsMs": [
+        46.242084000000034,
+        46.30195800000001,
+        46.013417000000004,
+        46.308334,
+        45.77425000000005,
+        47.97445800000003,
+        47.187167000000045
+      ],
+      "pass": true,
+      "limiter": "Date.parse inside inRange full-evidence filter passes (4 weekly activity filters plus legacy flag filter) and candidate timestamp sort dominate remaining self time (confirmed by --cpu-prof run). Per-group sorted candidate binary search removed the O(flags x contacts) nested scan. Measured buildLegacyContact alone median 11.22 ms vs full buildPilotScorecard 46.30 ms (base median 1521.29 ms).",
+      "uptimeSeconds": 128858,
+      "cpuCount": 10,
+      "loadAverage": [
+        2.85595703125,
+        2.54052734375,
+        2.26123046875
+      ]
+    },
+    "passThresholds": {
+      "baselineMultiplier": 1.5,
+      "maxMedianMs": 100
+    },
+    "speedupVsBaseMedian": 32.86,
+    "cpuProfile": {
+      "method": "node --import tsx --cpu-prof --cpu-prof-dir=/tmp/m0-cpuprof verify/m0-perf.ts --case scorecard",
+      "topSelfTimeShares": {
+        "inRange (Date.parse)": 0.389,
+        "buildLegacyContact total inclusive": 0.144
+      },
+      "note": "Remaining median is dominated by full-evidence Date.parse window filter passes (inRange and filter callbacks), not legacy flag-to-contact matching."
+    },
+    "legacyEquivalenceCheck": {
+      "method": "temporary randomized harness (deleted before commit) comparing buildLegacyContact against verbatim base nested loop",
+      "trials": 150,
+      "evidenceRowsCompared": 9147,
+      "verdict": "equivalent"
+    }
+  },
+  "liveVerification": {
+    "server": {
+      "port": 3111,
+      "command": "MOCK_AI=1 OPENAI_API_KEY=\"\" NEXT_PUBLIC_SUPABASE_URL=\"\" NEXT_PUBLIC_SUPABASE_ANON_KEY=\"\" SUPABASE_SERVICE_ROLE_KEY=\"\" DEMO_DATA_FILE=/tmp/m0-pr01-demo.json PILOT_OPERATOR_EMAILS=operator@demo.local npx next start -p 3111",
+      "build": "npm run build (offline demo env), exit 0",
+      "health": {
+        "url": "http://localhost:3111/api/health",
+        "status": 200,
+        "body": {
+          "ok": true,
+          "storage": "demo",
+          "ai": "mock"
+        }
+      },
+      "stoppedAfterRun": true
+    },
+    "browser": "Playwright @playwright/test chromium (bundled, channel undefined)",
+    "urls": {
+      "pastorSignIn": "http://localhost:3111/ (data-testid=demo-pastor + consent-accept)",
+      "pastorScorecard": "http://localhost:3111/pastor/scorecard",
+      "pastorScorecardExport": "http://localhost:3111/api/pastor/scorecard/export",
+      "operatorSignIn": "http://localhost:3111/ (data-testid=demo-operator, cookie pilot_operator=operator@demo.local)",
+      "opsPilot": "http://localhost:3111/ops/pilot",
+      "opsPilotExport": "http://localhost:3111/api/ops/pilot/export"
+    },
+    "httpStatuses": {
+      "pastorScorecardPage": 200,
+      "pastorExport": 200,
+      "opsPilotPage": 200,
+      "opsPilotExport": 200
+    },
+    "assertionsPassed": 28,
+    "assertionsTotal": 28,
+    "assertions": [
+      {
+        "label": "pastor scorecard legacy rate label visible",
+        "pass": true
+      },
+      {
+        "label": "pastor scorecard leader-confirmed rate label visible (summaryContact includes leader-confirmed)",
+        "pass": true
+      },
+      {
+        "label": "scorecard-legacy-rate testid visible",
+        "pass": true
+      },
+      {
+        "label": "scorecard-leader-confirmed-rate testid visible",
+        "pass": true
+      },
+      {
+        "label": "flagsHint states notes/tasks earn no leader-confirmed credit",
+        "pass": true,
+        "detail": "Legacy flags and support requestsThe table below lists legacy crisis check-in and support request flags using same-group note or task timestamps. The leader-confirmed rate counts only reachable member flags with an explicit outreach confirmation on that same flag within 48 hours. Care notes and task creation alone earn no leader-confirmed credit.FlagGroupCreatedFirst contactHours48-hour ruleCrisis"
+      },
+      {
+        "label": "flagsHint no longer claims notes/tasks close the 48h clock",
+        "pass": true
+      },
+      {
+        "label": "no unlabelled 'Contacted within 48h' text on page",
+        "pass": true
+      },
+      {
+        "label": "outreach, open-invitation, and support-response summary lines render",
+        "pass": true,
+        "detail": {
+          "outreachLine": "Leader-confirmed outreach on reachable member flags: 0 of 2 confirmed within 48h, 2 unconfirmed, 0 legacy-only met.",
+          "openInvLine": "Open invitations from unshared member flags: 1. Aggregate count only, no person-outreach credit.",
+          "supportLine": "Leader support requests: 0 of 1 resolved within 48h, median Not available."
+        }
+      },
+      {
+        "label": "zero page errors on /pastor/scorecard",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "label": "GET /api/pastor/scorecard/export returns HTTP 200",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains legacyContactRate48h",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains legacyFlagsMet48h",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains legacyFlagCount",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains leaderConfirmedContactRate48h",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains leaderConfirmedMet48h",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains reachableFlagCount",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains openInvitationCount",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV summary header contains metricBasis",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV body contains metricBasis leader-confirmed",
+        "pass": true
+      },
+      {
+        "label": "pastor CSV contains no seed member free-text notes or member names",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "label": "ops table legacy rate column visible",
+        "pass": true
+      },
+      {
+        "label": "ops table leader-confirmed rate column visible",
+        "pass": true
+      },
+      {
+        "label": "ops table leader-confirmed met/reachable column visible",
+        "pass": true
+      },
+      {
+        "label": "ops table open invitations column visible",
+        "pass": true
+      },
+      {
+        "label": "zero page errors on /ops/pilot",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "label": "GET /api/ops/pilot/export returns HTTP 200",
+        "pass": true
+      },
+      {
+        "label": "ops CSV contains legacyContactRate48h and leaderConfirmedContactRate48h",
+        "pass": true
+      },
+      {
+        "label": "ops CSV contains metricBasis leader-confirmed",
+        "pass": true
+      }
+    ],
+    "csvHeaderLines": {
+      "pastorScorecardExport": [
+        "section,flagId,kind,groupId,createdAt,firstContactAt,hoursToFirstContact,met48h,open",
+        "section,weekStart,weekEnd,activeLeaders,leadersCheckedIn,leaderCheckinRate,memberPrayers,answeredPrayers,prayedCount,activeGroups,activeGroupsWithPrayer,prayerActivityRate",
+        "section,invitedLeaders,beforeCount,afterCount,matchedPairs,matchedRate,legacyContactRate48h,legacyFlagsMet48h,legacyFlagCount,leaderConfirmedContactRate48h,leaderConfirmedMet48h,reachableFlagCount,openInvitationCount,legacyOnlyMetCount,supportResolvedRate48h,metricBasis",
+        "section,itemKey,beforeMean,afterMean,delta"
+      ],
+      "opsPilotExport": [
+        "section,flagId,kind,groupId,createdAt,firstContactAt,hoursToFirstContact,met48h,open",
+        "section,weekStart,weekEnd,activeLeaders,leadersCheckedIn,leaderCheckinRate,memberPrayers,answeredPrayers,prayedCount,activeGroups,activeGroupsWithPrayer,prayerActivityRate",
+        "section,invitedLeaders,beforeCount,afterCount,matchedPairs,matchedRate,legacyContactRate48h,legacyFlagsMet48h,legacyFlagCount,leaderConfirmedContactRate48h,leaderConfirmedMet48h,reachableFlagCount,openInvitationCount,legacyOnlyMetCount,supportResolvedRate48h,metricBasis",
+        "section,itemKey,beforeMean,afterMean,delta",
+        "section,flags,flagsMet48h,contactRate48h,legacyContactRate48h,leaderConfirmedContactRate48h,leaderConfirmedMet48h,reachableFlagCount,openInvitationCount,metricBasis,openFlags,invitedLeaders,matchedPairs,matchedRate"
+      ]
+    },
+    "opsAggregateMetricBasis": "leader-confirmed",
+    "piiChecks": [
+      {
+        "surface": "pastor CSV export",
+        "needlesChecked": 10,
+        "found": []
+      }
+    ],
+    "existingE2eSpecsReviewed": {
+      "grepCommand": "grep -rn \"scorecard|Contacted within|flagsHint|contactRate|ops/pilot\" app/e2e/",
+      "matches": [
+        "app/e2e/benchmark-screenshots.spec.ts (pastor-scorecard-page testid + screenshot; screenshots will change, no changed label asserted)",
+        "app/e2e/care-hub-hosted.spec.ts (ops 404, pastor export 403, pastor-scorecard-page / scorecard-flags testids + export 200)",
+        "app/e2e/frontend-quality.spec.ts (scorecard-flags / scorecard-weeks scroll region, zh checkinRate header, group name cell)"
+      ],
+      "expectedLabelBreakage": "None found among existing specs; none assert the old summaryContact label, flagsHint, contactRate48h values, or CSV summary columns."
+    }
+  }
+}

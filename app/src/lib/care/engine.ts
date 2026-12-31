@@ -1,14 +1,16 @@
 import { buildCareSummary } from "./text";
-import type {
-  AttendanceEvidence,
-  CareAnalysis,
-  CheckinEvidence,
-  Evidence,
-  PulseAnswers,
-  PulseWeek,
-  Severity,
-  Signal,
-  SuggestionCode,
+import {
+  prayerSeverityOf,
+  type AnalyzedEvidence,
+  type AttendanceEvidence,
+  type CareAnalysis,
+  type CheckinEvidence,
+  type PrayerEvidence,
+  type PulseAnswers,
+  type PulseWeek,
+  type Severity,
+  type Signal,
+  type SuggestionCode,
 } from "./types";
 
 export const WINDOW_DAYS = 28;
@@ -19,6 +21,7 @@ export const TREND_DROP = 0.75;
 export const TREND_CEILING = 3.0;
 export const CRISIS_DAYS = 14;
 export const SUPPORT_DAYS = 14;
+export const PRAYER_SEVERITY_DAYS = 14;
 export const FOLLOWUP_WARN_DAYS = 7;
 export const FOLLOWUP_CONCERN_DAYS = 14;
 export const ATTENDANCE_MIN_PRIOR = 5;
@@ -37,11 +40,13 @@ const LEVEL_RANK: Record<Severity, number> = { ok: 0, watch: 1, concern: 2, cris
 export const SIGNAL_ORDER: Record<Signal["code"], number> = {
   crisis: 0,
   support_request: 1,
-  contact_request: 2,
-  low_trend: 3,
-  leader_capacity: 4,
-  attendance_drop: 5,
-  overdue_follow_ups: 6,
+  prayer_concern: 2,
+  contact_request: 3,
+  prayer_watch: 4,
+  low_trend: 5,
+  leader_capacity: 6,
+  attendance_drop: 7,
+  overdue_follow_ups: 8,
 };
 
 export function composite(answers: PulseAnswers): number {
@@ -62,7 +67,7 @@ function attendanceRate(row: AttendanceEvidence): number {
   return row.invited && row.invited > 0 ? row.attended / row.invited : row.attended;
 }
 
-export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions): CareAnalysis {
+export function analyzeCare(evidence: readonly AnalyzedEvidence[], opts: AnalyzeOptions): CareAnalysis {
   const nowMs = Date.parse(opts.now);
   const windowDays = opts.windowDays ?? WINDOW_DAYS;
   const scope = opts.scope ?? "pastor";
@@ -88,7 +93,12 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
   const signals: Signal[] = [];
 
   const crisisIds = evidence
-    .filter((e) => (e.kind === "checkin" || e.kind === "prayer") && e.crisis && within(e.occurredAt, nowMs, CRISIS_DAYS))
+    .filter(
+      (e) =>
+        (e.kind === "checkin" || e.kind === "prayer") &&
+        (e.kind === "prayer" ? prayerSeverityOf(e) === "crisis" : e.crisis) &&
+        within(e.occurredAt, nowMs, CRISIS_DAYS),
+    )
     .map((e) => e.id);
   if (crisisIds.length) signals.push({ code: "crisis", level: "crisis", evidenceIds: crisisIds });
 
@@ -97,10 +107,35 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
     .map((e) => e.id);
   if (supportIds.length) signals.push({ code: "support_request", level: "concern", evidenceIds: supportIds });
 
+  const prayersInWindow = (tier: "watch" | "concern" | "crisis"): PrayerEvidence[] =>
+    evidence.filter(
+      (e): e is PrayerEvidence =>
+        e.kind === "prayer" && prayerSeverityOf(e) === tier && within(e.occurredAt, nowMs, PRAYER_SEVERITY_DAYS),
+    );
+  const concernPrayersRecent = prayersInWindow("concern");
+  if (concernPrayersRecent.length) {
+    signals.push({
+      code: "prayer_concern",
+      level: "concern",
+      evidenceIds: concernPrayersRecent.filter((p) => !p.aggregateOnly).map((p) => p.id),
+      count: concernPrayersRecent.length,
+    });
+  }
+
   const contactIds = checkins
     .filter((c) => c.wantsContact && within(c.occurredAt, nowMs, SUPPORT_DAYS))
     .map((c) => c.id);
   if (contactIds.length) signals.push({ code: "contact_request", level: "watch", evidenceIds: contactIds });
+
+  const watchPrayersRecent = prayersInWindow("watch");
+  if (watchPrayersRecent.length) {
+    signals.push({
+      code: "prayer_watch",
+      level: "watch",
+      evidenceIds: watchPrayersRecent.filter((p) => !p.aggregateOnly).map((p) => p.id),
+      count: watchPrayersRecent.length,
+    });
+  }
 
   const recentCount = recentCheckins.length;
   const recentAvg = recentCount ? mean(recentCheckins.map((c) => composite(c.answers))) : 0;
@@ -223,16 +258,23 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
     (e) => e.kind === "follow_up" && (e.status === "open" || e.status === "contacted"),
   ).length;
   const overdueFollowUps = overdue.length;
-  const prayers = evidence.filter((e) => e.kind === "prayer");
-  const openPrayers = prayers.filter((p) => p.status === "open").length;
+  const prayers = evidence.filter((e): e is PrayerEvidence => e.kind === "prayer");
+  const openPrayers = prayers.filter((p) => !p.aggregateOnly && p.status === "open").length;
   const sharedPrayers = prayers.filter((p) => p.shareWithPastor).length;
+  const windowPrayers = prayers.filter((p) => inWindow(p.occurredAt));
+  const watchPrayers = windowPrayers.filter((p) => prayerSeverityOf(p) === "watch").length;
+  const concernPrayers = windowPrayers.filter((p) => prayerSeverityOf(p) === "concern").length;
+  const crisisPrayers = windowPrayers.filter((p) => prayerSeverityOf(p) === "crisis").length;
   const attendanceSorted = [...attendance].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
   const latestAttendanceRate = attendanceSorted.length ? attendanceRate(attendanceSorted[0]) : null;
   const hubRecords = evidence.filter(
     (e) => e.kind === "care_note" || e.kind === "follow_up" || e.kind === "event" || e.kind === "attendance",
   ).length;
   const crisisFlags = evidence.filter(
-    (e) => (e.kind === "checkin" || e.kind === "prayer") && e.crisis && within(e.occurredAt, nowMs, CRISIS_DAYS),
+    (e) =>
+      (e.kind === "checkin" || e.kind === "prayer") &&
+      (e.kind === "prayer" ? prayerSeverityOf(e) === "crisis" : e.crisis) &&
+      within(e.occurredAt, nowMs, CRISIS_DAYS),
   ).length;
 
   const suggestions: SuggestionCode[] = [];
@@ -247,8 +289,13 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
       case "support_request":
         add("support_leader");
         break;
+      case "prayer_concern":
+        add("member_contact");
+        break;
       case "contact_request":
         add("member_contact");
+        break;
+      case "prayer_watch":
         break;
       case "low_trend":
         add("open_with_checkin");
@@ -279,6 +326,9 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
     latestAttendanceRate,
     hubRecords,
     crisisFlags,
+    watchPrayers,
+    concernPrayers,
+    crisisPrayers,
   };
 
   return {
@@ -294,7 +344,7 @@ export function analyzeCare(evidence: readonly Evidence[], opts: AnalyzeOptions)
   };
 }
 
-export function weeklyPulse(evidence: readonly Evidence[], opts: { now: string; weeks?: number }): PulseWeek[] {
+export function weeklyPulse(evidence: readonly AnalyzedEvidence[], opts: { now: string; weeks?: number }): PulseWeek[] {
   const nowMs = Date.parse(opts.now);
   const weeks = opts.weeks ?? 4;
   const buckets: PulseWeek[] = [];

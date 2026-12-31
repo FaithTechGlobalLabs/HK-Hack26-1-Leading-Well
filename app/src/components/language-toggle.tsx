@@ -17,7 +17,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       router.refresh();
     });
   return (
-    <div className={cn("inline-flex shrink-0 rounded-[10px] bg-paper-deep/60 p-0.5 text-compact ring-1 ring-rule", className)} role="group" aria-label={t("language")}>
+    <div className={cn("inline-flex shrink-0 rounded-[8px] bg-paper-deep p-0.5 text-compact ring-1 ring-rule", className)} role="group" aria-label={t("language")}>
       {[
         ["en", "EN"],
         ["zh-Hant", "繁中"],
@@ -29,8 +29,8 @@ export function LanguageToggle({ className }: { className?: string }) {
           onClick={() => choose(l)}
           aria-pressed={locale === l}
           className={cn(
-            "rounded-[8px] px-2 py-1 whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            locale === l ? "bg-primary text-primary-foreground" : "text-ink-soft hover:bg-card hover:text-ink",
+            "rounded-[6px] px-2 py-1 whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(.2,.7,.2,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            locale === l ? "bg-card font-medium text-primary shadow-[0_1px_2px_rgba(16,24,40,0.1)]" : "text-ink-soft hover:text-ink",
           )}
         >
           {label}

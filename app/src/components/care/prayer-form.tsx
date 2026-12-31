@@ -145,14 +145,14 @@ export function PrayerForm({
       )}
 
       {mode === "member" && (
-        <div className="flex flex-col gap-1 rounded-[10px] bg-paper-deep/60 p-3">
-          <label className="flex min-h-11 items-center gap-2 text-body">
+        <div className="flex flex-col gap-1 border-t border-rule/70 pt-2.5">
+          <label className="flex min-h-11 items-start gap-2 text-body">
             <Checkbox
               data-testid="prayer-consent"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            <span>{copyFor(locale).member}</span>
+            <span className="text-pretty">{copyFor(locale).member}</span>
           </label>
           <p className="text-compact text-ink-soft">{tPilot("memberConsentHint")}</p>
         </div>

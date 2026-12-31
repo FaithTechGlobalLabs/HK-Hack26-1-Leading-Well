@@ -1,19 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HeartPulse } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
+import { GroupJourney } from "@/components/care/group-journey";
 import { PulseTrend } from "@/components/care/pulse-trend";
+import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MobileCollapse } from "@/components/ui/mobile-collapse";
+import { SectionNav } from "@/components/ui/section-nav";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { getPastorGroupCare } from "@/lib/care/service";
-import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
+import { prayerSeverityOf, type FollowUpStatus, type FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
 import { ConsentGate } from "@/components/pilot/consent-gate";
@@ -52,18 +57,33 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
   const followUps = data.timeline.filter((p) => p.evidence.kind === "follow_up" && !p.redacted);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8" data-testid="pastor-group-care">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8" data-testid="pastor-group-care">
       <PageMasthead
         back={{ href: "/pastor/care", label: t("back") }}
+        icon={<HeartPulse className="size-5" />}
         title={data.group.name}
         lede={data.leaderName ?? t("leaderFallback")}
       />
 
-      <div data-testid="pastor-care-brief">
+      <SectionNav
+        items={[
+          { href: "#brief", label: t("groupBriefTitle") },
+          { href: "#journey", label: tc("journey.title") },
+          { href: "#shared", label: t("sharedTitle") },
+          { href: "#trend", label: t("trendTitle") },
+          { href: "#tools", label: t("moreTools") },
+        ]}
+      />
+
+      <div id="brief" data-testid="pastor-care-brief" className="scroll-mt-28">
         <CareBriefCard analysis={data.analysis} title={t("groupBriefTitle")} />
       </div>
 
-      <Card>
+      <div id="journey" className="scroll-mt-28">
+        <GroupJourney journey={data.journey} />
+      </div>
+
+      <Card id="trend" className="scroll-mt-28">
         <CardHeader>
           <CardTitle>{t("trendTitle")}</CardTitle>
           <CardDescription>{t("trendHint")}</CardDescription>
@@ -74,8 +94,9 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-1">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start">
+        <MobileCollapse title={t("moreTools")} className="order-2 scroll-mt-28 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1">
+        <div className="flex flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>{t("themesTitle")}</CardTitle>
@@ -153,7 +174,7 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                               {e.statusHistory.map((entry) => {
                                 const actor = actorLabel(entry);
                                 return (
-                                  <li key={`${entry.status}-${entry.at}`} className="break-words">
+                                  <li key={`${entry.status}-${entry.at}`} className="[overflow-wrap:anywhere]">
                                     <span className="font-medium text-ink">{statusLabel(entry.status)}</span>
                                     {" · "}
                                     {actor && (
@@ -220,9 +241,10 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
             </CardContent>
           </Card>
         </div>
+        </MobileCollapse>
 
-        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
-          <Card data-testid="pastor-timeline">
+        <div className="order-1 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1">
+          <Card id="shared" data-testid="pastor-timeline" className="scroll-mt-28">
             <CardHeader>
               <CardTitle>{t("sharedTitle")}</CardTitle>
               <CardDescription>{t("sharedHint")}</CardDescription>
@@ -249,16 +271,28 @@ export default async function PastorGroupCarePage({ params }: { params: Promise<
                         </li>
                       );
                     }
+                    const prayerTier = e.kind === "prayer" ? prayerSeverityOf(e) : "none";
                     return (
                       <li key={e.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="text-compact font-medium text-ink-soft">{tc(`kinds.${e.kind}`)}</span>
+                          <span className="rounded-[6px] bg-paper-deep px-1.5 py-0.5 text-compact leading-tight font-medium text-ink-soft">
+                            {tc(`kinds.${e.kind}`)}
+                          </span>
                           <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
                           {p.displayName && <span className="font-medium text-ink">{p.displayName}</span>}
                           {e.kind === "follow_up" && <span className="text-compact font-medium text-primary">{statusLabel(e.status)}</span>}
                         </div>
                         {e.kind === "checkin" && p.body && <p className="text-ink">{p.body}</p>}
-                        {e.kind === "prayer" && <p className="text-ink">{p.body}</p>}
+                        {e.kind === "prayer" && (
+                          <>
+                            {prayerTier !== "none" && (
+                              <div>
+                                <SeverityBadge severity={prayerTier} />
+                              </div>
+                            )}
+                            <p className="text-ink">{p.body}</p>
+                          </>
+                        )}
                         {e.kind === "care_note" && (
                           <>
                             <p className="font-medium text-ink">{e.title}</p>

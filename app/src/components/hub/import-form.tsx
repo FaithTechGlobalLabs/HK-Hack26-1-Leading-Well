@@ -3,15 +3,17 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Upload } from "lucide-react";
 import { importConnectorAction, type ImportState } from "@/app/pastor/care/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Label, Textarea } from "@/components/ui/input";
 
-export function HubImportForm({ connectorId, sample }: { connectorId: string; sample: string }) {
+export function HubImportForm({ connectorId }: { connectorId: string }) {
   const t = useTranslations("hub");
   const router = useRouter();
   const [state, action] = useActionState<ImportState, FormData>(importConnectorAction, {});
   const [csv, setCsv] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
   const lastImported = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (state.imported !== undefined && state.imported !== lastImported.current) {
@@ -25,28 +27,37 @@ export function HubImportForm({ connectorId, sample }: { connectorId: string; sa
       <input type="hidden" name="connector" value={connectorId} />
       <div className="flex flex-col gap-1">
         <Label htmlFor={`file-${connectorId}`}>{t("fileLabel")}</Label>
-        <Input
-          id={`file-${connectorId}`}
-          name="file"
-          type="file"
-          accept=".csv,text/csv"
-          className="h-auto py-1.5 file:mr-3 file:cursor-pointer file:rounded-[8px] file:border-0 file:bg-paper-deep file:px-3 file:py-1.5 file:text-compact file:font-medium file:text-ink"
-        />
+        <label
+          htmlFor={`file-${connectorId}`}
+          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-dashed border-ink-soft/30 bg-paper-deep/50 px-3 text-body transition-colors hover:border-primary/40 hover:bg-accent/50 focus-within:ring-2 focus-within:ring-primary"
+        >
+          <Upload className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="shrink-0 font-medium text-primary">{t("chooseFile")}</span>
+          <span className="min-w-0 truncate text-compact text-ink-soft">{fileName ?? t("noFileChosen")}</span>
+          <input
+            id={`file-${connectorId}`}
+            name="file"
+            type="file"
+            accept=".csv,text/csv"
+            className="sr-only"
+            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+          />
+        </label>
       </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor={`csv-${connectorId}`}>{t("pasteLabel")}</Label>
         <Textarea
           id={`csv-${connectorId}`}
           name="csv"
-          rows={3}
           value={csv}
           onChange={(e) => setCsv(e.target.value)}
-          className="min-h-20 font-mono text-compact"
-          placeholder={sample}
+          rows={2}
+          className="min-h-16 flex-1 font-mono text-compact"
+          placeholder={t("pastePlaceholder")}
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton variant="secondary" pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
+        <SubmitButton pendingText={t("importing")} data-testid={`hub-import-submit-${connectorId}`}>
           {t("import")}
         </SubmitButton>
         {state.imported !== undefined && (

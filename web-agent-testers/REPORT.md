@@ -1,78 +1,61 @@
-# web-agent-testers report
+# Leading Well UI QA report
 
-Site http://localhost:3218 (local demo, MOCK_AI=1) on 2026-12-26; personas: nadia (Desktop Chrome, 1280x720), tom (iPhone SE, WebKit, 320 px), arjun (Galaxy S24, Chromium, 360 px, increased contrast). Checked the `/pastor/care` attention queue and its links to group care pages.
+Site: http://localhost:3000 (production build, offline demo mode: no Supabase, `MOCK_AI=1`). Date: 2026-12-28. Personas: nadia (Desktop Chrome, chromium, en-GB), tom (iPhone SE, webkit, en-GB), arjun (Galaxy S24, chromium, en-IN, increased contrast). ines (Firefox) was skipped because the Firefox engine would not start.
 
 ## Problems (most serious first)
 
-1. **Header brand link target is under 24 px high (minor, sure).** The "Leading Well Demo" link in the header measures 134.5 x 18.8 px on `/pastor/care` and every page checked, below the 24 x 24 px minimum. Seen by all three personas on desktop and phone. Recorded as a known bug in tom's and arjun's saved tests. Screenshot: `web-agent-testers/runs/arjun/062.png`, `web-agent-testers/runs/tom/023.png`. This is existing site-wide header chrome, not part of the attention queue.
-2. **Other small links flagged on the start page and `/pastor/care` footer (minor, sure).** "Open member care link" (153 x 21 px), "Open the demo survey" (149 x 21 px), "Study catalog" (91 x 21 px), "Privacy notice" (85 x 19 px). Flagged by the screen list on `/` and `/pastor/care`; outside the queue. Screenshots: `web-agent-testers/runs/tom/002.png`, `web-agent-testers/runs/tom/042.png`, `web-agent-testers/runs/tom/056.png`.
-3. **All three queue links share the accessible name "Open group care" (minor, sure).** Each item has exactly one correctly sized link (246 x 36 px on iPhone SE, 286 x 36 px on Galaxy S24) pointing to the right group page, but a screen-reader link list hears "Open group care" three times. Seen by nadia and tom. Screenshots: `web-agent-testers/runs/nadia/002.png`, `web-agent-testers/runs/tom/004.png`, `web-agent-testers/runs/tom/059.png`.
-4. **Follow-up queue item inherits its group's "Crisis" badge (minor, may be intended).** Item 2 shows "Crisis" beside "Check in with Ben after two missed meetings" with reason "Overdue follow-up"; on a quick scan arjun read it as a second crisis item. The change spec requires follow-ups to inherit their group's severity, so this may be intended. Screenshot: `web-agent-testers/runs/arjun/063.png`.
-5. **Tooling limits (not app bugs).** axe-core was not installed, so `wat axe` was not run. Arjun's increased-contrast rendering could not be emulated by `wat`; contrast was measured on default rendering and passed (5.96:1 to 17.29:1). tom could not name-check the header Menu control through `wat` (the screen list labels it `control "Menu"`); not recorded as a bug.
-6. **Replay note.** Replaying the generated tests exposed a Next.js route-announcer collision: after navigation, `getByText` for a group name matched both the page heading and Next's `#__next-route-announcer__`. The affected trace checkpoints were pinned to `nth: 0` and recompiled with `wat compile`; all six tests then passed with no model using `NODE_PATH="$PWD/app/node_modules" BASE_URL=http://localhost:3218 npx --prefix app playwright test -c web-agent-testers/playwright.config.ts --workers=1` (6 passed, Chromium for nadia/arjun and WebKit for tom).
+1. **Prayer reaction buttons failed "Label in Name" (axe-core serious, WCAG 2.5.3)** — seen by nadia (4 buttons on `/care/demo-care`) and arjun (4 member and 5 leader buttons); screenshots `runs/nadia/174.png`, `runs/arjun/108.png`, `runs/arjun/200.png`. Visible text was "🙏 Pray · 4" / "🙏 Prayed · 5" while `aria-label` was "Pray for this request" / "Remove your prayer", so the visible label and count were not in the accessible name. **Fixed after QA**: the conflicting `aria-label` was removed so the accessible name is the visible text including the count, with `aria-pressed` announcing toggle state; the `aria` keys were removed from both catalogs. Leader rows still have several identically named "Mark answered" buttons (pre-existing, minor).
 
-## What worked well
+2. **Starting a follow-up from a prayer alert was silent, left the alert unchanged and allowed repeat taps to create duplicates** — seen by nadia (`runs/nadia/261.png`, `262.png`), tom (`runs/tom/294.png`, `295.png`), arjun (`runs/arjun/162.png`, `178.png`, `197.png`) on `/leader/care/group-demo`. The due date cleared, no confirmation appeared, and the follow-up only showed far down in the Care hub; tapping again created duplicate "Reach out after prayer alert" follow-ups. No prayer body was copied (correct). **Fixed after QA**: `reach-out.tsx` is now a client island that shows "Follow-up created and added to the care hub timeline." (`reach-out-created-<id>`) and replaces the form after success, preventing repeat taps in the same view; the due date is controlled and preserved on failure. The server still does not deduplicate an identical reach-out submitted after a full reload.
 
-- The queue is visible immediately after "Continue as a pastor": heading, hint, three ranked items (crisis group, crisis shared follow-up, steady group) and clear one-line reasons, with no sideways scrolling, cut text or hidden content at 1280, 360 and 320 px widths.
-- Every queue entry has one "Open group care" link that lands on the correct group care page (`/pastor/care/group-demo` for the first two items, `/pastor/care/group-demo-2` for the steady group) and "Care overview" returns to the queue.
-- Privacy held in all three runs: the crisis item shows only "Safety concern" with no member name or text, while the only name in the queue ("Ben") belongs to a follow-up shared with the pastor. Muted queue text passed contrast checks.
+3. **Group journey table was clipped and lost week context on narrow phones** — seen by tom (`runs/tom/244.png`, `245.png`, `372.png`, `373.png`) and arjun (`runs/arjun/130.png`, `211.png`, `212.png`, `276.png`) on `/leader/care/group-demo` and `/pastor/care/group-demo`. The 9-column 720 px table sat in a 246–286 px scroll box; headers were cut and scrolling right hid the week column. **Fixed after QA**: below container width `@2xl` the journey renders stacked weekly cards with all eight stats labelled and readable (no sideways scroll, `journey-weeks-mobile` / `journey-mobile-week-*`); the table remains for wider screens with a sticky Week column and a reduced minimum width.
+
+4. **Small tap targets under 24 px** — seen by tom (`runs/tom/400.png`, `401.png`), nadia (`runs/nadia/214.png`, `287.png`, `381.png`), arjun (`runs/arjun/080.png`, `081.png`, `086.png`, `126.png`, `227.png`). Header brand link "Leading Well Demo" (~135–137 × 19–21 px, every page), "Open Up" link (~256 × 17 px) and footer "Privacy notice" (~82 × 19 px) on `/care/demo-care`, "Plan studies" (75 × 21 px) on the leader care page, "Open planning page" (125 × 21 px), landing links (~150 × 21 px). These are pre-existing shared chrome/footer links rather than the prayer-board or journey surfaces; reported for a separate chrome fix.
+
+5. **"Pilot privacy notice" disclosure could not be targeted by role/name in the tester tool** — seen by tom, nadia (`runs/nadia/187.png`), arjun (`runs/arjun/099.png`) on `/care/demo-care`. The native `<details><summary>` was flagged as having no name/label for `wat click`, but it is focusable with a clear ring and opens with Enter; the open content correctly includes "An anonymous browser reference stored on this device supports prayer reactions and seen counts without identifying you." (and the Traditional Chinese equivalent). Likely a tooling limitation; no functional bug for keyboard or pointer users.
+
+6. **Pastor journey "Answered 0" wording while a leader sees an answered prayer** — seen by nadia (`runs/nadia/300.png`, `301.png`, `252.png`) on `/pastor/care/group-demo`. Unshared non-crisis prayers reach the pastor only as contentless aggregate placeholders when their severity is watch or concern; an unshared answered prayer with no severity is intentionally invisible to the pastor, so the bucket shows 0 and its text never appears (privacy checks passed). The empty-milestone copy was tightened after QA to "No answered prayers to show in the last 12 weeks." (zh: "過去 12 週暫無可顯示的已蒙應允代禱。") so it does not imply none exist. Aggregate Watch/Concern counts including unshared prayers are intentional and documented.
+
+7. **Attention queue shows a red Crisis badge on an overdue follow-up** — seen by nadia (`runs/nadia/290.png`) on `/pastor/care`. Follow-up items inherit their group's Crisis severity (pre-existing queue behavior), while their reason line says "Overdue follow-up". Reported; not introduced by this change.
+
+8. **New group has no way to create a care link** — seen by nadia (`runs/nadia/343.png`, `353.png`). A newly created group shows "No care link is set up for this group yet." with no create action. Pre-existing; reported.
+
+9. **Minor observations** — seen by nadia, tom, arjun. The leader New group form defaults Language to 繁體中文 in the English UI and a newly created group shows the leader as "Group leader" in the pastor view (pre-existing). Prayer-alert cards share the same title and anonymous label, distinguished only by date. All attention-queue links have the same accessible name "Open group care". The header Menu control could not be measured by the tool. The demo seed contains no Crisis prayer, so the crisis prayer-alert card was not exercised in the browser (it is covered by service and unit tests).
+
+## What works well
+
+- Member prayer board: one-per-browser reaction toggle persists across reloads and repeat visits do not double-count seen counts (verified by all three personas); the privacy notice explains the anonymous browser reference.
+- Leader/pastor views: severity-sorted prayer board with Concern/Watch badges, concern alerts show severity, date and anonymous label without copying prayer bodies, created follow-ups are generic and unshared prayer content never reaches pastor lists or props.
+- Group journey: 12 weekly Hong Kong weeks, suppressed averages ("Hidden" / "Not enough check-ins"), answered milestones for visible prayers, aggregate severity counts for pastors, and a clean empty state on a new group. Axe contrast checks passed and no error banners appeared.
+
+## Replay (no model)
+
+Replayed the 16 current-run tests against a rebuilt production app (`BASE_URL=http://localhost:3000`, demo mode, fresh store with staff consent pre-accepted to match the shared live session, `NODE_PATH=$PWD/app/node_modules npx --prefix app playwright test -c web-agent-testers/playwright.config.ts --workers=1`): **4 passed, 12 failed**. All 12 failures trace to the traces being recorded against the pre-fix UI or to shared live-session state, not to remaining product defects:
+
+- Stale accessible-name locators from the recorded Label in Name bug: `arjun-member-prayer-reaction`, `nadia-member-reaction-repeat-visit` look for `button "Remove your prayer"` / `"Pray for this request"`, which the accessibility fix intentionally replaced with the visible "Pray · N" / "Prayed · N" name. Recompile these traces.
+- Stale copy or layout expectations from the post-QA fixes: `arjun-pastor-care-overview` and `nadia-pastor-care-journey` expect the old "No answered prayers in the last 12 weeks." wording; `tom-leader-prayer-board-and-journey`, `arjun-leader-care-hub` and `tom-pastor-care-overview-and-journey` call `getByText("Week")`, which now matches all 12 mobile week cards on narrow screens (strict-mode ambiguity) because the clipped scroll table was replaced by stacked cards. Recompile these traces against the new layout.
+- Shared live-session state assumptions: `nadia-new-group-empty-journey` clicks a hard-coded group UUID created during the live session; `arjun-leader-empty-group-journey` uses `open-care-hub.nth(2)`; `nadia-leader-prayer-alerts-journey` expects a single exact "Reach out after prayer alert" row while an earlier replayed test had already created one in the shared store; `nadia-pastor-care-journey` unconditionally clicks `consent-accept` when staff consent was already accepted for the replay.
+- Timing/tooling brittleness: `nadia-member-prayer-board` reaches the privacy notice with a fixed Tab count that is sensitive to focus timing; `tom-member-prayer-board` reloads the member page while the view-recording island's one-time `router.refresh()` is still settling and asserts an exact shared seen count; `tom-pastor-care-overview-and-journey` relies on the empty group created during the live session (`open-group-care.nth(1)`).
+
+The four passing replays without a model are `tom-member-visit-counts`, `tom-sign-in-leader`, `tom-leader-small-targets` and `arjun-member-privacy-notice`; `nadia-member-prayer-board`'s only mismatch is the fixed-Tab privacy-notice step. After these fixes the generated traces should be recompiled and replayed again for a clean baseline.
 
 ## Tests
 
-- `web-agent-testers/tests/nadia-pastor-attention-queue.spec.ts`: desktop Chrome path through the queue heading, hint, ranked items, first group care link and back; known bugs: none.
-- `web-agent-testers/tests/nadia-queue-item-links.spec.ts`: desktop Chrome path following the follow-up link and steady-group link to their group care pages and back; known bugs: none.
-- `web-agent-testers/tests/tom-pastor-attention-queue.spec.ts`: iPhone SE path through all three queue links and back; known bug: header brand link target under 24 px.
-- `web-agent-testers/tests/tom-pastor-queue-phone-check.spec.ts`: iPhone SE queue visibility, link accessible name and 24 px target checks; known bugs: none.
-- `web-agent-testers/tests/arjun-attention-queue.spec.ts`: Galaxy S24 queue content, contrast and link target checks; known bug: header brand link target under 24 px.
-- `web-agent-testers/tests/arjun-queue-to-group.spec.ts`: Galaxy S24 path following the first queue link to the Tuesday Night Care Group page and back; known bugs: none.
+Current-run generated tests (2026-12-28) are in `web-agent-testers/tests/`; older 2026-12-26/27 tests from the previous QA run remain alongside them.
 
-Screenshots: `web-agent-testers/runs/<persona>/`, merged HTML report: `web-agent-testers/report/index.html`.
-
-## Weekly digest copy run (2026-12-27)
-
-Site http://localhost:3218 (local demo, MOCK_AI=1); personas: nadia (Desktop Chrome, 1280x720) and tom (iPhone SE, WebKit, 320 px). Checked the `/leader` page header copy control for the weekly digest.
-
-### Result
-
-- The "Copy weekly summary" button sits at the top right of `/leader` on desktop and below the subtitle on iPhone SE, with no horizontal scroll or cut text. It measures 189.1 x 36 px, has the accessible name "Copy weekly summary" from its text, and its 13 px label has 17.29:1 contrast on both viewports.
-- Clicking it shows "Copied" on the button. Screenshots: `web-agent-testers/runs/nadia/033.png`, `web-agent-testers/runs/nadia/037.png`, `web-agent-testers/runs/tom/066.png`, `web-agent-testers/runs/tom/070.png`.
-- No new problems were found for the copy control. The existing site-wide header brand link target under 24 px was still flagged on both viewports and remains out of scope for this change.
-- Replay note: the saved trace that first ran through the pilot consent gate depends on whether the demo store already has staff consent, so it was re-saved after consent was accepted. With leader and pastor consent present in the running demo store, all eight generated tests pass with no model using `NODE_PATH="$PWD/app/node_modules" BASE_URL=http://localhost:3218 npx --prefix app playwright test -c web-agent-testers/playwright.config.ts --workers=1` (8 passed: the six attention queue tests plus the two copy-control tests).
-
-### New tests
-
-- `web-agent-testers/tests/nadia-copy-weekly-digest.spec.ts`: desktop Chrome path signing in as the demo leader, checking the copy control's target size, accessible name and contrast, then clicking it; known bugs: none.
-- `web-agent-testers/tests/tom-copy-weekly-digest-phone.spec.ts`: iPhone SE path checking the same three measures and the copy click on a 320 px viewport; known bugs: none.
-- Traces: `web-agent-testers/traces/nadia-copy-weekly-digest.trace.json`, `web-agent-testers/traces/tom-copy-weekly-digest-phone.trace.json`.
-
-
-## Phase 1 and Phase 2 remediation run (2026-12-27)
-
-Site http://localhost:3218 (local demo, `MOCK_AI=1`, fresh `DEMO_DATA_FILE`, empty Supabase and OpenAI env); personas: nadia (Desktop Chrome, 1280x720) and tom (iPhone SE, WebKit, 320 px). Leader and pastor staff consent were accepted in the demo store before the runs. The root Playwright scaffold and root `node_modules` have been removed; replay from the repository root uses the app's Playwright and its installed WebKit browser.
-
-### What was checked
-
-- **Phase 1 follow-up lifecycle (nadia and tom):** signed in as the demo leader, opened `/leader/care/group-demo`, created a follow-up (`Wat nadia lifecycle probe` / `Wat tom lifecycle probe`), and moved it open to contacted, done and reopened. The status text and persisted status trail updated each time. On nadia, Mark contacted was clicked and Mark done/Reopen were activated through Tab and Enter; after every transition keyboard focus was on the stable `follow-up-status-*` element rather than the document body, and the focus ring was visible. On tom the same focus target held after tap, contacted -> done -> reopened, and all three trail entries rendered.
-- **Accessibility measures:** follow-up buttons measured 123.1 x 36 px (Mark contacted), 91.5 x 36 px (Mark done) and 72.8 x 36 px (Reopen), all above the 24 px target minimum, with accessible names from their text and 17.29:1 text contrast (15.33:1 on the pressed Reopen state noted during measurement). The status element measured 17.29:1. On the 320 px phone no page reported sideways scrolling (`wat` would print a sideways warning when `scrollWidth` exceeds the viewport).
-- **Phase 2 weekly action list (nadia and tom):** on `/leader`, verified the "This week" section and Hong Kong week range, follow-up/support/signal rows and dates, and that each row's "Open group care" link measured 103.5 x 24 px with accessible name "Open group care" and 7.47:1 contrast; row text measured 17.29:1 and empty-state text 5.96:1. Following the link landed on `/leader/care/group-demo`. Created an empty group and verified "No actions this week." on desktop and at 320 px with no sideways scrolling or cut controls. The weekly copy control was re-checked on both viewports (189.1 x 36 px, accessible name "Copy weekly summary", 17.29:1) and clicking showed "Copied".
-
-### Findings
-
-- No blockers in the Phase 1 follow-up lifecycle or Phase 2 weekly action list. The focus retention and live-region behavior covered by the app e2e tests held; the wat traces record the stable status focus checkpoints and trail visibility.
-- The pre-existing site-wide header brand link remains under 24 px high on desktop and phone (134 x 19 px on tom, 178 x 21 px on nadia), and the repeated "Open group care" link label remains a minor screen-reader repetition, both already reported above and out of scope for this run.
-- Replay needs a demo store that already has leader and pastor staff consent accepted and retains the recorded follow-up rows and empty group from these runs; the follow-up lifecycle traces target the recorded row identifiers. Ambiguous text checkpoints were pinned to `nth: 0`, and an explicit sign-in URL wait was added to the new follow-up traces, then recompiled with `wat compile`. The demo server must stay running on port 3218.
-
-### New tests and replay
-
-- `web-agent-testers/tests/nadia-follow-up-lifecycle.spec.ts` (trace `web-agent-testers/traces/nadia-follow-up-lifecycle.trace.json`)
-- `web-agent-testers/tests/tom-follow-up-lifecycle-phone.spec.ts` (trace `web-agent-testers/traces/tom-follow-up-lifecycle-phone.trace.json`)
-- `web-agent-testers/tests/nadia-weekly-action-list.spec.ts` (trace `web-agent-testers/traces/nadia-weekly-action-list.trace.json`)
-- `web-agent-testers/tests/tom-weekly-action-list-phone.spec.ts` (trace `web-agent-testers/traces/tom-weekly-action-list-phone.trace.json`)
-
-Replay all 12 generated tests without a model from the repository root:
-
-```
-NODE_PATH="$PWD/app/node_modules" BASE_URL=http://localhost:3218 npx --prefix app playwright test -c web-agent-testers/playwright.config.ts --workers=1
-```
-
-Result: 12 passed (Chromium for nadia/arjun, WebKit for tom), including the six earlier attention-queue tests and the two earlier copy-control tests. The HTML report is regenerated with `wat report` at `web-agent-testers/report/index.html`; new screenshots are under `web-agent-testers/runs/nadia/` and `web-agent-testers/runs/tom/`.
+- `nadia-member-prayer-board.spec.ts` — `/care/demo-care` board, privacy notice via keyboard, reaction toggle persistence; known bug: footer Privacy notice target 81.7 × 18.8 px.
+- `nadia-member-reaction-repeat-visit.spec.ts` — reaction + seen counts stable across reload for the same browser.
+- `nadia-leader-prayer-alerts-journey.spec.ts` — `/leader/care/group-demo` alerts, reach-out follow-up, severity board and journey; known bug: Plan studies target 75.4 × 21 px.
+- `nadia-pastor-care-journey.spec.ts` — `/pastor/care` and both group care pages, aggregate counts, hidden unshared content, journey.
+- `nadia-new-group-empty-journey.spec.ts` — creates a group and checks the empty journey on leader and pastor views.
+- `tom-member-prayer-board.spec.ts` — phone member board, keyboard privacy notice, reaction toggle; known bug: seen count flaky on the shared demo store.
+- `tom-member-visit-counts.spec.ts` — phone reload confirms seen counts do not double.
+- `tom-sign-in-leader.spec.ts` — demo leader sign-in.
+- `tom-leader-prayer-board-and-journey.spec.ts` — phone leader alerts, reach-out, journey.
+- `tom-pastor-care-overview-and-journey.spec.ts` — phone pastor overview, group care, empty group.
+- `tom-leader-small-targets.spec.ts` — records Plan studies and header brand small-target bugs.
+- `arjun-member-prayer-reaction.spec.ts` — phone reaction toggle, accessible name and target size; reports the Label in Name bug on the pre-fix build.
+- `arjun-member-privacy-notice.spec.ts` — keyboard-opened privacy notice mentions the browser reference.
+- `arjun-leader-care-hub.spec.ts` — phone leader alerts, reach-out, board and journey; reports reach-out feedback and journey clipping bugs on the pre-fix build.
+- `arjun-pastor-care-overview.spec.ts` — phone pastor aggregate counts, shared severity and hidden unshared content.
+- `arjun-leader-empty-group-journey.spec.ts` — phone empty group journey.

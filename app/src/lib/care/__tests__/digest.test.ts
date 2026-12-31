@@ -53,6 +53,9 @@ function analysisOf(signals: Signal[] = [], overrides: Partial<CareAnalysis> = {
       latestAttendanceRate: null,
       hubRecords: 0,
       crisisFlags: 0,
+      watchPrayers: 0,
+      concernPrayers: 0,
+      crisisPrayers: 0,
     },
     suppressed: false,
     summary: { en: "Summary.", zh: "摘要。" },
@@ -66,8 +69,12 @@ function signal(code: Signal["code"], level: Signal["level"], evidenceIds: strin
       return { code, level: "crisis", evidenceIds };
     case "support_request":
       return { code, level: "concern", evidenceIds };
+    case "prayer_concern":
+      return { code, level: "concern", evidenceIds, count: evidenceIds.length };
     case "contact_request":
       return { code, level: "watch", evidenceIds };
+    case "prayer_watch":
+      return { code, level: "watch", evidenceIds, count: evidenceIds.length };
     case "low_trend":
       return { code, level: "concern", evidenceIds, recentAvg: 2, priorAvg: null, recentCount: 3, lowRatio: 1 };
     case "leader_capacity":
@@ -346,7 +353,9 @@ describe("formatWeeklyDigestText", () => {
   const signalLabels: Record<Signal["code"], string> = {
     crisis: "Safety concern",
     support_request: "Leader support request",
+    prayer_concern: "Prayer raised a concern",
     contact_request: "Member asked for contact",
+    prayer_watch: "Prayer to watch",
     low_trend: "Low or declining check-ins",
     leader_capacity: "Leader capacity low",
     attendance_drop: "Attendance dropped",

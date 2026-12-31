@@ -1,0 +1,185 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[3] click --role button --name "Reset demo data"
+    URL: http://127.0.0.1:3310/
+[4] wait --testid demoSurveyTitle
+    URL: http://127.0.0.1:3310/
+[5] click --testid demo-pastor
+    URL: http://127.0.0.1:3310/
+[6] wait --url /pastor/care$
+    URL: http://127.0.0.1:3310/pastor/care
+[7] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/pastor/care
+[8] wait --testid pastor-care-page
+    URL: http://127.0.0.1:3310/pastor/care
+[9] wait --testid attention-queue
+    URL: http://127.0.0.1:3310/pastor/care
+[10] text --testid attention-item-group-group-demo
+Crisis
+
+Tuesday Night Care Group
+
+Safety concern
+
+Open group care
+    URL: http://127.0.0.1:3310/pastor/care
+[11] attr --testid attention-link-group-group-demo --name href
+/pastor/care/group-demo
+    URL: http://127.0.0.1:3310/pastor/care
+[12] count --testid attention-item-follow-up-ev-followup-1
+1
+    URL: http://127.0.0.1:3310/pastor/care
+[13] text --testid support-requests
+Leader support requests
+
+Leaders asked for help caring for their group.
+
+Leader Demo
+Tuesday Night Care Group
+2026-12-27
+
+I feel under-equipped to support a member walking through grief.
+
+Mark resolved
+    URL: http://127.0.0.1:3310/pastor/care
+[14] text --all --testid group-brief
+Tuesday Night Care Group
+
+Leader Demo
+
+Crisis
+
+A recent check-in or prayer raised a safety concern. Please follow up with care today. A group leader has asked for support in the last 14 days. 2 prayers raised a concern-level pastoral need in the last 14 days. 1 prayer is worth watching in the last 14 days. Attendance dropped 37% over the last two gatherings. 1 follow-up is overdue.
+
+Safety concern
+Leader support request
+Prayer raised a concern
+Prayer to watch
+Attendance dropped
+Overdue follow-ups
+
+Grief & loss 3 · Anxiety & worry 2 · Loneliness 2 · Rest, tiredness & burnout 2
+
+Check-ins (28 days): 6
+Overdue follow-ups: 1
+Open prayers: 2
+Watch prayers: 1
+Concern prayers: 2
+Crisis prayers: 0
+Open group care
+Friday Women's Group
+
+May Chan
+
+Steady
+
+No early-warning signals in the last 28 days. Keep checking in.
+
+Check-ins (28 days): 4
+Overdue follow-ups: 0
+Open prayers: 2
+Watch prayers: 0
+Concern prayers: 0
+Crisis prayers: 0
+Open group care
+    URL: http://127.0.0.1:3310/pastor/care
+[15] text --testid pastor-prayers
+Prayers shared with you
+
+Only prayers explicitly shared with the pastor appear here.
+
+Anonymous
+Tuesday Night Care Group
+Concern
+2026-12-25
+
+Please pray for my mother who is in hospital. I feel alone in this.
+
+4 people prayed
+Leader Demo
+Tuesday Night Care Group
+2026-12-24
+
+Pray for wisdom and rest as I shepherd this group.
+
+5 people prayed
+Anonymous
+Friday Women's Group
+2026-12-26
+
+Please pray for my studies.
+
+1 person prayed
+May Chan
+Friday Women's Group
+2026-12-25
+
+Pray for our group to grow in trust.
+
+3 people prayed
+    URL: http://127.0.0.1:3310/pastor/care
+[16] count --text "wrestling with doubt"
+0
+    URL: http://127.0.0.1:3310/pastor/care
+[17] count --text "Please pray for my family relationships."
+0
+    URL: http://127.0.0.1:3310/pastor/care
+[18] click --testid attention-link-group-group-demo
+    URL: http://127.0.0.1:3310/pastor/care
+[19] wait --url group-demo$
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[20] wait --testid pastor-group-care
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[21] wait --testid pastor-care-brief
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[22] wait --testid pastor-timeline
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[23] count --testid safety-flag
+1
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[24] count --text "wrestling with doubt"
+0
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[25] count --text "Some days I feel hopeless"
+0
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[26] text --selector '[data-testid="safety-flag"]'
+Safety flag raised
+2026-12-27
+
+A member raised a safety concern. Their name and text are not shown.
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[27] text --selector '[data-testid="pastor-timeline"] li:has-text("Please pray for my mother")'
+Prayer
+2026-12-25
+Concern
+
+Please pray for my mother who is in hospital. I feel alone in this.
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[28] wait --testid group-journey
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[29] count --selector '[data-testid^="journey-week-"]'
+12
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[30] text --testid journey-milestones-empty
+No answered prayers to show in the last 12 weeks.
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[31] wait --testid pastor-follow-ups
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[32] text --testid follow-up-status-ev-followup-1
+Open
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[33] click --testid follow-up-mark-contacted-ev-followup-1
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[34] wait --count 1 --testid follow-up-trail-ev-followup-1
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[35] text --testid follow-up-status-ev-followup-1
+Contacted
+    URL: http://127.0.0.1:3310/pastor/care/group-demo
+[36] text --testid follow-up-trail-ev-followup-1
+Status history
+
+Contacted · Pastor Demo (Pastor) · Dec 28, 2026, 9:21 PM
+    URL: http://127.0.0.1:3310/pastor/care/group-demo

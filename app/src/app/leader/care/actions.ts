@@ -1,17 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { getRepo } from "@/lib/data";
 import {
   createCareNote,
   createFollowUp,
-  prayForRequest,
+  createPrayerReachOut,
   requestSupport,
   resolveSupportRequest,
   setFollowUpStatus,
   setPrayerStatus,
   submitLeaderCheckin,
   submitLeaderPrayer,
+  toggleLeaderPrayerReaction,
 } from "@/lib/care/service";
 import { keywordCrisis } from "@/lib/engine/pii";
 import { requireUser } from "@/lib/services";
@@ -59,11 +61,55 @@ export async function prayForGroupRequestAction(groupId: string, prayerId: strin
   try {
     const repo = getRepo();
     const user = await requireUser(repo);
-    const result = await prayForRequest(prayerId, { kind: "leader", user, groupId }, repo);
+    const result = await toggleLeaderPrayerReaction(groupId, prayerId, user, repo);
     if (result.ok) revalidateGroup(groupId);
     return result;
   } catch {
     return { ok: false };
+  }
+}
+
+export async function createPrayerReachOutAction(groupId: string, prayerId: string, dueAt: string) {
+  try {
+    const repo = getRepo();
+    const user = await requireUser(repo);
+    const t = await getTranslations("leaderHub");
+    const result = await createPrayerReachOut(
+      groupId,
+      user,
+      prayerId,
+      { dueAt, title: t("reachOutTitle") },
+      repo,
+    );
+    if (result.ok) revalidateGroup(groupId);
+    return result;
+  } catch {
+    return { ok: false, error: "invalid" as const };
+  }
+}
+
+export async function createPrayerReachOutStateAction(
+  groupId: string,
+  prayerId: string,
+  _prev: FormActionState,
+  form: FormData,
+): Promise<FormActionState> {
+  const v = { due_at: String(form.get("due_at") ?? "") };
+  try {
+    const repo = getRepo();
+    const user = await requireUser(repo);
+    const t = await getTranslations("leaderHub");
+    const result = await createPrayerReachOut(
+      groupId,
+      user,
+      prayerId,
+      { dueAt: v.due_at, title: t("reachOutTitle") },
+      repo,
+    );
+    if (result.ok) revalidateGroup(groupId);
+    return result.ok ? { ok: true } : { ok: false, error: "invalid", values: v };
+  } catch {
+    return { ok: false, error: "invalid", values: v };
   }
 }
 

@@ -2,9 +2,10 @@
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { analyzeCare } from "../engine";
 import { DemoRepo, resetDemoDb } from "../../data/demo";
 import { SupabaseCareRepo } from "../../data/supabase";
-import { projectForViewer, type CareViewer } from "../privacy";
+import { projectForViewer, visibleAnalysisEvidence, type CareViewer } from "../privacy";
 import type { FollowUpStatusUpdate } from "../repo";
 import type { AppUser } from "../../data/types";
 import type { Evidence, FollowUpEvidence, FollowUpStatus, FollowUpStatusChange, NewEvidence } from "../types";
@@ -29,10 +30,13 @@ const adminState = vi.hoisted(() => ({
   id: "sb-shared-followup",
   row: { payload: { title: "Existing payload title" } as Record<string, unknown> },
   patches: [] as Record<string, unknown>[],
+  rpcHandler: null as null | ((name: string, args: any) => Promise<{ data: any; error: any }> | { data: any; error: any }),
 }));
 
 vi.mock("../../supabase/admin", () => ({
   createSupabaseServiceClient: () => ({
+    rpc: async (name: string, args: any) =>
+      adminState.rpcHandler ? adminState.rpcHandler(name, args) : { data: null, error: null },
     from: (table: string) => {
       if (table !== "care_evidence") throw new Error(`unexpected table: ${table}`);
       return {
@@ -68,8 +72,27 @@ function fixtures(): Evidence[] {
     leaderCheckin("leader-checkin", 1, "user-leader", { shareWithPastor: true }),
     prayer("group-prayer", 1, { body: "Please pray for my family." }),
     prayer("crisis-prayer", 1, { body: "secret crisis prayer", crisis: true }),
-    prayer("pastor-prayer", 1, { body: "Shared with pastor", shareWithPastor: true, author: { role: "member", displayName: "Ben" } }),
+    prayer("pastor-prayer", 1, {
+      body: "Shared with pastor",
+      shareWithPastor: true,
+      author: { role: "member", displayName: "Ben" },
+      severity: "concern",
+    }),
     prayer("leaders-prayer", 1, { body: "Leaders only", visibility: "leaders" }),
+    prayer("watch-prayer", 2, {
+      body: "Watch secret body",
+      themes: { rest: 1 },
+      author: { role: "member", displayName: "Watch Person" },
+      severity: "watch",
+    }),
+    prayer("concern-prayer", 3, {
+      body: "Concern secret body",
+      themes: { grief: 2 },
+      author: { role: "member", displayName: "Concern Person" },
+      severity: "concern",
+      status: "answered",
+      prayedCount: 2,
+    }),
     careNote("shared-note", 1, { shareWithPastor: true, subject: "Ben", body: "Shared note body" }),
     careNote("private-note", 1, { shareWithPastor: false, body: "Private note body" }),
     supportRequest("support", 1),
@@ -108,6 +131,7 @@ function sqlRow(e: Evidence, viewer: CareViewer, redactCheckin: boolean, redactP
       answeredAt: e.answeredAt,
       prayedCount: e.prayedCount,
       crisis: true,
+      severity: e.severity ?? null,
     };
   }
   void viewer;
@@ -134,7 +158,27 @@ function sqlRow(e: Evidence, viewer: CareViewer, redactCheckin: boolean, redactP
     completed_at: e.kind === "follow_up" ? e.completedAt : null,
     resolved_at: e.kind === "support_request" ? e.resolvedAt : null,
     prayed_count: e.kind === "prayer" ? e.prayedCount : 0,
+    severity: e.kind === "prayer" ? e.severity ?? null : null,
   };
+}
+
+function aggregatePastorRow(e: Evidence) {
+  if (e.kind !== "prayer") throw new Error("expected prayer");
+  const row = sqlRow(e, { role: "pastor", userId: pastor.id, groupId: "group-demo" }, false, false);
+  row.payload = {
+    author: { role: "member", displayName: null },
+    body: "",
+    themes: {},
+    visibility: "leaders",
+    shareWithPastor: false,
+    status: e.status,
+    answeredAt: e.answeredAt,
+    prayedCount: e.prayedCount,
+    crisis: false,
+    severity: e.severity,
+    aggregateOnly: true,
+  };
+  return row;
 }
 
 function leaderRows(all: Evidence[]) {
@@ -153,11 +197,24 @@ function pastorRows(all: Evidence[]) {
     .filter((e) => {
       if (e.kind === "event" || e.kind === "attendance" || e.kind === "support_request") return true;
       if (e.kind === "checkin") return e.author.role === "leader" || (e.author.role === "member" && (e.author.shareWithPastor || e.crisis));
-      if (e.kind === "prayer") return (e.author.role === "leader" && e.shareWithPastor) || (e.author.role === "member" && (e.shareWithPastor || e.crisis));
+      if (e.kind === "prayer") {
+        if (e.shareWithPastor || e.crisis) return true;
+        return e.severity === "watch" || e.severity === "concern";
+      }
       if (e.kind === "care_note" || e.kind === "follow_up") return e.shareWithPastor;
       return true;
     })
-    .map((e) => sqlRow(e, { role: "pastor", userId: pastor.id, groupId: "group-demo" }, e.kind === "checkin" && e.author.role === "member" && !e.author.shareWithPastor && e.crisis, e.kind === "prayer" && e.author.role === "member" && !e.shareWithPastor && e.crisis));
+    .map((e) => {
+      if (e.kind === "prayer" && !e.shareWithPastor && !e.crisis && (e.severity === "watch" || e.severity === "concern")) {
+        return aggregatePastorRow(e);
+      }
+      return sqlRow(
+        e,
+        { role: "pastor", userId: pastor.id, groupId: "group-demo" },
+        e.kind === "checkin" && e.author.role === "member" && !e.author.shareWithPastor && e.crisis,
+        e.kind === "prayer" && !e.shareWithPastor && e.crisis,
+      );
+    });
 }
 
 function mockClient(rows: any[]) {
@@ -224,6 +281,238 @@ describe("SupabaseCareRepo parity with DemoRepo", () => {
     const viewer: CareViewer = { role: "pastor", userId: pastor.id, groupId: "group-demo" };
     expect(normalize(viewer, supabaseEvidence, wanted)).toEqual(normalize(viewer, demoEvidence, wanted));
     expect(normalize(viewer, supabaseEvidence, wanted).find((p) => p.evidence.dedupeKey === "test:crisis-prayer")?.redacted).toBe(true);
+  });
+
+  it("maps prayer severity and returns contentless aggregate-only placeholders matching demo analysis", async () => {
+    const supabase = new SupabaseCareRepo(async () => mockClient(pastorRows(all)) as any, async () => pastor);
+    const supabaseEvidence = await supabase.listChurchEvidence("church-demo");
+
+    const concern = supabaseEvidence.find((e) => e.kind === "prayer" && e.dedupeKey === "test:concern-prayer");
+    expect(concern).toMatchObject({
+      severity: "concern",
+      aggregateOnly: true,
+      body: "",
+      themes: {},
+      crisis: false,
+      status: "answered",
+      prayedCount: 2,
+    });
+    if (concern?.kind === "prayer") expect(concern.author).toEqual({ role: "member", displayName: null });
+    const watch = supabaseEvidence.find((e) => e.kind === "prayer" && e.dedupeKey === "test:watch-prayer");
+    expect(watch).toMatchObject({ severity: "watch", aggregateOnly: true, body: "", themes: {} });
+
+    const shared = supabaseEvidence.find((e) => e.kind === "prayer" && e.dedupeKey === "test:pastor-prayer");
+    expect(shared).toMatchObject({ severity: "concern", body: "Shared with pastor" });
+    expect(shared?.kind === "prayer" && shared.aggregateOnly).toBeFalsy();
+
+    const serialized = JSON.stringify(supabaseEvidence.filter((e) => e.kind === "prayer" && e.aggregateOnly));
+    for (const secret of [
+      "Concern secret body",
+      "Concern Person",
+      "Watch secret body",
+      "Watch Person",
+      "grief",
+      "rest",
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
+
+    const viewer: CareViewer = { role: "pastor", userId: pastor.id, groupId: "group-demo" };
+    const shape = (analysis: ReturnType<typeof analyzeCare>) => ({
+      ...analysis,
+      signals: analysis.signals.map(({ evidenceIds, ...rest }) => ({ ...rest, evidenceCount: evidenceIds.length })),
+    });
+    const demoAnalysis = shape(
+      analyzeCare(
+        visibleAnalysisEvidence(viewer, demoEvidence).map((p) => p.evidence),
+        { now: "2026-12-18T12:00:00.000Z", scope: "pastor" },
+      ),
+    );
+    const supaAnalysis = shape(
+      analyzeCare(
+        visibleAnalysisEvidence(viewer, supabaseEvidence).map((p) => p.evidence),
+        { now: "2026-12-18T12:00:00.000Z", scope: "pastor" },
+      ),
+    );
+    expect(supaAnalysis).toEqual(demoAnalysis);
+    expect(supaAnalysis.signals.find((s) => s.code === "prayer_concern")).toMatchObject({ count: 2, evidenceCount: 1 });
+    expect(supaAnalysis.signals.find((s) => s.code === "prayer_watch")).toMatchObject({ count: 1, evidenceCount: 0 });
+  });
+
+  it("matches engagement toggles, seen counts and reaction events across runtimes", async () => {
+    resetDemoDb();
+    const demo = new DemoRepo();
+    const probe: NewEvidence = {
+      dedupeKey: "test:engagement-parity",
+      churchId: "church-demo",
+      groupId: "group-demo",
+      occurredAt: "2026-12-18T11:00:00.000Z",
+      source: { kind: "native", channel: "prayer" },
+      kind: "prayer",
+      body: "Engagement parity prayer",
+      themes: {},
+      author: { role: "member", displayName: null },
+      visibility: "group",
+      shareWithPastor: false,
+      status: "open",
+      answeredAt: null,
+      prayedCount: 0,
+      crisis: false,
+      severity: "concern",
+      consentVersion: null,
+    };
+    await demo.appendEvidence([probe]);
+    const stored = (await demo.listGroupEvidence("group-demo")).find(
+      (e): e is Evidence => e.kind === "prayer" && e.dedupeKey === "test:engagement-parity",
+    );
+    if (!stored) throw new Error("missing engagement probe");
+    const id = stored.id;
+
+    const state = {
+      prayers: new Map<
+        string,
+        { groupId: string; visibility: "group" | "leaders"; crisis: boolean; severity?: string; count: number }
+      >([[id, { groupId: "group-demo", visibility: "group", crisis: false, severity: "concern", count: 0 }]]),
+      reactions: new Set<string>(),
+      views: new Set<string>(),
+      events: [] as { evidenceId: string; createdAt: string }[],
+      createdAt: "2026-12-18T12:00:00.000Z",
+    };
+    const toggle = (prayerId: string, actorRef: string) => {
+      const prayer = state.prayers.get(prayerId);
+      if (!prayer) return { ok: false };
+      const key = `${prayerId}|${actorRef}`;
+      if (state.reactions.has(key)) {
+        state.reactions.delete(key);
+        state.events = state.events.filter((e) => e.evidenceId !== prayerId);
+        prayer.count = Math.max(0, prayer.count - 1);
+        return { ok: true, reacted: false, count: prayer.count };
+      }
+      state.reactions.add(key);
+      state.events.push({ evidenceId: prayerId, createdAt: state.createdAt });
+      prayer.count += 1;
+      return { ok: true, reacted: true, count: prayer.count };
+    };
+    const engagementRows = (actorRef: string | null) =>
+      [...state.prayers.entries()].map(([pid, prayer]) => ({
+        evidence_id: pid,
+        prayed_count: prayer.count,
+        reacted: actorRef != null && state.reactions.has(`${pid}|${actorRef}`),
+        seen_count: [...state.views].filter((v) => v.startsWith(`${pid}|`)).length,
+      }));
+    const rpc = (name: string, args: any) => {
+      if (name === "toggle_member_prayer_reaction") {
+        const prayer = state.prayers.get(args.p_prayer_id);
+        if (
+          !prayer ||
+          prayer.groupId !== "group-demo" ||
+          prayer.visibility !== "group" ||
+          prayer.crisis ||
+          prayer.severity === "crisis" ||
+          !String(args.p_actor_ref).startsWith("m:")
+        ) {
+          return { data: null, error: { message: "ineligible" } };
+        }
+        return { data: toggle(args.p_prayer_id, args.p_actor_ref), error: null };
+      }
+      if (name === "record_member_prayer_views") {
+        let recorded = 0;
+        for (const pid of (args.p_prayer_ids ?? []) as string[]) {
+          const prayer = state.prayers.get(pid);
+          if (
+            !prayer ||
+            prayer.groupId !== "group-demo" ||
+            prayer.visibility !== "group" ||
+            prayer.crisis ||
+            prayer.severity === "crisis"
+          ) {
+            continue;
+          }
+          const key = `${pid}|${args.p_actor_ref}`;
+          if (state.views.has(key)) continue;
+          state.views.add(key);
+          recorded++;
+        }
+        return { data: recorded, error: null };
+      }
+      if (name === "get_member_prayer_engagement") {
+        return { data: engagementRows(args.p_actor_ref), error: null };
+      }
+      if (name === "toggle_leader_prayer_reaction") {
+        const prayer = state.prayers.get(args.p_prayer_id);
+        if (!prayer || prayer.crisis || prayer.severity === "crisis") {
+          return { data: null, error: { message: "ineligible" } };
+        }
+        return { data: toggle(args.p_prayer_id, args.p_actor_ref), error: null };
+      }
+      if (name === "get_leader_prayer_engagement") {
+        return { data: engagementRows(args.p_actor_ref), error: null };
+      }
+      if (name === "group_reaction_events") {
+        return {
+          data: state.events.map((e) => ({
+            group_id: state.prayers.get(e.evidenceId)?.groupId ?? "group-demo",
+            occurred_at: e.createdAt,
+          })),
+          error: null,
+        };
+      }
+      return { data: null, error: null };
+    };
+    adminState.rpcHandler = (name, args) => rpc(name, args);
+    try {
+      const cookieClient = async () =>
+        ({
+          rpc: async (name: string, args: any) => rpc(name, args),
+          from: () => ({
+            select: () => ({
+              eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+            }),
+          }),
+        }) as any;
+      const supabase = new SupabaseCareRepo(cookieClient, async () => leader);
+
+      const beforeEvents = (await demo.listReactionEvents({ groupId: "group-demo" })).length;
+      const memberRef = `m:${"c".repeat(32)}`;
+      const leaderRef = `u:${leader.id}`;
+
+      const demoOn = await demo.togglePrayerReaction(id, memberRef, { token: "demo-care" });
+      const supaOn = await supabase.togglePrayerReaction(id, memberRef, { token: "demo-care" });
+      expect(supaOn).toEqual(demoOn);
+      expect(demoOn).toEqual({ ok: true, reacted: true, count: 1 });
+
+      expect(await demo.recordPrayerViews([id], memberRef, { token: "demo-care" })).toBe(1);
+      expect(await supabase.recordPrayerViews([id], memberRef, { token: "demo-care" })).toBe(1);
+      expect(await demo.recordPrayerViews([id], memberRef, { token: "demo-care" })).toBe(0);
+      expect(await supabase.recordPrayerViews([id], memberRef, { token: "demo-care" })).toBe(0);
+
+      const demoEng = await demo.getPrayerEngagement([id], memberRef, { token: "demo-care" });
+      expect(await supabase.getPrayerEngagement([id], memberRef, { token: "demo-care" })).toEqual(demoEng);
+      expect(demoEng[id]).toEqual({ count: 1, reacted: true, seenCount: 1 });
+
+      expect((await demo.listReactionEvents({ groupId: "group-demo" })).length).toBe(beforeEvents + 1);
+      expect(await supabase.listReactionEvents({ groupId: "group-demo" })).toEqual([
+        { groupId: "group-demo", occurredAt: state.createdAt },
+      ]);
+
+      const demoLeader = await demo.togglePrayerReaction(id, leaderRef);
+      const supaLeader = await supabase.togglePrayerReaction(id, leaderRef);
+      expect(supaLeader).toEqual(demoLeader);
+      expect(demoLeader).toEqual({ ok: true, reacted: true, count: 2 });
+      const demoLeaderEng = await demo.getPrayerEngagement([id], leaderRef, { groupId: "group-demo" });
+      expect(await supabase.getPrayerEngagement([id], leaderRef, { groupId: "group-demo" })).toEqual(demoLeaderEng);
+      expect(demoLeaderEng[id]).toEqual({ count: 2, reacted: true, seenCount: 1 });
+
+      const demoOff = await demo.togglePrayerReaction(id, memberRef, { token: "demo-care" });
+      const supaOff = await supabase.togglePrayerReaction(id, memberRef, { token: "demo-care" });
+      expect(supaOff).toEqual(demoOff);
+      expect(demoOff).toEqual({ ok: true, reacted: false, count: 1 });
+
+      expect(await demo.togglePrayerReaction("missing", memberRef, { token: "demo-care" })).toEqual({ ok: false });
+      expect(await supabase.togglePrayerReaction("missing", memberRef, { token: "demo-care" })).toEqual({ ok: false });
+    } finally {
+      adminState.rpcHandler = null;
+    }
   });
 
   it("normalizes legacy follow-up rows missing contactedAt and statusHistory", async () => {

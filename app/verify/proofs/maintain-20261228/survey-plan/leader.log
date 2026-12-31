@@ -1,0 +1,79 @@
+[1] goto /
+    URL: http://127.0.0.1:3310/
+[2] wait --testid demo-leader
+    URL: http://127.0.0.1:3310/
+[3] click --testid demo-leader
+    URL: http://127.0.0.1:3310/
+[4] wait --url /leader$
+    URL: http://127.0.0.1:3310/leader
+[5] click --testid consent-accept --optional
+    URL: http://127.0.0.1:3310/leader
+[6] wait --testid group-card
+    URL: http://127.0.0.1:3310/leader
+[7] goto /leader/seasons/season-demo
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[8] wait --testid needs-dashboard
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[9] text --testid response-count
+9 responses
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[10] click --testid generate-recs
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[11] wait --testid recommendation-card
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[12] count --testid recommendation-card
+4
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[13] click --testid pick-rec
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo
+[14] wait --testid session-plan
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans
+[15] count --testid session-plan
+1
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans
+[16] text --testid session-plan
+Equipping Care
+
+Equipping Care · English
+
+Opener
+
+Describe your week in one word. Where have you noticed grief & loss and suffering & hardship in your life recently?
+
+Scripture
+
+John 11:17–44: A passage on grief & loss
+Romans 8:18–28: A passage on suffering & hardship
+
+Application
+
+Choose one concrete step this week to respond to what you've learned about grief & loss and suffering & hardship, and share how it went next time.
+
+Prayer focus
+
+In pairs, pray for each other's needs around grief & loss and suffering & hardship.
+
+Discussion questions
+
+Beginner
+
+What stood out to you most from "Equipping Care"?
+In this passage, what does God do? What do people do?
+
+Growing
+
+How does this passage reshape the way you think about grief & loss and suffering & hardship?
+Where does this passage challenge how you live right now?
+
+Mature
+
+How does this passage fit into the Bible's big story?
+How would you explain this theme to a friend who doesn't follow Jesus?
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans
+[17] goto /leader/seasons/season-demo#plans
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans
+[18] wait --testid session-plan
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans
+[19] count --testid session-plan
+1
+    URL: http://127.0.0.1:3310/leader/seasons/season-demo#plans

@@ -49,11 +49,15 @@ export interface CheckinEvidence extends EvidenceBase, GroupScoped {
   themes: Record<string, number>;
   wantsContact: boolean;
   crisis: boolean;
+  outreachConfirmedAt?: string | null;
 }
 
 export type PrayerAuthor =
   | { role: "member"; displayName: string | null }
   | { role: "leader"; userId: string; displayName: string };
+
+export type PrayerSeverity = "watch" | "concern" | "crisis";
+export type PrayerSeverityOrNone = PrayerSeverity | "none";
 
 export interface PrayerEvidence extends EvidenceBase, GroupScoped {
   kind: "prayer";
@@ -66,6 +70,17 @@ export interface PrayerEvidence extends EvidenceBase, GroupScoped {
   answeredAt: string | null;
   prayedCount: number;
   crisis: boolean;
+  severity?: PrayerSeverity;
+  /** Set only on contentless projection placeholders used for analysis and journey counts. */
+  aggregateOnly?: boolean;
+}
+
+/** Legacy prayers without a stored tier fall back to the crisis flag, otherwise none. */
+export function prayerSeverityOf(e: Pick<PrayerEvidence, "severity" | "crisis">): PrayerSeverityOrNone {
+  if (e.crisis || e.severity === "crisis") return "crisis";
+  if (e.severity === "concern") return "concern";
+  if (e.severity === "watch") return "watch";
+  return "none";
 }
 
 export interface CareNoteEvidence extends EvidenceBase, GroupScoped {
@@ -114,6 +129,7 @@ export interface FollowUpEvidence extends EvidenceBase, GroupScoped {
   completedAt: string | null;
   shareWithPastor: boolean;
   statusHistory: FollowUpStatusChange[];
+  outreachConfirmedAt?: string | null;
 }
 
 export interface FollowUpStatusChange {
@@ -132,6 +148,9 @@ export type Evidence =
   | EventEvidence
   | AttendanceEvidence
   | FollowUpEvidence;
+
+/** Evidence accepted by analysis and journey builders; may include aggregate-only prayer placeholders. */
+export type AnalyzedEvidence = Evidence;
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 export type NewEvidence = DistributiveOmit<Evidence, "id" | "createdAt">;
@@ -162,7 +181,9 @@ export type SignalLevel = Exclude<Severity, "ok">;
 export type Signal =
   | { code: "crisis"; level: "crisis"; evidenceIds: string[] }
   | { code: "support_request"; level: "concern"; evidenceIds: string[] }
+  | { code: "prayer_concern"; level: "concern"; evidenceIds: string[]; count: number }
   | { code: "contact_request"; level: "watch"; evidenceIds: string[] }
+  | { code: "prayer_watch"; level: "watch"; evidenceIds: string[]; count: number }
   | {
       code: "low_trend";
       level: "concern";
@@ -205,6 +226,9 @@ export interface CareStats {
   latestAttendanceRate: number | null;
   hubRecords: number;
   crisisFlags: number;
+  watchPrayers: number;
+  concernPrayers: number;
+  crisisPrayers: number;
 }
 
 export interface CareAnalysis {

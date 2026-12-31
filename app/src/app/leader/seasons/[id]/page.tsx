@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, ExternalLink, EyeOff, Sparkles } from "lucide-react";
+import { BookOpen, ExternalLink, EyeOff, Sparkles } from "lucide-react";
+import { Callout, Tag } from "@openuidev/react-ui";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { Bar } from "@/components/ui/bar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { StatStrip } from "@/components/ui/stat-strip";
@@ -62,9 +64,10 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
   const qr = await QRCode.toDataURL(surveyUrl, { margin: 1, width: 220 });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8">
       <PageMasthead
         back={{ href: "/leader", label: group.name }}
+        icon={<BookOpen className="size-5" />}
         title={season.name}
         lede={
           <>
@@ -74,13 +77,13 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
       />
 
       {crisisCount > 0 && (
-        <div role="alert" className="flex gap-3 rounded-[12px] bg-crisis-wash p-4 ring-1 ring-crisis/40">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
-          <div>
-            <p className="text-body font-medium">{t("crisisTitle", { n: crisisCount })}</p>
-            <p className="text-body">{t("crisisBody")}</p>
-          </div>
-        </div>
+        <Callout
+          role="alert"
+          variant="danger"
+          title={t("crisisTitle", { n: crisisCount })}
+          description={t("crisisBody")}
+          className="rounded-[10px] bg-crisis-wash"
+        />
       )}
 
       {/* Share + status */}
@@ -90,9 +93,9 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
           <CardDescription>{t("shareHint")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 md:flex-row">
-          <div className="shrink-0 self-start rounded-[12px] bg-paper-deep/60 p-2 ring-1 ring-rule">
+          <div className="shrink-0 self-start rounded-[10px] bg-paper-deep p-2 ring-1 ring-rule">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-[8px] bg-card" />
+            <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-[8px] bg-card dark:invert" />
           </div>
           <div className="flex flex-1 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -114,11 +117,18 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
               {season.status === "open" && (
                 <ActionButton action={setSeasonStatusStateAction.bind(null, id, "closed")} label={t("closeSurvey")} variant="outline" />
               )}
-              <ActionForm action={updateSeasonWeeksStateAction.bind(null, id)} className="flex flex-row items-center gap-2" submitLabel={tc("save")} variant="ghost" size="sm">
-                <Label htmlFor="weeks" className="text-body">
+              <ActionForm
+                action={updateSeasonWeeksStateAction.bind(null, id)}
+                className="flex flex-row items-center gap-2 rounded-[12px] border border-rule bg-card py-1 pr-1.5 pl-3"
+                submitLabel={tc("save")}
+                variant="secondary"
+                size="sm"
+                inline
+              >
+                <Label htmlFor="weeks" className="text-compact text-ink-soft">
                   {t("targetWeeks")}
                 </Label>
-                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-10 w-20" />
+                <Input id="weeks" name="weeks" type="number" min={1} max={52} defaultValue={season.target_weeks} className="h-9 w-16 px-2 text-center" />
               </ActionForm>
             </div>
             {season.status === "draft" && <p className="text-body text-ink-soft">{t("draftHint")}</p>}
@@ -128,7 +138,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
 
       {/* Needs dashboard */}
       <section className="flex flex-col gap-4" aria-labelledby="needs-heading">
-        <h2 id="needs-heading" className="font-display text-heading font-semibold text-ink">
+        <h2 id="needs-heading" className="font-display text-heading font-semibold tracking-[-0.01em] text-ink">
           {t("needsTitle")}
         </h2>
         {!showBreakdown ? (
@@ -145,7 +155,7 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
       </section>
 
       {/* Leader observations */}
-      <details className="rounded-[14px] border border-rule bg-card p-5 shadow-[0_1px_0_rgba(28,36,32,.05)]">
+      <details className="rounded-[12px] border border-rule bg-card p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
         <summary className="inline-flex min-h-10 cursor-pointer items-center gap-2 py-1 font-display text-title font-semibold text-ink [&::-webkit-details-marker]:hidden">{t("observationsTitle")}<span aria-hidden className="text-compact text-ink-soft">⌄</span></summary>
         <p className="mt-2 text-body text-ink-soft">{t("observationsHint")}</p>
         <ActionForm action={saveObservationsStateAction.bind(null, id)} className="mt-4" submitLabel={t("saveObservations")} variant="secondary">
@@ -193,7 +203,14 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
           />
         </div>
         {!showBreakdown && <p className="text-body text-ink-soft">{t("recsNeedResponses", { min: MIN_RESPONSES })}</p>}
-        {showBreakdown && recs.length === 0 && <p className="text-body text-ink-soft">{t("recsEmpty")}</p>}
+        {showBreakdown && recs.length === 0 && (
+          <EmptyState
+            compact
+            icon={<Sparkles className="size-4" />}
+            title={t("recsEmpty")}
+            tone="bg-[oklch(0.56_0.19_300)] text-white"
+          />
+        )}
         <div className="grid gap-4 lg:grid-cols-2">
           {results.recommendations.map((rec) => (
             <RecommendationCard key={rec.id} rec={rec} resource={resources.get(rec.resource_id)} n={n} locale={locale} seasonId={id} t={t} />
@@ -207,7 +224,11 @@ export default async function SeasonPage({ params }: { params: Promise<{ id: str
           {t("plansTitle")}
         </h2>
         {plans.length === 0 ? (
-          <p className="text-body text-ink-soft">{t("plansEmpty")}</p>
+          <EmptyState
+            compact
+            icon={<Sparkles className="size-4" />}
+            title={t("plansEmpty")}
+          />
         ) : (
           plans.map((p) => <SessionPlanCard key={p.id} plan={p} resource={resources.get(p.resource_id)} tiered={profile.tieredQuestions} t={t} />)
         )}
@@ -224,9 +245,11 @@ function observationTags(profile: GroupNeedProfile, obs: Record<string, number>)
 function NeedRow({ need, n, locale, t }: { need: TagNeed; n: number; locale: string; t: T }) {
   return (
     <li className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-body">
-        <span className="font-medium text-ink">{tagLabel(need.tag, locale)}</span>
-        <span className="text-compact tabular-nums text-ink-soft">
+      <div className="flex items-baseline justify-between gap-3 text-body">
+        <span className="min-w-0 truncate font-medium text-ink" title={tagLabel(need.tag, locale)}>
+          {tagLabel(need.tag, locale)}
+        </span>
+        <span className="shrink-0 whitespace-nowrap text-compact tabular-nums text-ink-soft">
           {t("needCount", { share: formatShare(need.count, n, locale) })}
           {need.interestCount > 0 && ` · ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
         </span>
@@ -236,14 +259,14 @@ function NeedRow({ need, n, locale, t }: { need: TagNeed; n: number; locale: str
           label={`${tagLabel(need.tag, locale)} ${t("needCount", { share: formatShare(need.count, n, locale) })}`}
           value={need.need}
           tone="primary"
-          className="h-2"
+          className="h-2.5"
         />
         {need.interestCount > 0 && (
           <Bar
             label={`${tagLabel(need.tag, locale)} ${t("interestCount", { share: formatShare(need.interestCount, n, locale) })}`}
             value={need.interestShare}
             tone="warning"
-            className="h-1.5"
+            className="h-2"
           />
         )}
       </div>
@@ -265,9 +288,21 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
     { label: t("spread"), value: profile.tieredQuestions ? t("spreadWide") : t("spreadNarrow") },
     {
       label: t("formatPref"),
-      value: formats.length
-        ? formats.map(([f, s]) => `${t(`format.${f}`)} ${formatShare(Math.round(s * n), n, locale)}`).join(" · ")
-        : t("obsUnset"),
+      value: formats.length ? (
+        <span className="flex flex-wrap gap-1">
+          {formats.map(([f, s]) => (
+            <span
+              key={f}
+              className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-1.5 py-0.5 font-sans text-[11px] leading-4 font-medium text-primary"
+            >
+              {t(`format.${f}`)}
+              <span className="tabular-nums text-ink">{formatShare(Math.round(s * n), n, locale)}</span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        t("obsUnset")
+      ),
     },
     { label: t("prepTime"), value: profile.medianPrepMinutes != null ? t("minutes", { n: profile.medianPrepMinutes }) : t("obsUnset") },
   ];
@@ -285,19 +320,49 @@ function NeedsDashboard({ profile, locale, t }: { profile: GroupNeedProfile; loc
             <CardTitle>{t("hiddenTitle")}</CardTitle>
             <CardDescription>{t("hiddenHint")}</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-body text-ink">
-              {profile.hiddenNeeds.map((h) => (
-                <li key={h.tag}>
-                  {tagLabel(h.tag, locale)} · {t(`hiddenReason.${h.reason}`)}
-                </li>
-              ))}
-            </ul>
+          <CardContent className="flex flex-col gap-3">
+            {Array.from(
+              profile.hiddenNeeds.reduce((groups, h) => {
+                const list = groups.get(h.reason) ?? [];
+                list.push(h);
+                groups.set(h.reason, list);
+                return groups;
+              }, new Map<string, typeof profile.hiddenNeeds>()),
+            ).map(([reason, items]) => (
+              <div key={reason} className="flex flex-col gap-1.5">
+                <p className="text-compact font-semibold text-warning">{t(`hiddenReason.${reason}`)}</p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {items.slice(0, 8).map((h) => (
+                    <li key={h.tag} className="inline-flex">
+                      <Tag variant="neutral" size="sm" text={tagLabel(h.tag, locale)} />
+                    </li>
+                  ))}
+                  {items.length > 8 && (
+                    <li
+                      className="rounded-full px-2 py-1 text-compact tabular-nums text-ink-soft"
+                      title={items.slice(8).map((h) => tagLabel(h.tag, locale)).join(" · ")}
+                    >
+                      +{items.length - 8}
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
 
       <Card className="@container overflow-hidden">
+        <div className="flex flex-wrap items-center gap-4 border-b border-rule px-5 py-3 text-compact text-ink-soft">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-primary" aria-hidden />
+            {t("legendNeed")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-warning" aria-hidden />
+            {t("legendInterest")}
+          </span>
+        </div>
         <div className="grid divide-y divide-rule @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
           {families.map((f) => (
             <section key={f.title} className="flex flex-col gap-4 p-5">

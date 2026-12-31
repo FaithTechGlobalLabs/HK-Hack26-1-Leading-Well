@@ -6,7 +6,7 @@ generates resource recommendations, and picking one produces a session plan.
 
 ## Sub-features
 
-- `survey-submit` completes the seven-step anonymous survey (intro plus sections A, B1, B2, C, D, E, F) and shows the thank-you screen.
+- `survey-submit` completes the eight-screen anonymous survey (intro plus sections A, B1, B2, C, D, E, F; progress shows `Step n of 8`) and shows the thank-you screen.
 - `survey-anonymous` keeps the survey anonymous by default; sharing a name requires a name.
 - `leader-dashboard` shows the season response count and needs dashboard.
 - `recommendations` generates at least three recommendation cards from the deterministic mock AI.
@@ -15,7 +15,7 @@ generates resource recommendations, and picking one produces a session plan.
 ## How to get to it (user POV)
 
 - Landing page `/` → `Open the demo survey` link → `/s/demo` (the `demo` token for season `season-demo`).
-- Leader sign-in (`Continue as a leader`) → `/leader` → season card `Open dashboard` → `/leader/seasons/season-demo`, or direct while signed in as the demo leader.
+- Leader sign-in (`Continue as a leader`) → `/leader` → season `Open` link (no testid) → `/leader/seasons/season-demo`, or direct while signed in as the demo leader. The season page's share card (`survey-url`) also exposes the survey URL/QR and the Open/Close survey control.
 
 ## Driving it with drive.mjs
 
@@ -52,7 +52,7 @@ Preconditions:
 ## Gotchas
 
 - The three sample answers are optional on most sections; always pass `--optional` so sections where the option does not exist are skipped instead of failing the batch.
-- The `demo` survey token and `season-demo` id are seeded; a different token or an unknown season shows an invalid/closed state instead of the intro.
+- The `demo` survey token and `season-demo` id are seeded. An unknown or inactive survey token renders the not-found/closed survey page; an unknown season id (`/leader/seasons/<bad>`) renders a 404 from `requireSeason` rather than a closed state.
 - Survey free text is PII-scrubbed before storage. The sample text above is clean; see the `verify-pii-scrub` skill for the scrubber's own proof.
 - After the survey, a saved leader cookie makes `/` show `Welcome back` instead of `demo-leader`; run `drive.mjs reset` before signing in for the dashboard half.
 - The response count is `9 responses` only on a fresh or reset store; a reused store counts earlier submissions too.

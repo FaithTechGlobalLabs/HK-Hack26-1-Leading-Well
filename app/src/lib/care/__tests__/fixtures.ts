@@ -99,8 +99,10 @@ export function prayer(
     shareWithPastor?: boolean;
     status?: "open" | "answered";
     crisis?: boolean;
+    severity?: PrayerEvidence["severity"];
     author?: PrayerEvidence["author"];
     themes?: Record<string, number>;
+    prayedCount?: number;
   } = {},
 ): PrayerEvidence {
   return {
@@ -115,8 +117,9 @@ export function prayer(
     shareWithPastor: opts.shareWithPastor ?? false,
     status: opts.status ?? "open",
     answeredAt: opts.status === "answered" ? daysAgo(days - 1) : null,
-    prayedCount: 0,
+    prayedCount: opts.prayedCount ?? 0,
     crisis: opts.crisis ?? false,
+    ...(opts.severity ? { severity: opts.severity } : {}),
   };
 }
 

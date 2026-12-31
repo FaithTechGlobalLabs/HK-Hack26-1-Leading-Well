@@ -42,14 +42,14 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
   const groupNames = Object.fromEntries(groups.map((g) => [g.id, g.name]));
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8" data-testid="pastor-scorecard-page">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8" data-testid="pastor-scorecard-page">
+      <div className="page-enter flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-5">
         <div>
-          <Link href="/pastor/care" className="inline-flex min-h-6 items-center text-body text-muted-foreground hover:underline">
+          <Link href="/pastor/care" className="mb-2 inline-flex min-h-6 items-center gap-1 text-body text-ink-soft hover:text-ink hover:underline">
             ← {t("back")}
           </Link>
-          <h1 className="text-heading font-bold">{t("title")}</h1>
-          <p className="text-body text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="font-display text-fluid-masthead font-semibold tracking-[-0.02em] text-ink">{t("title")}</h1>
+          <p className="mt-1.5 text-body text-ink-soft">{t("subtitle")}</p>
         </div>
         <Link
           href={`/api/pastor/scorecard/export?start=${dateInputValue(period.start)}&end=${displayEnd}`}
@@ -65,7 +65,7 @@ export default async function PastorScorecardPage({ searchParams }: { searchPara
           {tc("invalidPeriod")}
         </p>
       )}
-      <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3 text-body">
+      <form method="get" className="flex flex-wrap items-end gap-3 rounded-[10px] bg-card p-3 text-body ring-1 ring-rule">
         <label className="flex flex-col gap-1">
           <span className="text-muted-foreground">{t("periodStart")}</span>
           <Input type="date" name="start" defaultValue={dateInputValue(period.start)} className="h-10" />

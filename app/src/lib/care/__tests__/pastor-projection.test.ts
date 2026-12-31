@@ -5,7 +5,7 @@ import { DemoRepo, resetDemoDb } from "../../data/demo";
 import type { AppUser, Repo } from "../../data/types";
 import { projectForViewer } from "../privacy";
 import { createFollowUp, getHubPageData, getLeaderGroupCare, getLeaderGroupSnapshots, getPastorCareOverview, getPastorGroupCare } from "../service";
-import type { Evidence, NewEvidence } from "../types";
+import { prayerSeverityOf, type Evidence, type NewEvidence } from "../types";
 import { NOW, answers, daysAgo } from "./fixtures";
 
 const tempFile = path.join(os.tmpdir(), `care-projection-${process.pid}.json`);
@@ -56,15 +56,29 @@ function redactedPastor(evidence: Evidence): Evidence | null {
   }
   if (evidence.kind === "prayer") {
     if (evidence.shareWithPastor) return evidence;
-    if (!evidence.crisis) return null;
-    return {
-      ...evidence,
-      author: { role: "member", displayName: null },
-      body: "",
-      themes: {},
-      shareWithPastor: false,
-      visibility: "leaders",
-    };
+    if (evidence.crisis) {
+      return {
+        ...evidence,
+        author: { role: "member", displayName: null },
+        body: "",
+        themes: {},
+        shareWithPastor: false,
+        visibility: "leaders",
+      };
+    }
+    const tier = prayerSeverityOf(evidence);
+    if (tier === "watch" || tier === "concern") {
+      return {
+        ...evidence,
+        author: { role: "member", displayName: null },
+        body: "",
+        themes: {},
+        shareWithPastor: false,
+        visibility: "leaders",
+        aggregateOnly: true,
+      };
+    }
+    return null;
   }
   return evidence;
 }
@@ -210,6 +224,89 @@ describe("privacy-projected service read paths", () => {
       await getPastorGroupCare(PASTOR, "group-demo-2", demo),
     );
     expect(await getHubPageData(PASTOR, hosted)).toEqual(await getHubPageData(PASTOR, demo));
+  });
+
+  it("aggregates unshared watch and concern prayers for pastor analysis and journey without displaying them", async () => {
+    const beforeOverview = await getPastorCareOverview(PASTOR, demo);
+    const beforeGroup = await getPastorGroupCare(PASTOR, "group-demo", demo);
+    const beforeSummary = beforeOverview.groups.find((g) => g.group.id === "group-demo");
+    expect(beforeSummary).toBeDefined();
+
+    const probe = (
+      dedupeKey: string,
+      severity: "watch" | "concern",
+      body: string,
+      status: "open" | "answered",
+    ): NewEvidence => ({
+      dedupeKey,
+      churchId: "church-demo",
+      groupId: "group-demo",
+      occurredAt: NOW,
+      source: { kind: "native", channel: "prayer" },
+      kind: "prayer",
+      body,
+      themes: { secretTheme: 3 },
+      author: { role: "member", displayName: "Secret Person" },
+      visibility: "group",
+      shareWithPastor: false,
+      status,
+      answeredAt: status === "answered" ? NOW : null,
+      prayedCount: 0,
+      crisis: false,
+      severity,
+      consentVersion: null,
+    });
+    const concernBody = "unshared concern body secret";
+    const watchBody = "unshared watch body secret";
+    await demo.appendEvidence([
+      probe("test:unshared-concern", "concern", concernBody, "answered"),
+      probe("test:unshared-watch", "watch", watchBody, "open"),
+    ]);
+    const stored = (await demo.listGroupEvidence("group-demo")).filter(
+      (e) => e.dedupeKey === "test:unshared-concern" || e.dedupeKey === "test:unshared-watch",
+    );
+    expect(stored).toHaveLength(2);
+
+    const overview = await getPastorCareOverview(PASTOR, demo);
+    const summary = overview.groups.find((g) => g.group.id === "group-demo");
+    expect(summary?.analysis.stats.concernPrayers).toBe((beforeSummary?.analysis.stats.concernPrayers ?? 0) + 1);
+    expect(summary?.analysis.stats.watchPrayers).toBe((beforeSummary?.analysis.stats.watchPrayers ?? 0) + 1);
+    expect(summary?.analysis.signals.find((s) => s.code === "prayer_concern")).toMatchObject({ count: expect.any(Number) });
+    expect(summary?.analysis.signals.find((s) => s.code === "prayer_watch")).toMatchObject({ count: expect.any(Number) });
+    expect(summary?.prayers.some((p) => p.body === concernBody || p.body === watchBody)).toBe(false);
+
+    const group = await getPastorGroupCare(PASTOR, "group-demo", demo);
+    expect(group.timeline.some((p) => p.evidence.kind === "prayer" && (p.body === concernBody || p.body === watchBody))).toBe(false);
+    expect(group.journey.milestones.some((m) => m.body === concernBody || m.body === watchBody)).toBe(false);
+
+    const totals = (j: typeof beforeGroup.journey) =>
+      j.weeks.reduce(
+        (acc, w) => ({
+          posted: acc.posted + w.prayersPosted,
+          answered: acc.answered + w.prayersAnswered,
+          concern: acc.concern + w.concernPrayers,
+          watch: acc.watch + w.watchPrayers,
+        }),
+        { posted: 0, answered: 0, concern: 0, watch: 0 },
+      );
+    expect(totals(group.journey)).toEqual({
+      posted: totals(beforeGroup.journey).posted + 2,
+      answered: totals(beforeGroup.journey).answered + 1,
+      concern: totals(beforeGroup.journey).concern + 1,
+      watch: totals(beforeGroup.journey).watch + 1,
+    });
+
+    const serialized = JSON.stringify({ overview, group });
+    for (const secret of [
+      concernBody,
+      watchBody,
+      "Secret Person",
+      "secretTheme",
+      "aggregateOnly",
+      ...stored.map((e) => e.id),
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
   });
 
   it("ignores an unshared member check-in for leader analysis and digest", async () => {

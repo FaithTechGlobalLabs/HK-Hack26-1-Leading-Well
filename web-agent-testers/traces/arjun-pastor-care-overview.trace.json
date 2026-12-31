@@ -1,0 +1,368 @@
+{
+  "schema": "ecr.trace/0",
+  "id": "arjun-pastor-care-overview",
+  "adapter": {
+    "id": "web-playwright",
+    "version": "0.1.0"
+  },
+  "persona": {
+    "id": "arjun",
+    "profile": "Student, 20, impatient, taps the first thing that looks clickable, increased contrast on.",
+    "goal": "Reach the main action of the site as fast as possible and report what slows him down.",
+    "locale": "en-IN",
+    "context": {
+      "device": "Galaxy S24",
+      "increaseContrast": true
+    }
+  },
+  "params": [],
+  "invariants": [],
+  "steps": [
+    {
+      "id": "s1",
+      "action": {
+        "kind": "goto",
+        "path": "/"
+      },
+      "checkpoints": [],
+      "intent": "Open the site",
+      "evidence": {
+        "screen": "runs/arjun/213.png"
+      }
+    },
+    {
+      "id": "s2",
+      "action": {
+        "kind": "click",
+        "target": {
+          "testId": "demo-pastor"
+        }
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/214.png"
+      }
+    },
+    {
+      "id": "s3",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/215.png"
+      }
+    },
+    {
+      "id": "s4",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/216.png"
+      }
+    },
+    {
+      "id": "s5",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/217.png"
+      }
+    },
+    {
+      "id": "s6",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/218.png"
+      }
+    },
+    {
+      "id": "s7",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s7-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Please pray for my mother who is in hospital. I feel alone in this."
+            }
+          }
+        },
+        {
+          "id": "s7-notVisible-2",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Please pray for my family relationships."
+            }
+          }
+        },
+        {
+          "id": "s7-notVisible-3",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "I'm wrestling with doubt and finding it hard to pray."
+            }
+          }
+        },
+        {
+          "id": "s7-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Watch prayers: 1"
+            }
+          }
+        },
+        {
+          "id": "s7-visible-5",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Concern prayers: 2"
+            }
+          }
+        },
+        {
+          "id": "s7-visible-6",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Crisis prayers: 0",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s7-visible-7",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Safety concern",
+              "nth": 0
+            }
+          }
+        },
+        {
+          "id": "s7-visible-8",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Overdue follow-up"
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/219.png"
+      }
+    },
+    {
+      "id": "s8",
+      "action": {
+        "kind": "goto",
+        "path": "/pastor/care/group-demo"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/220.png"
+      }
+    },
+    {
+      "id": "s9",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/221.png"
+      }
+    },
+    {
+      "id": "s10",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/222.png"
+      }
+    },
+    {
+      "id": "s11",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/223.png"
+      }
+    },
+    {
+      "id": "s12",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/224.png"
+      }
+    },
+    {
+      "id": "s13",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/225.png"
+      }
+    },
+    {
+      "id": "s14",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/226.png"
+      }
+    },
+    {
+      "id": "s15",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/227.png"
+      }
+    },
+    {
+      "id": "s16",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [],
+      "evidence": {
+        "screen": "runs/arjun/228.png"
+      }
+    },
+    {
+      "id": "s17",
+      "action": {
+        "kind": "scroll",
+        "direction": "down"
+      },
+      "checkpoints": [
+        {
+          "id": "s17-visible-1",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Please pray for my mother who is in hospital. I feel alone in this."
+            }
+          }
+        },
+        {
+          "id": "s17-visible-2",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Weekly averages are hidden when fewer than 3 check-ins were received."
+            }
+          }
+        },
+        {
+          "id": "s17-visible-3",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "No answered prayers in the last 12 weeks."
+            }
+          }
+        },
+        {
+          "id": "s17-visible-4",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Grief & loss 3 · Anxiety & worry 2 · Loneliness 2 · Rest, tiredness & burnout 2"
+            }
+          }
+        },
+        {
+          "id": "s17-notVisible-5",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Please pray for my family relationships."
+            }
+          }
+        },
+        {
+          "id": "s17-notVisible-6",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "I'm wrestling with doubt and finding it hard to pray."
+            }
+          }
+        },
+        {
+          "id": "s17-notVisible-7",
+          "check": {
+            "kind": "notVisible",
+            "target": {
+              "text": "Thank you - my job interview went well!"
+            }
+          }
+        },
+        {
+          "id": "s17-visible-8",
+          "check": {
+            "kind": "visible",
+            "target": {
+              "text": "Concern",
+              "nth": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "screen": "runs/arjun/229.png"
+      }
+    }
+  ],
+  "evidence": {
+    "origin": "http://localhost:3000"
+  },
+  "provenance": {
+    "exploredAt": "2026-12-28T12:34:23.704Z",
+    "agent": "web-agent-testers (Claude Code)"
+  }
+}

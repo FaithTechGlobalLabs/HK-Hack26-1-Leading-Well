@@ -1,22 +1,29 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
+import { HeartPulse, UserRound } from "lucide-react";
 import { getLocale, getFormatter, getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm } from "@/components/care/action-form";
 import { CareBriefCard } from "@/components/care/care-brief-card";
+import { GroupJourney } from "@/components/care/group-journey";
 import { PrayButton } from "@/components/care/pray-button";
+import { PrayerAlerts } from "@/components/care/prayer-alert";
 import { PrayerForm } from "@/components/care/prayer-form";
 import { PulseForm } from "@/components/care/pulse-form";
 import { PulseTrend } from "@/components/care/pulse-trend";
+import { SeverityBadge } from "@/components/care/severity-badge";
 import { CareUnavailable } from "@/components/care/unavailable";
 import { FollowUpStatusControls } from "@/components/care/follow-up-status-controls";
 import { CopyButton } from "@/components/copy-button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { MobileCollapse } from "@/components/ui/mobile-collapse";
+import { SectionNav } from "@/components/ui/section-nav";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { PageMasthead } from "@/components/ui/page-masthead";
 import { getLeaderGroupCare } from "@/lib/care/service";
-import type { FollowUpStatus, FollowUpStatusChange } from "@/lib/care/types";
+import { prayerSeverityOf, type FollowUpStatus, type FollowUpStatusChange } from "@/lib/care/types";
 import { getRepo } from "@/lib/data";
 import { siteOrigin } from "@/lib/page-auth";
 import { requireGroupAccess, requireRole } from "@/lib/supabase/guards";
@@ -27,6 +34,7 @@ import { isZh } from "@/lib/taxonomy";
 import {
   createCareNoteStateAction,
   createFollowUpStateAction,
+  createPrayerReachOutStateAction,
   prayForGroupRequestAction,
   requestSupportStateAction,
   resolveSupportStateAction,
@@ -35,6 +43,15 @@ import {
   submitLeaderCheckinAction,
   submitLeaderPrayerAction,
 } from "../actions";
+
+function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  return words
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export default async function LeaderCarePage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
@@ -53,6 +70,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
   const tCommon = await getTranslations("common");
   const locale = await getLocale();
   const format = await getFormatter();
+  const fmtDate = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
   const statusLabel = (status: FollowUpStatus) => {
     if (status === "done") return t("done");
     if (status === "contacted") return t("contacted");
@@ -73,46 +91,68 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8">
       <PageMasthead
         back={{ href: "/leader", label: t("back") }}
+        icon={<HeartPulse className="size-5" />}
         title={data.group.name}
         lede={data.leaderName ?? t("leaderFallback")}
         actions={
           data.latestSeason ? (
-            <Link className="text-body font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors hover:decoration-primary" href={`/leader/seasons/${data.latestSeason.id}`}>
+            <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={`/leader/seasons/${data.latestSeason.id}`}>
               {t("planStudies")}
             </Link>
           ) : undefined
         }
       />
 
+      <SectionNav
+        items={[
+          { href: "#brief", label: t("briefTitle") },
+          { href: "#journey", label: tc("journey.title") },
+          { href: "#prayer", label: t("prayerTitle") },
+          { href: "#records", label: t("hubTitle") },
+          { href: "#tools", label: t("moreTools") },
+          { href: "#resources", label: t("resourcesTitle") },
+        ]}
+      />
+
       {safety && (
-        <div role="alert" className="rounded-[12px] bg-crisis-wash p-4 ring-1 ring-crisis/40" data-testid="safety-alert">
+        <div role="alert" className="rounded-[10px] bg-crisis-wash p-4 ring-1 ring-crisis/25" data-testid="safety-alert">
           <p className="text-body font-semibold text-ink">{t("safetyTitle")}</p>
           <p className="mt-1 text-body text-ink">{t("safetyBody")}</p>
           <p className="mt-2 text-body font-medium text-crisis">{tc(`signals.${safety.code}`)}</p>
         </div>
       )}
 
-      <div data-testid="leader-care-brief">
+      <PrayerAlerts
+        alerts={data.prayerAlerts}
+        reachOutAction={createPrayerReachOutStateAction.bind(null, groupId)}
+      />
+
+      <div id="brief" data-testid="leader-care-brief" className="scroll-mt-28">
         <CareBriefCard analysis={data.analysis} title={t("briefTitle")} />
       </div>
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-1">
-          <Card data-testid="member-share-link">
+      <div id="journey" className="scroll-mt-28">
+        <GroupJourney journey={data.journey} />
+      </div>
+
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start">
+        <MobileCollapse title={t("moreTools")} className="order-2 scroll-mt-28 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1">
+        <div className="flex flex-col gap-5">
+          <Card data-testid="member-share-link" className="bg-gradient-to-br from-accent/60 via-card to-card">
             <CardHeader>
               <CardTitle>{t("shareTitle")}</CardTitle>
               <CardDescription>{t("shareHint")}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 sm:flex-row">
+            <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
               {shareUrl && qr ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qr} alt={t("qrAlt")} width={160} height={160} className="rounded-[10px] bg-card p-2 ring-1 ring-rule" />
+                  <img src={qr} alt={t("qrAlt")} width={112} height={112} className="size-28 shrink-0 rounded-[10px] bg-card p-2 ring-1 ring-rule dark:invert" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <code className="max-w-full truncate rounded-[8px] bg-paper-deep px-2 py-1 text-body text-ink">{shareUrl}</code>
+                    <code className="max-w-full rounded-[8px] bg-paper-deep px-2.5 py-1.5 text-compact leading-snug text-ink [overflow-wrap:anywhere]">{shareUrl}</code>
                     <div>
                       <CopyButton
                         value={shareUrl}
@@ -145,7 +185,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                   <ul className="flex flex-col divide-y divide-rule text-body">
                     {data.ownCheckins.map((p) => (
                       <li key={p.evidence.id} className="py-2 first:pt-0 last:pb-0">
-                        <span className="mr-2 tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                        <span className="mr-2 tabular-nums text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                         {p.body ?? t("noNote")}
                       </li>
                     ))}
@@ -174,7 +214,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                       <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-compact font-medium text-ink">{t("supportOpen")}</span>
-                          <span className="text-compact tabular-nums text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                          <span className="text-compact tabular-nums text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                         </div>
                         {p.body && <p>{p.body}</p>}
                         <ActionButton action={resolveSupportStateAction.bind(null, groupId, p.evidence.id)} label={t("supportResolve")} variant="outline" size="sm" />
@@ -211,7 +251,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                     <li key={p.evidence.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-ink">{p.displayName ?? t("anonymousName")}</span>
-                        <span className="tabular-nums text-compact text-ink-soft">{p.evidence.occurredAt.slice(0, 10)}</span>
+                        <span className="tabular-nums text-compact text-ink-soft">{fmtDate(p.evidence.occurredAt)}</span>
                       </div>
                       {p.body && <p className="mt-1">{p.body}</p>}
                     </li>
@@ -220,10 +260,39 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               )}
             </CardContent>
           </Card>
-        </div>
 
-        <div className="flex flex-col gap-6 lg:col-span-7 lg:col-start-1 lg:row-start-1">
-          <Card>
+          <Card id="resources" data-testid="leader-resources" className="scroll-mt-28">
+            <CardHeader>
+              <CardTitle>{t("resourcesTitle")}</CardTitle>
+              <CardDescription>{t("resourcesHint")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {data.resources.length === 0 ? (
+                <p className="text-body text-ink-soft">{t("resourcesEmpty")}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-rule text-body">
+                  {data.resources.map((r) => (
+                    <li key={r.id} className="py-3 first:pt-0 last:pb-0">
+                      <a
+                        className="inline-flex min-h-10 items-center font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors hover:decoration-primary"
+                        href={r.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {isZh(locale) ? r.title_zh || r.title : r.title}
+                      </a>
+                      <p className="text-ink-soft">{r.description}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+        </MobileCollapse>
+
+        <div className="order-1 flex flex-col gap-5 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1">
+          <Card id="prayer" className="scroll-mt-28">
             <CardHeader>
               <CardTitle>{t("prayerTitle")}</CardTitle>
               <CardDescription>{t("prayerHint")}</CardDescription>
@@ -237,10 +306,25 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                   <ul className="flex flex-col divide-y divide-rule text-body">
                     {data.prayerBoard.map((p) => {
                       if (p.evidence.kind !== "prayer") return null;
+                      const severity = prayerSeverityOf(p.evidence);
+                      const engagement = data.engagement[p.evidence.id];
                       return (
                         <li key={p.evidence.id} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="font-medium text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
+                            <span className="flex items-center gap-2">
+                              <span
+                                aria-hidden
+                                className={`grid size-7 shrink-0 place-items-center rounded-[9px] text-compact font-semibold ${
+                                  p.displayName
+                                    ? "bg-[linear-gradient(135deg,var(--primary)_0%,oklch(0.62_0.24_330)_100%)] text-white"
+                                    : "bg-paper-deep text-ink-soft"
+                                }`}
+                              >
+                                {p.displayName ? initials(p.displayName) : <UserRound className="size-3.5" />}
+                              </span>
+                              <span className="font-medium text-ink">{p.displayName ?? tc("prayer.anonymousAuthor")}</span>
+                            </span>
+                            {severity !== "none" && <SeverityBadge severity={severity} />}
                             <span className="text-compact text-ink-soft">{tc(`prayer.visibilityBadge.${p.evidence.visibility}`)}</span>
                             {p.evidence.shareWithPastor && (
                               <span className="text-compact text-ink-soft">{tc("prayer.sharedWithPastor")}</span>
@@ -250,9 +334,11 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                             )}
                           </div>
                           <p className="text-prose leading-relaxed text-ink">{p.body}</p>
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-start gap-2">
                             <PrayButton
-                              count={p.evidence.prayedCount}
+                              count={engagement?.count ?? p.evidence.prayedCount}
+                              reacted={engagement?.reacted ?? false}
+                              seenCount={engagement?.seenCount ?? 0}
                               action={prayForGroupRequestAction.bind(null, groupId, p.evidence.id)}
                             />
                             <ActionButton
@@ -260,7 +346,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                               label={p.evidence.status === "open" ? tc("prayer.markAnswered") : tc("prayer.markOpen")}
                               variant="ghost"
                               size="sm"
-                            />
+                            ></ActionButton>
                           </div>
                         </li>
                       );
@@ -271,7 +357,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
             </CardContent>
           </Card>
 
-          <Card data-testid="leader-care-timeline">
+          <Card id="records" data-testid="leader-care-timeline" className="scroll-mt-28">
             <CardHeader>
               <CardTitle>{t("hubTitle")}</CardTitle>
               <CardDescription>{t("hubHint")}</CardDescription>
@@ -280,18 +366,20 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
               {data.hubRecords.length === 0 ? (
                 <p className="text-body text-ink-soft">{t("timelineEmpty")}</p>
               ) : (
-                <ul className="defer-render flex flex-col divide-y divide-rule text-body">
+                <ul className="defer-render max-h-[36rem] flex flex-col divide-y divide-rule overflow-y-auto pr-1 text-body">
                   {data.hubRecords.map((p) => {
                     const e = p.evidence;
                     return (
                       <li
                         key={e.id}
-                        className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
+                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
                         data-testid={e.kind === "follow_up" ? `follow-up-row-${e.id}` : undefined}
                       >
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="text-compact font-medium text-ink-soft">{tc(`kinds.${e.kind}`)}</span>
-                          <span className="text-compact tabular-nums text-ink-soft">{e.occurredAt.slice(0, 10)}</span>
+                          <span className="rounded-[6px] bg-paper-deep px-1.5 py-0.5 text-compact leading-tight font-medium text-ink-soft">
+                            {tc(`kinds.${e.kind}`)}
+                          </span>
+                          <span className="text-compact tabular-nums text-ink-soft">{fmtDate(e.occurredAt)}</span>
                           {e.kind === "follow_up" && (
                             <span
                               id={`follow-up-status-${e.id}`}
@@ -315,7 +403,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                               <div className="min-w-0">
                                 <p className="font-medium text-ink">{e.title}</p>
-                                <p className="text-compact tabular-nums text-ink-soft">{e.dueAt.slice(0, 10)}</p>
+                                <p className="text-compact tabular-nums text-ink-soft">{fmtDate(e.dueAt)}</p>
                               </div>
                               <FollowUpStatusControls
                                 followUpId={e.id}
@@ -349,7 +437,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                                   {e.statusHistory.map((entry) => {
                                     const actor = actorLabel(entry);
                                     return (
-                                      <li key={`${entry.status}-${entry.at}`} className="break-words">
+                                      <li key={`${entry.status}-${entry.at}`} className="[overflow-wrap:anywhere]">
                                         <span className="font-medium text-ink">{statusLabel(entry.status)}</span>
                                         {" · "}
                                         {actor && (
@@ -403,6 +491,7 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
                   className="rounded-[10px] bg-paper-deep/50 p-3"
                   testId="leader-follow-up-form"
                   submitLabel={t("add")}
+                  variant="secondary"
                   size="sm"
                 >
                   <p className="text-body font-medium text-ink">{t("addFollowUp")}</p>
@@ -443,34 +532,6 @@ export default async function LeaderCarePage({ params }: { params: Promise<{ gro
           </Card>
         </div>
       </div>
-
-      <Card data-testid="leader-resources">
-        <CardHeader>
-          <CardTitle>{t("resourcesTitle")}</CardTitle>
-          <CardDescription>{t("resourcesHint")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          {data.resources.length === 0 ? (
-            <p className="text-body text-ink-soft">{t("resourcesEmpty")}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-rule text-body">
-              {data.resources.map((r) => (
-                <li key={r.id} className="py-3 first:pt-0 last:pb-0">
-                  <a
-                    className="inline-flex min-h-10 items-center font-medium text-primary underline decoration-transparent underline-offset-4 transition-colors hover:decoration-primary"
-                    href={r.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {isZh(locale) ? r.title_zh || r.title : r.title}
-                  </a>
-                  <p className="text-ink-soft">{r.description}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

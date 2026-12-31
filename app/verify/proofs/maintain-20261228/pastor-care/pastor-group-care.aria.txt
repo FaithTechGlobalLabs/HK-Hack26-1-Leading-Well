@@ -1,0 +1,308 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo mode":
+    - /url: /
+  - navigation "Primary":
+    - link "Care overview":
+      - /url: /pastor/care
+    - link "Hub":
+      - /url: /pastor/hub
+    - link "Catalog":
+      - /url: /pastor
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+  - button "Sign out"
+- main:
+  - link "Care overview":
+    - /url: /pastor/care
+  - heading "Tuesday Night Care Group" [level=1]
+  - text: Leader Demo
+  - heading "Group care brief" [level=2]
+  - text: Crisis
+  - paragraph: A recent check-in or prayer raised a safety concern. Please follow up with care today. A group leader has asked for support in the last 14 days. 2 prayers raised a concern-level pastoral need in the last 14 days. 1 prayer is worth watching in the last 14 days. Attendance dropped 37% over the last two gatherings. 1 follow-up is overdue.
+  - paragraph: Signals
+  - list:
+    - listitem: Safety concern
+    - listitem: Leader support request
+    - listitem: Prayer raised a concern
+    - listitem: Prayer to watch
+    - listitem: Attendance dropped
+    - listitem: Overdue follow-ups
+  - term: Check-ins (28 days)
+  - definition: "6"
+  - term: Average pulse
+  - definition: 3.3 / 5
+  - term: Open prayers
+  - definition: "2"
+  - term: Open follow-ups
+  - definition: "1"
+  - term: Latest attendance
+  - definition: 40%
+  - term: Hub records
+  - definition: "8"
+  - term: Watch prayers
+  - definition: "1"
+  - term: Concern prayers
+  - definition: "2"
+  - term: Crisis prayers
+  - definition: "0"
+  - paragraph: Suggested next steps
+  - list:
+    - listitem: Reach out with care today and keep crisis resources close.
+    - listitem: Check in with the group leader and offer support.
+    - listitem: A member asked their leader to reach out.
+    - listitem: Reach out to members who have been absent.
+    - listitem: Close or reschedule overdue follow-ups.
+  - paragraph: Recurring themes
+  - list:
+    - listitem: Grief & loss · 3
+    - listitem: Anxiety & worry · 2
+    - listitem: Loneliness · 2
+    - listitem: Rest, tiredness & burnout · 2
+  - paragraph: Signals come from what your group has shared. They help you notice who may need care.
+  - heading "Group journey" [level=2]
+  - paragraph: Weekly prayer and pulse activity over the last 12 weeks, with no member details.
+  - region "Weekly group journey":
+    - table:
+      - rowgroup:
+        - row "Week Check-ins Avg pulse Prayers posted Answered Reactions Watch Concern Crisis":
+          - columnheader "Week"
+          - columnheader "Check-ins"
+          - columnheader "Avg pulse"
+          - columnheader "Prayers posted"
+          - columnheader "Answered"
+          - columnheader "Reactions"
+          - columnheader "Watch"
+          - columnheader "Concern"
+          - columnheader "Crisis"
+      - rowgroup:
+        - row "Oct 12 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 12"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Oct 19 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 19"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Oct 26 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 26"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 2 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 2"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 9 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 9"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 16 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 16"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 23 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 23"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 30 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 30"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 7 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Dec 7"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 14 1 Hidden 0 0 7 0 0 0":
+          - rowheader "Dec 14"
+          - cell "1"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "7"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 21 5 3.2 4 0 12 1 2 0":
+          - rowheader "Dec 21"
+          - cell "5"
+          - cell "3.2"
+          - cell "4"
+          - cell "0"
+          - cell "12"
+          - cell "1"
+          - cell "2"
+          - cell "0"
+        - row "Dec 28 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Dec 28"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+  - paragraph: Answered prayers
+  - paragraph: No answered prayers to show in the last 12 weeks.
+  - heading "Pulse trend" [level=2]
+  - paragraph: Weekly group averages over the last four weeks.
+  - text: 2026-11-30
+  - 'meter "2026-11-30: Not enough check-ins (0)"'
+  - text: Not enough check-ins (0) 2026-12-07
+  - 'meter "2026-12-07: Not enough check-ins (0)"'
+  - text: Not enough check-ins (0) 2026-12-14
+  - 'meter "2026-12-14: Not enough check-ins (1)"'
+  - text: Not enough check-ins (1) 2026-12-21
+  - 'meter "2026-12-21: 3.2 / 5 · 5 check-ins"'
+  - text: 3.2 / 5 · 5 check-ins
+  - paragraph: Weekly averages are hidden when fewer than 3 check-ins were received.
+  - heading "Themes" [level=2]
+  - paragraph: Recurring themes from check-ins and prayers, never raw unshared text.
+  - paragraph: Grief & loss 3 · Anxiety & worry 2 · Loneliness 2 · Rest, tiredness & burnout 2
+  - heading "Follow-ups" [level=2]
+  - paragraph: Follow-ups shared with the pastor.
+  - list:
+    - listitem:
+      - text: Check in with Ben after two missed meetings Ben Contacted 2026-12-20
+      - button "Mark done"
+      - button "Reopen"
+      - status
+      - paragraph: Status history
+      - list:
+        - listitem: Contacted · Pastor Demo (Pastor) · Dec 28, 2026, 9:21 PM
+  - paragraph: Add follow-up
+  - text: Title
+  - textbox "Title"
+  - text: Person (optional)
+  - textbox "Person (optional)"
+  - text: Due date
+  - textbox "Due date"
+  - checkbox "Share with pastor" [checked]
+  - text: Share with pastor
+  - button "Add"
+  - heading "Teaching resources" [level=2]
+  - paragraph: Resources from your approved church catalog and group planning.
+  - paragraph: 214 of 214 resources are allowed for this church.
+  - link "Open catalog":
+    - /url: /pastor
+  - link "Open planning page":
+    - /url: /leader/seasons/season-demo
+  - heading "Shared with you" [level=2]
+  - paragraph: Only items shared with the pastor or raised as safety flags are shown.
+  - list:
+    - listitem:
+      - text: Safety flag raised 2026-12-27
+      - paragraph: A member raised a safety concern. Their name and text are not shown.
+    - listitem:
+      - text: Support request 2026-12-27 Leader Demo
+      - paragraph: Leader Demo
+      - paragraph: I feel under-equipped to support a member walking through grief.
+    - listitem:
+      - text: Attendance 2026-12-27
+      - paragraph: Sunday Service
+      - paragraph: 8 / 20
+    - listitem:
+      - text: Check-in 2026-12-26 Leader Demo
+      - paragraph: Carrying a lot and feeling under-equipped to shepherd through grief.
+    - listitem:
+      - text: Care note 2026-12-26 Ka Yan
+      - paragraph: Hospital visit follow-up
+      - paragraph: Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.
+    - listitem:
+      - text: Prayer 2026-12-25 Concern
+      - paragraph: Please pray for my mother who is in hospital. I feel alone in this.
+    - listitem:
+      - text: Check-in 2026-12-24 Ben
+      - paragraph: Work has been stressful, but prayer is helping.
+    - listitem:
+      - text: Prayer 2026-12-24 Leader Demo
+      - paragraph: Pray for wisdom and rest as I shepherd this group.
+    - listitem: Check-in 2026-12-23 Ka Yan
+    - listitem:
+      - text: Attendance 2026-12-23
+      - paragraph: Alpha course - week 3
+      - paragraph: 3 / 5
+    - listitem: Check-in 2026-12-22 Leader Demo
+    - listitem:
+      - text: Event 2026-12-21
+      - paragraph: Sunday service
+      - paragraph: Main hall
+    - listitem:
+      - text: Attendance 2026-12-21
+      - paragraph: Sunday Service
+      - paragraph: 9 / 20
+    - listitem:
+      - text: Follow-up 2026-12-19 Ben Contacted
+      - paragraph: Check in with Ben after two missed meetings
+      - paragraph: 2026-12-20
+    - listitem: Check-in 2026-12-16 Leader Demo
+    - listitem:
+      - text: Attendance 2026-12-14
+      - paragraph: Sunday Service
+      - paragraph: 13 / 20
+    - listitem:
+      - text: Attendance 2026-12-07
+      - paragraph: Sunday Service
+      - paragraph: 14 / 20
+  - paragraph: Unshared check-ins and prayers count in aggregates and early-warning signals but never appear individually.
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

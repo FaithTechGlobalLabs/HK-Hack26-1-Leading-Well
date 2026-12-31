@@ -1,0 +1,489 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Leading Well Demo mode":
+    - /url: /
+  - navigation "Primary":
+    - link "My groups":
+      - /url: /leader
+  - group "Language":
+    - button "EN" [pressed]
+    - button "繁中"
+  - button "Sign out"
+- main:
+  - link "My care groups":
+    - /url: /leader
+  - heading "Tuesday Night Care Group" [level=1]
+  - text: Leader Demo
+  - link "Plan studies":
+    - /url: /leader/seasons/season-demo
+  - alert:
+    - paragraph: Someone may need care today
+    - paragraph: A recent check-in raised a safety or contact concern. Anonymous members are never identified here; reach out gently to the group and keep support lines close.
+    - paragraph: Safety concern
+  - region "Prayer alerts":
+    - heading "Prayer alerts" [level=2]
+    - paragraph: Crisis and concern prayers from the last 14 days. Watch prayers stay on the board only.
+    - list:
+      - listitem:
+        - text: A prayer needs follow-up Concern 2026-12-26
+        - paragraph: Anonymous
+        - text: Due date
+        - textbox "Due date"
+        - button "Start follow-up"
+      - listitem:
+        - text: A prayer needs follow-up Concern 2026-12-25
+        - paragraph: Anonymous
+        - text: Due date
+        - textbox "Due date"
+        - button "Start follow-up"
+  - heading "Group care brief" [level=2]
+  - text: Crisis
+  - paragraph: A recent check-in or prayer raised a safety concern. Please follow up with care today. A group leader has asked for support in the last 14 days. 2 prayers raised a concern-level pastoral need in the last 14 days. 1 prayer is worth watching in the last 14 days. Leader capacity has been low in recent check-ins. Attendance dropped 37% over the last two gatherings. 1 follow-up is overdue.
+  - paragraph: Signals
+  - list:
+    - listitem: Safety concern
+    - listitem: Leader support request
+    - listitem: Prayer raised a concern
+    - listitem: Prayer to watch
+    - listitem: Leader capacity low
+    - listitem: Attendance dropped
+    - listitem: Overdue follow-ups
+  - term: Check-ins (28 days)
+  - definition: "6"
+  - term: Average pulse
+  - definition: 3.3 / 5
+  - term: Open prayers
+  - definition: "4"
+  - term: Open follow-ups
+  - definition: "2"
+  - term: Latest attendance
+  - definition: 40%
+  - term: Hub records
+  - definition: "11"
+  - term: Watch prayers
+  - definition: "1"
+  - term: Concern prayers
+  - definition: "2"
+  - term: Crisis prayers
+  - definition: "0"
+  - paragraph: Suggested next steps
+  - list:
+    - listitem: Reach out with care today and keep crisis resources close.
+    - listitem: Check in with the group leader and offer support.
+    - listitem: A member asked their leader to reach out.
+    - listitem: Reach out to members who have been absent.
+    - listitem: Close or reschedule overdue follow-ups.
+  - paragraph: Recurring themes
+  - list:
+    - listitem: Grief & loss · 3
+    - listitem: Anxiety & worry · 2
+    - listitem: Loneliness · 2
+    - listitem: Rest, tiredness & burnout · 2
+    - listitem: Work & calling · 2
+  - paragraph: Signals come from what your group has shared. They help you notice who may need care.
+  - heading "Group journey" [level=2]
+  - paragraph: Weekly prayer and pulse activity over the last 12 weeks, with no member details.
+  - region "Weekly group journey":
+    - table:
+      - rowgroup:
+        - row "Week Check-ins Avg pulse Prayers posted Answered Reactions Watch Concern Crisis":
+          - columnheader "Week"
+          - columnheader "Check-ins"
+          - columnheader "Avg pulse"
+          - columnheader "Prayers posted"
+          - columnheader "Answered"
+          - columnheader "Reactions"
+          - columnheader "Watch"
+          - columnheader "Concern"
+          - columnheader "Crisis"
+      - rowgroup:
+        - row "Oct 12 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 12"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Oct 19 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 19"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Oct 26 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Oct 26"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 2 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 2"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 9 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 9"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 16 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 16"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 23 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 23"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Nov 30 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Nov 30"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 7 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Dec 7"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 14 1 Hidden 1 0 7 0 0 0":
+          - rowheader "Dec 14"
+          - cell "1"
+          - cell "Hidden"
+          - cell "1"
+          - cell "0"
+          - cell "7"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+        - row "Dec 21 5 3.2 4 1 12 1 2 0":
+          - rowheader "Dec 21"
+          - cell "5"
+          - cell "3.2"
+          - cell "4"
+          - cell "1"
+          - cell "12"
+          - cell "1"
+          - cell "2"
+          - cell "0"
+        - row "Dec 28 0 Hidden 0 0 0 0 0 0":
+          - rowheader "Dec 28"
+          - cell "0"
+          - cell "Hidden"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell "0"
+  - paragraph: Answered prayers
+  - list:
+    - listitem:
+      - text: Ka Yan Answered Dec 24, 2026
+      - paragraph: Thank you - my job interview went well!
+  - heading "Share the care link" [level=2]
+  - paragraph: Send this link or QR code to your group. Members do not need an account.
+  - img "QR code for the care link"
+  - code: http://127.0.0.1:3310/care/demo-care
+  - button "Copy"
+  - status
+  - heading "Your weekly check-in" [level=2]
+  - paragraph: Check in on yourself too. Your capacity answer is only shown to you.
+  - text: 1 = Struggling 5 = Thriving
+  - group "Walking with God":
+    - text: Walking with God
+    - 'radio "Walking with God: 1"'
+    - text: "1"
+    - 'radio "Walking with God: 2"'
+    - text: "2"
+    - 'radio "Walking with God: 3" [checked]'
+    - text: "3"
+    - 'radio "Walking with God: 4"'
+    - text: "4"
+    - 'radio "Walking with God: 5"'
+    - text: "5"
+  - group "Prayer life":
+    - text: Prayer life
+    - 'radio "Prayer life: 1"'
+    - text: "1"
+    - 'radio "Prayer life: 2"'
+    - text: "2"
+    - 'radio "Prayer life: 3" [checked]'
+    - text: "3"
+    - 'radio "Prayer life: 4"'
+    - text: "4"
+    - 'radio "Prayer life: 5"'
+    - text: "5"
+  - group "Fellowship":
+    - text: Fellowship
+    - 'radio "Fellowship: 1"'
+    - text: "1"
+    - 'radio "Fellowship: 2"'
+    - text: "2"
+    - 'radio "Fellowship: 3" [checked]'
+    - text: "3"
+    - 'radio "Fellowship: 4"'
+    - text: "4"
+    - 'radio "Fellowship: 5"'
+    - text: "5"
+  - group "Peace":
+    - text: Peace
+    - 'radio "Peace: 1"'
+    - text: "1"
+    - 'radio "Peace: 2"'
+    - text: "2"
+    - 'radio "Peace: 3" [checked]'
+    - text: "3"
+    - 'radio "Peace: 4"'
+    - text: "4"
+    - 'radio "Peace: 5"'
+    - text: "5"
+  - group "Personal capacity":
+    - text: Personal capacity
+    - 'radio "Personal capacity: 1"'
+    - text: "1"
+    - 'radio "Personal capacity: 2"'
+    - text: "2"
+    - 'radio "Personal capacity: 3" [checked]'
+    - text: "3"
+    - 'radio "Personal capacity: 4"'
+    - text: "4"
+    - 'radio "Personal capacity: 5"'
+    - text: "5"
+  - text: Anything you'd like to share? (optional)
+  - textbox "Anything you'd like to share? (optional)":
+    - /placeholder: Names and contact details are removed automatically.
+  - checkbox "Share this check-in with my pastor" [checked]
+  - text: Share this check-in with my pastor
+  - button "Submit check-in"
+  - paragraph: Your recent check-ins
+  - list:
+    - listitem: 2026-12-26Carrying a lot and feeling under-equipped to shepherd through grief.
+    - listitem: 2026-12-22No note shared.
+    - listitem: 2026-12-16No note shared.
+  - heading "Ask for support" [level=2]
+  - paragraph: Tell your pastor what would help you care for this group.
+  - text: Message to your pastor (optional)
+  - textbox "Message to your pastor (optional)":
+    - /placeholder: I feel under-equipped to support...
+  - button "Ask for support"
+  - list:
+    - listitem:
+      - text: Open 2026-12-27
+      - paragraph: I feel under-equipped to support a member walking through grief.
+      - button "Mark resolved"
+  - heading "Group pulse" [level=2]
+  - paragraph: Weekly average pulse across the group.
+  - text: 2026-11-30
+  - 'meter "2026-11-30: Not enough check-ins (0)"'
+  - text: Not enough check-ins (0) 2026-12-07
+  - 'meter "2026-12-07: Not enough check-ins (0)"'
+  - text: Not enough check-ins (0) 2026-12-14
+  - 'meter "2026-12-14: Not enough check-ins (1)"'
+  - text: Not enough check-ins (1) 2026-12-21
+  - 'meter "2026-12-21: 3.2 / 5 · 5 check-ins"'
+  - text: 3.2 / 5 · 5 check-ins
+  - paragraph: Anonymous check-ins count in group totals and trends, but never appear by name or text.
+  - heading "Members who shared" [level=2]
+  - paragraph: Only check-ins a member chose to share with you appear here.
+  - list:
+    - listitem:
+      - text: Ben 2026-12-24
+      - paragraph: Work has been stressful, but prayer is helping.
+    - listitem: Ka Yan 2026-12-23
+  - heading "Prayer board" [level=2]
+  - paragraph: Post a prayer and pray for group requests.
+  - text: Prayer request
+  - textbox "Prayer request":
+    - /placeholder: Share a prayer request in English or 繁體中文.
+  - text: Who can see this?
+  - combobox "Who can see this?":
+    - option "Group board" [selected]
+    - option "Leaders only"
+  - checkbox "Also share with my pastor"
+  - text: Also share with my pastor
+  - button "Post prayer" [disabled]
+  - list:
+    - listitem:
+      - text: Anonymous Concern Leaders only
+      - paragraph: I'm wrestling with doubt and finding it hard to pray.
+      - button "Pray · 1":
+        - text: Pray · 1
+        - status
+      - text: 0 members saw this
+      - button "Mark answered"
+    - listitem:
+      - text: Anonymous Concern Group board Shared with pastor
+      - paragraph: Please pray for my mother who is in hospital. I feel alone in this.
+      - button "Pray · 4":
+        - text: Pray · 4
+        - status
+      - text: 5 members saw this
+      - button "Mark answered"
+    - listitem:
+      - text: Anonymous Watch Group board
+      - paragraph: Please pray for my family relationships.
+      - button "Pray · 2":
+        - text: Pray · 2
+        - status
+      - text: 3 members saw this
+      - button "Mark answered"
+    - listitem:
+      - text: Leader Demo Group board Shared with pastor
+      - paragraph: Pray for wisdom and rest as I shepherd this group.
+      - button "Pray · 5":
+        - text: Pray · 5
+        - status
+      - text: 6 members saw this
+      - button "Mark answered"
+    - listitem:
+      - text: Ka Yan Group board Answered
+      - paragraph: Thank you - my job interview went well!
+      - button "Pray · 7":
+        - text: Pray · 7
+        - status
+      - text: 8 members saw this
+      - button "Reopen"
+  - heading "Care hub" [level=2]
+  - paragraph: Notes, follow-ups, events and attendance linked to this group.
+  - list:
+    - listitem:
+      - text: Follow-up 2026-12-28 Open
+      - paragraph: Reach out after prayer alert
+      - paragraph: 2027-01-15
+      - button "Mark contacted"
+      - button "Mark done"
+      - status
+    - listitem:
+      - text: Support request 2026-12-27
+      - paragraph: Leader Demo
+      - paragraph: I feel under-equipped to support a member walking through grief.
+      - text: Open
+    - listitem:
+      - text: Attendance 2026-12-27
+      - paragraph: Sunday Service
+      - paragraph: 8 / 20
+    - listitem:
+      - text: Care note 2026-12-26
+      - paragraph: Hospital visit follow-up
+      - paragraph: Called Ka Yan about her mother's hospital stay; she sounded exhausted but grateful for prayer.
+      - paragraph: Ka Yan
+    - listitem:
+      - text: Care note 2026-12-23
+      - paragraph: After-group note
+      - paragraph: Several members stayed to talk about work stress.
+    - listitem:
+      - text: Attendance 2026-12-23
+      - paragraph: Alpha course - week 3
+      - paragraph: 3 / 5
+    - listitem:
+      - text: Event 2026-12-21
+      - paragraph: Sunday service
+      - paragraph: Main hall
+    - listitem:
+      - text: Attendance 2026-12-21
+      - paragraph: Sunday Service
+      - paragraph: 9 / 20
+    - listitem:
+      - text: Follow-up 2026-12-19 Open
+      - paragraph: Check in with Ben after two missed meetings
+      - paragraph: 2026-12-20
+      - button "Mark contacted"
+      - button "Mark done"
+      - status
+    - listitem:
+      - text: Follow-up 2026-12-18 Done
+      - paragraph: Send study guide to Grace
+      - paragraph: 2026-12-19
+      - button "Reopen"
+      - status
+    - listitem:
+      - text: Attendance 2026-12-14
+      - paragraph: Sunday Service
+      - paragraph: 13 / 20
+    - listitem:
+      - text: Attendance 2026-12-07
+      - paragraph: Sunday Service
+      - paragraph: 14 / 20
+  - paragraph: Add follow-up
+  - text: Title
+  - textbox "Title"
+  - text: Person (optional)
+  - textbox "Person (optional)"
+  - text: Due date
+  - textbox "Due date"
+  - checkbox "Share with pastor"
+  - text: Share with pastor
+  - button "Add"
+  - paragraph: Add care note
+  - text: Title
+  - textbox "Title"
+  - text: Person (optional)
+  - textbox "Person (optional)"
+  - text: Note
+  - textbox "Note"
+  - checkbox "Share with pastor"
+  - text: Share with pastor
+  - button "Add"
+  - heading "Resources" [level=2]
+  - paragraph: Allowed teaching resources from your church catalog.
+  - list:
+    - listitem:
+      - link "TaNaK / Old Testament (Book Overview)":
+        - /url: https://bibleproject.com/videos/old-testament-tanak/
+      - paragraph: Walks through how the Hebrew Bible is arranged into Law, Prophets and Writings, and how that shape tells one unfolding story.
+    - listitem:
+      - link "Genesis 1-11 (Book Overview)":
+        - /url: https://bibleproject.com/videos/genesis-1-11/
+      - paragraph: Explores the creation of the world, humanity's calling to partner with God, and the spiral of rebellion that follows.
+    - listitem:
+      - link "Genesis 12-50 (Book Overview)":
+        - /url: https://bibleproject.com/videos/genesis-12-50/
+      - paragraph: Follows Abraham's family and God's promise to bless the nations through them, despite their repeated failures.
+- contentinfo:
+  - text: Need help? Ask your church administrator.
+  - link "Privacy notice":
+    - /url: /privacy
+- alert

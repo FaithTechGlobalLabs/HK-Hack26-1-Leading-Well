@@ -29,9 +29,17 @@ export function buildCareSummary(
         en.push("A group leader has asked for support in the last 14 days.");
         zh.push("有小組組長在過去 14 日內請求支援。");
         break;
+      case "prayer_concern":
+        en.push(`${signal.count} prayer${signal.count === 1 ? "" : "s"} raised a concern-level pastoral need in the last 14 days.`);
+        zh.push(`過去 14 日有 ${signal.count} 項代禱反映需要關注的牧養需要。`);
+        break;
       case "contact_request":
         en.push("A member asked their leader to reach out.");
         zh.push("有組員希望組長主動聯絡。");
+        break;
+      case "prayer_watch":
+        en.push(`${signal.count} prayer${signal.count === 1 ? "" : "s"} is worth watching in the last 14 days.`);
+        zh.push(`過去 14 日有 ${signal.count} 項代禱值得留意。`);
         break;
       case "low_trend": {
         const lowCount = Math.round(signal.lowRatio * signal.recentCount);

@@ -13,7 +13,7 @@ import {
   type TriageFollowUp,
   type TriageGroupInput,
 } from "../triage";
-import type { CareAnalysis, CareStats, Evidence, FollowUpStatus, Signal } from "../types";
+import type { CareAnalysis, CareStats, Evidence, FollowUpStatus, NewEvidence, Signal } from "../types";
 import { NOW, careNote, checkin, daysAgo, followUp, prayer, supportRequest } from "./fixtures";
 
 const tempFile = path.join(os.tmpdir(), `care-triage-${process.pid}.json`);
@@ -50,6 +50,9 @@ function analysisOf(signals: Signal[] = [], opts: AnalysisOpts = {}): CareAnalys
       latestAttendanceRate: null,
       hubRecords: 0,
       crisisFlags: 0,
+      watchPrayers: 0,
+      concernPrayers: 0,
+      crisisPrayers: 0,
       ...statOverrides,
     },
     suppressed: false,
@@ -64,8 +67,12 @@ function signal(code: Signal["code"], level: Signal["level"], evidenceIds: strin
       return { code, level: "crisis", evidenceIds };
     case "support_request":
       return { code, level: "concern", evidenceIds };
+    case "prayer_concern":
+      return { code, level: "concern", evidenceIds, count: evidenceIds.length };
     case "contact_request":
       return { code, level: "watch", evidenceIds };
+    case "prayer_watch":
+      return { code, level: "watch", evidenceIds, count: evidenceIds.length };
     case "low_trend":
       return { code, level: "concern", evidenceIds, recentAvg: 2, priorAvg: null, recentCount: 3, lowRatio: 1 };
     case "leader_capacity":
@@ -557,6 +564,48 @@ describe("getPastorCareOverview", () => {
     ).length;
     expect(projectedLinked).toBeLessThan(expectedEvidence.length);
     expect(data.hub).toEqual({ linkedRecords: projectedLinked, connectorRuns: 4 });
+  });
+
+  it("surfaces prayer concern as the group reason and counts unshared prayers without leaking content", async () => {
+    const probe: NewEvidence = {
+      dedupeKey: "test:unshared-concern-prayer",
+      churchId: "church-demo",
+      groupId: "group-demo-2",
+      occurredAt: NOW,
+      source: { kind: "native", channel: "prayer" },
+      kind: "prayer",
+      body: "Unshared secret concern body",
+      themes: { secretTheme: 1 },
+      author: { role: "member", displayName: "Secret Person" },
+      visibility: "leaders",
+      shareWithPastor: false,
+      status: "open",
+      answeredAt: null,
+      prayedCount: 0,
+      crisis: false,
+      severity: "concern",
+      consentVersion: null,
+    };
+    await demo.appendEvidence([probe]);
+    const data = await getPastorCareOverview(PASTOR, demo);
+    const summary = data.groups.find((g) => g.group.id === "group-demo-2");
+    expect(summary?.analysis.severity).toBe("concern");
+    expect(summary?.analysis.stats.concernPrayers).toBe(1);
+    expect(summary?.prayers.some((p) => p.body?.includes("Unshared"))).toBe(false);
+    const queueItem = data.queue.find((item) => item.kind === "group" && item.groupId === "group-demo-2");
+    expect(queueItem?.reason).toEqual({ kind: "signal", code: "prayer_concern" });
+
+    const serialized = JSON.stringify(data);
+    for (const secret of [
+      "Unshared secret concern body",
+      "Secret Person",
+      "secretTheme",
+      "test:unshared-concern-prayer",
+      "Unshared",
+    ]) {
+      expect(serialized).not.toContain(secret);
+    }
+    expect(serialized).toContain("prayer_concern");
   });
 
   it("returns the seeded ranked queue with shared active follow-ups and without done or unshared items", async () => {

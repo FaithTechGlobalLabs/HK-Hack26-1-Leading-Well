@@ -25,9 +25,10 @@ describe("Batch C: container queries and deferred long lists", () => {
     const strip = renderToStaticMarkup(<StatStrip columns={5} items={items} />);
     expect(strip).toContain('class="@container w-full"');
     const dlClasses = (strip.match(/<dl[^>]*class="([^"]*)"/)?.[1] ?? "").split(/\s+/);
-    expect(dlClasses).toContain("grid-cols-2");
+    expect(dlClasses).toContain("grid-cols-6");
     expect(dlClasses).toContain("@md:grid-cols-5");
     expect(strip).toContain("col-span-2 @md:col-span-1");
+    expect(strip).toContain("col-span-3 @md:col-span-1");
     expect(strip).not.toContain("sm:grid-cols");
 
     const even = renderToStaticMarkup(<StatStrip items={items.slice(0, 4)} />);
@@ -48,7 +49,7 @@ describe("Batch C: container queries and deferred long lists", () => {
     expect(classes.filter((c) => c === "rounded-full")).toHaveLength(0);
 
     const four = renderToStaticMarkup(<StatStrip variant="wells" columns={4} items={six.slice(0, 4)} />);
-    expect(four).toContain("grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-4");
+    expect(four).toContain("grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-[1fr_1fr_1.6fr_1fr]");
   });
 
   it("uses container hooks on the attention queue and keeps the care brief calm", () => {

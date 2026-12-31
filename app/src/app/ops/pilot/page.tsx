@@ -99,13 +99,16 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
           <CardTitle>{t("aggregateTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0} role="region" aria-label={t("aggregateTitle")}>
-          <table className="w-full min-w-[36rem] text-compact" data-testid="ops-aggregate-table">
+          <table className="w-full min-w-[64rem] text-compact" data-testid="ops-aggregate-table">
             <thead>
               <tr className="border-b text-left text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">{t("colChurch")}</th>
                 <th className="py-2 pr-3 font-medium">{t("colFlags")}</th>
                 <th className="py-2 pr-3 font-medium">{t("colMet")}</th>
                 <th className="py-2 pr-3 font-medium">{t("colRate")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colLeaderConfirmedRate")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colLeaderConfirmedMet")}</th>
+                <th className="py-2 pr-3 font-medium">{t("colOpenInvitations")}</th>
                 <th className="py-2 pr-3 font-medium">{t("colOpen")}</th>
                 <th className="py-2 font-medium">{t("colMatched")}</th>
               </tr>
@@ -117,6 +120,13 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.flags.length}</td>
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.flagsMet48h}</td>
                   <td className="py-2 pr-3 tabular-nums">{pct(c.scorecard.contactRate48h, empty)}</td>
+                  <td className="py-2 pr-3 tabular-nums" data-testid="ops-leader-confirmed-rate">
+                    {pct(c.scorecard.outreach?.contactRate48h ?? null, empty)}
+                  </td>
+                  <td className="py-2 pr-3 tabular-nums">
+                    {c.scorecard.outreach?.met48hCount ?? 0}/{c.scorecard.outreach?.reachableCount ?? 0}
+                  </td>
+                  <td className="py-2 pr-3 tabular-nums">{c.scorecard.outreach?.openInvitationCount ?? 0}</td>
                   <td className="py-2 pr-3 tabular-nums">{c.scorecard.openFlags.length}</td>
                   <td className="py-2 tabular-nums">{c.scorecard.survey.matchedPairs}</td>
                 </tr>
@@ -126,6 +136,11 @@ export default async function OpsPilotPage({ searchParams }: { searchParams?: Pr
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.flags}</td>
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.flagsMet48h}</td>
                 <td className="py-2 pr-3 tabular-nums">{pct(data.aggregate.contactRate48h, empty)}</td>
+                <td className="py-2 pr-3 tabular-nums">{pct(data.aggregate.leaderConfirmedContactRate48h, empty)}</td>
+                <td className="py-2 pr-3 tabular-nums">
+                  {data.aggregate.leaderConfirmedMet48h}/{data.aggregate.reachableFlagCount}
+                </td>
+                <td className="py-2 pr-3 tabular-nums">{data.aggregate.openInvitationCount}</td>
                 <td className="py-2 pr-3 tabular-nums">{data.aggregate.openFlags}</td>
                 <td className="py-2 tabular-nums">{data.aggregate.survey.matchedPairs}</td>
               </tr>
